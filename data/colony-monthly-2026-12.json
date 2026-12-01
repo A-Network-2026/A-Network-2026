@@ -1,0 +1,1211 @@
+{
+  "month": "2026-12",
+  "days": {
+    "2026-12-01": {
+      "owners": {
+        "ANET1BCX": {
+          "mining": 0,
+          "members": 4003,
+          "rooms": 3997,
+          "colonyName": "ANET1BCX"
+        },
+        "ANETWIH": {
+          "mining": 0,
+          "members": 2682,
+          "rooms": 2470,
+          "colonyName": "ANETWIH"
+        },
+        "ANETBX7": {
+          "mining": 0,
+          "members": 2605,
+          "rooms": 2396,
+          "colonyName": "ANETBX7"
+        },
+        "ANET16IE": {
+          "mining": 0,
+          "members": 1482,
+          "rooms": 1359,
+          "colonyName": "ANET16IE"
+        },
+        "ANETW1M": {
+          "mining": 0,
+          "members": 1303,
+          "rooms": 1273,
+          "colonyName": "ANETW1M"
+        },
+        "ANETF4F": {
+          "mining": 0,
+          "members": 987,
+          "rooms": 970,
+          "colonyName": "ANETF4F"
+        },
+        "ANET101I": {
+          "mining": 0,
+          "members": 782,
+          "rooms": 724,
+          "colonyName": "ANET101I"
+        },
+        "ANET5WW": {
+          "mining": 0,
+          "members": 755,
+          "rooms": 704,
+          "colonyName": "ANET5WW"
+        },
+        "ANETF5P": {
+          "mining": 0,
+          "members": 761,
+          "rooms": 689,
+          "colonyName": "ANETF5P"
+        },
+        "ANET10A": {
+          "mining": 0,
+          "members": 1511,
+          "rooms": 612,
+          "colonyName": "ANET10A"
+        },
+        "ANETPI": {
+          "mining": 0,
+          "members": 524,
+          "rooms": 489,
+          "colonyName": "ANETPI"
+        },
+        "ANET11B": {
+          "mining": 0,
+          "members": 811,
+          "rooms": 417,
+          "colonyName": "ANET11B"
+        },
+        "ANETNIP": {
+          "mining": 0,
+          "members": 867,
+          "rooms": 412,
+          "colonyName": "ANETNIP"
+        },
+        "ANET1GBV": {
+          "mining": 0,
+          "members": 492,
+          "rooms": 407,
+          "colonyName": "ANET1GBV"
+        },
+        "ANET116": {
+          "mining": 0,
+          "members": 799,
+          "rooms": 387,
+          "colonyName": "ANET116"
+        },
+        "ANET75": {
+          "mining": 0,
+          "members": 402,
+          "rooms": 385,
+          "colonyName": "ANET75"
+        },
+        "ANET10W": {
+          "mining": 0,
+          "members": 801,
+          "rooms": 380,
+          "colonyName": "ANET10W"
+        },
+        "ANET73G": {
+          "mining": 0,
+          "members": 339,
+          "rooms": 336,
+          "colonyName": "ANET73G"
+        },
+        "ANET3Y": {
+          "mining": 0,
+          "members": 337,
+          "rooms": 329,
+          "colonyName": "ANET3Y"
+        },
+        "ANETJTE": {
+          "mining": 0,
+          "members": 343,
+          "rooms": 326,
+          "colonyName": "ANETJTE"
+        },
+        "ANET13EZ": {
+          "mining": 0,
+          "members": 321,
+          "rooms": 309,
+          "colonyName": "ANET13EZ"
+        },
+        "ANETL5Q": {
+          "mining": 0,
+          "members": 311,
+          "rooms": 304,
+          "colonyName": "ANETL5Q"
+        },
+        "ANETA": {
+          "mining": 0,
+          "members": 309,
+          "rooms": 302,
+          "colonyName": "ANETA"
+        },
+        "ANET8J": {
+          "mining": 0,
+          "members": 313,
+          "rooms": 295,
+          "colonyName": "ANET8J"
+        },
+        "ANETF11": {
+          "mining": 0,
+          "members": 310,
+          "rooms": 284,
+          "colonyName": "ANETF11"
+        },
+        "ANETI53": {
+          "mining": 0,
+          "members": 286,
+          "rooms": 280,
+          "colonyName": "ANETI53"
+        },
+        "ANETWZM": {
+          "mining": 0,
+          "members": 277,
+          "rooms": 265,
+          "colonyName": "ANETWZM"
+        },
+        "ANETDZR": {
+          "mining": 0,
+          "members": 281,
+          "rooms": 247,
+          "colonyName": "ANETDZR"
+        },
+        "ANET153G": {
+          "mining": 0,
+          "members": 238,
+          "rooms": 230,
+          "colonyName": "ANET153G"
+        },
+        "ANETFHZ": {
+          "mining": 0,
+          "members": 247,
+          "rooms": 228,
+          "colonyName": "ANETFHZ"
+        },
+        "ANET1GVC": {
+          "mining": 0,
+          "members": 230,
+          "rooms": 216,
+          "colonyName": "ANET1GVC"
+        },
+        "ANETD24": {
+          "mining": 0,
+          "members": 223,
+          "rooms": 214,
+          "colonyName": "ANETD24"
+        },
+        "ANET3KI9": {
+          "mining": 0,
+          "members": 207,
+          "rooms": 202,
+          "colonyName": "ANET3KI9"
+        },
+        "ANETM2C": {
+          "mining": 0,
+          "members": 204,
+          "rooms": 201,
+          "colonyName": "ANETM2C"
+        },
+        "ANETBRS": {
+          "mining": 0,
+          "members": 205,
+          "rooms": 194,
+          "colonyName": "ANETBRS"
+        },
+        "ANET5P9": {
+          "mining": 0,
+          "members": 354,
+          "rooms": 187,
+          "colonyName": "ANET5P9"
+        },
+        "ANETEN5": {
+          "mining": 0,
+          "members": 198,
+          "rooms": 186,
+          "colonyName": "ANETEN5"
+        },
+        "ANETB": {
+          "mining": 0,
+          "members": 195,
+          "rooms": 181,
+          "colonyName": "ANETB"
+        },
+        "ANET23ZF": {
+          "mining": 0,
+          "members": 214,
+          "rooms": 173,
+          "colonyName": "ANET23ZF"
+        },
+        "ANET2BV8": {
+          "mining": 0,
+          "members": 207,
+          "rooms": 173,
+          "colonyName": "ANET2BV8"
+        },
+        "ANETBPH": {
+          "mining": 0,
+          "members": 186,
+          "rooms": 171,
+          "colonyName": "ANETBPH"
+        },
+        "ANETRIY": {
+          "mining": 0,
+          "members": 175,
+          "rooms": 171,
+          "colonyName": "ANETRIY"
+        },
+        "ANET3LAI": {
+          "mining": 0,
+          "members": 168,
+          "rooms": 161,
+          "colonyName": "ANET3LAI"
+        },
+        "ANETI55": {
+          "mining": 0,
+          "members": 171,
+          "rooms": 154,
+          "colonyName": "ANETI55"
+        },
+        "ANET1MFE": {
+          "mining": 0,
+          "members": 153,
+          "rooms": 147,
+          "colonyName": "ANET1MFE"
+        },
+        "ANETHOC": {
+          "mining": 0,
+          "members": 151,
+          "rooms": 142,
+          "colonyName": "ANETHOC"
+        },
+        "ANETDOX": {
+          "mining": 0,
+          "members": 149,
+          "rooms": 141,
+          "colonyName": "ANETDOX"
+        },
+        "ANETBQM": {
+          "mining": 0,
+          "members": 145,
+          "rooms": 139,
+          "colonyName": "ANETBQM"
+        },
+        "ANETEE": {
+          "mining": 0,
+          "members": 138,
+          "rooms": 136,
+          "colonyName": "ANETEE"
+        },
+        "ANETD01": {
+          "mining": 0,
+          "members": 150,
+          "rooms": 133,
+          "colonyName": "ANETD01"
+        },
+        "ANET1011": {
+          "mining": 0,
+          "members": 139,
+          "rooms": 124,
+          "colonyName": "ANET1011"
+        },
+        "ANETFI5": {
+          "mining": 0,
+          "members": 131,
+          "rooms": 124,
+          "colonyName": "ANETFI5"
+        },
+        "ANETQ63": {
+          "mining": 0,
+          "members": 125,
+          "rooms": 121,
+          "colonyName": "ANETQ63"
+        },
+        "ANETGIW": {
+          "mining": 0,
+          "members": 127,
+          "rooms": 120,
+          "colonyName": "ANETGIW"
+        },
+        "ANETUH2": {
+          "mining": 0,
+          "members": 117,
+          "rooms": 117,
+          "colonyName": "ANETUH2"
+        },
+        "ANET2WDX": {
+          "mining": 0,
+          "members": 130,
+          "rooms": 114,
+          "colonyName": "ANET2WDX"
+        },
+        "ANETR1U": {
+          "mining": 0,
+          "members": 106,
+          "rooms": 105,
+          "colonyName": "ANETR1U"
+        },
+        "ANETSTO": {
+          "mining": 0,
+          "members": 104,
+          "rooms": 101,
+          "colonyName": "ANETSTO"
+        },
+        "ANETPTD": {
+          "mining": 0,
+          "members": 101,
+          "rooms": 101,
+          "colonyName": "ANETPTD"
+        },
+        "ANET8V": {
+          "mining": 0,
+          "members": 106,
+          "rooms": 100,
+          "colonyName": "ANET8V"
+        },
+        "ANETP6L": {
+          "mining": 0,
+          "members": 99,
+          "rooms": 98,
+          "colonyName": "ANETP6L"
+        },
+        "ANETSQM": {
+          "mining": 0,
+          "members": 99,
+          "rooms": 98,
+          "colonyName": "ANETSQM"
+        },
+        "ANETRXL": {
+          "mining": 0,
+          "members": 98,
+          "rooms": 98,
+          "colonyName": "ANETRXL"
+        },
+        "ANETSNW": {
+          "mining": 0,
+          "members": 98,
+          "rooms": 98,
+          "colonyName": "ANETSNW"
+        },
+        "ANETSZU": {
+          "mining": 0,
+          "members": 98,
+          "rooms": 98,
+          "colonyName": "ANETSZU"
+        },
+        "ANET101L": {
+          "mining": 0,
+          "members": 102,
+          "rooms": 97,
+          "colonyName": "ANET101L"
+        },
+        "ANETU47": {
+          "mining": 0,
+          "members": 97,
+          "rooms": 97,
+          "colonyName": "ANETU47"
+        },
+        "ANETUOO": {
+          "mining": 0,
+          "members": 97,
+          "rooms": 97,
+          "colonyName": "ANETUOO"
+        },
+        "ANETNVF": {
+          "mining": 0,
+          "members": 97,
+          "rooms": 96,
+          "colonyName": "ANETNVF"
+        },
+        "ANETU4A": {
+          "mining": 0,
+          "members": 96,
+          "rooms": 96,
+          "colonyName": "ANETU4A"
+        },
+        "ANETUFT": {
+          "mining": 0,
+          "members": 96,
+          "rooms": 96,
+          "colonyName": "ANETUFT"
+        },
+        "ANETUOR": {
+          "mining": 0,
+          "members": 95,
+          "rooms": 95,
+          "colonyName": "ANETUOR"
+        },
+        "ANET59": {
+          "mining": 0,
+          "members": 97,
+          "rooms": 94,
+          "colonyName": "ANET59"
+        },
+        "ANET13EF": {
+          "mining": 0,
+          "members": 95,
+          "rooms": 91,
+          "colonyName": "ANET13EF"
+        },
+        "ANET71Q": {
+          "mining": 0,
+          "members": 95,
+          "rooms": 90,
+          "colonyName": "ANET71Q"
+        },
+        "ANETDEA": {
+          "mining": 0,
+          "members": 91,
+          "rooms": 87,
+          "colonyName": "ANETDEA"
+        },
+        "ANET1W": {
+          "mining": 0,
+          "members": 92,
+          "rooms": 86,
+          "colonyName": "ANET1W"
+        },
+        "ANET161E": {
+          "mining": 0,
+          "members": 89,
+          "rooms": 86,
+          "colonyName": "ANET161E"
+        },
+        "ANET14AG": {
+          "mining": 0,
+          "members": 97,
+          "rooms": 85,
+          "colonyName": "ANET14AG"
+        },
+        "ANET155": {
+          "mining": 0,
+          "members": 92,
+          "rooms": 85,
+          "colonyName": "ANET155"
+        },
+        "ANETKSI": {
+          "mining": 0,
+          "members": 86,
+          "rooms": 84,
+          "colonyName": "ANETKSI"
+        },
+        "ANETZD5": {
+          "mining": 0,
+          "members": 86,
+          "rooms": 81,
+          "colonyName": "ANETZD5"
+        },
+        "ANETEKG": {
+          "mining": 0,
+          "members": 82,
+          "rooms": 80,
+          "colonyName": "ANETEKG"
+        },
+        "ANETJV5": {
+          "mining": 0,
+          "members": 82,
+          "rooms": 80,
+          "colonyName": "ANETJV5"
+        },
+        "ANET14M9": {
+          "mining": 0,
+          "members": 94,
+          "rooms": 77,
+          "colonyName": "ANET14M9"
+        },
+        "ANET10Y": {
+          "mining": 0,
+          "members": 146,
+          "rooms": 76,
+          "colonyName": "ANET10Y"
+        },
+        "ANET106D": {
+          "mining": 0,
+          "members": 112,
+          "rooms": 76,
+          "colonyName": "ANET106D"
+        },
+        "ANET14AL": {
+          "mining": 0,
+          "members": 90,
+          "rooms": 76,
+          "colonyName": "ANET14AL"
+        },
+        "ANETWJ": {
+          "mining": 0,
+          "members": 76,
+          "rooms": 76,
+          "colonyName": "ANETWJ"
+        },
+        "ANET153": {
+          "mining": 0,
+          "members": 73,
+          "rooms": 73,
+          "colonyName": "ANET153"
+        },
+        "ANETYQK": {
+          "mining": 0,
+          "members": 80,
+          "rooms": 72,
+          "colonyName": "ANETYQK"
+        },
+        "ANET1040": {
+          "mining": 0,
+          "members": 75,
+          "rooms": 72,
+          "colonyName": "ANET1040"
+        },
+        "ANET1": {
+          "mining": 0,
+          "members": 71,
+          "rooms": 70,
+          "colonyName": "ANET1"
+        },
+        "ANET5E1": {
+          "mining": 0,
+          "members": 71,
+          "rooms": 70,
+          "colonyName": "ANET5E1"
+        },
+        "ANETRF8": {
+          "mining": 0,
+          "members": 70,
+          "rooms": 69,
+          "colonyName": "ANETRF8"
+        },
+        "ANETDXA": {
+          "mining": 0,
+          "members": 73,
+          "rooms": 68,
+          "colonyName": "ANETDXA"
+        },
+        "ANET1K7Y": {
+          "mining": 0,
+          "members": 70,
+          "rooms": 68,
+          "colonyName": "ANET1K7Y"
+        },
+        "ANETPN3": {
+          "mining": 0,
+          "members": 72,
+          "rooms": 67,
+          "colonyName": "ANETPN3"
+        },
+        "ANETZKX": {
+          "mining": 0,
+          "members": 70,
+          "rooms": 66,
+          "colonyName": "ANETZKX"
+        },
+        "ANET733": {
+          "mining": 0,
+          "members": 73,
+          "rooms": 65,
+          "colonyName": "ANET733"
+        },
+        "ANET3K19": {
+          "mining": 0,
+          "members": 68,
+          "rooms": 65,
+          "colonyName": "ANET3K19"
+        },
+        "ANETE6T": {
+          "mining": 0,
+          "members": 67,
+          "rooms": 65,
+          "colonyName": "ANETE6T"
+        },
+        "ANETPPK": {
+          "mining": 0,
+          "members": 67,
+          "rooms": 65,
+          "colonyName": "ANETPPK"
+        },
+        "ANET69X": {
+          "mining": 0,
+          "members": 76,
+          "rooms": 64,
+          "colonyName": "ANET69X"
+        },
+        "ANETEQ": {
+          "mining": 0,
+          "members": 66,
+          "rooms": 64,
+          "colonyName": "ANETEQ"
+        },
+        "ANET1MU0": {
+          "mining": 0,
+          "members": 65,
+          "rooms": 64,
+          "colonyName": "ANET1MU0"
+        },
+        "ANETWO": {
+          "mining": 0,
+          "members": 64,
+          "rooms": 64,
+          "colonyName": "ANETWO"
+        },
+        "ANETXD": {
+          "mining": 0,
+          "members": 64,
+          "rooms": 64,
+          "colonyName": "ANETXD"
+        },
+        "ANET6H2": {
+          "mining": 0,
+          "members": 63,
+          "rooms": 63,
+          "colonyName": "ANET6H2"
+        },
+        "ANETFNF": {
+          "mining": 0,
+          "members": 71,
+          "rooms": 62,
+          "colonyName": "ANETFNF"
+        },
+        "ANET6GW": {
+          "mining": 0,
+          "members": 62,
+          "rooms": 62,
+          "colonyName": "ANET6GW"
+        },
+        "ANETWD": {
+          "mining": 0,
+          "members": 63,
+          "rooms": 61,
+          "colonyName": "ANETWD"
+        },
+        "ANET5EW": {
+          "mining": 0,
+          "members": 62,
+          "rooms": 61,
+          "colonyName": "ANET5EW"
+        },
+        "ANET3NQS": {
+          "mining": 0,
+          "members": 62,
+          "rooms": 61,
+          "colonyName": "ANET3NQS"
+        },
+        "ANETLZA": {
+          "mining": 0,
+          "members": 61,
+          "rooms": 61,
+          "colonyName": "ANETLZA"
+        },
+        "ANETE2T": {
+          "mining": 0,
+          "members": 67,
+          "rooms": 60,
+          "colonyName": "ANETE2T"
+        },
+        "ANETL79": {
+          "mining": 0,
+          "members": 63,
+          "rooms": 60,
+          "colonyName": "ANETL79"
+        },
+        "ANETYI": {
+          "mining": 0,
+          "members": 60,
+          "rooms": 60,
+          "colonyName": "ANETYI"
+        },
+        "ANET6GX": {
+          "mining": 0,
+          "members": 60,
+          "rooms": 60,
+          "colonyName": "ANET6GX"
+        },
+        "ANETJK": {
+          "mining": 0,
+          "members": 62,
+          "rooms": 59,
+          "colonyName": "ANETJK"
+        },
+        "ANETYH": {
+          "mining": 0,
+          "members": 59,
+          "rooms": 59,
+          "colonyName": "ANETYH"
+        },
+        "ANET6H1": {
+          "mining": 0,
+          "members": 59,
+          "rooms": 59,
+          "colonyName": "ANET6H1"
+        },
+        "ANET23RD": {
+          "mining": 0,
+          "members": 59,
+          "rooms": 59,
+          "colonyName": "ANET23RD"
+        },
+        "ANETBQ": {
+          "mining": 0,
+          "members": 64,
+          "rooms": 58,
+          "colonyName": "ANETBQ"
+        },
+        "ANETYKA": {
+          "mining": 0,
+          "members": 60,
+          "rooms": 58,
+          "colonyName": "ANETYKA"
+        },
+        "ANETIZ": {
+          "mining": 0,
+          "members": 59,
+          "rooms": 58,
+          "colonyName": "ANETIZ"
+        },
+        "ANET5L0": {
+          "mining": 0,
+          "members": 58,
+          "rooms": 58,
+          "colonyName": "ANET5L0"
+        },
+        "ANETFYJ": {
+          "mining": 0,
+          "members": 58,
+          "rooms": 58,
+          "colonyName": "ANETFYJ"
+        },
+        "ANET5": {
+          "mining": 0,
+          "members": 63,
+          "rooms": 57,
+          "colonyName": "ANET5"
+        },
+        "ANET3": {
+          "mining": 0,
+          "members": 62,
+          "rooms": 57,
+          "colonyName": "ANET3"
+        },
+        "ANETWRI": {
+          "mining": 0,
+          "members": 59,
+          "rooms": 57,
+          "colonyName": "ANETWRI"
+        },
+        "ANET6H4": {
+          "mining": 0,
+          "members": 57,
+          "rooms": 57,
+          "colonyName": "ANET6H4"
+        },
+        "ANETG6W": {
+          "mining": 0,
+          "members": 59,
+          "rooms": 56,
+          "colonyName": "ANETG6W"
+        },
+        "ANETW3": {
+          "mining": 0,
+          "members": 58,
+          "rooms": 56,
+          "colonyName": "ANETW3"
+        },
+        "ANETMGY": {
+          "mining": 0,
+          "members": 58,
+          "rooms": 56,
+          "colonyName": "ANETMGY"
+        },
+        "ANET1RGZ": {
+          "mining": 0,
+          "members": 58,
+          "rooms": 56,
+          "colonyName": "ANET1RGZ"
+        },
+        "ANET13QI": {
+          "mining": 0,
+          "members": 57,
+          "rooms": 56,
+          "colonyName": "ANET13QI"
+        },
+        "ANETWG": {
+          "mining": 0,
+          "members": 56,
+          "rooms": 56,
+          "colonyName": "ANETWG"
+        },
+        "ANET157F": {
+          "mining": 0,
+          "members": 58,
+          "rooms": 55,
+          "colonyName": "ANET157F"
+        },
+        "ANET10QH": {
+          "mining": 0,
+          "members": 57,
+          "rooms": 55,
+          "colonyName": "ANET10QH"
+        },
+        "ANETECY": {
+          "mining": 0,
+          "members": 59,
+          "rooms": 54,
+          "colonyName": "ANETECY"
+        },
+        "ANETG": {
+          "mining": 0,
+          "members": 56,
+          "rooms": 54,
+          "colonyName": "ANETG"
+        },
+        "ANET6GY": {
+          "mining": 0,
+          "members": 54,
+          "rooms": 54,
+          "colonyName": "ANET6GY"
+        },
+        "ANETCTR": {
+          "mining": 0,
+          "members": 58,
+          "rooms": 53,
+          "colonyName": "ANETCTR"
+        },
+        "ANETEFH": {
+          "mining": 0,
+          "members": 58,
+          "rooms": 53,
+          "colonyName": "ANETEFH"
+        },
+        "ANETMOH": {
+          "mining": 0,
+          "members": 55,
+          "rooms": 53,
+          "colonyName": "ANETMOH"
+        },
+        "ANETWF": {
+          "mining": 0,
+          "members": 53,
+          "rooms": 53,
+          "colonyName": "ANETWF"
+        },
+        "ANET5D8": {
+          "mining": 0,
+          "members": 53,
+          "rooms": 53,
+          "colonyName": "ANET5D8"
+        },
+        "ANET5LI": {
+          "mining": 0,
+          "members": 53,
+          "rooms": 53,
+          "colonyName": "ANET5LI"
+        },
+        "ANET6H0": {
+          "mining": 0,
+          "members": 52,
+          "rooms": 52,
+          "colonyName": "ANET6H0"
+        },
+        "ANETM3I": {
+          "mining": 0,
+          "members": 52,
+          "rooms": 52,
+          "colonyName": "ANETM3I"
+        },
+        "ANETX7": {
+          "mining": 0,
+          "members": 69,
+          "rooms": 51,
+          "colonyName": "ANETX7"
+        },
+        "ANETGRA": {
+          "mining": 0,
+          "members": 64,
+          "rooms": 51,
+          "colonyName": "ANETGRA"
+        },
+        "ANET3DJJ": {
+          "mining": 0,
+          "members": 57,
+          "rooms": 51,
+          "colonyName": "ANET3DJJ"
+        },
+        "ANETECX": {
+          "mining": 0,
+          "members": 55,
+          "rooms": 51,
+          "colonyName": "ANETECX"
+        },
+        "ANETMUU": {
+          "mining": 0,
+          "members": 51,
+          "rooms": 51,
+          "colonyName": "ANETMUU"
+        },
+        "ANETYVA": {
+          "mining": 0,
+          "members": 53,
+          "rooms": 50,
+          "colonyName": "ANETYVA"
+        },
+        "ANET5QG": {
+          "mining": 0,
+          "members": 59,
+          "rooms": 49,
+          "colonyName": "ANET5QG"
+        },
+        "ANETZ0K": {
+          "mining": 0,
+          "members": 52,
+          "rooms": 49,
+          "colonyName": "ANETZ0K"
+        },
+        "ANETMYG": {
+          "mining": 0,
+          "members": 49,
+          "rooms": 49,
+          "colonyName": "ANETMYG"
+        },
+        "ANETDY4": {
+          "mining": 0,
+          "members": 55,
+          "rooms": 48,
+          "colonyName": "ANETDY4"
+        },
+        "ANETS7M": {
+          "mining": 0,
+          "members": 52,
+          "rooms": 48,
+          "colonyName": "ANETS7M"
+        },
+        "ANETYD": {
+          "mining": 0,
+          "members": 48,
+          "rooms": 48,
+          "colonyName": "ANETYD"
+        },
+        "ANETZO": {
+          "mining": 0,
+          "members": 48,
+          "rooms": 48,
+          "colonyName": "ANETZO"
+        },
+        "ANET6GZ": {
+          "mining": 0,
+          "members": 48,
+          "rooms": 48,
+          "colonyName": "ANET6GZ"
+        },
+        "ANETKT7": {
+          "mining": 0,
+          "members": 48,
+          "rooms": 48,
+          "colonyName": "ANETKT7"
+        },
+        "ANETEF3": {
+          "mining": 0,
+          "members": 53,
+          "rooms": 47,
+          "colonyName": "ANETEF3"
+        },
+        "ANET6F5": {
+          "mining": 0,
+          "members": 52,
+          "rooms": 47,
+          "colonyName": "ANET6F5"
+        },
+        "ANETGE5": {
+          "mining": 0,
+          "members": 49,
+          "rooms": 47,
+          "colonyName": "ANETGE5"
+        },
+        "ANETGLB": {
+          "mining": 0,
+          "members": 48,
+          "rooms": 46,
+          "colonyName": "ANETGLB"
+        },
+        "ANETXL": {
+          "mining": 0,
+          "members": 46,
+          "rooms": 46,
+          "colonyName": "ANETXL"
+        },
+        "ANETNCS": {
+          "mining": 0,
+          "members": 46,
+          "rooms": 46,
+          "colonyName": "ANETNCS"
+        },
+        "ANET5KZ": {
+          "mining": 0,
+          "members": 45,
+          "rooms": 45,
+          "colonyName": "ANET5KZ"
+        },
+        "ANET1MU7": {
+          "mining": 0,
+          "members": 46,
+          "rooms": 44,
+          "colonyName": "ANET1MU7"
+        },
+        "ANETZEY": {
+          "mining": 0,
+          "members": 45,
+          "rooms": 44,
+          "colonyName": "ANETZEY"
+        },
+        "ANET3KDG": {
+          "mining": 0,
+          "members": 45,
+          "rooms": 44,
+          "colonyName": "ANET3KDG"
+        },
+        "ANETQ6N": {
+          "mining": 0,
+          "members": 44,
+          "rooms": 44,
+          "colonyName": "ANETQ6N"
+        },
+        "ANETR57": {
+          "mining": 0,
+          "members": 59,
+          "rooms": 43,
+          "colonyName": "ANETR57"
+        },
+        "ANETFOR": {
+          "mining": 0,
+          "members": 53,
+          "rooms": 43,
+          "colonyName": "ANETFOR"
+        },
+        "ANET8B": {
+          "mining": 0,
+          "members": 46,
+          "rooms": 43,
+          "colonyName": "ANET8B"
+        },
+        "ANET6B": {
+          "mining": 0,
+          "members": 44,
+          "rooms": 43,
+          "colonyName": "ANET6B"
+        },
+        "ANET5QP": {
+          "mining": 0,
+          "members": 60,
+          "rooms": 42,
+          "colonyName": "ANET5QP"
+        },
+        "ANETPH": {
+          "mining": 0,
+          "members": 50,
+          "rooms": 42,
+          "colonyName": "ANETPH"
+        },
+        "ANET17CW": {
+          "mining": 0,
+          "members": 47,
+          "rooms": 42,
+          "colonyName": "ANET17CW"
+        },
+        "ANET4US": {
+          "mining": 0,
+          "members": 42,
+          "rooms": 42,
+          "colonyName": "ANET4US"
+        },
+        "ANETGCH": {
+          "mining": 0,
+          "members": 42,
+          "rooms": 42,
+          "colonyName": "ANETGCH"
+        },
+        "ANETN4S": {
+          "mining": 0,
+          "members": 50,
+          "rooms": 41,
+          "colonyName": "ANETN4S"
+        },
+        "ANET4VB": {
+          "mining": 0,
+          "members": 42,
+          "rooms": 41,
+          "colonyName": "ANET4VB"
+        },
+        "ANETEUZ": {
+          "mining": 0,
+          "members": 42,
+          "rooms": 41,
+          "colonyName": "ANETEUZ"
+        },
+        "ANETBQR": {
+          "mining": 0,
+          "members": 41,
+          "rooms": 41,
+          "colonyName": "ANETBQR"
+        },
+        "ANETJZP": {
+          "mining": 0,
+          "members": 41,
+          "rooms": 41,
+          "colonyName": "ANETJZP"
+        },
+        "ANET78V": {
+          "mining": 0,
+          "members": 49,
+          "rooms": 40,
+          "colonyName": "ANET78V"
+        },
+        "ANETDZK": {
+          "mining": 0,
+          "members": 41,
+          "rooms": 40,
+          "colonyName": "ANETDZK"
+        },
+        "ANETH0C": {
+          "mining": 0,
+          "members": 41,
+          "rooms": 40,
+          "colonyName": "ANETH0C"
+        },
+        "ANETNUD": {
+          "mining": 0,
+          "members": 40,
+          "rooms": 40,
+          "colonyName": "ANETNUD"
+        },
+        "ANETJ7Y": {
+          "mining": 0,
+          "members": 43,
+          "rooms": 39,
+          "colonyName": "ANETJ7Y"
+        },
+        "ANETIK": {
+          "mining": 0,
+          "members": 41,
+          "rooms": 39,
+          "colonyName": "ANETIK"
+        },
+        "ANETMS": {
+          "mining": 0,
+          "members": 41,
+          "rooms": 39,
+          "colonyName": "ANETMS"
+        },
+        "ANETICL": {
+          "mining": 0,
+          "members": 41,
+          "rooms": 39,
+          "colonyName": "ANETICL"
+        },
+        "ANETEGV": {
+          "mining": 0,
+          "members": 40,
+          "rooms": 39,
+          "colonyName": "ANETEGV"
+        }
+      },
+      "sampleCount": 1,
+      "lastSampleAt": "2026-12-01T16:23:33.631Z"
+    }
+  }
+}
