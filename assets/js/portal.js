@@ -1,566 +1,299 @@
-/* A Network Member Portal — sign-in tabs + dashboard loader.
+/*
+ * Member Portal (portal.html): the A Network account behind every A Network website.
  *
- * Three sign-in paths, all funnel into the same dashboard view:
- *   1. ANET Profile (email + PIN)  -> POST {API}/auth/login
- *   2. MetaMask SIWE               -> POST {API}/auth/portal/siwe/nonce
- *                                     window.ethereum.personal_sign
- *                                     POST {API}/auth/portal/siwe/verify
- *   3. Pi Network                  -> Pi.authenticate -> POST {API}/auth/pi/exchange
- *
- * After auth the session token is stored under SESSION_KEY and the
- * dashboard loads via GET {API}/auth/portal/me.
- *
- * Backend endpoints under /auth/portal/* are scaffolded by Task C —
- * until they exist this script falls back to a friendly "coming soon"
- * status without breaking the page.
+ * Sign-in is A Network single sign-on (ANET Auth, assets/js/anet-auth.js, client "anet-portal"):
+ * approval in the A Network app, email and password, or a linked EVM wallet / Pi account, all on
+ * https://api.a-network.net. Only existing A Network accounts can sign in. Once signed in the
+ * portal shows the account, its sign-in methods (link / unlink EVM wallets and Pi) and every
+ * signed-in browser, each of which can be signed out remotely.
  */
-(function () {
-  "use strict";
+(function (global) {
+  'use strict';
 
-  const API_BASES = [
-    "https://api.a-network.net",
-    "https://rmp-site.onrender.com"
-  ];
-  const SESSION_KEY = "anet:portal:session";
-  const SIWE_DOMAIN = location.host || "a-network.net";
-  const SIWE_STATEMENT = "Sign in to A Network Member Portal. This signs a message only — no transaction, no gas.";
+  const Auth = global.AnetAuth;
+  const CLIENT_ID = 'anet-portal';
+  const SCOPE = 'openid wallet account';
+  const REDIRECT = global.location.origin + '/portal.html';
+  const METHOD_LABELS = { app: 'A Network app', password: 'Email and password', evm: 'EVM wallet', pi: 'Pi Network' };
 
-  /* ── tiny helpers ─────────────────────────────── */
-  const $ = (sel, root) => (root || document).querySelector(sel);
-  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const $ = (id) => document.getElementById(id);
+  let account = null;
 
-  function setStatus(el, msg, kind) {
-    if (!el) return;
-    el.textContent = msg || "";
-    el.classList.remove("error", "success");
-    if (kind === "error") el.classList.add("error");
-    if (kind === "success") el.classList.add("success");
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    Object.entries(attrs || {}).forEach(([key, value]) => {
+      if (key === 'text') node.textContent = value;
+      else if (key === 'className') node.className = value;
+      else node.setAttribute(key, value);
+    });
+    (children || []).forEach((child) => child && node.appendChild(child));
+    return node;
   }
 
-  // Escape API and session text before it goes into innerHTML.
-  function esc(v) {
-    return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
+  function show(id, text, tone) {
+    const node = $(id);
+    node.textContent = text || '';
+    node.className = 'pane-status' + (tone ? ' ' + tone : '');
   }
 
-  function shortAddr(a, head = 6, tail = 4) {
-    if (!a) return "—";
-    const s = String(a);
-    if (s.length <= head + tail + 3) return s;
-    return s.slice(0, head) + "…" + s.slice(-tail);
+  function notice(text) {
+    $('portalNotice').textContent = text;
+    $('portalNotice').hidden = !text;
   }
 
-  function fmtTs(ts) {
-    if (!ts) return "—";
+  function fail(text) {
+    $('portalError').textContent = text || '';
+    $('portalError').hidden = !text;
+  }
+
+  function shortAddress(value) {
+    const s = String(value || '');
+    return s.length > 18 ? s.slice(0, 10) + '…' + s.slice(-6) : s;
+  }
+
+  function when(value) {
+    const time = Date.parse(value);
+    if (!Number.isFinite(time)) return '—';
+    const minutes = Math.round((Date.now() - time) / 60000);
+    if (minutes < 1) return 'just now';
+    if (minutes < 60) return minutes + ' min ago';
+    if (minutes < 24 * 60) return Math.round(minutes / 60) + ' h ago';
+    return new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function signIn(prompt) {
+    show('signInStatus', 'Opening A Network sign-in…');
+    const loginHint = prompt === 'login' && account && account.email ? account.email : undefined;
+    Auth.beginLogin({ clientId: CLIENT_ID, redirectUri: REDIRECT, scope: SCOPE, prompt: prompt, loginHint: loginHint })
+      .catch((err) => show('signInStatus', err.message || 'Could not open sign-in.', 'error'));
+  }
+
+  function signedOut(message) {
+    account = null;
+    $('dashboardView').hidden = true;
+    $('signInView').hidden = false;
+    if (message) show('signInStatus', message, 'error');
+  }
+
+  function needsReauth(err) {
+    if (!err || err.status !== 403 || !err.body || err.body.error !== 'reauth_required') return false;
+    $('reauthNotice').hidden = false;
+    $('reauthNotice').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return true;
+  }
+
+  async function call(path, opts) {
     try {
-      const d = new Date(ts);
-      if (Number.isNaN(d.getTime())) return String(ts);
-      return d.toLocaleString();
-    } catch (_) { return String(ts); }
-  }
-
-  async function apiFetch(path, init) {
-    const opts = Object.assign({
-      method: "GET",
-      cache: "no-store",
-      credentials: "omit",
-      headers: { accept: "application/json" }
-    }, init || {});
-    if (opts.body && typeof opts.body !== "string") {
-      opts.body = JSON.stringify(opts.body);
-      opts.headers["content-type"] = "application/json";
-    }
-    let lastErr;
-    for (const base of API_BASES) {
-      try {
-        const res = await fetch(base + path, opts);
-        const text = await res.text();
-        let data = null;
-        if (text) { try { data = JSON.parse(text); } catch (_) { data = { raw: text }; } }
-        if (!res.ok) {
-          const err = new Error((data && (data.message || data.error)) || ("HTTP " + res.status));
-          err.status = res.status;
-          err.data = data;
-          throw err;
-        }
-        return data;
-      } catch (e) {
-        lastErr = e;
-        // network-level failure -> try next base; HTTP error -> stop.
-        if (e && typeof e.status === "number") throw e;
-      }
-    }
-    throw lastErr || new Error("API unreachable");
-  }
-
-  /* ── session storage ──────────────────────────── */
-  function loadSession() {
-    try {
-      const raw = localStorage.getItem(SESSION_KEY);
-      if (!raw) return null;
-      const j = JSON.parse(raw);
-      if (!j || !j.token) return null;
-      return j;
-    } catch (_) { return null; }
-  }
-  function saveSession(s) {
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (_) {}
-  }
-  function clearSession() {
-    try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
-  }
-
-  /* ── tab switcher ─────────────────────────────── */
-  function bindTabs() {
-    $$(".portal-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        $$(".portal-tab").forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle("active", active);
-          b.setAttribute("aria-selected", active ? "true" : "false");
-        });
-        $$(".portal-pane").forEach((p) => {
-          const active = p.dataset.pane === target;
-          p.classList.toggle("active", active);
-          p.hidden = !active;
-        });
-      });
-    });
-  }
-
-  /* ── tab A: ANET Profile (email + PIN) ────────── */
-  function bindProfileLogin() {
-    const form = $("#profileLoginForm");
-    if (!form) return;
-    const status = $("#profileStatus");
-    const btn = $("#profileLoginBtn");
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = $("#profileEmail").value.trim().toLowerCase();
-      const pin = $("#profilePin").value.trim();
-      const otp = $("#profileOtp").value.trim();
-      if (!email || !pin) {
-        setStatus(status, "Enter your email and PIN.", "error");
-        return;
-      }
-      btn.disabled = true;
-      setStatus(status, "Signing in…");
-      try {
-        const body = { email, pin };
-        if (otp) body.otp = otp;
-        const res = await apiFetch("/auth/login", { method: "POST", body });
-        if (!res || !res.token) throw new Error("Login response missing token.");
-        saveSession({
-          token: res.token,
-          method: "profile",
-          email,
-          userId: res.userId || res.user_id || null,
-          createdAt: Date.now()
-        });
-        setStatus(status, "Signed in. Loading dashboard…", "success");
-        renderDashboard();
-      } catch (err) {
-        const msg = (err && err.message) || "Sign-in failed.";
-        setStatus(status, msg, "error");
-      } finally {
-        btn.disabled = false;
-      }
-    });
-  }
-
-  /* ── tab B: MetaMask SIWE ─────────────────────── */
-  function bindEvmLogin() {
-    const btn = $("#evmConnectBtn");
-    const label = $("#evmConnectLabel");
-    const status = $("#evmStatus");
-    if (!btn) return;
-    btn.addEventListener("click", async () => {
-      if (!window.ethereum) {
-        setStatus(status, "Install MetaMask or another EVM wallet to use this option.", "error");
-        return;
-      }
-      btn.disabled = true;
-      try {
-        setStatus(status, "Requesting wallet connection…");
-        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-        const address = String((accounts && accounts[0]) || "").toLowerCase();
-        if (!address) throw new Error("No EVM account selected.");
-        if (label) label.textContent = "Connected " + shortAddr(address);
-
-        setStatus(status, "Fetching sign-in nonce…");
-        // Task C will provide /auth/portal/siwe/nonce. Until then we
-        // generate a local nonce so the signature flow still works
-        // end-to-end client-side and the user sees the MetaMask prompt.
-        let nonce;
-        try {
-          const nonceRes = await apiFetch("/auth/portal/siwe/nonce", {
-            method: "POST",
-            body: { address }
-          });
-          nonce = (nonceRes && nonceRes.nonce) || null;
-        } catch (_) { nonce = null; }
-        if (!nonce) nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
-
-        const issuedAt = new Date().toISOString();
-        const message = [
-          SIWE_DOMAIN + " wants you to sign in with your Ethereum account:",
-          address,
-          "",
-          SIWE_STATEMENT,
-          "",
-          "URI: https://" + SIWE_DOMAIN + "/portal.html",
-          "Version: 1",
-          "Chain ID: 56",
-          "Nonce: " + nonce,
-          "Issued At: " + issuedAt
-        ].join("\n");
-
-        setStatus(status, "Open MetaMask and approve the sign-in message…");
-        const signature = await window.ethereum.request({
-          method: "personal_sign",
-          params: [message, address]
-        });
-        if (!signature) throw new Error("Signature rejected.");
-
-        setStatus(status, "Verifying signature…");
-        let verify;
-        try {
-          verify = await apiFetch("/auth/portal/siwe/verify", {
-            method: "POST",
-            body: { address, message, signature }
-          });
-        } catch (err) {
-          if (err && err.status === 404) {
-            // Backend endpoint not deployed yet (Task C). Surface a
-            // clear stub state — the signature is still valid; we just
-            // can't exchange it for a session until /auth/portal/* ships.
-            setStatus(status, "Signature captured. Server-side SIWE verification ships with the next backend release — your wallet is ready to link.", "success");
-            return;
-          }
-          throw err;
-        }
-        if (!verify || !verify.token) throw new Error("Verify response missing token.");
-        saveSession({
-          token: verify.token,
-          method: "evm",
-          evmAddress: address,
-          createdAt: Date.now()
-        });
-        setStatus(status, "Signed in. Loading dashboard…", "success");
-        renderDashboard();
-      } catch (err) {
-        const msg = (err && err.message) || "EVM sign-in failed.";
-        setStatus(status, msg, "error");
-      } finally {
-        btn.disabled = false;
-      }
-    });
-  }
-
-  /* ── tab C: Pi Network ────────────────────────── */
-  function bindPiLogin() {
-    const btn = $("#piConnectBtn");
-    const status = $("#piStatus");
-    if (!btn) return;
-    btn.addEventListener("click", async () => {
-      btn.disabled = true;
-      try {
-        if (!window.Pi || typeof window.Pi.authenticate !== "function") {
-          setStatus(status, "Open this page inside the Pi Browser to sign in with Pi.", "error");
-          return;
-        }
-        setStatus(status, "Requesting Pi authentication…");
-        const auth = await window.Pi.authenticate(["username", "payments"], () => {});
-        if (!auth || !auth.accessToken) throw new Error("Pi did not return an access token.");
-        let res;
-        try {
-          res = await apiFetch("/auth/pi/exchange", {
-            method: "POST",
-            body: { accessToken: auth.accessToken }
-          });
-        } catch (err) {
-          if (err && err.status === 404) {
-            setStatus(status, "Pi sign-in endpoint ships with the next backend release.", "success");
-            return;
-          }
-          throw err;
-        }
-        if (!res || !res.token) throw new Error("Exchange response missing token.");
-        saveSession({
-          token: res.token,
-          method: "pi",
-          piUid: (auth.user && auth.user.uid) || null,
-          piUsername: (auth.user && auth.user.username) || null,
-          createdAt: Date.now()
-        });
-        setStatus(status, "Signed in. Loading dashboard…", "success");
-        renderDashboard();
-      } catch (err) {
-        const msg = (err && err.message) || "Pi sign-in failed.";
-        setStatus(status, msg, "error");
-      } finally {
-        btn.disabled = false;
-      }
-    });
-  }
-
-  /* ── sign out ─────────────────────────────────── */
-  function bindSignOut() {
-    const a = $("#portalSignOut");
-    if (!a) return;
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      clearSession();
-      showSignIn();
-    });
-  }
-
-  function showSignIn() {
-    $("#signInView").hidden = false;
-    $("#dashboardView").hidden = true;
-    const out = $("#portalSignOut");
-    if (out) out.hidden = true;
-  }
-  function showDashboard() {
-    $("#signInView").hidden = true;
-    $("#dashboardView").hidden = false;
-    const out = $("#portalSignOut");
-    if (out) out.hidden = false;
-  }
-
-  /* ── dashboard ────────────────────────────────── */
-  async function renderDashboard() {
-    const session = loadSession();
-    if (!session) { showSignIn(); return; }
-    showDashboard();
-
-    // Greeting
-    const greet = $("#dashGreeting");
-    if (greet) {
-      const name = session.email || session.piUsername || (session.evmAddress && shortAddr(session.evmAddress)) || "miner";
-      greet.textContent = "Welcome back, " + name;
-    }
-
-    let me = null;
-    try {
-      me = await apiFetch("/auth/portal/me", {
-        headers: { authorization: "Bearer " + session.token }
-      });
+      return await Auth.api(path, opts);
     } catch (err) {
-      // If the consolidated endpoint isn't live yet (Task C), build a
-      // minimal "what we already know" view from the session itself so
-      // the page is useful instead of error-only.
-      me = stubMeFromSession(session, err);
+      if (err.status === 401) {
+        signedOut('Your sign-in ended. Sign in again to continue.');
+        throw Object.assign(new Error(''), { handled: true });
+      }
+      throw err;
     }
-    paintProfile(me);
-    paintWallets(me);
-    paintDevices(me);
-    paintActivity(me);
-    bindDashboardActions(session);
   }
 
-  /* ── dashboard action wiring (link / revoke) ─── */
-  function bindDashboardActions(session) {
-    const linkBtn = document.getElementById("dashLinkEvmBtn");
-    if (linkBtn && !linkBtn.dataset.bound) {
-      linkBtn.dataset.bound = "1";
-      linkBtn.addEventListener("click", () => linkAnotherEvmWallet(session));
+  function methodRow({ title, sub, pill, pillTone, action }) {
+    return el('li', { className: 'dash-row' }, [
+      el('div', { className: 'row-main' }, [
+        el('span', { className: 'row-title', text: title }),
+        sub ? el('span', { className: 'row-sub', text: sub }) : null,
+      ]),
+      pill ? el('span', { className: 'pill' + (pillTone ? ' ' + pillTone : ''), text: pill }) : null,
+      action || null,
+    ]);
+  }
+
+  function unlinkButton(identity, name) {
+    const btn = el('button', { type: 'button', className: 'btn btn-alt btn-sm', text: 'Unlink', 'aria-label': 'Unlink ' + name });
+    btn.addEventListener('click', async () => {
+      if (!global.confirm('Unlink ' + name + '? It will no longer sign in to your A Network account.')) return;
+      btn.disabled = true;
+      try {
+        await call('/oauth/identities/' + encodeURIComponent(identity.id) + '/unlink', { method: 'POST' });
+        notice(name + ' was unlinked.');
+        await load();
+      } catch (err) {
+        btn.disabled = false;
+        if (!err.handled && !needsReauth(err)) show('methodStatus', err.message, 'error');
+      }
+    });
+    return btn;
+  }
+
+  function renderMethods(data) {
+    const list = $('dashMethods');
+    list.replaceChildren();
+    list.appendChild(methodRow({ title: 'A Network app', sub: 'Approve sign-ins on your phone', pill: 'On', pillTone: 'good' }));
+    list.appendChild(methodRow({
+      title: 'Email and password',
+      sub: data.email || '',
+      pill: data.has_password ? 'On' : 'Not set',
+      pillTone: data.has_password ? 'good' : '',
+    }));
+    const evm = data.identities.filter((i) => i.provider === 'evm');
+    const pi = data.identities.find((i) => i.provider === 'pi');
+    evm.forEach((identity) => {
+      list.appendChild(methodRow({
+        title: 'EVM wallet',
+        sub: shortAddress(identity.label) + (identity.last_used_at ? ' · used ' + when(identity.last_used_at) : ''),
+        action: unlinkButton(identity, 'EVM wallet ' + shortAddress(identity.label)),
+      }));
+    });
+    if (pi) {
+      list.appendChild(methodRow({
+        title: 'Pi Network',
+        sub: (pi.label ? '@' + pi.label : 'Pi account') + (pi.last_used_at ? ' · used ' + when(pi.last_used_at) : ''),
+        action: unlinkButton(pi, 'Pi account'),
+      }));
     }
-    document.querySelectorAll("#dashDevices [data-revoke]").forEach((btn) => {
-      if (btn.dataset.bound) return;
-      btn.dataset.bound = "1";
-      btn.addEventListener("click", async () => {
-        const id = decodeURIComponent(btn.dataset.revoke || "");
-        if (!id) return;
-        if (!confirm("Revoke this device? It will no longer be able to mine or sign for your profile.")) return;
+    $('linkPiBtn').hidden = Boolean(pi) || !data.pi_available;
+    $('linkEvmBtn').hidden = evm.length >= 5;
+  }
+
+  function renderSessions(data) {
+    const list = $('dashSessions');
+    list.replaceChildren();
+    if (!data.sessions.length) {
+      list.appendChild(el('li', { className: 'dash-empty', text: 'No browsers are signed in.' }));
+    }
+    data.sessions.forEach((session) => {
+      const current = session.id === data.current_session_id;
+      const details = [METHOD_LABELS[session.method] || session.method];
+      if (session.sites.length) details.push(session.sites.join(', '));
+      if (session.ip) details.push(session.ip);
+      const btn = el('button', { type: 'button', className: 'btn btn-alt btn-sm', text: 'Sign out', 'aria-label': 'Sign out ' + session.browser });
+      btn.addEventListener('click', async () => {
+        if (!global.confirm('Sign out ' + session.browser + (current ? ' (this browser)' : '') + ' from every A Network site?')) return;
         btn.disabled = true;
         try {
-          await apiFetch("/auth/portal/devices/" + encodeURIComponent(id) + "/revoke", {
-            method: "POST",
-            headers: { authorization: "Bearer " + session.token }
-          });
-          renderDashboard();
+          await call('/oauth/sessions/' + encodeURIComponent(session.id) + '/revoke', { method: 'POST' });
+          if (current) return Auth.signOutEverywhere(REDIRECT);
+          notice(session.browser + ' was signed out.');
+          await load();
         } catch (err) {
-          alert("Revoke failed: " + ((err && err.message) || "unknown error"));
           btn.disabled = false;
+          if (!err.handled) show('sessionStatus', err.message, 'error');
         }
       });
+      list.appendChild(el('li', { className: 'dash-row session-row' }, [
+        el('div', { className: 'row-main' }, [
+          el('span', { className: 'row-title', text: session.browser }),
+          el('span', { className: 'row-sub', text: details.join(' · ') }),
+          el('span', { className: 'row-sub', text: 'Active ' + when(session.last_seen_at) + ' · signed in ' + when(session.created_at) }),
+        ]),
+        current ? el('span', { className: 'pill good', text: 'This browser' }) : null,
+        btn,
+      ]));
     });
+    $('revokeOthersBtn').hidden = data.sessions.length < 2;
   }
 
-  async function linkAnotherEvmWallet(session) {
-    if (!window.ethereum) { alert("Install MetaMask to link an EVM wallet."); return; }
+  function render(data) {
+    account = data;
+    $('signInView').hidden = true;
+    $('dashboardView').hidden = false;
+    $('dashEmail').textContent = data.email || 'Signed in';
+    $('dashEmailRow').textContent = data.email || '—';
+    $('dashWallet').textContent = data.wallet_address || '—';
+    $('dashSince').textContent = data.member_since ? new Date(data.member_since).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '—';
+    const badge = { blue: 'Blue badge', gold: 'Gold badge' }[data.badge];
+    $('dashBadge').textContent = badge || 'No badge';
+    $('dashBadge').className = 'pill' + (badge ? ' good' : '');
+    $('dashProfile').href = data.wallet_address ? 'profile.html?wallet=' + encodeURIComponent(data.wallet_address) : 'profile.html';
+    renderMethods(data);
+    renderSessions(data);
+  }
+
+  async function load() {
     try {
-      const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-      const address = String((accounts && accounts[0]) || "").toLowerCase();
-      if (!address) return;
-      const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
-      const issuedAt = new Date().toISOString();
-      const message = [
-        SIWE_DOMAIN + " wants you to link this Ethereum account to your A Network Profile:",
-        address,
-        "",
-        "Linking a wallet only signs a message — no transaction, no gas.",
-        "",
-        "URI: https://" + SIWE_DOMAIN + "/portal.html",
-        "Version: 1",
-        "Chain ID: 56",
-        "Nonce: " + nonce,
-        "Issued At: " + issuedAt
-      ].join("\n");
-      const signature = await window.ethereum.request({
-        method: "personal_sign",
-        params: [message, address]
-      });
-      await apiFetch("/auth/portal/wallets/link", {
-        method: "POST",
-        headers: { authorization: "Bearer " + session.token },
-        body: { address, message, signature }
-      });
-      renderDashboard();
+      render(await call('/oauth/account'));
     } catch (err) {
-      alert("Link failed: " + ((err && err.message) || "unknown error"));
+      if (!err.handled) fail(err.message || 'Could not load your account.');
     }
   }
 
-  function stubMeFromSession(session, err) {
-    const wallets = [];
-    if (session.evmAddress) {
-      wallets.push({
-        type: "evm",
-        chain: "BSC",
-        address: session.evmAddress,
-        linkedAt: new Date(session.createdAt || Date.now()).toISOString(),
-        verified: true
-      });
-    }
-    if (session.email) {
-      wallets.push({ type: "email", address: session.email, linkedAt: new Date(session.createdAt || Date.now()).toISOString() });
-    }
-    if (session.piUsername) {
-      wallets.push({ type: "pi", address: "@" + session.piUsername, piUid: session.piUid, linkedAt: new Date(session.createdAt || Date.now()).toISOString() });
-    }
-    return {
-      _stub: true,
-      _stubReason: (err && err.message) || "Portal API not yet deployed.",
-      profile: { status: "pending-backend" },
-      wallets,
-      devices: [],
-      activity: []
-    };
+  function hexOf(text) {
+    return '0x' + Array.from(new TextEncoder().encode(text), (b) => b.toString(16).padStart(2, '0')).join('');
   }
 
-  function paintProfile(me) {
-    const statusEl = $("#dashProfileStatus");
-    const profile = (me && me.profile) || {};
-    statusEl.classList.remove("good", "warn", "bad");
-    if (me && me._stub) {
-      statusEl.textContent = "Pending backend";
-      statusEl.classList.add("warn");
-    } else if (profile.status === "ACTIVATED" || profile.activated) {
-      statusEl.textContent = "Activated";
-      statusEl.classList.add("good");
-    } else {
-      statusEl.textContent = profile.status || "—";
-    }
-    $("#dashProfileId").textContent = profile.profileId || profile.id || "—";
-    $("#dashHolder").textContent = profile.holder || profile.walletAddress || "—";
-    $("#dashMintedAt").textContent = fmtTs(profile.mintedAt || profile.activatedAt);
-    const tx = $("#dashMintTx");
-    if (profile.mintTx) {
-      const mintTx = String(profile.mintTx);
-      tx.textContent = mintTx.slice(0, 18) + "…";
-      tx.href = "scan.html?q=" + encodeURIComponent(mintTx);
-    } else {
-      tx.textContent = "—";
-      tx.removeAttribute("href");
-    }
-  }
-
-  const ICON_DEVICE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>';
-  const ICON_ACTIVITY = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h3.5l2.5-6 4 12 2.5-6H20"/></svg>';
-
-  // One dashboard row: an icon tile, a title, muted lines under it and an optional action.
-  function dashRow(tile, title, subs, action) {
-    return '<li class="dash-row">' +
-      '<span class="tile" aria-hidden="true">' + tile + '</span>' +
-      '<div class="row-main"><span class="row-title">' + esc(title) + '</span>' +
-      subs.filter(Boolean).map((t) => '<span class="row-sub">' + esc(t) + '</span>').join("") +
-      '</div>' + (action || "") +
-    '</li>';
-  }
-  function emptyRow(msg) {
-    return '<li class="dash-empty">' + esc(msg) + '</li>';
-  }
-
-  function paintWallets(me) {
-    const host = $("#dashWallets");
-    const wallets = (me && me.wallets) || [];
-    if (!wallets.length) {
-      host.innerHTML = emptyRow("No linked wallets yet. Use “Link EVM wallet” to attach your BSC address.");
+  async function linkEvm() {
+    const eth = global.ethereum;
+    show('methodStatus', '');
+    if (!eth || typeof eth.request !== 'function') {
+      show('methodStatus', 'No EVM wallet found. Open this page in your wallet app’s browser (MetaMask, OKX Wallet, Trust Wallet) or install a wallet extension.', 'error');
       return;
     }
-    host.innerHTML = wallets.map((w) => {
-      const ico = w.type === "evm" ? "Ξ"
-                : w.type === "anet-secp" ? "A"
-                : w.type === "anet-legacy" ? "L"
-                : w.type === "pi" ? "π"
-                : w.type === "email" ? "@"
-                : "•";
-      const title = w.type === "evm" ? "BSC / EVM wallet"
-                  : w.type === "anet-secp" ? "ANET L1 (secp256k1)"
-                  : w.type === "anet-legacy" ? "ANET L1 (legacy)"
-                  : w.type === "pi" ? "Pi Network identity"
-                  : w.type === "email" ? "Email account"
-                  : (w.type || "Linked identity");
-      return dashRow(ico, title, [w.address || "—", w.linkedAt ? "Linked " + fmtTs(w.linkedAt) : ""]);
-    }).join("");
+    const btn = $('linkEvmBtn');
+    btn.disabled = true;
+    try {
+      const accounts = await eth.request({ method: 'eth_requestAccounts' });
+      const address = accounts && accounts[0];
+      if (!address) throw new Error('Your wallet did not share an address.');
+      const chainId = await eth.request({ method: 'eth_chainId' }).catch(() => '0x1');
+      const challenge = await call('/oauth/identities/evm/challenge', { body: { address, chain_id: String(chainId || '0x1') } });
+      show('methodStatus', 'Confirm the message in your wallet. It is free and moves nothing.');
+      const signature = await eth.request({ method: 'personal_sign', params: [hexOf(challenge.message), address] });
+      await call('/oauth/identities/evm', { body: { id: challenge.id, signature } });
+      show('methodStatus', '');
+      notice('EVM wallet ' + shortAddress(address) + ' can now sign in to your account.');
+      await load();
+    } catch (err) {
+      if (err.handled || needsReauth(err)) return;
+      const cancelled = err && (err.code === 4001 || err.code === 'ACTION_REJECTED');
+      show('methodStatus', cancelled ? 'You cancelled the request in your wallet.' : (err.message || 'Could not link the wallet.'), 'error');
+    } finally {
+      btn.disabled = false;
+    }
   }
 
-  function paintDevices(me) {
-    const host = $("#dashDevices");
-    const count = $("#dashDeviceCount");
-    const devices = (me && me.devices) || [];
-    count.textContent = devices.length ? String(devices.length) + " bound" : (me && me._stub ? "—" : "0");
-    if (!devices.length) {
-      host.innerHTML = emptyRow(me && me._stub
-        ? "Device list will appear here once the portal backend ships."
-        : "No devices bound yet. Open the A Network mobile app on a phone to bind your first device.");
+  function readHashFlag() {
+    const match = /^#pi=(linked|reauth|unavailable)$/.exec(global.location.hash);
+    if (!match) return null;
+    global.history.replaceState(null, '', global.location.pathname + global.location.search);
+    return match[1];
+  }
+
+  async function init() {
+    if (!Auth) return fail('The sign-in script did not load. Reload the page.');
+    Auth.configure({ clientId: CLIENT_ID });
+    const flag = readHashFlag();
+
+    $('signInBtn').addEventListener('click', () => signIn());
+    $('reauthBtn').addEventListener('click', () => signIn('login'));
+    $('signOutBtn').addEventListener('click', () => Auth.signOutEverywhere(REDIRECT));
+    $('linkEvmBtn').addEventListener('click', linkEvm);
+    $('linkPiBtn').addEventListener('click', () => global.location.assign(Auth.API + '/oauth/link/pi'));
+    $('revokeOthersBtn').addEventListener('click', async () => {
+      if (!global.confirm('Sign out every other browser from every A Network site?')) return;
+      try {
+        const res = await call('/oauth/sessions/revoke-others', { method: 'POST' });
+        notice(res.revoked === 1 ? '1 browser was signed out.' : res.revoked + ' browsers were signed out.');
+        await load();
+      } catch (err) {
+        if (!err.handled) show('sessionStatus', err.message, 'error');
+      }
+    });
+
+    try {
+      await Auth.handleRedirect();
+    } catch (err) {
+      fail(err.message);
+    }
+    if (!Auth.session()) {
+      signedOut(flag === 'reauth' ? 'Sign in with your email and password to link your Pi account.' : '');
       return;
     }
-    host.innerHTML = devices.map((d) => {
-      const title = (d.platform || "Device") + (d.model ? " · " + d.model : "");
-      const sub = "Last seen " + fmtTs(d.lastSeen || d.last_seen) + (d.ipCountry ? " · " + d.ipCountry : "");
-      const revoke = '<button type="button" class="btn btn-alt btn-sm" data-revoke="' + esc(encodeURIComponent(d.id || "")) + '">Revoke</button>';
-      return dashRow(ICON_DEVICE, title, [sub], revoke);
-    }).join("");
-  }
-
-  function paintActivity(me) {
-    const host = $("#dashActivity");
-    const acts = (me && me.activity) || [];
-    if (!acts.length) {
-      host.innerHTML = emptyRow(me && me._stub
-        ? "Activity feed will appear here once the portal backend ships."
-        : "No recent activity for this profile.");
-      return;
+    await load();
+    if (flag === 'linked') notice('Your Pi account can now sign in to your A Network account.');
+    if (flag === 'unavailable') show('methodStatus', 'Pi sign-in is not available yet.', 'error');
+    if (flag === 'reauth') {
+      $('reauthText').textContent = 'For your security, sign in again with your email and password, then link Pi.';
+      $('reauthNotice').hidden = false;
     }
-    host.innerHTML = acts.slice(0, 12).map((a) => {
-      const title = a.title || a.type || "Activity";
-      const sub = [a.detail || "", a.timestamp ? fmtTs(a.timestamp) : ""].filter(Boolean).join(" · ");
-      return dashRow(ICON_ACTIVITY, title, [sub]);
-    }).join("");
   }
 
-  /* ── boot ─────────────────────────────────────── */
-  document.addEventListener("DOMContentLoaded", () => {
-    bindTabs();
-    bindProfileLogin();
-    bindEvmLogin();
-    bindPiLogin();
-    bindSignOut();
-    if (loadSession()) renderDashboard();
-  });
-})();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})(typeof window !== 'undefined' ? window : globalThis);

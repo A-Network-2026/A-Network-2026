@@ -466,3 +466,7 @@ html.viewer-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .btn { transition: none; }
 }
+
+/* Account button in the app bar (every page): the Member Portal, sign-in and signed-in devices */
+.appbar-account { color: var(--text); }
+.appbar-account[aria-current] { color: var(--blue-2); background: var(--blue-soft); border-color: transparent; }

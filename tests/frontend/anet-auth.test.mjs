@@ -110,3 +110,31 @@ test('each client keeps its own session in the same tab', () => {
   ctx.AnetAuth.configure({ clientId: 'anet-dex' });
   assert.equal(ctx.AnetAuth.session(), null, 'a session issued to another client is never used');
 });
+
+test('prompt=none and prompt=login reach the authorize URL; a silent miss is not an error', async () => {
+  const ctx = loadAuth(async () => { throw new Error('no token exchange expected'); });
+  const opts = { clientId: 'anet-portal', redirectUri: 'https://a-network.net/portal.html', scope: 'openid account' };
+  assert.equal(new URL(await ctx.AnetAuth.authorizeUrl({ ...opts, prompt: 'login' })).searchParams.get('prompt'), 'login');
+  assert.equal(new URL(await ctx.AnetAuth.authorizeUrl({ ...opts, prompt: 'select_account' })).searchParams.has('prompt'), false);
+  const silent = new URL(await ctx.AnetAuth.authorizeUrl({ ...opts, prompt: 'none' }));
+  assert.equal(silent.searchParams.get('prompt'), 'none');
+  const state = JSON.parse(ctx.sessionStorage.getItem('anet_auth_tx')).state;
+  assert.equal(await ctx.AnetAuth.handleRedirect(`https://a-network.net/portal.html?error=login_required&state=${state}`), null);
+
+  await ctx.AnetAuth.authorizeUrl(opts);
+  const visible = JSON.parse(ctx.sessionStorage.getItem('anet_auth_tx')).state;
+  await assert.rejects(ctx.AnetAuth.handleRedirect(`https://a-network.net/portal.html?error=login_required&state=${visible}`));
+});
+
+test('signOutEverywhere revokes the token, then ends the A Network session and returns to the site', async () => {
+  const calls = [];
+  const ctx = loadAuth(async (url, init) => { calls.push([url, init && init.body]); return { ok: true, json: async () => ({}) }; });
+  ctx.location = { assign: (url) => { ctx.assigned = url; } };
+  ctx.AnetAuth.configure({ clientId: 'anet-portal' });
+  ctx.sessionStorage.setItem('anet_auth_session:anet-portal', JSON.stringify({ clientId: 'anet-portal', accessToken: 'tok', expiresAt: Date.now() + 60000 }));
+  await ctx.AnetAuth.signOutEverywhere('https://a-network.net/portal.html');
+  assert.equal(calls[0][0], 'https://api.a-network.net/oauth/revoke');
+  assert.match(calls[0][1], /token=tok/);
+  assert.equal(ctx.assigned, 'https://api.a-network.net/oauth/logout?post_logout_redirect_uri=https%3A%2F%2Fa-network.net%2Fportal.html');
+  assert.equal(ctx.AnetAuth.session(), null);
+});

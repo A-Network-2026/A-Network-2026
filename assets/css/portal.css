@@ -1,6 +1,6 @@
 /* Member Portal — portal.html. Layered on assets/css/anet-ui.css (tokens, app bar, cards, list rows,
-   inputs, buttons, (i) popovers, footer); styles the sign-in method tabs and forms and the dashboard
-   rows that assets/js/portal.js renders. Mobile-first: phone, then tablet (720px+), then desktop (1060px+). */
+   buttons, (i) popovers, footer); styles the sign-in card and the account, sign-in methods and
+   signed-in devices cards that assets/js/portal.js renders. Mobile-first: phone, tablet (720px+), desktop (1060px+). */
 :where(.page-portal) :where(h2, h3, p, ul) { margin: 0; }
 
 .portal-layout, .dash-layout { display: grid; gap: 16px; margin-top: 22px; }
@@ -8,63 +8,39 @@
 .page-portal .card-head { align-items: center; }
 .page-portal .card-head h2 { min-width: 0; overflow-wrap: anywhere; }
 .page-portal .card-head .btn, .page-portal .card-head .pill { flex: 0 0 auto; }
-#dashGreeting { overflow-wrap: anywhere; }
+#dashGreeting, #dashEmail { overflow-wrap: anywhere; }
 .hero-actions { margin-top: 16px; }
-.hero-actions:has(> [hidden]) { display: none; }
 
-/* ── Sign-in method: a segmented control ── */
-.portal-tabs {
-  display: grid;
-  grid-auto-columns: minmax(max-content, 1fr);
-  grid-auto-flow: column;
-  gap: 4px;
-  margin: 0 0 18px;
-  padding: 4px;
-  background: var(--soft);
-  border-radius: 999px;
-}
-.portal-tab {
-  min-height: 40px;
-  padding: 4px 6px;
-  font: 600 13.5px/1.15 var(--font);
-  color: var(--muted);
-  text-align: center;
-  white-space: nowrap;
-  background: transparent;
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-.portal-tab:hover { color: var(--text); }
-.portal-tab.active { color: var(--text); background: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 2px 8px rgba(16, 24, 40, 0.06); }
-
-.portal-pane { display: grid; gap: 14px; }
-.pane-lead { color: var(--muted); }
-#profileLoginForm { display: grid; gap: 14px; }
-#profileLoginForm .btn { margin-top: 4px; }
-.field-label .optional { font-weight: 500; color: var(--label); }
+.portal-signin { display: grid; gap: 14px; align-content: start; }
+.btn-logo { display: block; border-radius: 6px; background: #fff; }
 .pane-status { font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 .pane-status:empty { display: none; }
 .pane-status.error { color: var(--red); }
-.pane-status.success { color: var(--green); }
 .get-app { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* ── Rows: what you'll see, wallets, devices, activity ── */
+.page-portal > .notice, #main > .notice { margin: 16px 0 0; }
+#reauthNotice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+#reauthNotice[hidden] { display: none; }
+
+/* ── Rows: overview, methods, devices ── */
 .page-portal .tile { color: var(--blue-2); background: var(--blue-soft); }
 .page-portal .tile svg { display: block; }
 .row-title { font-weight: 650; color: var(--text); overflow-wrap: anywhere; }
 .dash-list > li { padding: 12px 0; }
-.dash-row .btn { flex: 0 0 auto; }
+.dash-row { flex-wrap: wrap; }
+.dash-row .row-main { flex: 1 1 180px; }
+.dash-row .btn, .dash-row .pill { flex: 0 0 auto; }
 .dash-list > li.dash-empty { min-height: 0; padding: 14px 0; font-size: 14px; color: var(--muted); }
+.method-actions { margin-top: 12px; }
+.method-actions:not(:has(> :not([hidden]))) { display: none; }
+#methodStatus, #sessionStatus { margin-top: 10px; }
 
-/* ── NFT Profile facts ── */
-.kv > li { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: baseline; gap: 2px 12px; min-height: 48px; }
+/* ── Account facts ── */
+.kv > li { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: baseline; gap: 2px 12px; min-height: 48px; }
 .kv .row-label { font-size: 14px; }
 .kv .row-value { margin: 0; font-size: 15px; text-align: left; overflow-wrap: anywhere; }
 .kv code, .kv code.row-value { font-size: 13px; }
-.kv a:not([href]) { color: var(--text); }
 /* 40px tap area around a link inside a line; the negative margins keep the line height */
 .hit { display: inline-flex; align-items: center; min-height: 40px; margin: -10px 0; }
 
@@ -81,23 +57,17 @@
   border-radius: 999px;
 }
 .pill.good { color: var(--green); background: var(--green-soft); }
-.pill.warn { color: var(--amber); background: var(--amber-soft); }
-.pill.bad { color: var(--red); background: var(--red-soft); }
 
-/* ── Tablet ── */
-@media (min-width: 400px) {
-  .portal-tab { padding: 4px 10px; font-size: 14px; }
-}
 @media (min-width: 600px) {
   .kv > li { grid-template-columns: 130px minmax(0, 1fr); }
 }
 @media (min-width: 720px) {
   .portal-layout, .dash-layout { gap: 20px; }
-  .portal-tab { padding: 4px 14px; font-size: 14.5px; }
 }
 
-/* ── Desktop: sign-in next to the overview, the dashboard in two columns ── */
+/* ── Desktop: sign-in next to the overview; account and methods side by side, devices below ── */
 @media (min-width: 1060px) {
   .portal-layout { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 24px; }
   .dash-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .dash-wide { grid-column: 1 / -1; }
 }

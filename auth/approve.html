@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Approve sign-in | A Network</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261203d">
+  <link rel="stylesheet" href="../assets/css/auth-bridge.css?v=20261203d">
+</head>
+<body data-page="approve">
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+    </div>
+  </header>
+  <main id="main" class="page bridge">
+    <section class="page-hero" aria-labelledby="bridge-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>
+      </div>
+      <h1 id="bridge-title">Approve in the A Network app</h1>
+      <p class="lead">Open the app to approve this website sign-in.</p>
+    </section>
+    <section class="card bridge-card">
+      <a class="btn btn-block" id="openApp" href="../index.html">Open the A Network app</a>
+      <p class="hint" id="bridgeStatus">If the app does not open, update it to the latest version and scan the code again.</p>
+      <div class="btn-row">
+        <a class="btn btn-alt btn-sm" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer">App Store</a>
+        <a class="btn btn-alt btn-sm" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer">Google Play</a>
+      </div>
+    </section>
+  </main>
+  <script src="../assets/js/auth-bridge.js?v=20261203d"></script>
+</body>
+</html>

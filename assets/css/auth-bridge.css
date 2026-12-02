@@ -1,0 +1,5 @@
+/* auth/approve.html and auth/pi-callback.html — layered on anet-ui.css. */
+.bridge { max-width: 460px; }
+.bridge-card { display: grid; gap: 14px; margin-top: 22px; }
+.bridge-card .hint { margin: 0; text-align: center; }
+.bridge-card .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

@@ -60,6 +60,7 @@
       state: randomString(24),
       nonce: randomString(24),
       verifier: verifier,
+      silent: opts.prompt === 'none',
       createdAt: Date.now(),
     };
     store().setItem(TX_KEY, JSON.stringify(tx));
@@ -73,6 +74,9 @@
       code_challenge: await pkceChallenge(verifier),
       code_challenge_method: 'S256',
     });
+    // prompt=none: come straight back (signed in or not); prompt=login: always ask again.
+    if (opts.prompt === 'none' || opts.prompt === 'login') params.set('prompt', opts.prompt);
+    if (opts.loginHint) params.set('login_hint', opts.loginHint);
     return API + '/oauth/authorize?' + params.toString();
   }
 
@@ -101,6 +105,7 @@
     if (!tx || current.searchParams.get('state') !== tx.state) throw new Error('Sign-in response does not match this browser session. Please try again.');
     if (currentClient && tx.clientId !== currentClient) throw new Error('Sign-in response belongs to another A Network app. Please try again.');
     currentClient = tx.clientId;
+    if (error === 'login_required' && tx.silent) return null;
     if (error) throw new Error(current.searchParams.get('error_description') || 'Sign-in was cancelled.');
     if (Date.now() - tx.createdAt > 10 * 60 * 1000) throw new Error('Sign-in took too long. Please try again.');
 
@@ -170,6 +175,13 @@
     }).catch(function () {});
   }
 
+  // Ends the A Network session of this browser on every site, then returns to `returnTo`
+  // (which must be a registered redirect URI of an A Network site).
+  async function signOutEverywhere(returnTo) {
+    await logout();
+    window.location.assign(API + '/oauth/logout?post_logout_redirect_uri=' + encodeURIComponent(returnTo));
+  }
+
   // Ask the A Network app to sign (wallet proof, action or transfer). Resolves
   // with the signed result once the user approves on their phone.
   async function requestAppSignature(body, opts) {
@@ -226,6 +238,7 @@
     session: session,
     api: api,
     logout: logout,
+    signOutEverywhere: signOutEverywhere,
     requestAppSignature: requestAppSignature,
     networkFee: networkFee,
     withNetworkFee: withNetworkFee,

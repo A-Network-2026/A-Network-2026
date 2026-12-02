@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-itunes-app" content="app-id=6770665448">
   <title>Member Portal | A Network</title>
-  <meta name="description" content="Sign in to A Network — view your NFT Profile, linked wallets (ANET L1, EVM/BSC, Pi), bound devices, and on-chain activity. The closed-loop ANTS economy member portal.">
+  <meta name="description" content="Your A Network account: see where you are signed in and sign out remotely, and link EVM wallets and Pi as extra sign-in methods.">
   <meta name="theme-color" content="#ffffff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.a-network.net https://rmp-site.onrender.com; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.a-network.net; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network">
   <meta property="og:title" content="Member Portal | A Network">
-  <meta property="og:description" content="Your A Network identity hub: NFT Profile, linked wallets, devices and activity.">
+  <meta property="og:description" content="One A Network account for every A Network website: signed-in devices and sign-in methods.">
   <meta property="og:url" content="https://a-network.net/portal.html">
   <meta property="og:image" content="https://a-network.net/logo.png">
   <link rel="canonical" href="https://a-network.net/portal.html">
@@ -20,8 +20,8 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://api.a-network.net" crossorigin>
-  <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261203c">
-  <link rel="stylesheet" href="assets/css/portal.css?v=20261203c">
+  <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261203d">
+  <link rel="stylesheet" href="assets/css/portal.css?v=20261203d">
 </head>
 <body class="page-portal">
   <a class="skip" href="#main">Skip to content</a>
@@ -35,6 +35,7 @@
         <a href="domains.html">Names</a>
         <a href="scan.html">Explorer</a>
       </nav>
+      <a class="round appbar-account" href="portal.html" aria-label="Account" aria-current="page"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
       <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
         <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -43,19 +44,16 @@
   </header>
 
   <main id="main" class="page">
-    <!-- ── Sign-in view ── -->
-    <div id="signInView">
+    <p class="notice bad" id="portalError" role="alert" hidden></p>
+
+    <!-- ── Signed out ── -->
+    <div id="signInView" hidden>
       <section class="page-hero" aria-labelledby="portal-title">
         <div class="blob" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg>
         </div>
         <h1 id="portal-title">Member Portal</h1>
-        <p class="lead">Sign in to see your NFT Profile, linked wallets and devices. <button type="button" class="tip-btn" aria-label="About the Member Portal" aria-expanded="false" aria-controls="tip-portal"></button></p>
-        <ul class="chips" aria-label="Key facts">
-          <li class="good live">Mainnet</li>
-          <li>Non-transferable</li>
-          <li>Holder-controlled</li>
-        </ul>
+        <p class="lead">One A Network account for every A Network website. <button type="button" class="tip-btn" aria-label="About the Member Portal" aria-expanded="false" aria-controls="tip-portal"></button></p>
         <noscript><p class="notice">This page needs JavaScript to sign in.</p></noscript>
       </section>
 
@@ -65,142 +63,99 @@
             <h2 id="signin-title">Sign in</h2>
             <button type="button" class="tip-btn" aria-label="About signing in" aria-expanded="false" aria-controls="tip-signin"></button>
           </div>
-
-          <div class="portal-tabs" role="tablist" aria-label="Sign-in method">
-            <button type="button" class="portal-tab active" id="tab-profile" data-tab="profile" role="tab" aria-selected="true" aria-controls="pane-profile">ANET Profile</button>
-            <button type="button" class="portal-tab" id="tab-evm" data-tab="evm" role="tab" aria-selected="false" aria-controls="pane-evm">EVM wallet</button>
-            <button type="button" class="portal-tab" id="tab-pi" data-tab="pi" role="tab" aria-selected="false" aria-controls="pane-pi">Pi Network</button>
-          </div>
-
-          <!-- ANET Profile: email + PIN (POST /auth/login) -->
-          <div class="portal-pane active" id="pane-profile" data-pane="profile" role="tabpanel" aria-labelledby="tab-profile">
-            <p class="pane-lead">Use the email and PIN from the A Network app.</p>
-            <form id="profileLoginForm" autocomplete="off">
-              <div class="field">
-                <label for="profileEmail" class="field-label">Email</label>
-                <input id="profileEmail" type="email" required autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="you@example.com">
-              </div>
-              <div class="field">
-                <label for="profilePin" class="field-label">PIN</label>
-                <input id="profilePin" type="password" required inputmode="numeric" pattern="[0-9]{4,8}" autocomplete="current-password" placeholder="••••">
-              </div>
-              <div class="field">
-                <label for="profileOtp" class="field-label">2FA code <span class="optional">(if enabled)</span></label>
-                <input id="profileOtp" type="text" inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code" placeholder="123456">
-              </div>
-              <button type="submit" class="btn btn-block" id="profileLoginBtn">Sign in</button>
-            </form>
-            <p class="pane-status" id="profileStatus" aria-live="polite"></p>
-            <div class="get-app">
-              <p class="hint">No account yet? Get the A Network app.</p>
-              <div class="btn-row">
-                <a class="btn btn-alt btn-sm" href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="ios" target="_blank" rel="noopener noreferrer">App Store</a>
-                <a class="btn btn-alt btn-sm" href="https://play.google.com/store/apps/details?id=com.anetwork.app" data-app-download="android" target="_blank" rel="noopener noreferrer">Google Play</a>
-              </div>
+          <button type="button" class="btn btn-block" id="signInBtn">
+            <img src="logo.png" alt="" width="22" height="22" class="btn-logo">Sign in with A Network
+          </button>
+          <p class="pane-status" id="signInStatus" aria-live="polite"></p>
+          <div class="get-app">
+            <p class="hint">No account yet? Get the A Network app.</p>
+            <div class="btn-row">
+              <a class="btn btn-alt btn-sm" href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="ios" target="_blank" rel="noopener noreferrer">App Store</a>
+              <a class="btn btn-alt btn-sm" href="https://play.google.com/store/apps/details?id=com.anetwork.app" data-app-download="android" target="_blank" rel="noopener noreferrer">Google Play</a>
             </div>
-          </div>
-
-          <!-- EVM wallet: SIWE message signature -->
-          <div class="portal-pane" id="pane-evm" data-pane="evm" role="tabpanel" aria-labelledby="tab-evm" hidden>
-            <p class="pane-lead">Sign a short message with MetaMask or another BSC wallet. No transaction, no gas. <button type="button" class="tip-btn" aria-label="How wallet linking works" aria-expanded="false" aria-controls="tip-evm"></button></p>
-            <button type="button" class="btn btn-block" id="evmConnectBtn"><span id="evmConnectLabel">Connect &amp; sign with MetaMask</span></button>
-            <p class="pane-status" id="evmStatus" aria-live="polite"></p>
-          </div>
-
-          <!-- Pi Network: Pi.authenticate in the Pi Browser -->
-          <div class="portal-pane" id="pane-pi" data-pane="pi" role="tabpanel" aria-labelledby="tab-pi" hidden>
-            <p class="pane-lead">Open this page in the Pi Browser to sign in with your Pi identity. <button type="button" class="tip-btn" aria-label="About signing in with Pi" aria-expanded="false" aria-controls="tip-pi"></button></p>
-            <button type="button" class="btn btn-block" id="piConnectBtn">Sign in with Pi</button>
-            <p class="pane-status" id="piStatus" aria-live="polite"></p>
           </div>
         </section>
 
         <section class="card portal-after" aria-labelledby="after-title">
           <div class="card-head">
-            <h2 id="after-title">After you sign in</h2>
-            <button type="button" class="tip-btn" aria-label="What you will see after signing in" aria-expanded="false" aria-controls="tip-after"></button>
+            <h2 id="after-title">In your portal</h2>
           </div>
           <ul class="list">
             <li>
+              <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></svg></span>
+              <div class="row-main"><span class="row-title">Signed-in devices</span><span class="row-sub">See every browser and sign it out remotely</span></div>
+            </li>
+            <li>
+              <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 4h3v3M15 8l2 2"/></svg></span>
+              <div class="row-main"><span class="row-title">Sign-in methods</span><span class="row-sub">A Network app, password, EVM wallets and Pi</span></div>
+            </li>
+            <li>
               <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h3.5M14.5 13.5h3.5"/></svg></span>
-              <div class="row-main"><span class="row-title">NFT Profile</span><span class="row-sub">Profile ID, holder and mint transaction</span></div>
-            </li>
-            <li>
-              <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h.01"/></svg></span>
-              <div class="row-main"><span class="row-title">Linked wallets</span><span class="row-sub">ANET, BSC and Pi identities</span></div>
-            </li>
-            <li>
-              <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg></span>
-              <div class="row-main"><span class="row-title">Bound devices</span><span class="row-sub">Last seen, with revoke</span></div>
-            </li>
-            <li>
-              <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h3.5l2.5-6 4 12 2.5-6H20"/></svg></span>
-              <div class="row-main"><span class="row-title">Recent activity</span><span class="row-sub">Swaps, bridges, mints and payouts</span></div>
+              <div class="row-main"><span class="row-title">Your account</span><span class="row-sub">Wallet address, badge and NFT Identity</span></div>
             </li>
           </ul>
         </section>
       </div>
     </div>
 
-    <!-- ── Dashboard view (after sign-in) ── -->
+    <!-- ── Signed in ── -->
     <div id="dashboardView" hidden>
       <section class="page-hero" aria-labelledby="dashGreeting">
         <div class="blob" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg>
         </div>
-        <h1 id="dashGreeting">Welcome back</h1>
-        <p class="lead" id="dashSubtitle">Your A Network identity, linked wallets and devices, all tied to one non-transferable Profile NFT.</p>
-        <p class="hero-actions"><button type="button" class="btn btn-alt btn-sm" id="portalSignOut" hidden>Sign out</button></p>
+        <h1 id="dashGreeting">Your account</h1>
+        <p class="lead" id="dashEmail">—</p>
+        <p class="hero-actions"><button type="button" class="btn btn-alt btn-sm" id="signOutBtn">Sign out</button></p>
       </section>
 
+      <p class="notice info" id="reauthNotice" hidden>
+        <span id="reauthText">For your security, sign in again with your email and password to change your sign-in methods.</span>
+        <button type="button" class="btn btn-sm" id="reauthBtn">Sign in again</button>
+      </p>
+      <p class="notice good" id="portalNotice" role="status" hidden></p>
+
       <div class="dash-layout">
-        <section class="card" aria-labelledby="dash-profile-title">
+        <section class="card" aria-labelledby="dash-account-title">
           <div class="card-head">
-            <h2 id="dash-profile-title">NFT Profile</h2>
-            <span class="pill" id="dashProfileStatus">—</span>
+            <h2 id="dash-account-title">Account</h2>
+            <span class="pill" id="dashBadge">—</span>
           </div>
           <ul class="list kv">
-            <li><span class="row-label">Profile ID</span><code class="row-value" id="dashProfileId">—</code></li>
-            <li><span class="row-label">Holder</span><code class="row-value" id="dashHolder">—</code></li>
-            <li><span class="row-label">Minted</span><span class="row-value" id="dashMintedAt">—</span></li>
-            <li><span class="row-label">Mint tx</span><span class="row-value"><a class="hit mono" id="dashMintTx" href="scan.html">—</a></span></li>
+            <li><span class="row-label">Email</span><span class="row-value" id="dashEmailRow">—</span></li>
+            <li><span class="row-label">Wallet</span><code class="row-value" id="dashWallet">—</code></li>
+            <li><span class="row-label">Member since</span><span class="row-value" id="dashSince">—</span></li>
+            <li><span class="row-label">NFT Identity</span><span class="row-value"><a class="hit" id="dashProfile" href="profile.html">Open profile</a></span></li>
           </ul>
         </section>
 
-        <section class="card" aria-labelledby="dash-wallets-title">
+        <section class="card" aria-labelledby="dash-methods-title">
           <div class="card-head">
-            <h2 id="dash-wallets-title">Linked wallets</h2>
-            <div class="card-head-actions">
-              <button type="button" class="tip-btn" aria-label="About linked wallets" aria-expanded="false" aria-controls="tip-wallets"></button>
-              <button type="button" class="btn btn-alt btn-sm" id="dashLinkEvmBtn">Link EVM wallet</button>
-            </div>
+            <h2 id="dash-methods-title">Sign-in methods</h2>
+            <button type="button" class="tip-btn" aria-label="About sign-in methods" aria-expanded="false" aria-controls="tip-methods"></button>
           </div>
-          <ul class="list dash-list" id="dashWallets">
-            <li class="dash-empty">Loading wallets…</li>
+          <ul class="list dash-list" id="dashMethods">
+            <li class="dash-empty">Loading…</li>
           </ul>
+          <div class="btn-row method-actions">
+            <button type="button" class="btn btn-alt btn-sm" id="linkEvmBtn">Link EVM wallet</button>
+            <button type="button" class="btn btn-alt btn-sm" id="linkPiBtn" hidden>Link Pi</button>
+          </div>
+          <p class="pane-status" id="methodStatus" aria-live="polite"></p>
         </section>
 
-        <section class="card" aria-labelledby="dash-devices-title">
+        <section class="card dash-wide" aria-labelledby="dash-sessions-title">
           <div class="card-head">
-            <h2 id="dash-devices-title">Bound devices</h2>
-            <div class="card-head-actions">
-              <button type="button" class="tip-btn" aria-label="About bound devices" aria-expanded="false" aria-controls="tip-devices"></button>
-              <span class="pill" id="dashDeviceCount">—</span>
-            </div>
+            <h2 id="dash-sessions-title">Signed-in devices</h2>
+            <button type="button" class="tip-btn" aria-label="About signed-in devices" aria-expanded="false" aria-controls="tip-sessions"></button>
           </div>
-          <ul class="list dash-list" id="dashDevices">
-            <li class="dash-empty">Loading devices…</li>
+          <ul class="list dash-list" id="dashSessions">
+            <li class="dash-empty">Loading…</li>
           </ul>
-        </section>
-
-        <section class="card" aria-labelledby="dash-activity-title">
-          <div class="card-head">
-            <h2 id="dash-activity-title">Recent activity</h2>
-            <a class="btn btn-alt btn-sm" href="scan.html">Open Explorer</a>
+          <div class="btn-row method-actions">
+            <button type="button" class="btn btn-alt btn-sm" id="revokeOthersBtn" hidden>Sign out all other browsers</button>
           </div>
-          <ul class="list dash-list" id="dashActivity">
-            <li class="dash-empty">Loading activity…</li>
-          </ul>
+          <p class="pane-status" id="sessionStatus" aria-live="polite"></p>
         </section>
       </div>
     </div>
@@ -216,67 +171,45 @@
       <a href="terms.html">Terms of Service</a>
       <a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download the app</a>
     </nav>
-    <p>© 2026 A Network. A Network never holds your seed phrase or private key.</p>
+    <p>© 2026 A Network. Signing in to a website never uses your seed phrase or private key.</p>
   </footer>
 
   <!-- (i) popovers (assets/js/anet-ui.js) -->
   <div id="tip-portal" class="tip" role="dialog" aria-labelledby="tip-portal-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-portal-title">About the Member Portal</h3>
-    <p>Your NFT Profile is the only identity on A Network: minted on your first cashout or first DEX swap, non-transferable and holder-controlled.</p>
-    <p>Sign in to view every wallet and device linked to your profile.</p>
-    <p class="tip-links"><a href="WHY_NFT_NOT_KYC.md">Why NFT, not KYC</a> · <a href="privacy.html">Privacy Policy</a></p>
+    <p>Your A Network account works on every A Network website: the DEX, NFT Identity, Names, the Explorer and this portal. Sign in once and the other sites recognise you for 7 days.</p>
+    <p>Here you see where you are signed in, sign out remotely, and choose how you sign in.</p>
   </div>
 
   <div id="tip-signin" class="tip" role="dialog" aria-labelledby="tip-signin-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-signin-title">Signing in</h3>
     <ul>
-      <li><strong>ANET Profile:</strong> the email and PIN you use in the A Network mobile app.</li>
-      <li><strong>EVM wallet:</strong> MetaMask, Rabby, Trust and other BSC wallets sign a short message. No transaction, no gas.</li>
-      <li><strong>Pi Network:</strong> in the Pi Browser, your Pi access token is exchanged for an A Network session bound to your NFT Profile.</li>
-      <li>A Network never holds your seed phrase or private key. Sign-in proves ownership cryptographically.</li>
+      <li><strong>A Network app:</strong> scan the QR code with the app (or tap Open the app on your phone), tap the matching number and enter your wallet PIN.</li>
+      <li><strong>Email and password:</strong> the ones you use in the app.</li>
+      <li><strong>EVM wallet or Pi:</strong> after you link them to your account here.</li>
+      <li>You need an A Network account first. Signing in never uses your seed phrase or private key.</li>
     </ul>
   </div>
 
-  <div id="tip-evm" class="tip" role="dialog" aria-labelledby="tip-evm-title" tabindex="-1" hidden>
+  <div id="tip-methods" class="tip" role="dialog" aria-labelledby="tip-methods-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-evm-title">How linking works</h3>
-    <p>On your first ANET → BSC bridge or first DEX swap, the EVM wallet you used was attached to your NFT Profile in the chain’s registry.</p>
-    <p>Signing here proves you still control that wallet and lets the portal show every other identity (email accounts, Pi UID, devices) bound to the same Profile NFT.</p>
+    <h3 id="tip-methods-title">Sign-in methods</h3>
+    <p>EVM wallets (MetaMask, OKX Wallet, Trust Wallet…) and your Pi account can sign in to this A Network account once you link them. Linking proves you own them with a signature; nothing is ever moved.</p>
+    <p>To add or remove a method, sign in with your email and password (within the last 15 minutes). Every new method is announced to your account email.</p>
   </div>
 
-  <div id="tip-pi" class="tip" role="dialog" aria-labelledby="tip-pi-title" tabindex="-1" hidden>
+  <div id="tip-sessions" class="tip" role="dialog" aria-labelledby="tip-sessions-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-pi-title">Why Pi?</h3>
-    <p>Many early A Network miners use Pi Network alongside ANET. If your NFT Profile was created from a Pi session, signing in with Pi shows the same dashboard, wallets and devices.</p>
+    <h3 id="tip-sessions-title">Signed-in devices</h3>
+    <p>Every browser signed in to your A Network account, with the sites it used. Sign-ins end after 7 days.</p>
+    <p>Signing a device out ends it on every A Network site at once. You can also do this in the A Network app under Website sign-in.</p>
   </div>
 
-  <div id="tip-after" class="tip" role="dialog" aria-labelledby="tip-after-title" tabindex="-1" hidden>
-    <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-after-title">After you sign in</h3>
-    <ul>
-      <li><strong>NFT Profile:</strong> your Public Proof NFT (token id, mint transaction, holder address, activation date).</li>
-      <li><strong>Linked wallets:</strong> legacy ANET, secp256k1 ANET, your BSC EVM address and your Pi UID: every identity that has ever signed a message for this profile.</li>
-      <li><strong>Bound devices:</strong> every phone or browser that has mined or signed for this profile, with last-seen and revoke controls.</li>
-      <li><strong>Recent activity:</strong> swaps, bridges, NFT mints and payouts, pulled live from the Layer 1 explorer node.</li>
-    </ul>
-  </div>
-
-  <div id="tip-wallets" class="tip" role="dialog" aria-labelledby="tip-wallets-title" tabindex="-1" hidden>
-    <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-wallets-title">Linked wallets</h3>
-    <p>Wallets are linked by signing a one-time challenge with each wallet’s private key. A Network never sees the key, only the signature. The Profile NFT is the join key across all of them.</p>
-  </div>
-
-  <div id="tip-devices" class="tip" role="dialog" aria-labelledby="tip-devices-title" tabindex="-1" hidden>
-    <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-devices-title">Bound devices</h3>
-    <p>Each device generates a local key pair that signs mining proofs and chain actions. Revoking a device immediately blocks it from claiming rewards or signing for your Profile.</p>
-  </div>
-
-  <script src="assets/js/anet-ui.js?v=20261203a"></script>
-  <script src="assets/js/portal.js?v=20261203c"></script>
+  <script src="assets/js/anet-ui.js?v=20261203d"></script>
+  <script src="assets/js/anet-auth.js?v=20261203d"></script>
+  <script src="assets/js/portal.js?v=20261203d"></script>
   <script src="assets/js/app-download.js?v=20261104-app"></script>
 </body>
 </html>

@@ -39,6 +39,7 @@
         <a href="domains.html">Names</a>
         <a href="scan.html">Explorer</a>
       </nav>
+      <a class="round appbar-account" href="portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
       <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
         <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -49,7 +50,7 @@
   <main id="main" class="page doc">
 
     <section class="hero">
-      <p class="muted">Last updated: December 3, 2026 · Version privacy-2026-12-03</p>
+      <p class="muted">Last updated: December 3, 2026 · Version privacy-2026-12-03b</p>
       <h1>Privacy Policy</h1>
       <p>A Network ("we", "our", or "us") operates the A Network application and related services. This Privacy Policy explains how we collect, use, store, and disclose information when users access current Web2 mining, wallet continuity, account recovery, Web3 visibility, Phase 5 decentralized mining proofs, and future Web4-related features.</p>
       <div class="notice">A Network is a long-term ecosystem project. It is not a guaranteed-profit program, not financial advice, and not a get-rich-quick scheme.</div>
@@ -128,7 +129,7 @@
         <li>Signed proofs are submitted to the Layer 1 blockchain validators, not to a central mining server. Validators independently verify the signature and proof difficulty.</li>
         <li>Accepted proofs are included in blockchain blocks and become part of the permanent, distributed ledger. This means proof data (miner address, proof hash, difficulty, and timestamp) becomes publicly visible on the blockchain.</li>
         <li>Proof nonce values are tracked persistently in the chain's database to prevent replay attacks. A miner cannot submit the same proof twice.</li>
-        <li>The private key used for proof signing remains under the user's control and is never transmitted to our servers or to validators; only the signature is submitted.</li>
+        <li>Only the signature is submitted with a proof; the private key is not sent with it. For wallets created in the A Network app, an encrypted backup of the recovery phrase is also kept in our seed vault (see section 5), so A Network wallets are not exclusively held on your device.</li>
       </ul>
     </section>
 
