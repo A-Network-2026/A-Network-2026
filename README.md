@@ -648,6 +648,7 @@ Public pages live in the repository root (served via GitHub Pages / CNAME):
 - `dex.html` — DEX: on-chain **Trade** terminal (BNB Chain / Ethereum / Solana) + native Layer 1 AMM tabs
 - `domains.html` — `.ant` names on Layer 1: search, register, manage, trade and verify
 - `identity/` — NFT Identity portal: "Continue with A Network" sign-in, payment by direct PI transfer on Pi Mainnet to A Network's wallet with the order's exact amount or 10-digit memo, confirmed automatically from Pi Mainnet records, then the design (official theme or own artwork) and wallet-signed claim (NFT Identity 20 PI one time; badges Blue 5 PI / Gold 10 PI per 30 days, no auto-renewal; purchases on the website only), status and badges, public Layer 1 authenticity check (`assets/js/identity-portal.js`, tests in `tests/frontend/identity-portal.test.mjs`)
+- `nft.html` — NFT Identities gallery: every NFT Identity sealed on Layer 1 (`GET /nft-identity/gallery`), newest first, with zoomable artwork (shared full-screen viewer `assets/js/anet-viewer.js`), search by name, ID or wallet, Blue/Gold badges and Layer 1 verify links (`assets/js/nft-gallery.js`, tests in `tests/frontend/nft-gallery.test.mjs`). `nft-marketplace.html` (the retired NFT Marketplace and Token Factory) redirects here
 - `nft-identity-terms.html` — NFT Identity Terms and Conditions (`nft-terms-2026-12-03`)
 - `nft-payment-policy.html` — NFT Payment and Non-Refundable Policy (`nft-payment-2026-12-03`)
 - `badge-policy.html` — Digital Identity and Profile Badge Policy (`badge-2026-12-03`)
