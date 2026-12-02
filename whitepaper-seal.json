@@ -1,5 +1,17 @@
 {
   "document": "https://a-network.net/whitepaper.html",
   "how_to_verify": "SHA-256 of the exact bytes of the document must equal document_sha256, and the ProtocolUpdate event with that digest must be in block_height on A Network Layer 1 (https://explorer.a-network.net/blocks/height/<block_height>).",
-  "versions": []
+  "versions": [
+    {
+      "version": "5.0",
+      "title": "A-Network Whitepaper v5.0: One A Network Account and Verifiable Claims",
+      "document_sha256": "5edb2d5762b9e43ad1cc34fa0deba391e037b4fb75ac75548b0bdd5166e40e25",
+      "block_height": 44563,
+      "block_hash": "58b6e31ba30f42e049dbeb40015e5a40a94622a6d665cc9c3cb4607ea0dd3dac",
+      "sealed_at": "2026-12-02T21:31:54Z",
+      "event": "ProtocolUpdate",
+      "block_url": "https://explorer.a-network.net/blocks/height/44563",
+      "explorer_url": "https://explorer.a-network.net/explorer/blocks/44563"
+    }
+  ]
 }
