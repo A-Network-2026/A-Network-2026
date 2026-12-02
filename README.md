@@ -642,7 +642,12 @@ NFT policy knowledge (production):
 
 ## Website And Legal Pages
 
-Public pages live in the repository root (served via GitHub Pages / CNAME):
+Public pages live in the repository root (served via GitHub Pages / CNAME). They share one design system,
+derived from the NFT Identity portal: `assets/css/anet-ui.css` (tokens, app bar, hero, cards, buttons, inputs,
+tables, (i) popovers, footer) with `assets/js/anet-ui.js` (popovers and the phone menu),
+`assets/css/anet-doc.css` for policies and support pages, and `assets/js/anet-viewer.js`, the full-screen
+zoom viewer used by the portal, the gallery and profiles. Explanations live behind (i) popovers rather than
+in the page.
 
 - `index.html` — Main website
 - `dex.html` — DEX: on-chain **Trade** terminal (BNB Chain / Ethereum / Solana) + native Layer 1 AMM tabs
