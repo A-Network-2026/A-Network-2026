@@ -286,7 +286,8 @@ A Network/
 │   └── pubspec.yaml
 ├── pi-backend/               # Pi DEX bridge backend
 ├── index.html                # Main website
-├── whitepaper.html           # Official whitepaper v4.8
+├── whitepaper.html           # Official whitepaper v4.9
+├── whitepaper-v4.9/          # v4.9 PDF, Markdown, change log, verification records and published node specs
 ├── whitepaper-v4.8/          # v4.8 PDF, Markdown, change log, verification records and published node specs
 ├── whitepaper-v4.7/          # v4.7 PDF, Markdown, change log and verification records
 ├── privacy.html
@@ -636,7 +637,7 @@ NFT policy knowledge (production):
 - Miner-only access: NFT and marketplace routes require a valid miner session token from `POST /api/nft/auth/miner-login`
 - Session ownership enforced: session uid must match request uid for profile, asset, and market actions
 - NFT activation rule: first successful cashout or swap activates NFT profile creation (no pre-cashout NFT requirement)
-- `.ant` names live on A Network Layer 1 (`domains.html`; spec published at `whitepaper-v4.8/ANT_DOMAINS_SPEC.md`). The pi-backend no longer creates `.ant` names or `domain-auction` listings and returns HTTP 410 for them
+- `.ant` names live on A Network Layer 1 (`domains.html`; spec published at `whitepaper-v4.9/ANT_DOMAINS_SPEC.md`). The pi-backend no longer creates `.ant` names or `domain-auction` listings and returns HTTP 410 for them
 - No-burn model: profile and marketplace activity use closed-loop utility accounting
 
 ## Website And Legal Pages
@@ -650,7 +651,7 @@ Public pages live in the repository root (served via GitHub Pages / CNAME):
 - `nft-identity-terms.html` — NFT Identity Terms and Conditions (`nft-terms-2026-12-02`)
 - `nft-payment-policy.html` — NFT Payment and Non-Refundable Policy (`nft-payment-2026-12-02`)
 - `badge-policy.html` — Digital Identity and Profile Badge Policy (`badge-2026-12-02`)
-- `whitepaper.html` — Official Whitepaper v4.8 (November 2026)
+- `whitepaper.html` — Official Whitepaper v4.9 (December 2026)
 - `privacy.html` — Privacy Policy (`privacy-2026-12-02`)
 - `terms.html` — Terms of Service
 - `delete-account.html` — Account Deletion instructions
@@ -852,7 +853,7 @@ Avoid claiming:
 |----------|-------------|
 | [ROADMAP_2026.md](ROADMAP_2026.md) | Full 5-phase ecosystem roadmap (Web2 → Web3 → Web4 → Smart Contracts → ANET Core) |
 | [COMMUNITY_ARTICLE_ANET_WBNB.md](COMMUNITY_ARTICLE_ANET_WBNB.md) | Transparency article: ANET/WBNB vs Layer 1 coin, dual economy explanation |
-| [whitepaper.html](https://a-network.net/whitepaper.html) | Official Whitepaper v4.8 — full technical specification |
+| [whitepaper.html](https://a-network.net/whitepaper.html) | Official Whitepaper v4.9 — full technical specification |
 | [explorer.a-network.net](https://explorer.a-network.net) | Layer 1 block explorer (ANTS Mainnet live) |
 
 ## Summary

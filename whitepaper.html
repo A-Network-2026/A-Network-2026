@@ -9,18 +9,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-itunes-app" content="app-id=6770665448">
 
-  <title>A-Network Whitepaper v4.8 | A Network .ant Blockchain Domain Name System</title>
+  <title>A-Network Whitepaper v4.9 | Fixed Network Fee and Native NFT Identity</title>
 
-  <meta name="description" content="The official A-Network v4.8 whitepaper documents .ant names, a native Layer 1 naming system with registration, resolution, transfer and a domain marketplace, alongside the ANRC-20 standard, follower nodes, and the one-way bridge, vesting and liquidity rules of earlier versions." />
+  <meta name="description" content="The official A-Network v4.9 whitepaper documents protocol amendment v4.9: a fixed 25,000 ANTS (0.00025 ANET) network fee from block 44,650 and native, non-transferable NFT Identity records, with ANET Auth and profile badges, alongside .ant names, the ANRC-20 standard, follower nodes, and the one-way bridge, vesting and liquidity rules of earlier versions." />
 
   <meta name="theme-color" content="#ffffff" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'" />
   <meta http-equiv="X-Frame-Options" content="DENY" />
   <meta name="referrer" content="no-referrer" />
 
-  <meta property="og:title" content="A-Network Whitepaper v4.8" />
+  <meta property="og:title" content="A-Network Whitepaper v4.9" />
 
-  <meta property="og:description" content="Technical specification for A-Network Layer 1, .ant names, the ANRC-20 native token standard, independent follower nodes, transparent unlock tiers, verified token identity, real-liquidity audit gates, treasury controls, separate Bitcoin and EVM markets, and compliance review requirements." />
+  <meta property="og:description" content="Technical specification for A-Network Layer 1, the fixed network fee, native NFT Identity records, .ant names, the ANRC-20 native token standard, independent follower nodes, transparent unlock tiers, verified token identity, real-liquidity audit gates, treasury controls, separate Bitcoin and EVM markets, and compliance review requirements." />
 
   <meta property="og:url" content="https://a-network.net/whitepaper.html" />
 
@@ -600,7 +600,7 @@
 
         <span>A-NETWORK</span>
 
-        <sub>OFFICIAL WHITEPAPER v4.8 · NOVEMBER 16, 2026</sub>
+        <sub>OFFICIAL WHITEPAPER v4.9 · DECEMBER 2, 2026</sub>
 
       </div>
 
@@ -633,6 +633,7 @@
     <a class="nav-item" href="#v42-changelog">v4.2 Unlock Tiers &amp; Attestation</a>
     <a class="nav-item" href="reserves.html">Proof of Reserves (live)</a>
     <a class="nav-item" href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download the app</a>
+    <a class="nav-item" href="#v49-changelog">v4.9 Network Fee &amp; NFT Identity</a>
     <a class="nav-item" href="#v48-changelog">v4.8 .ant Names</a>
     <a class="nav-item" href="#v47-changelog">v4.7 ANRC-20 &amp; Open Network</a>
     <a class="nav-item" href="#v46-changelog">v4.6 Trading Terminal &amp; Fees</a>
@@ -891,12 +892,12 @@
         </div>
       </div>
 
-      <div class="hero-badge">Technical Paper v4.8 (A Network .ant Blockchain Domain Name System)</div>
+      <div class="hero-badge">Technical Paper v4.9 (Fixed Network Fee and Native NFT Identity)</div>
       <h1>A-Network<br/>Technical Whitepaper</h1>
       <p class="hero-sub">A-Network operates a native Layer 1 settlement ledger and a separate EVM market. Version 3.9 defines the controls required before public Layer 1 liquidity can be described as real: every pool contribution must debit a named wallet, the paired reserve asset must be registered and externally verifiable, bootstrap or administrator-created balances cannot be presented as liquidity, and the mobile interface must fail closed when any audit gate is missing. The designated EVM reserve treasury is <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code>. A Bitcoin reserve may support a separately identified ANET/BTC market only after a Bitcoin treasury address and proof transaction are published. Bitcoin reserves, EVM reserves, and native Layer 1 balances are never merged in accounting or represented as interchangeable custody. Layer 1 currently uses fixed protocol operations and has no general-purpose smart-contract virtual machine; any future VM requires a separately specified consensus upgrade, public test environment, independent audit, and explicit activation decision.</p>
       <div class="hero-meta">
-        <div class="hero-meta-item"><strong>Version</strong>: 4.8 (A Network .ant Blockchain Domain Name System)</div>
-        <div class="hero-meta-item"><strong>Published</strong>: November 16, 2026</div>
+        <div class="hero-meta-item"><strong>Version</strong>: 4.9 (Fixed Network Fee and Native NFT Identity)</div>
+        <div class="hero-meta-item"><strong>Published</strong>: December 2, 2026</div>
         <div class="hero-meta-item"><strong>Layer 1 Economy</strong>: Closed-loop &middot; Utility-driven &middot; ANTS-denominated</div>
         <div class="hero-meta-item"><strong>EVM Reserve Treasury</strong>: <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code></div>
         <div class="hero-meta-item"><strong>Solana Treasury</strong>: <code>7j33RFPkNvaKsPuz2qJ5SzwiwXA4iL12ujqM4g2tRLEz</code></div>
@@ -906,6 +907,204 @@
         <div class="hero-meta-item"><strong>Liquidity Rule</strong>: Wallet-funded &middot; reserve-backed &middot; independently auditable &middot; never bootstrap</div>
       </div>
     </div>
+
+    <section class="wp-section" id="v49-changelog">
+      <div class="section-label">v4.9 Changelog &middot; December 2, 2026</div>
+      <h2>Version 4.9: Fixed Network Fee and Native NFT Identity</h2>
+      <p>Version 4.9 documents protocol amendment v4.9 as implemented in node release 0.4.0: a fixed network fee of 25,000&nbsp;ANTS (0.00025&nbsp;ANET) on signed native transfers and on signed DEX, bridge, portal, ANRC-20 and <code>.ant</code> actions, and native, non-transferable NFT Identity records on Layer&nbsp;1. It also documents the services released with it: the NFT Identity portal with its one-time 20&nbsp;PI payment, Blue and Gold profile badges, and ANET Auth (&ldquo;Continue with A Network&rdquo;). The amendment changes consensus rules. The owner approved it on December 2, 2026, and it is logged as an approved exception in the Layer&nbsp;1 feature-freeze log (<code>anet-chain/FREEZE.md</code>). It changes no supply figure, issuance schedule, halving rule, eligibility threshold, vesting schedule, liquidity disclosure or bridge policy. The one-way bridge invariant of Version 4.4, the vesting schedule of Version 4.3, the creator gate of Version 4.5, the ANRC-20 standard of Version 4.7 and the <code>.ant</code> rules of Version 4.8 remain in force; from block height 44,650 their fee statements are amended by part A.</p>
+      <div class="panel panel-amber">
+        <h4>Scheduled, not yet active; payments disabled</h4>
+        <p style="margin-bottom: 0">The fee rule is <strong>not yet active</strong>. It activates at block height <strong>44,650</strong>, estimated around December 3, 2026, 07:00&nbsp;UTC at the observed rate of about 250 blocks per day. The height, not the date, is authoritative. Until then the earlier fee rules apply. NFT Identity is implemented and deployed, but <strong>payments are disabled</strong>: checkout returns <code>payments_disabled</code> until A Network completes legal review (Section&nbsp;15). No NFT Identity has been issued, and no in-app (mobile) purchase is offered. NFT Identity is not KYC, not a legal identity and not an investment, and it has no financial returns.</p>
+      </div>
+
+      <h3>Status at publication</h3>
+      <table class="wp-table">
+        <thead><tr><th>Component</th><th>Status on December 2, 2026</th></tr></thead>
+        <tbody>
+          <tr><td>Node 0.4.0: fee rule, <code>NftIdentity</code> records, follower verification of both</td><td>Live on the producer (<code>explorer.a-network.net</code>) and the standby since December 2, 2026. An independent 0.4.0 follower re-verified the full chain (44,366 blocks) from the live producer. The follower software is not publicly downloadable until the node repository is opened</td></tr>
+          <tr><td>Fixed network fee of 25,000&nbsp;ANTS (0.00025&nbsp;ANET)</td><td>Scheduled, not yet active: it activates at block height 44,650. <code>GET /network/fee</code> reports <code>active: false</code></td></tr>
+          <tr><td>Native NFT Identity records and their public read routes</td><td>Implemented and deployed in node 0.4.0. Records are accepted from block height 44,650. No NFT Identity has been issued</td></tr>
+          <tr><td>NFT Identity portal (<code>a-network.net/identity/</code>) and the one-time 20&nbsp;PI payment</td><td>Implemented and deployed; payments disabled (checkout returns <code>payments_disabled</code>) until A Network completes legal review. In-app (mobile) purchase is not offered</td></tr>
+          <tr><td>Blue and Gold profile badges</td><td>Implemented and deployed with NFT Identity. No badge is shown yet, because no NFT Identity has been issued</td></tr>
+          <tr><td>ANET Auth (&ldquo;Continue with A Network&rdquo;) for the DEX and the NFT Identity portal</td><td>Live</td></tr>
+          <tr><td>Website DEX: ANET Auth sign-in, network fee display, MetaMask mobile deep link</td><td>Live</td></tr>
+          <tr><td>ANET Wallet extension 1.2.0 and mobile app 1.0.128 (build 193): network fee and identity badge</td><td>Rolling out; pending store review and publication</td></tr>
+          <tr><td>TypeScript SDK 0.3.0 with the <code>withNetworkFee</code> and <code>networkFee</code> helpers</td><td>In the node repository, which is not public yet; not on npm</td></tr>
+          <tr><td>NFT Identity Terms, NFT Payment and Non-Refundable Policy, Digital Identity and Profile Badge Policy; updated Privacy Policy and Terms of Service</td><td>Published; versions dated December 2, 2026</td></tr>
+          <tr><td>Genesis Unlock (1,000 verified sessions; vesting)</td><td>Unchanged. No account has reached 1,000 sessions yet</td></tr>
+          <tr><td>PI/ANET integration for NFT Identity</td><td>Planned for 2027; not live. Existing holders will not pay another identity creation fee for it</td></tr>
+          <tr><td>Multi-validator block production</td><td>Not implemented (single producer, unchanged)</td></tr>
+        </tbody>
+      </table>
+
+      <h3>A. Fixed network fee</h3>
+      <table class="wp-table">
+        <thead><tr><th>Item</th><th>Rule from block height 44,650</th></tr></thead>
+        <tbody>
+          <tr><td>Amount</td><td>Exactly 25,000&nbsp;ANTS (0.00025&nbsp;ANET) per paid operation, in integer ANTS</td></tr>
+          <tr><td>Native transfers</td><td>The signed <code>fee_ants</code> of a transfer (<code>POST /transactions</code>) must equal 25,000&nbsp;ANTS. This replaces the previous minimum of 1,000&nbsp;ANTS</td></tr>
+          <tr><td>Signed actions</td><td>Every signed DEX, bridge, portal, ANRC-20 and <code>.ant</code> action pays 25,000&nbsp;ANTS from its signer. The signer authorizes the fee inside the signed payload as <code>"network_fee_ants": 25000</code>; before activation the key must be absent</td></tr>
+          <tr><td>Fee routes (20)</td><td><code>dex_wrap</code>, <code>dex_unwrap</code>, <code>dex_create_pool</code>, <code>dex_add_liquidity</code>, <code>dex_remove_liquidity</code>, <code>dex_swap</code>, <code>bridge_burn</code>, <code>portal_lock</code>, <code>anrc20_create</code>, <code>anrc20_mint</code>, <code>anrc20_transfer</code>, <code>ant_register</code>, <code>ant_transfer</code>, <code>ant_set_resolver</code>, <code>ant_set_primary</code>, <code>ant_list</code>, <code>ant_cancel</code>, <code>ant_buy</code>, <code>ant_bid</code>, <code>ant_settle</code></td></tr>
+          <tr><td>Payer</td><td>The wallet that signed the operation</td></tr>
+          <tr><td>Record</td><td>One <code>NetworkFee</code> event per paid action: <code>payer</code>, <code>route</code>, <code>nonce</code>, <code>action_hash</code>, <code>fee_ants</code></td></tr>
+          <tr><td>Distribution</td><td>Action fees are counted in the block&apos;s <code>total_fees_ants</code> together with transfer fees and split equally over the block&apos;s miners (<code>block.miners</code>); the remainder goes to the existing fee reserve. The mechanism is unchanged and there is no new treasury</td></tr>
+          <tr><td>Bridge exports</td><td>The network fee replaces the legacy 1,000&nbsp;ANTS (0.00001&nbsp;ANET) bridge validator fee of Version 4.6; an export never pays both</td></tr>
+          <tr><td>AMM fees</td><td>DEX liquidity-provider fees (<code>fee_bps</code>) are separate and unchanged</td></tr>
+          <tr><td>Exempt (no fee)</td><td>Mining sessions and session activation; authentication and wallet connection; read-only requests; NFT Identity issuance and badges; system and protocol events; rejected or failed actions. The specification also lists app telemetry, wallet migration, validator heartbeats and TPoW proofs</td></tr>
+        </tbody>
+      </table>
+      <p>Charging is atomic. The producer debits the fee under its state lock before the operation runs and restores it if the operation fails, so a rejected or failed action pays nothing. The fee must be covered by the payer&apos;s spendable balance (balance minus queued transfers). The fee stays inside Layer&nbsp;1, so the swap-out vesting check of Version 4.3 is computed exactly as before, on the swap-out amount only. A fee moves existing ANET to the block&apos;s miners and the fee reserve; it never creates ANET.</p>
+
+      <h3>B. Consensus rules enforced by every node</h3>
+      <p>For every block at or above height 44,650, the producer and every follower check that:</p>
+      <ul>
+        <li>every signed transfer pays exactly 25,000&nbsp;ANTS;</li>
+        <li>every <code>NetworkFee</code> record is 25,000&nbsp;ANTS, names a valid payer and a fee route, and no action is charged twice;</li>
+        <li>every sealed ANRC-20 or <code>.ant</code> operation was signed with <code>network_fee_ants = 25000</code> and has a matching <code>NetworkFee</code> record (same signer, route and nonce), so its fee cannot be bypassed;</li>
+        <li><code>total_fees_ants</code> counts the records, and native supply is conserved.</li>
+      </ul>
+      <p>Below the activation height a <code>NetworkFee</code> record is rejected and blocks are validated with the earlier rules, so the whole history stays valid.</p>
+      <figure style="margin: 16px 0">
+        <img src="whitepaper-v4.9-network-fee-and-identity.svg" alt="Wallets show and sign the fixed network fee; the producer charges it atomically and seals NetworkFee and NftIdentity events; the issuance service verifies the 20 PI payment before it queues the owner's signed claim; follower nodes enforce the fee rule and verify identity records from block 44,650" style="max-width: 100%; height: auto; border: 1px solid #dadce0; border-radius: 8px" />
+        <figcaption style="font-size: 0.85rem; color: #5f6368">Fixed network fee and native NFT Identity, node release 0.4.0.</figcaption>
+      </figure>
+
+      <h3>C. Activation and upgrade</h3>
+      <ul>
+        <li><strong>Activation height.</strong> 44,650 on <code>anet-private-mainnet-1</code>, a consensus constant of node 0.4.0 (<code>AMENDMENTS</code> in <code>src/fee.rs</code>). Changing it is a consensus change that needs a new node release. The date estimate (around December 3, 2026, 07:00&nbsp;UTC) assumes about 250 blocks per day; the height is authoritative.</li>
+        <li><strong>Followers.</strong> Every follower must run 0.4.0 or later before height 44,650. A 0.3.x follower rejects the first block that contains a <code>NetworkFee</code> record, because its <code>total_fees_ants</code> check does not count action fees. The producer and the hosted followers are upgraded together.</li>
+        <li><strong>History.</strong> Historical blocks are unchanged and remain valid. The whole production history was replayed under 0.4.0 before release.</li>
+        <li><strong>Wallets.</strong> Wallets read <code>GET /network/fee</code> (<code>active</code>, <code>fixed_fee_ants</code>, <code>activation_height</code>, <code>next_block_height</code>, <code>fee_routes</code>) and show the fee before signing. They include the fee only when <code>active</code> is true. Older clients receive a clear rejection after activation and must update. A 404 means the node predates 0.4.0, so the earlier rules apply.</li>
+      </ul>
+
+      <h3>D. Native NFT Identity records</h3>
+      <table class="wp-table">
+        <thead><tr><th>Item</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Event</td><td><code>NftIdentity</code>: <code>identity_id</code>, <code>owner</code>, <code>metadata_hash</code>, <code>artwork_hash</code>, <code>standard</code> = <code>anet-nft-identity-v1</code>, <code>auth</code> (the owner&apos;s claim)</td></tr>
+          <tr><td>Identity id</td><td><code>"ANID-"</code> + the first 20 uppercase hex characters of <code>sha256("anet-nft-identity-v1|" + OWNER)</code>, so each wallet has exactly one id</td></tr>
+          <tr><td>Owner claim</td><td>An <code>action-v1</code> signature by the owner, action type <code>nft_identity_claim</code>, payload exactly <code>{route, identity_id, owner, metadata_hash, artwork_hash}</code>. It binds the metadata and artwork hashes to the wallet</td></tr>
+          <tr><td>Issuance</td><td>The A Network backend queues a claim only after it verifies the one-time 20&nbsp;PI service payment. The producer seals queued claims on its Web2 sync, the same trust boundary as session activation</td></tr>
+          <tr><td>Properties</td><td>Optional; native; non-transferable (no transfer operation exists); one per wallet; moves no ANET; pays no network fee</td></tr>
+          <tr><td>Artwork</td><td>A deterministic SVG certificate with a selectable theme and frame. Metadata and artwork are published off-chain by the backend and bound to the record by their hashes</td></tr>
+          <tr><td>Reads</td><td><code>GET /identity/nft/id/:id</code> and <code>GET /identity/nft/owner/:wallet</code>, on the producer and on every follower (served from the follower&apos;s own verified records)</td></tr>
+        </tbody>
+      </table>
+      <p>Every node re-verifies each record: the claim signature on this chain, the exact payload, the id derivation and uniqueness (one record per wallet and per id). Records below the activation height are rejected. The producer pages through the whole issuance queue. A claim it cannot accept is reported as <code>rejected</code> by <code>GET /identity/nft/id/:id</code>, so the backend moves that payment to support review instead of leaving it waiting.</p>
+
+      <h3>E. NFT Identity service: payment and policies</h3>
+      <table class="wp-table">
+        <thead><tr><th>Item</th><th>Terms</th></tr></thead>
+        <tbody>
+          <tr><td>Price</td><td>20&nbsp;PI, one time. No subscription and no recurring charge</td></tr>
+          <tr><td>Payment</td><td>Pi Mainnet, through the official Pi SDK in Pi Browser. Each payment is verified with the Pi Platform API and on Pi Horizon before the claim is queued. Screenshots, typed transaction hashes and transfers sent to the wallet by hand are not accepted as proof of payment</td></tr>
+          <tr><td>Receiving wallet</td><td><code>GCXTRFKVR6M4YCALE2IZABF6BUT22IXECK2GKTOMVCC2C5IIXTXEH5N5</code>, A Network&apos;s wallet on Pi Mainnet</td></tr>
+          <tr><td>Refunds</td><td>Non-refundable after successful issuance, under the NFT Payment and Non-Refundable Policy. Its exceptions: duplicate charges, incorrect charges caused by A Network, failure to deliver, verified unauthorized payments, and where the law requires a refund</td></tr>
+          <tr><td>Minimum mining sessions</td><td>None</td></tr>
+          <tr><td>Acceptance</td><td>Before checkout the buyer must tick three mandatory checkboxes (below); they start unticked</td></tr>
+          <tr><td>Status</td><td>Payments disabled: checkout returns <code>payments_disabled</code> until A Network completes legal review. No NFT Identity has been issued. In-app (mobile) purchase is not offered</td></tr>
+        </tbody>
+      </table>
+      <p>The three acceptance checkboxes of the portal read:</p>
+      <ol>
+        <li>&ldquo;I have read and agree to the NFT Identity Terms and Conditions and Payment Policy. I understand that the one-time 20 PI payment is non-refundable after successful NFT issuance, except where applicable law or the published policy requires otherwise.&rdquo;</li>
+        <li>&ldquo;I acknowledge the Privacy Policy and understand how my account information, public wallet address, payment records, NFT Identity and profile badge status are processed.&rdquo;</li>
+        <li>&ldquo;I understand that NFT Identity is optional, does not replace Pi Network KYC, does not bypass the 1,000-session requirement and does not guarantee financial returns.&rdquo;</li>
+      </ol>
+      <p>What NFT Identity is not:</p>
+      <ul>
+        <li>It is not KYC and does not replace Pi Network KYC. It is not a legal identity.</li>
+        <li>It is not an investment and has no financial returns. It gives no economic or governance advantage.</li>
+        <li>It is separate from Genesis Unlock: it does not bypass the 1,000-session requirement and does not change vesting.</li>
+      </ul>
+      <p>Policies, versions dated December 2, 2026: <a href="nft-identity-terms.html">NFT Identity Terms and Conditions</a>, <a href="nft-payment-policy.html">NFT Payment and Non-Refundable Policy</a>, <a href="badge-policy.html">Digital Identity and Profile Badge Policy</a>, and the updated <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Service</a>.</p>
+
+      <h3>F. Profile badges</h3>
+      <table class="wp-table">
+        <thead><tr><th>Badge</th><th>Condition</th></tr></thead>
+        <tbody>
+          <tr><td>Blue</td><td>NFT Identity issued</td></tr>
+          <tr><td>Gold</td><td>NFT Identity issued and at least 1,000 verified mining sessions</td></tr>
+        </tbody>
+      </table>
+      <p>The upgrade from Blue to Gold is automatic and free. The badge value always comes from the A Network backend; apps and pages display it. A badge is not KYC, not a legal identity and not an endorsement, and it gives no economic or governance advantage.</p>
+
+      <h3>G. ANET Auth (&ldquo;Continue with A Network&rdquo;)</h3>
+      <ul>
+        <li><strong>Protocol.</strong> OAuth&nbsp;2.0 authorization code flow with PKCE (S256), with OpenID discovery at <code>https://api.a-network.net/.well-known/openid-configuration</code>.</li>
+        <li><strong>Clients.</strong> The native DEX (<code>https://a-network.net/dex.html</code>) and the NFT Identity portal (<code>https://a-network.net/identity/</code>).</li>
+        <li><strong>Scopes.</strong> <code>openid</code>, <code>profile</code>, <code>wallet</code>, <code>nft</code>.</li>
+        <li><strong>Sign-in.</strong> Users sign in with their existing A Network app email and password.</li>
+        <li><strong>Tokens.</strong> Short-lived access tokens (30 minutes), stored hashed.</li>
+        <li><strong>Wallet.</strong> Ownership of the account wallet is proven with a wallet signature, and every signature is approved by the user in the A Network app, or in the ANET Wallet browser extension when the extension holds the account wallet. A signed-in web page cannot move funds by itself. The DEX no longer asks for seed phrases.</li>
+        <li><strong>Status.</strong> Live.</li>
+      </ul>
+
+      <h3>H. Wallets, DEX and developer tools</h3>
+      <ul>
+        <li><strong>Website DEX</strong> (live): &ldquo;Continue with A Network&rdquo; sign-in; the network fee shown before signing, separately from AMM fees; MetaMask mobile deep-link connection, which connects wANET on BNB Smart Chain, not native ANET. The seed-phrase and private-key import is removed.</li>
+        <li><strong>Wallet apps:</strong> the ANET Wallet extension 1.2.0 and the A Network app 1.0.128 (build 193) add the network fee and the identity badge. They are rolling out, pending store review and publication.</li>
+        <li><strong>Fee-aware clients:</strong> the extension 1.2.0, the app 1.0.128, the website DEX and <code>.ant</code> pages and SDK 0.3.0 include the fee when <code>/network/fee</code> reports <code>active</code>.</li>
+        <li><strong>SDK 0.3.0</strong> adds the <code>withNetworkFee</code> and <code>networkFee</code> helpers. It is in the node repository, which is not public yet.</li>
+      </ul>
+
+      <h3>I. Relationship to earlier versions</h3>
+      <ul>
+        <li><strong>Genesis Unlock is unchanged:</strong> 1,000 verified sessions; a 6-month cliff, then 25% every 3 months (Version 4.3); banned and flagged accounts are excluded from activation. No account has reached 1,000 sessions yet. NFT Identity does not bypass the 1,000-session requirement and does not change vesting.</li>
+        <li><strong>Fee statements amended from block 44,650:</strong> the fee-free rule for ANRC-20 operations (Version 4.7, part A), the absence of a network fee for <code>.ant</code> actions (Version 4.8, part M), the 1,000&nbsp;ANTS minimum transfer fee and the 1,000&nbsp;ANTS (0.00001&nbsp;ANET) bridge validator fee of Version 4.6. The <code>.ant</code> rules of no registration fee, no renewal fee and no marketplace commission are unchanged. The earlier sections are kept as published and describe the rules below height 44,650.</li>
+        <li><strong>Lifecycle of Version 2.3 (Section 1A):</strong> unchanged for the modules it governs. NFT Identity is a separate, optional Layer&nbsp;1 record outside that lifecycle: it has no minimum session count (NFT Identity Terms, section&nbsp;2).</li>
+        <li><strong>Decentralized identity (Section 11):</strong> remains a protocol direction. NFT Identity does not implement it and carries no governance weight.</li>
+        <li><strong>Body notes:</strong> &sect;&nbsp;SC (native protocol fees), Section 10 (transaction fees), Section 11 (identity), Section 13 (authentication) and Section 14 (roadmap) carry Version 4.9 notes.</li>
+      </ul>
+
+      <h3>J. Security review</h3>
+      <p>An internal security review of this release found no critical or high issues. One medium issue was fixed before deployment:</p>
+      <table class="wp-table">
+        <thead><tr><th>Severity</th><th>Issue</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Medium</td><td>The NFT Identity issuance queue could stall</td><td>The producer pages through the whole queue, and a claim it cannot accept is reported as <code>rejected</code>, so the backend moves that payment to support review</td></tr>
+        </tbody>
+      </table>
+
+      <h3>K. Public APIs and integration requirements</h3>
+      <ul>
+        <li><strong>Read</strong> (producer): <code>GET /network/fee</code>; <code>network_fee</code> and <code>nft_identity</code> in <code>/network/consensus</code>; <code>fixed_network_fee</code> and <code>nft_identity_records</code> in <code>/network/capabilities</code>. Producer and followers: <code>GET /identity/nft/id/:id</code>, <code>/identity/nft/owner/:wallet</code>.</li>
+        <li><strong>ANET Auth:</strong> discovery at <code>https://api.a-network.net/.well-known/openid-configuration</code>.</li>
+        <li><strong>Integration requirements:</strong> read <code>/network/fee</code> and show the fee before signing; from activation sign transfers with <code>fee_ants</code> of exactly 25,000 and add <code>"network_fee_ants": 25000</code> to fee-route payloads, never before; never ask for seed phrases; treat an NFT Identity as issued only once it is sealed in a block.</li>
+        <li><strong>Documentation:</strong> <a href="whitepaper-v4.9/AMENDMENT_v4.9_NETWORK_FEE_AND_NFT_IDENTITY.md">AMENDMENT_v4.9_NETWORK_FEE_AND_NFT_IDENTITY.md</a>, with <a href="whitepaper-v4.9/ANRC20_SPEC.md">ANRC20_SPEC.md</a>, <a href="whitepaper-v4.9/ANT_DOMAINS_SPEC.md">ANT_DOMAINS_SPEC.md</a> and <a href="whitepaper-v4.9/DEVELOPER_GUIDE.md">DEVELOPER_GUIDE.md</a>, published copies at node 0.4.0. The TypeScript SDK 0.3.0 is in the node repository, which is not public yet.</li>
+      </ul>
+
+      <h3>L. Technical limitations</h3>
+      <ul>
+        <li>Single producer: the operator orders operations and seals NFT Identity claims. It cannot forge a signature or change a sealed record without followers rejecting the block.</li>
+        <li>Followers verify the owner&apos;s claim, the id derivation and uniqueness, not the 20&nbsp;PI payment. Payment verification is done by the A Network backend, the same trust boundary as session activation.</li>
+        <li>NFT Identity metadata and artwork are stored off-chain; the Layer&nbsp;1 record binds them by hash.</li>
+        <li>No NFT Identity record can be sealed below block height 44,650.</li>
+        <li>The node repository (source, follower software and SDK) is still not public. The amendment specification and the updated specifications are published in <code>whitepaper-v4.9/</code>.</li>
+      </ul>
+
+      <h3>M. Deployment and network activation status</h3>
+      <table class="wp-table">
+        <thead><tr><th>Item</th><th>Status on December 2, 2026</th></tr></thead>
+        <tbody>
+          <tr><td>Approval</td><td>Approved by the owner on December 2, 2026 as an exception to the L1 feature freeze and logged in <code>anet-chain/FREEZE.md</code>: the fixed 25,000&nbsp;ANTS fee, activation at a published height about one day after deployment and before the first Genesis Unlock, native L1 NFT Identity, banned and flagged accounts excluded from activation</td></tr>
+          <tr><td>Deployment</td><td>Node 0.4.0 live on the producer (<code>explorer.a-network.net</code>) and the standby since December 2, 2026</td></tr>
+          <tr><td>Activation</td><td>Block height 44,650, estimated around December 3, 2026, 07:00&nbsp;UTC; the height is authoritative. Not yet active at publication</td></tr>
+          <tr><td>Chain continuity</td><td>Same chain ID and genesis. An independent 0.4.0 follower re-verified the full chain (44,366 blocks) from the live producer. Native supply is unchanged at 251.89021715 ANET</td></tr>
+          <tr><td>NFT Identity</td><td>Implemented and deployed; payments disabled until A Network completes legal review; no NFT Identity issued; no in-app purchase</td></tr>
+          <tr><td>Follower operators</td><td>Run 0.4.0 or later before height 44,650. A 0.3.x follower rejects the first block with a <code>NetworkFee</code> record</td></tr>
+          <tr><td>Clients</td><td>Website live; extension 1.2.0 and app 1.0.128 (build 193) rolling out, pending store review and publication</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Corrections of record</h3>
+      <ol>
+        <li>The whitepaper states that banned accounts cannot claim ANET conversion (Section&nbsp;8), but before node 0.4.0 the producer&apos;s activation query did not exclude banned or flagged accounts. From 0.4.0 activation skips them. No account had reached 1,000 sessions, so no activation was affected.</li>
+      </ol>
+
+      <h3>What did NOT change</h3>
+      <p>The 21,000,000 ANET maximum supply, 1 ANET = 100,000,000 ANTS, the mining and activation schedule, the 1,000-session eligibility threshold, the vesting schedule (a 6-month cliff, then 25% every 3 months), the one-way bridge policy, the separation of wANET from native ANET, AMM liquidity-provider fees, the absence of <code>.ant</code> registration and renewal fees and marketplace commission, existing balances and every earlier changelog.</p>
+    </section>
 
     <section class="wp-section" id="v48-changelog">
       <div class="section-label">v4.8 Changelog &middot; November 16, 2026</div>
@@ -2703,6 +2902,10 @@ claimableANET = max(claimableANET, <span class="value">0</span>);
         <li>Fee changes require the governance and activation controls defined by the relevant protocol release.</li>
         <li>No fee schedule represents or guarantees income to miners, validators, or liquidity providers.</li>
       </ul>
+      <div class="panel panel-green">
+        <h4>Version 4.9 fee schedule</h4>
+        <p style="margin-bottom: 0">Protocol amendment v4.9 (node 0.4.0) publishes a fixed fee under these rules. From block height 44,650 every signed native transfer pays exactly 25,000&nbsp;ANTS (0.00025&nbsp;ANET), and every signed DEX, bridge, portal, ANRC-20 and <code>.ant</code> action pays the same fee from its signer. The amount, the 20 fee routes and the exemptions are published at <code>GET /network/fee</code> and in <code>network_fee</code> of <code>/network/consensus</code>. NFT Identity issuance pays no network fee. See <a href="#v49-changelog">Version 4.9</a>, parts A&ndash;C.</p>
+      </div>
 
       <h3 id="sc-implementation">Future execution upgrade gate</h3>
       <div class="panel panel-accent">
@@ -4400,6 +4603,14 @@ Block {
 
       </div>
 
+      <div class="notice info">
+        <div class="notice-icon">Note</div>
+        <div class="notice-body">
+          <strong>Amended by Version 4.9: fixed network fee from block 44,650</strong>
+          Below block height 44,650 a native transfer pays a fee of at least 1,000&nbsp;ANTS. From height 44,650 every signed native transfer pays exactly 25,000&nbsp;ANTS (0.00025&nbsp;ANET), and every signed DEX, bridge, portal, ANRC-20 and <code>.ant</code> action pays the same fee from its signer, sealed as a <code>NetworkFee</code> record. Action fees are counted in the block&apos;s <code>total_fees_ants</code> with transfer fees and split equally over the block&apos;s miners; the remainder goes to the fee reserve. The miner counts and fee totals in the examples below are illustrations. See <a href="#v49-changelog">Version 4.9</a>.
+        </div>
+      </div>
+
 
 
       <p>In the application dashboard, ANET supply and ANTS supply can both be shown side by side. This gives users a clear view of whole-token economics and smallest-unit accounting at the same time.</p>
@@ -4598,6 +4809,14 @@ ORDER BY updated_at DESC   <span class="comment">// most recently active first</
 
         </ul>
 
+      </div>
+
+      <div class="notice info">
+        <div class="notice-icon">Note</div>
+        <div class="notice-body">
+          <strong>Version 4.9: NFT Identity and profile badges</strong>
+          NFT Identity is an optional, native, non-transferable Layer&nbsp;1 record, one per wallet, created for a one-time 20&nbsp;PI payment (<a href="#v49-changelog">Version 4.9</a>, parts D&ndash;F). It is implemented and deployed, but payments are disabled until A Network completes legal review, and no NFT Identity has been issued. It does not implement the decentralized identity described above, which remains a protocol direction: it has no minimum session count, carries no governance weight and has no financial returns, and it is not KYC or a legal identity. Its profile badge is Blue once the identity is issued and Gold once the wallet also has at least 1,000 verified mining sessions; the upgrade is automatic and free.
+        </div>
       </div>
 
 
@@ -4818,6 +5037,14 @@ ORDER BY updated_at DESC   <span class="comment">// most recently active first</
 
       </ul>
 
+      <div class="notice info">
+        <div class="notice-icon">Note</div>
+        <div class="notice-body">
+          <strong>Version 4.9: ANET Auth (&ldquo;Continue with A Network&rdquo;)</strong>
+          A Network web apps sign users in with ANET Auth: the OAuth&nbsp;2.0 authorization code flow with PKCE (S256), with OpenID discovery at <code>https://api.a-network.net/.well-known/openid-configuration</code>. The clients are the native DEX (<code>https://a-network.net/dex.html</code>) and the NFT Identity portal (<code>https://a-network.net/identity/</code>); the scopes are <code>openid</code>, <code>profile</code>, <code>wallet</code> and <code>nft</code>. Users sign in with their existing A Network app email and password. Access tokens last 30 minutes and are stored hashed. Ownership of the account wallet is proven with a wallet signature, and every signature is approved by the user in the A Network app (or in the ANET Wallet browser extension when the extension holds the account wallet), so the DEX no longer asks for seed phrases. Status: live (<a href="#v49-changelog">Version 4.9</a>, part G).
+        </div>
+      </div>
+
 
 
       <h3>Database Security</h3>
@@ -5009,6 +5236,20 @@ ORDER BY updated_at DESC   <span class="comment">// most recently active first</
         </div>
 
       </div>
+
+      <h3>Roadmap status after Version 4.9 (December 2, 2026)</h3>
+      <table class="wp-table">
+        <thead><tr><th>Item</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Fixed network fee of 25,000&nbsp;ANTS (0.00025&nbsp;ANET), split over the block&apos;s miners</td><td>Scheduled: activates at block height 44,650 (node 0.4.0 is live on the producer)</td></tr>
+          <tr><td>Native NFT Identity records and the NFT Identity portal (one-time 20&nbsp;PI)</td><td>Implemented and deployed; payments disabled until A Network completes legal review; no NFT Identity issued</td></tr>
+          <tr><td>Blue and Gold profile badges</td><td>Implemented and deployed with NFT Identity; none shown yet</td></tr>
+          <tr><td>ANET Auth (&ldquo;Continue with A Network&rdquo;) for the DEX and the NFT Identity portal</td><td>Live</td></tr>
+          <tr><td>ANET Wallet extension 1.2.0 and mobile app 1.0.128 (build 193) with the network fee and the identity badge</td><td>Rolling out; pending store review and publication</td></tr>
+          <tr><td>Genesis Unlock: 1,000 verified sessions; a 6-month cliff, then 25% every 3 months</td><td>Unchanged; no account has reached 1,000 sessions yet</td></tr>
+          <tr><td>PI/ANET integration for NFT Identity (2027)</td><td>Planned, not live. Existing holders will not pay another identity creation fee for it</td></tr>
+        </tbody>
+      </table>
     </section>
 
 
@@ -5144,7 +5385,7 @@ ORDER BY updated_at DESC   <span class="comment">// most recently active first</
 
     <div class="wp-footer">
 
-      <p style="margin-bottom: 8px"><strong style="color: var(--text);  font-family: Roboto, Arial, sans-serif;  font-size: 14px">A-NETWORK</strong> &middot; Official Whitepaper v4.8 &middot; November 16, 2026</p>
+      <p style="margin-bottom: 8px"><strong style="color: var(--text);  font-family: Roboto, Arial, sans-serif;  font-size: 14px">A-NETWORK</strong> &middot; Official Whitepaper v4.9 &middot; December 2, 2026</p>
 
       <p>Website: <a href="https://a-network.net">a-network.net</a> &middot; Contract: <a href="https://bscscan.com/address/0x791055A7d52AA392eaE8De04250497f33807E46A">0x791055A7...E46A</a> &middot; App: <a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="ios">App Store</a> &middot; <a href="https://play.google.com/store/apps/details?id=com.anetwork.app" data-app-download="android">Google Play</a></p>
 

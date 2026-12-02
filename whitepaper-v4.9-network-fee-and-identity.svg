@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="Roboto, Arial, sans-serif" font-size="13" role="img" aria-labelledby="title desc">
+  <title id="title">A Network fixed network fee and native NFT Identity, node release 0.4.0</title>
+  <desc id="desc">Wallets read the fee and sign it; the producer charges 25,000 ANTS atomically and seals NetworkFee and NftIdentity events; the issuance service verifies the 20 PI payment before it queues the owner's signed claim; follower nodes enforce the fee rule and verify identity records from block 44,650.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f6368"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #5f6368; stroke-width: 1.2; rx: 8; }
+      .wallet { fill: #fef7e0; stroke: #f9ab00; }
+      .web3 { fill: #e8f0fe; stroke: #1a73e8; }
+      .node { fill: #e6f4ea; stroke: #188038; }
+      .ext  { fill: #f1f3f4; stroke: #80868b; }
+      .h { font-weight: 700; fill: #202124; }
+      .t { fill: #3c4043; }
+      .lane { font-size: 12px; font-weight: 700; fill: #5f6368; letter-spacing: 1px; }
+      .line { stroke: #5f6368; stroke-width: 1.4; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <text class="lane" x="20" y="28">WALLETS · THE FEE IS SHOWN BEFORE SIGNING</text>
+  <text class="lane" x="520" y="28">NFT IDENTITY PORTAL · OPTIONAL</text>
+  <text class="lane" x="20" y="198">LAYER 1 PRODUCER (OPERATOR)</text>
+  <text class="lane" x="520" y="198">ISSUANCE SERVICE (OPERATOR)</text>
+  <text class="lane" x="20" y="368">INDEPENDENT COMPUTERS · FROM BLOCK 44,650</text>
+
+  <rect class="box wallet" x="20" y="40" width="420" height="110"/>
+  <text class="h" x="35" y="64">ANET Wallet 1.2.0 · A Network app 1.0.128 · website</text>
+  <text class="t" x="35" y="86">Read GET /network/fee; show 0.00025 ANET before signing</text>
+  <text class="t" x="35" y="106">Transfers sign fee_ants = 25,000 ANTS from block 44,650</text>
+  <text class="t" x="35" y="126">Fee routes sign "network_fee_ants": 25000 in the payload</text>
+
+  <rect class="box ext" x="520" y="40" width="420" height="110"/>
+  <text class="h" x="535" y="64">a-network.net/identity/ · Continue with A Network</text>
+  <text class="t" x="535" y="86">ANET Auth: OAuth 2.0 + PKCE (S256), 30-minute tokens</text>
+  <text class="t" x="535" y="106">Owner signs nft_identity_claim (metadata, artwork)</text>
+  <text class="t" x="535" y="126">One-time 20 PI in Pi Browser · payments disabled</text>
+
+  <rect class="box web3" x="20" y="210" width="420" height="120"/>
+  <text class="h" x="35" y="234">Producer node 0.4.0 · fee.rs, nft_identity.rs</text>
+  <text class="t" x="35" y="256">Charges 25,000 ANTS atomically; rejected actions pay 0</text>
+  <text class="t" x="35" y="276">Seals NetworkFee and NftIdentity events in the block</text>
+  <text class="t" x="35" y="296">total_fees_ants split over block.miners; rest to reserve</text>
+  <text class="t" x="35" y="316">NFT Identity: no fee, moves no ANET, non-transferable</text>
+
+  <rect class="box ext" x="520" y="210" width="420" height="120"/>
+  <text class="h" x="535" y="234">A Network backend · api.a-network.net</text>
+  <text class="t" x="535" y="256">Verifies 20 PI: Pi Platform API and Pi Horizon</text>
+  <text class="t" x="535" y="276">Only then queues the owner-signed claim for sealing</text>
+  <text class="t" x="535" y="296">Badge: Blue = issued; Gold = issued + 1,000 sessions</text>
+  <text class="t" x="535" y="316">Checkout returns payments_disabled until legal review</text>
+
+  <rect class="box node" x="20" y="380" width="920" height="70"/>
+  <text class="h" x="35" y="404">Follower nodes 0.4.0+ (anyone; 0.3.x rejects the first block with a NetworkFee record)</text>
+  <text class="t" x="35" y="426">Fee: exactly 25,000 ANTS per signed transfer, one NetworkFee per paid action, fee signed in every ANRC-20 and .ant payload</text>
+  <text class="t" x="35" y="444">NftIdentity: owner's signature, ANID- id derivation, one record per wallet; /identity/nft/* served from their own copy</text>
+
+  <path class="line" d="M400,150 L400,208"/>
+  <path class="line" d="M880,150 L880,208"/>
+  <path class="line" d="M518,270 L442,270"/>
+  <path class="line" d="M400,330 L400,378"/>
+</svg>
