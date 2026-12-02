@@ -1,74 +1,103 @@
-/* =============================================
-   A Network Proof of Reserves (reserves.html)
-   Builds on dex.css tokens and components.
-   ============================================= */
-.por-section { margin-top: 22px; }
-.por-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-.por-grid .card { margin: 0; }
+/* Proof of reserves (reserves.html), on top of assets/css/anet-ui.css. Styles the markup assets/js/reserves.js
+   renders: .card (+ .card-header/.card-title/.card-body), .pill (.live .green), .price-row > .val, .spinner,
+   .tm-mono/.tm-muted/.tm-empty and the .por-* blocks. */
+.por-rpc-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; }
+.por-rpc-line #por-rpc { color: var(--text); font-weight: 500; }
+.por-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 22px 0 0; }
+.por-stats > .card { padding: 14px 16px; }
+.por-stats span { display: block; font-size: 13px; color: var(--label); }
+.por-stats strong { display: block; margin-top: 2px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.por-section { margin-top: 6px; }
+.por-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.por-grid .card, .por-section .card { margin: 0; }
 
-/* invariant checks */
-.por-check { padding: 14px 16px; border-left: 4px solid var(--line-strong); }
-.por-check.ok { border-left-color: var(--success); }
-.por-check.fail { border-left-color: var(--danger); }
-.por-check.pending { border-left-color: var(--line-strong); }
-.por-check-head { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
-.por-check-icon { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; background: var(--bg-2); color: var(--muted); flex: none; }
-.por-check.ok .por-check-icon { background: #e6f4ea; color: var(--success); }
-.por-check.fail .por-check-icon { background: #fce8e6; color: var(--danger); }
-.por-check-detail { margin-top: 6px; font-size: 12px; color: var(--muted); font-family: 'Roboto Mono', monospace; word-break: break-word; }
-
-/* treasury cards */
-.por-addr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; margin-bottom: 10px; }
-.por-addr code { font-size: 11.5px; word-break: break-all; }
-.por-rows { display: flex; flex-direction: column; }
-.por-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.8fr); gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
-.por-row:last-child { border-bottom: 0; }
-.por-row-l { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
-.por-row-l small { font-weight: 400; color: var(--warn); font-size: 11px; }
-.por-row-v { text-align: right; }
-.por-row-usd { text-align: right; color: var(--muted); }
-.por-logo { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; flex: none; }
-.por-logo-btc { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: #f7931a; color: #fff; font-size: 12px; font-weight: 700; }
-.por-total { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; margin-top: 4px; border-top: 1px solid var(--line-strong); font-size: 13px; color: var(--muted); }
-.por-total b { color: var(--text); font-family: 'Roboto Mono', monospace; font-size: 15px; }
-.por-note { margin: 10px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
-
-/* vault + supply grids */
-.por-vault-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 6px 28px; }
-.por-vault-grid .price-row { padding: 6px 0; }
-.por-rel-head, .por-rel-row { display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line); font-size: 12px; }
-.por-rel-head { margin-top: 12px; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
-
-/* ledger */
-.por-ledger-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 8px; }
-.por-ledger-summary > div { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-2); display: flex; flex-direction: column; gap: 4px; }
-.por-ledger-summary span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
-.por-ledger-summary b { font-size: 18px; font-family: 'Roboto Mono', monospace; }
-.por-ledger-token { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line-strong); }
-.por-ledger-token-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; margin-bottom: 6px; }
-.por-ledger-token-head b { font-size: 14px; }
-.por-sender-head, .por-sender-row { display: grid; grid-template-columns: minmax(0, 1.6fr) 80px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 6px 4px; border-bottom: 1px solid var(--line); font-size: 12px; align-items: center; }
-.por-sender-head { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
-.por-sender-row small { display: block; color: var(--accent-2); font-size: 10.5px; font-family: Roboto, Arial, sans-serif; }
-
-.por-method p { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 0 0 10px; }
-.por-method p:last-child { margin-bottom: 0; }
-.por-method code { font-size: 11.5px; }
-/* Network bar: which RPC node answered each chain; amber when a fallback node is serving. */
-#por-rpc { font-weight: 500; }
-.por-rpc-chain b { font-weight: 600; font-family: 'Roboto Mono', monospace; font-size: 11px; }
-.por-rpc-chain.fallback b { color: var(--warn); }
-.por-rpc-sep { color: var(--muted); }
-.por-footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 28px 0 20px; font-size: 12px; color: var(--muted); }
-.tm-mono { font-family: 'Roboto Mono', monospace; font-size: 11.5px; }
+/* Cards with a header and a body (rendered by reserves.js) */
+main .card:has(> .card-body), main .card:has(> .card-header) { padding: 0; overflow: hidden; }
+.card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 14px var(--pad); border-bottom: 1px solid var(--line); }
+.card-title { font-size: 14px; font-weight: 700; }
+.card-body { padding: 16px var(--pad); font-size: 14px; overflow-wrap: anywhere; }
+.pill { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px 10px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--soft); border-radius: 999px; white-space: nowrap; }
+.pill.green { color: var(--green); background: var(--green-soft); }
+.pill.amber { color: var(--amber); background: var(--amber-soft); }
+.pill.red { color: var(--red); background: var(--red-soft); }
+.pill.live::before { content: ""; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+.price-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.price-row:last-child { border-bottom: 0; }
+.price-row > span:first-child { color: var(--muted); }
+.price-row .val { min-width: 0; color: var(--text); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.spinner { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border: 2px solid var(--line-2); border-top-color: var(--blue); border-radius: 50%; animation: por-spin 0.8s linear infinite; }
+@keyframes por-spin { to { transform: rotate(360deg); } }
+.tm-mono { font-family: var(--mono); font-size: 12.5px; }
 .tm-muted { color: var(--muted); }
-.tm-empty { padding: 18px 14px; color: var(--muted); font-size: 12.5px; text-align: center; }
+.tm-empty { padding: 16px 4px; font-size: 13.5px; color: var(--muted); text-align: center; }
 
-@media (max-width: 640px) {
-  .por-row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-  .por-row-usd { display: none; }
-  .por-sender-head span:nth-child(4), .por-sender-row span:nth-child(4) { display: none; }
-  .por-sender-head, .por-sender-row { grid-template-columns: minmax(0, 1.6fr) 60px minmax(0, 1fr); }
-  .por-rel-head span:nth-child(3), .por-rel-row span:nth-child(3) { display: none; }
-  .por-rel-head, .por-rel-row { grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1fr); }
+/* Invariant checks */
+.por-check { padding: 14px 16px; border-left: 4px solid var(--line-2); }
+.por-check.ok { border-left-color: var(--green); }
+.por-check.fail { border-left-color: var(--red); }
+.por-check-head { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.por-check-icon { display: inline-grid; flex: none; place-items: center; width: 24px; height: 24px; font-size: 13px; font-weight: 700; color: var(--muted); background: var(--soft); border-radius: 50%; }
+.por-check.ok .por-check-icon { color: var(--green); background: var(--green-soft); }
+.por-check.fail .por-check-icon { color: var(--red); background: var(--red-soft); }
+.por-check-detail { margin-top: 6px; font-family: var(--mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+
+/* Treasuries */
+.por-addr { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12.5px; }
+.por-addr code { font-size: 12px; overflow-wrap: anywhere; }
+.por-rows { display: flex; flex-direction: column; }
+.por-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; align-items: center; padding: 9px 0; font-size: 13.5px; border-bottom: 1px solid var(--line); }
+.por-row:last-child { border-bottom: 0; }
+.por-row-l { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-weight: 600; }
+.por-row-l small { flex-basis: 100%; padding-left: 28px; font-size: 11.5px; font-weight: 500; color: var(--amber); }
+.por-row-v { text-align: right; }
+.por-row-usd { display: none; text-align: right; color: var(--muted); }
+.por-logo { flex: none; width: 20px; height: 20px; object-fit: cover; border-radius: 50%; }
+.por-logo-btc { display: inline-grid; place-items: center; width: 20px; height: 20px; font-size: 12px; font-weight: 700; color: #fff; background: #f7931a; border-radius: 50%; }
+.por-total { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; padding-top: 10px; font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line-2); }
+.por-total b { font-family: var(--mono); font-size: 15px; color: var(--text); }
+.por-note { margin: 10px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+
+/* Vault, supply and the fee ledger */
+.por-vault-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; }
+.por-rel-head, .por-rel-row { display: grid; grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 8px 4px; font-size: 12.5px; border-bottom: 1px solid var(--line); }
+.por-rel-head span:nth-child(3), .por-rel-row span:nth-child(3) { display: none; }
+.por-rel-head { margin-top: 12px; font-size: 12px; font-weight: 600; color: var(--label); }
+.por-ledger-summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 8px; }
+.por-ledger-summary > div { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: var(--soft-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.por-ledger-summary span { font-size: 12px; color: var(--label); }
+.por-ledger-summary b { font-family: var(--mono); font-size: 18px; }
+.por-ledger-token { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line-2); }
+.por-ledger-token-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 13.5px; }
+.por-sender-head, .por-sender-row { display: grid; grid-template-columns: minmax(0, 1.6fr) 60px minmax(0, 1fr); gap: 10px; align-items: center; padding: 7px 4px; font-size: 12.5px; border-bottom: 1px solid var(--line); }
+.por-sender-head span:nth-child(4), .por-sender-row span:nth-child(4) { display: none; }
+.por-sender-head { font-size: 12px; font-weight: 600; color: var(--label); }
+.por-sender-row small { display: block; font-family: var(--font); font-size: 11px; color: var(--green); }
+
+/* RPC line: which node answered each chain; amber when a fallback node is serving. */
+.por-rpc-chain b { font-family: var(--mono); font-size: 12px; font-weight: 600; }
+.por-rpc-chain.fallback b { color: var(--amber); }
+.por-rpc-sep { color: var(--faint); }
+
+/* Method and limits popover */
+.por-method p { margin: 0 0 10px; font-size: 14px; line-height: 1.55; }
+.por-method code { font-size: 12px; }
+
+@media (min-width: 600px) {
+  .por-method.tip { width: 420px; }
+}
+@media (min-width: 720px) {
+  .por-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .por-stats { gap: 16px; }
+  .por-stats > .card { padding: 16px 20px; }
+  .por-row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.8fr); }
+  .por-row-usd { display: block; }
+  .por-vault-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .por-rel-head, .por-rel-row { grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .por-rel-head span:nth-child(3), .por-rel-row span:nth-child(3) { display: block; }
+  .por-ledger-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .por-sender-head, .por-sender-row { grid-template-columns: minmax(0, 1.6fr) 80px minmax(0, 1fr) minmax(0, 1fr); }
+  .por-sender-head span:nth-child(4), .por-sender-row span:nth-child(4) { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
 }

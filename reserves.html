@@ -7,7 +7,7 @@
   <title>A Network Proof of Reserves | Treasuries, Bridge Vault and Fee Revenue</title>
   <meta name="description" content="Live, read-only proof of reserves for A Network: EVM and Solana treasury balances, the BNB Chain bridge vault against Layer 1 liabilities, the interface fee revenue ledger reconstructed from public chain history, the supply invariant and the whitepaper digest.">
   <meta name="theme-color" content="#ffffff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https:; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network">
@@ -17,108 +17,108 @@
   <meta property="og:image" content="https://a-network.net/logo.png">
   <link rel="canonical" href="https://a-network.net/reserves.html">
   <link rel="icon" type="image/png" href="logo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/dex-legacy.css?v=20261203a">
-  <link rel="stylesheet" href="assets/css/reserves.css?v=20261104-rpc">
+  <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261203c">
+  <link rel="stylesheet" href="assets/css/reserves.css?v=20261203">
 </head>
 <body>
-  <div id="toast-container"></div>
-  <div class="shell">
+  <a class="skip" href="#main">Skip to content</a>
 
-    <div class="network-bar">
-      <div class="network-item"><span class="pill live green">LIVE</span><span>Read-only verification</span></div>
-      <div class="network-item">Last check: <span class="v" id="por-updated">loading…</span></div>
-      <div class="network-item">Sources: <span class="v">BNB Chain · Ethereum · Solana · Bitcoin · A Network L1</span></div>
-      <div class="network-item">RPC: <span class="v" id="por-rpc">connecting…</span></div>
-      <div class="network-item" style="margin-left: auto"><button class="btn btn-ghost btn-sm" id="por-refresh" type="button">Refresh ↻</button></div>
-    </div>
-
-    <header>
-      <a class="brand" href="index.html">
-        <img class="brand-mark" src="logo.png" alt="A Network logo">
-        <div>
-          <h1>A NETWORK</h1>
-          <p>Proof of Reserves</p>
-        </div>
-      </a>
-      <nav>
-        <a href="index.html">Home</a>
-        <a href="dex.html">DEX</a>
-        <a href="whitepaper.html">Whitepaper</a>
-        <a href="web5.html">Explorer</a>
-        <a href="reserves.html" class="active">Reserves</a>
-        <a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download App</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="dex.html" aria-current="true">DEX</a>
+        <a href="identity/">NFT Identity</a>
+        <a href="domains.html">Names</a>
+        <a href="scan.html">Explorer</a>
       </nav>
-    </header>
-
-    <div class="dex-hero">
-      <div class="dex-hero-copy">
-        <h2>Proof of Reserves and Transparency</h2>
-        <p>Every figure below is read from a public chain in your browser while you watch. Nothing is self-reported, cached by A Network, or signed by an operator. Addresses are the ones published in the whitepaper; click any of them to verify independently.</p>
-      </div>
-      <div class="hero-stats">
-        <div class="hero-stat"><div class="stat-val" id="por-stat-checks">—</div><div class="stat-lbl">CHECKS PASSING</div></div>
-        <div class="hero-stat"><div class="stat-val" id="por-stat-vault">—</div><div class="stat-lbl">VAULT wANET</div></div>
-      </div>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
+  </header>
 
+  <main id="main" class="page">
+    <section class="page-hero" aria-labelledby="por-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l7 3v5c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9v-5z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>
+      </div>
+      <h1 id="por-title">Proof of reserves</h1>
+      <p class="lead">Every figure is read from a public chain in your browser. Nothing is self-reported. <button type="button" class="tip-btn" aria-label="How this page works" aria-expanded="false" aria-controls="tip-method"></button></p>
+      <ul class="chips" aria-label="Verification status">
+        <li class="good live">Live · read-only</li>
+        <li class="plain">Last check: <span id="por-updated">loading…</span></li>
+      </ul>
+      <p class="por-rpc-line hint">RPC: <span id="por-rpc">connecting…</span> <button class="btn btn-alt btn-sm" id="por-refresh" type="button">Refresh</button></p>
+    </section>
+
+    <section class="por-stats" aria-label="Summary">
+      <div class="card"><span>Checks passing</span><strong id="por-stat-checks">—</strong></div>
+      <div class="card"><span>Vault wANET</span><strong id="por-stat-vault">—</strong></div>
+    </section>
+
+    <h2 class="section-label">Invariant checks</h2>
     <section class="por-grid" id="por-checks" aria-label="Invariant checks"></section>
 
-    <section class="por-section">
-      <div class="section-heading"><h3>TREASURIES</h3><div class="line"></div></div>
+    <section class="por-section" aria-labelledby="por-t-treasuries">
+      <h2 class="section-label" id="por-t-treasuries">Treasuries</h2>
       <div class="por-grid" id="por-treasuries"></div>
     </section>
 
-    <section class="por-section">
-      <div class="section-heading"><h3>BRIDGE VAULT RECONCILIATION</h3><div class="line"></div></div>
-      <div class="card">
-        <div class="card-body" id="por-vault"></div>
-      </div>
+    <section class="por-section" aria-labelledby="por-t-vault">
+      <h2 class="section-label" id="por-t-vault">Bridge vault reconciliation</h2>
+      <div class="card"><div class="card-body" id="por-vault"></div></div>
     </section>
 
-    <section class="por-section">
-      <div class="section-heading"><h3>INTERFACE FEE REVENUE LEDGER</h3><div class="line"></div></div>
+    <section class="por-section" aria-labelledby="por-t-ledger">
+      <h2 class="section-label" id="por-t-ledger">Interface fee revenue ledger</h2>
       <div class="card">
         <div class="card-header">
-          <span class="card-title">INFLOWS TO THE EVM RESERVE TREASURY, RECONSTRUCTED FROM BNB CHAIN TRANSFER EVENTS</span>
+          <span class="card-title">Inflows to the EVM reserve treasury, from BNB Chain transfer events</span>
           <span class="pill" id="por-ledger-pill">loading…</span>
         </div>
         <div class="card-body" id="por-ledger"></div>
       </div>
     </section>
 
-    <section class="por-section">
-      <div class="section-heading"><h3>SUPPLY INVARIANT</h3><div class="line"></div></div>
+    <section class="por-section" aria-labelledby="por-t-supply">
+      <h2 class="section-label" id="por-t-supply">Supply invariant</h2>
       <div class="card"><div class="card-body" id="por-supply"></div></div>
     </section>
 
-    <section class="por-section">
-      <div class="section-heading"><h3>PUBLISHED DOCUMENT INTEGRITY</h3><div class="line"></div></div>
+    <section class="por-section" aria-labelledby="por-t-attest">
+      <h2 class="section-label" id="por-t-attest">Published document integrity</h2>
       <div class="card"><div class="card-body" id="por-attest"></div></div>
     </section>
+  </main>
 
-    <section class="por-section">
-      <div class="section-heading"><h3>METHOD AND LIMITS</h3><div class="line"></div></div>
-      <div class="card"><div class="card-body por-method">
-        <p><strong>How to read this page.</strong> Balances come from <code>eth_call</code> / <code>eth_getBalance</code> on BNB Chain and Ethereum, <code>getBalance</code> / <code>getTokenAccountsByOwner</code> on Solana, the Blockstream Esplora API for Bitcoin, and the public A Network Layer 1 API. Revenue is reconstructed from ERC-20 <code>Transfer</code> events whose recipient is the treasury; the sender of each transfer is shown so you can distinguish interface fees from other deposits. USD values use the live DexScreener and CoinGecko prices at the time you load the page, not historical prices.</p>
+  <footer class="site-footer">
+    <nav aria-label="More from A Network">
+      <a href="index.html">Home</a>
+      <a href="dex.html">DEX</a>
+      <a href="whitepaper.html">Whitepaper</a>
+      <a href="web5.html">Live network</a>
+      <a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/assets/js/reserves.js" target="_blank" rel="noopener">Source: reserves.js ↗</a>
+      <a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="ios">App Store</a>
+      <a href="https://play.google.com/store/apps/details?id=com.anetwork.app" data-app-download="android">Google Play</a>
+    </nav>
+    <p>© 2026 A Network · Proof of reserves · whitepaper Version 4.6, Phase 4: Auditable Native Markets.</p>
+  </footer>
+
+  <div id="tip-method" class="tip por-method" role="dialog" aria-labelledby="tip-method-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-method-title">Method and limits</h3>
+    <p><strong>How to read this page.</strong> Balances come from <code>eth_call</code> / <code>eth_getBalance</code> on BNB Chain and Ethereum, <code>getBalance</code> / <code>getTokenAccountsByOwner</code> on Solana, the Blockstream Esplora API for Bitcoin, and the public A Network Layer 1 API. Revenue is reconstructed from ERC-20 <code>Transfer</code> events whose recipient is the treasury; the sender of each transfer is shown so you can distinguish interface fees from other deposits. USD values use the live DexScreener and CoinGecko prices at the time you load the page, not historical prices.</p>
         <p><strong>Which node answers.</strong> Reads go to the project's archive RPC endpoint first and fail over automatically to public BNB Chain, Ethereum and Solana nodes when a provider cannot be reached from your network (the RPC line at the top shows the node that actually answered). Current balances and contract state are served by any node. The event history behind the fee ledger and the release list needs an archive node; when none is reachable those two items are shown as unavailable rather than guessed, and the BscScan links let you verify them by hand.</p>
         <p><strong>What this page proves and what it does not.</strong> It proves what the published addresses hold and what entered them, at the moment of your request. It does not prove who controls the keys, and it is not an audit opinion or a financial attestation. Native-coin (BNB, ETH) inflows cannot be enumerated from an RPC node without an indexer, so only the current native balances are shown. Operating expenses paid out of the treasury are visible as outflows on the explorers linked above.</p>
         <p><strong>Layer 1 export liabilities.</strong> The Layer 1 export ledger (<code>/bridge/burns</code>) is behind the operator switch described in whitepaper Version 4.6. While it is switched off the page reconciles from the BNB Chain side only: vault balance plus total released equals the wANET escrowed, and the number of release events on BNB Chain is the number of exports ever honoured. When the switch is on, the page additionally compares pending Layer 1 burns with releases.</p>
-      </div></div>
-    </section>
-
-    <footer class="por-footer">
-      <span>A Network · Proof of Reserves · whitepaper Version 4.6, Phase 4: Auditable Native Markets</span>
-      <span>Open source: <a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/assets/js/reserves.js" target="_blank" rel="noopener">reserves.js ↗</a></span>
-      <span>App: <a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="ios">App Store</a> · <a href="https://play.google.com/store/apps/details?id=com.anetwork.app" data-app-download="android">Google Play</a></span>
-    </footer>
   </div>
 
   <script src="assets/js/vendor/anet-solana.bundle.js?v=20260706"></script>
   <script src="assets/js/anet-rpc.js?v=20261104-relay"></script>
   <script src="assets/js/reserves.js?v=20261202-wp49"></script>
+  <script src="assets/js/anet-ui.js?v=20261203a"></script>
   <script src="assets/js/app-download.js?v=20261104-app" defer></script>
 </body>
 </html>
