@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NFT Payment and Non-Refundable Policy - A Network</title>
-  <meta name="description" content="How payments for A Network NFT Identity (20 PI, one time) and profile badges work on Pi Mainnet: the order memo, amounts, confirmation, unmatched payments and why confirmed payments are final.">
+  <meta name="description" content="How payments for A Network NFT Identity (20 PI, one time) and profile badges work on Pi Mainnet: the order's exact amount or memo, amounts, confirmation, unmatched payments and why confirmed payments are final.">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network">
   <meta property="og:title" content="NFT Payment and Non-Refundable Policy - A Network">
-  <meta property="og:description" content="Paying for NFT Identity and profile badges on Pi Mainnet: memo, amounts, confirmation and the non-refundable policy.">
+  <meta property="og:description" content="Paying for NFT Identity and profile badges on Pi Mainnet: exact amount or memo, amounts, confirmation and the non-refundable policy.">
   <meta property="og:url" content="https://a-network.net/nft-payment-policy.html">
   <meta property="og:image" content="https://a-network.net/logo.png">
   <link rel="canonical" href="https://a-network.net/nft-payment-policy.html">
@@ -30,10 +30,10 @@
     </div>
 
     <section class="hero">
-      <p class="muted">Version nft-payment-2026-12-02b · Effective December 2, 2026</p>
+      <p class="muted">Version nft-payment-2026-12-03 · Effective December 3, 2026</p>
       <h1>NFT Payment and Non-Refundable Policy</h1>
       <p>This policy explains how you pay for an A Network NFT Identity and for profile badges: what you pay, how to send the payment, how it is confirmed and when it is final. It is part of the <a href="nft-identity-terms.html">NFT Identity Terms and Conditions</a> and the <a href="badge-policy.html">Digital Identity and Profile Badge Policy</a>.</p>
-      <div class="notice">Payments are final and non-refundable once confirmed, except if A Network cannot deliver what you paid for (section 7) or where the law requires otherwise. Always include your order's 10-digit memo, or your payment cannot be linked to your order automatically.</div>
+      <div class="notice">Payments are final and non-refundable once confirmed, except if A Network cannot deliver what you paid for (section 7) or where the law requires otherwise. Send your order's exact amount or include its 10-digit memo, or your payment cannot be linked to your order automatically.</div>
     </section>
 
     <section class="card">
@@ -54,14 +54,15 @@
         <li><strong>Where:</strong> purchases are made only on the website at <a href="identity/">a-network.net/identity/</a>. The A Network mobile apps show your NFT Identity and badge status but do not sell them.</li>
         <li><strong>Network:</strong> Pi Mainnet. You can pay from any Pi wallet or exchange that sends PI on Pi Mainnet, for example OKX. Only PI sent on Pi Mainnet is credited.</li>
         <li><strong>Receiving wallet:</strong> <code>GCXTRFKVR6M4YCALE2IZABF6BUT22IXECK2GKTOMVCC2C5IIXTXEH5N5</code>, A Network's wallet. Scan the QR code of this address in the portal or copy it, and check it before you send. 100% of each payment goes to this wallet.</li>
-        <li><strong>Memo:</strong> each order has its own 10-digit memo. Enter it in the memo field of your wallet, or in the “Memo” or “Tag” field when you withdraw from an exchange. The memo links your payment to your order.</li>
+        <li><strong>Exact amount:</strong> each order has its own exact amount: the price plus a few millionths of a PI that identify the order, at most 0.009999 PI more (for example 20.004821 PI). Send exactly that amount, every digit, and no memo is needed. Use this from the Pi Wallet app, which may not add a memo. The extra amount is part of the payment.</li>
+        <li><strong>Memo:</strong> each order also has its own 10-digit memo. When you withdraw from an exchange, enter it in the “Memo” or “Tag” field, because exchanges may round the amount or take their fee from it. With the memo, any amount you send is linked to your order.</li>
       </ul>
     </section>
 
     <section class="card">
       <h2>3. Before an order is created</h2>
       <ul>
-        <li><strong>NFT Identity:</strong> you sign in with your A Network account, choose your design and approve (sign) the NFT claim with your A Network wallet, in the A Network app or in the ANET Wallet browser extension when it holds your account wallet. That signature binds the NFT Identity to your wallet. Signing is free and cannot move funds. You then accept the NFT Identity Terms and Conditions and this policy, acknowledge the <a href="privacy.html">Privacy Policy</a>, and confirm that you understand what NFT Identity is and is not.</li>
+        <li><strong>NFT Identity:</strong> you sign in with your A Network account, accept the NFT Identity Terms and Conditions and this policy, acknowledge the <a href="privacy.html">Privacy Policy</a>, and confirm that you understand what NFT Identity is and is not. After your payment is confirmed, you create your design and approve (sign) the NFT claim with your A Network wallet, in the A Network app or in the ANET Wallet browser extension when it holds your account wallet. That signature binds the NFT Identity to your wallet. Signing is free and cannot move funds.</li>
         <li><strong>Badges:</strong> you accept the Badge Policy and this policy.</li>
         <li>The policy versions you accepted are recorded with your order.</li>
       </ul>
@@ -81,19 +82,19 @@
     <section class="card">
       <h2>5. How payments are confirmed</h2>
       <ul>
-        <li>A Network matches the memo and confirms your payment automatically from public Pi Mainnet records. The portal shows the status of your order.</li>
+        <li>A Network matches the memo, or without a memo the exact amount, and confirms your payment automatically from public Pi Mainnet records. An exact amount only counts for a payment made after the order was created. The portal shows the status of your order.</li>
         <li>You can also press “Confirm payment” in the portal, or enter your transaction hash there. The hash is checked on Pi Mainnet.</li>
         <li>Screenshots are not proof of payment. Only a successful transaction on Pi Mainnet counts.</li>
-        <li>An unpaid order is shown as expired after 24 hours. A payment that arrives later with the order's memo is still credited to it.</li>
+        <li>An unpaid order is shown as expired after 24 hours. A payment that arrives later with the order's memo is still credited to it, and so is one with its exact amount for 7 more days.</li>
         <li><strong>NFT Identity:</strong> after confirmation, your NFT Identity is sealed automatically on A Network Layer 1. Layer 1 accepts NFT Identity records from block 44,650; orders paid before then wait and are sealed automatically. You do not need to pay again.</li>
         <li><strong>Badges:</strong> each confirmed payment adds 30 days to that badge.</li>
       </ul>
     </section>
 
     <section class="card">
-      <h2>6. Payments without the correct memo</h2>
+      <h2>6. Payments without the memo or the exact amount</h2>
       <ul>
-        <li>A payment sent without a memo, or with a wrong memo, is not linked to an order automatically.</li>
+        <li>A payment with neither the order's memo nor its exact amount (for example exactly 20 PI without a memo) is not linked to an order automatically.</li>
         <li>Contact <a href="mailto:info@a-network.net?subject=Pi%20payment%20without%20memo">info@a-network.net</a> from the email address of your A Network account and include the transaction hash and the memo of your order.</li>
         <li>Support checks the transaction on Pi Mainnet and may assign it to your order manually.</li>
         <li>We cannot guarantee a result if a transfer cannot be matched to your order.</li>

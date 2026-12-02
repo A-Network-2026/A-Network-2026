@@ -61,7 +61,7 @@ test('paymentsOpen fails closed unless payments_enabled is true and the amount a
 });
 
 test('checkout sends only the acceptance; the design and the signed claim are sent to /design and /create', () => {
-  const versions = { terms: 'nft-terms-2026-12-02c', payment: 'nft-payment-2026-12-02b', privacy: 'privacy-2026-12-02c', badge: 'badge-2026-12-02b' };
+  const versions = { terms: 'nft-terms-2026-12-03', payment: 'nft-payment-2026-12-03', privacy: 'privacy-2026-12-03', badge: 'badge-2026-12-03' };
   const accept = { terms: true, privacy: true, nft_ack: true };
   assert.deepEqual(plain(P.buildCheckoutBody({ accept, config: { policy_versions: versions }, locale: 'en-US' })), { accept, policy_versions: versions, locale: 'en-US' });
   assert.deepEqual(plain(P.buildCheckoutBody({ accept, config: null }).policy_versions), versions, 'falls back to the published versions');
@@ -109,7 +109,7 @@ test('orderView maps an order to awaiting, underpaid, confirming or paid, with t
   const awaiting = P.orderView(order());
   assert.deepEqual(plain(awaiting), {
     id: 'f3a1c2d4-0b5e-4e8f-9a7b-1c2d3e4f5a6b', kind: 'nft', tier: '', memo: '4829175530', key: 'awaiting', open: true,
-    label: 'NFT Identity · one time', amount: '20', received: '0', due: '20', tone: 'info', title: 'Awaiting payment',
+    label: 'NFT Identity · one time', amount: '20', received: '0', due: '20', exact: '', tone: 'info', title: 'Awaiting payment',
     text: 'This page checks for it every 10 seconds.', expiresAt: '2026-12-03T06:00:00.000Z',
   });
   const under = P.orderView(order({ received: '19.9000000' }));
@@ -131,6 +131,19 @@ test('orderView maps an order to awaiting, underpaid, confirming or paid, with t
   assert.equal(blue.label, 'Premium (Blue) · 30 days');
   assert.equal(blue.due, '5');
   assert.equal(P.orderView(order({ kind: 'badge', tier: 'gold', amount: '10.0000000' })).label, 'Business (Gold) · 30 days');
+});
+
+test('orderView shows the exact amount that replaces the memo, only for a fresh payment, and fails closed on a bad one', () => {
+  assert.equal(P.orderView(order({ pay_amount: '20.004821' })).exact, '20.004821');
+  assert.equal(P.orderView(order({ pay_amount: '20.0000010' })).exact, '20.000001');
+  assert.equal(P.orderView(order({ kind: 'badge', tier: 'blue', amount: '5', pay_amount: '5.009999' })).exact, '5.009999');
+  assert.equal(P.orderView(order({ pay_amount: null })).exact, '');
+  const under = P.orderView(order({ pay_amount: '20.004821', received: '19' }));
+  assert.equal(under.exact, '', 'a top-up needs the memo');
+  assert.equal(under.due, '1');
+  for (const pay of ['20', '19.999999', '20.01', '20.0100000', '21', 'abc', '', '-20.004821']) {
+    assert.equal(P.orderView(order({ pay_amount: pay })), null, String(pay));
+  }
 });
 
 test('orderView fails closed unless the order pays the published price in PI to A Network\'s wallet with a 10-digit memo', () => {
@@ -219,7 +232,7 @@ test('badgeOptions: badges need a paid NFT Identity, Gold needs an active Blue b
 });
 
 test('buildBadgeCheckoutBody and txidOf send only valid requests', () => {
-  const versions = { terms: 'nft-terms-2026-12-02c', payment: 'nft-payment-2026-12-02b', privacy: 'privacy-2026-12-02c', badge: 'badge-2026-12-02b' };
+  const versions = { terms: 'nft-terms-2026-12-03', payment: 'nft-payment-2026-12-03', privacy: 'privacy-2026-12-03', badge: 'badge-2026-12-03' };
   assert.deepEqual(plain(P.buildBadgeCheckoutBody({ tier: 'gold', accept: true, config: null, locale: 'en-PH' })),
     { tier: 'gold', accept: { badge: true, payment: true }, policy_versions: versions, locale: 'en-PH' });
   assert.throws(() => P.buildBadgeCheckoutBody({ tier: 'blue', accept: false }), /Badge Policy/);
@@ -405,7 +418,8 @@ test('identity/index.html: strict CSP without the Pi SDK, unchecked agreements w
     for (const part of parts) assert.ok(label[1].includes(part), `${id}: ${part}`);
   }
   assert.doesNotMatch(html, /non-refundable after successful/);
-  assert.ok(html.includes('Payments are final and non-refundable once confirmed, except failure to deliver or where the law requires otherwise. The memo is required.'));
+  assert.ok(html.includes('Payments are final and non-refundable once confirmed, except failure to deliver or where the law requires otherwise.</p>'));
+  for (const id of ['nid-pay-memo-label', 'nid-memo-warn-title', 'nid-memo-warn-text']) assert.ok(html.includes(`id="${id}"`), id);
   assert.ok(html.includes('<button type="button" id="nid-pay-start" class="btn btn-block" disabled>'));
   assert.ok(html.includes('<button type="button" id="nid-sign-create" class="btn btn-block" disabled>'));
   assert.ok(html.indexOf('id="nid-start"') < html.indexOf('id="nid-create"'), 'Pay comes before Create');

@@ -269,15 +269,15 @@
               <li>
                 <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg></span>
                 <div class="row-main">
-                  <span class="row-label">Memo</span>
+                  <span id="nid-pay-memo-label" class="row-label">Memo</span>
                   <code id="nid-pay-memo" class="memo"></code>
                 </div>
                 <button type="button" class="copy" data-copy="nid-pay-memo" aria-label="Copy memo">Copy</button>
               </li>
             </ul>
           </div>
-          <p id="nid-memo-warn" class="memo-warn"><strong>Memo required</strong> — enter it in your exchange’s Memo/Tag field.</p>
-          <p class="final">Payments are final and non-refundable once confirmed, except failure to deliver or where the law requires otherwise. The memo is required.</p>
+          <p id="nid-memo-warn" class="memo-warn"><strong id="nid-memo-warn-title">Memo required</strong><span id="nid-memo-warn-text"> — enter it in your wallet’s or exchange’s Memo/Tag field.</span></p>
+          <p class="final">Payments are final and non-refundable once confirmed, except failure to deliver or where the law requires otherwise.</p>
           <div class="cta">
             <button type="button" id="nid-confirm" class="btn btn-block">I’ve paid — confirm</button>
           </div>
@@ -436,7 +436,7 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-flow-title">How it works</h3>
     <ol>
-      <li><strong>Pay</strong> 20 PI once, from any Pi wallet or exchange, with your order’s memo.</li>
+      <li><strong>Pay</strong> 20 PI once, from any Pi wallet or exchange: send your order’s exact amount, or add its memo.</li>
       <li><strong>Create</strong> your design: an official certificate or your own artwork.</li>
       <li><strong>Approve</strong> a free claim in the A Network app. Your NFT Identity is then sealed on A Network Layer 1.</li>
     </ol>
@@ -466,9 +466,9 @@
     <h3 id="tip-pay-title">How to pay</h3>
     <ul>
       <li>Send PI on <strong>Pi Mainnet</strong> from any Pi wallet or exchange to A Network’s wallet.</li>
-      <li>Always add the <strong>memo</strong>. It links the payment to your order; without it the payment cannot be matched automatically.</li>
-      <li>You pay any network or withdrawal fees. If less arrives, send the rest with the same memo.</li>
-      <li>This page checks for your payment every 10 seconds. The order stays open for 24 hours; a later payment with the right memo is still credited.</li>
+      <li>Send the <strong>exact amount</strong> shown, every digit (for example 20.004821 PI). It links the payment to your order, so Pi Wallet needs no memo.</li>
+      <li>From an exchange, also add the <strong>memo</strong> in its Memo/Tag field. You pay any withdrawal fees; if less arrives, send the rest with the same memo.</li>
+      <li>This page checks for your payment every 10 seconds. The order stays open for 24 hours; a later payment with the right memo or exact amount is still credited.</li>
     </ul>
     <p class="tip-links"><a href="../nft-payment-policy.html" target="_blank" rel="noopener">Payment Policy</a></p>
   </div>
@@ -498,7 +498,7 @@
     <h3 id="tip-help-title">Help and recovery</h3>
     <ul>
       <li><strong>Paid, but still pending?</strong> Don’t pay again. This page updates by itself.</li>
-      <li><strong>Forgot the memo or sent too little?</strong> Email <a href="mailto:info@a-network.net?subject=NFT%20Identity%20support">info@a-network.net</a> from your account’s email with your wallet address and the transaction hash.</li>
+      <li><strong>Sent a different amount without the memo, or too little?</strong> Email <a href="mailto:info@a-network.net?subject=NFT%20Identity%20support">info@a-network.net</a> from your account’s email with your wallet address and the transaction hash.</li>
       <li><strong>Charged twice or not delivered?</strong> Contact support; see the <a href="../nft-payment-policy.html" target="_blank" rel="noopener">Payment Policy</a>.</li>
       <li><strong>Keep your secrets.</strong> Never share your seed phrase, private key, password, wallet PIN or one-time codes. Support never asks for them.</li>
       <li><a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a> · <a href="../delete-account.html" target="_blank" rel="noopener">Delete Account</a>. Records sealed on a blockchain cannot be deleted.</li>
@@ -529,6 +529,6 @@
   </div>
 
   <script src="../assets/js/anet-auth.js?v=20261202"></script>
-  <script src="../assets/js/identity-portal.js?v=20261202d"></script>
+  <script src="../assets/js/identity-portal.js?v=20261203"></script>
 </body>
 </html>

@@ -4,7 +4,8 @@
  * Sign in → Pay → Create. Sign-in is ANET Auth (assets/js/anet-auth.js, client "anet-nft-portal"); this
  * page never holds a wallet key. Pay: the policies are accepted and an order WITHOUT a design is created;
  * it is paid by a plain PI transfer on Pi Mainnet, from any wallet or exchange, to A Network's wallet with
- * the order's 10-digit memo, and the server matches the payment. Create (once the payment is credited): an
+ * the order's 10-digit memo or, without a memo, with the order's exact amount (for example 20.004821 PI), and
+ * the server matches the payment. Create (once the payment is credited): an
  * official certificate design or the owner's own artwork (re-encoded by the server). The owner claim
  * (action-v1 "nft_identity_claim") returned by /design is signed by the ANET Wallet extension when it holds
  * the account wallet, otherwise approved in the A Network app, and attached with /create; the identity is
@@ -32,7 +33,7 @@
   const CLAIM_KEYS = ['artwork_hash', 'identity_id', 'metadata_hash', 'owner', 'route'];
   const THEMES = ['sapphire', 'emerald', 'ruby', 'pearl'];
   const FRAMES = ['classic', 'hex', 'circle'];
-  const POLICY_VERSIONS = { terms: 'nft-terms-2026-12-02c', payment: 'nft-payment-2026-12-02b', privacy: 'privacy-2026-12-02c', badge: 'badge-2026-12-02b' };
+  const POLICY_VERSIONS = { terms: 'nft-terms-2026-12-03', payment: 'nft-payment-2026-12-03', privacy: 'privacy-2026-12-03', badge: 'badge-2026-12-03' };
   const STEPS = ['signin', 'pay', 'create', 'done'];
   // Own artwork as the server accepts it (rmp-site utils/nftUpload.js), checked here before it is sent.
   const UPLOAD_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -473,7 +474,8 @@
   }
 
   // An OrderView from the API → what the Pay panel shows. Fails closed (null) unless the order pays the
-  // published price in PI to A Network's wallet with a valid memo.
+  // published price in PI to A Network's wallet with a valid memo, and any exact amount (which identifies a
+  // payment sent without a memo) is the price plus less than 0.01 PI.
   function orderView(raw) {
     const o = isObject(raw) ? raw : {};
     const kind = o.kind === 'nft' || o.kind === 'badge' ? o.kind : '';
@@ -481,9 +483,11 @@
     const id = str(o.order_id);
     const memo = str(o.memo).trim();
     const amount = stroopsOf(o.amount);
+    const exact = o.pay_amount == null ? null : stroopsOf(o.pay_amount);
     const received = o.received == null ? 0n : stroopsOf(o.received);
     if (!kind || (kind === 'badge' && !tier) || !ORDER_RE.test(id) || !MEMO_RE.test(memo) || received == null) return null;
     if (amount == null || amount !== stroopsOf(PRICES[tier || kind])) return null;
+    if (o.pay_amount != null && (exact == null || exact <= amount || exact - amount >= STROOPS / 100n)) return null;
     if (o.to_address !== RECEIVING_WALLET || (o.currency != null && o.currency !== 'PI')) return null;
     const status = str(o.status).trim().toLowerCase();
     let key = has(ORDER_KEYS, status) ? ORDER_KEYS[status] : 'unknown';
@@ -496,8 +500,8 @@
       confirming: ['info', 'Received ' + r + ' PI — confirming…', ''],
       paid: ['good', 'Paid ✓', ''],
       review: ['warn', 'Payment under review', 'Do not pay again. Contact support if you need help.'],
-      expired: ['warn', 'Order expired', 'Already sent PI with this memo? It is still credited — tap “I’ve paid — check now”.'],
-      cancelled: ['bad', 'Order cancelled', 'Do not send PI with this memo.'],
+      expired: ['warn', 'Order expired', 'Already sent PI with this memo or exact amount? It is still credited — tap “I’ve paid — confirm”.'],
+      cancelled: ['bad', 'Order cancelled', 'Do not send PI for this order.'],
       unknown: ['warn', 'Status unavailable', 'Refresh in a moment. Do not pay twice.'],
     }[key];
     return {
@@ -511,6 +515,8 @@
       amount: a,
       received: r,
       due: formatPi(key === 'underpaid' ? amount - received : amount),
+      // Only for a fresh payment: a top-up after a partial payment needs the memo.
+      exact: exact != null && received === 0n ? formatPi(exact) : '',
       tone,
       title,
       text,
@@ -1110,10 +1116,18 @@
     $('nid-memo-warn').hidden = !payable || !state.open;
     $('nid-pay-paused').hidden = !payable || state.open;
     $('nid-pay-address').textContent = RECEIVING_WALLET;
-    $('nid-pay-amount-label').textContent = o.key === 'underpaid' ? 'Amount still due' : 'Amount';
-    $('nid-pay-amount').textContent = o.due;
-    $('nid-pay-fee-note').textContent = 'If your exchange deducts a withdrawal fee, add it so at least ' + o.due + ' PI arrives.';
+    const exact = Boolean(o.exact) && (o.key === 'awaiting' || o.key === 'expired');
+    $('nid-pay-amount-label').textContent = exact ? 'Exact amount' : o.key === 'underpaid' ? 'Amount still due' : 'Amount';
+    $('nid-pay-amount').textContent = exact ? o.exact : o.due;
+    $('nid-pay-fee-note').textContent = exact
+      ? 'Send every digit: this exact amount identifies your payment, so no memo is needed.'
+      : 'If your exchange deducts a withdrawal fee, add it so at least ' + o.due + ' PI arrives.';
+    $('nid-pay-memo-label').textContent = exact ? 'Memo · optional with the exact amount' : 'Memo';
     $('nid-pay-memo').textContent = o.memo;
+    $('nid-memo-warn-title').textContent = exact ? 'No memo needed' : 'Memo required';
+    $('nid-memo-warn-text').textContent = exact
+      ? ' in Pi Wallet when you send the exact amount. From an exchange, also enter the memo in its Memo/Tag field.'
+      : ' — enter it in your wallet’s or exchange’s Memo/Tag field.';
     $('nid-pay-next').hidden = o.kind !== 'nft';
     $('nid-confirm').hidden = !payable;
     $('nid-confirm').disabled = state.paying;
