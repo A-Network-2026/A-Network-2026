@@ -275,6 +275,10 @@ code, .mono { font-family: var(--mono); overflow-wrap: anywhere; }
 .tip li { margin: 6px 0; }
 .tip li::marker { color: var(--faint); }
 .tip-links { margin-top: 12px; font-size: 14px; }
+/* The assistant button (assets/js/site-ai.js) would cover the end of a bottom sheet on phones */
+@media (max-width: 599px) {
+  body:has(.tip:not([hidden])) #anet-site-ai { display: none; }
+}
 .tip-close {
   position: absolute;
   top: 14px;
@@ -412,7 +416,7 @@ html.viewer-open { overflow: hidden; }
 /* ── Footer ── */
 .site-footer { max-width: var(--page-max); margin: 40px auto 0; padding: 22px 16px calc(28px + var(--safe-bottom)); font-size: 14px; border-top: 1px solid var(--line); }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-.site-footer nav a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); }
+.site-footer nav a { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; color: var(--muted); }
 .site-footer .app-badges { margin-top: 12px; }
 .site-footer p { margin: 12px 0 0; font-size: 13px; color: var(--label); }
 

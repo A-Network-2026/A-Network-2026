@@ -1,0 +1,303 @@
+/* A Network home page (index.html), on top of assets/css/anet-ui.css: tokens, app bar, hero, cards,
+   buttons, (i) popovers, list rows and footer come from there. This file lays out the home sections
+   and styles what assets/js/home.js renders: the ANTS bubbles map (#antsBubbleCloud .ants-avatar-bubble,
+   #antsBubbleLinks .ants-cloud-link, #antsHoverCard, #antsLegend rows, #antsMapTotal) and the BNB Chain
+   token stats (#wallet, #balance, #price). Mobile-first: 600px, tablet 720px+, desktop 1060px+. */
+
+/* Zero specificity, so any class below sets its own spacing */
+:where(.home) :where(h2, h3, h4, p, ul, ol, dl, dd) { margin: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* ── Hero ── */
+.home-hero { padding-bottom: 0; }
+.home-hero .blob { width: 64px; height: 64px; margin-bottom: 14px; }
+.home-hero h1 { font-size: clamp(30px, 8vw, 44px); text-wrap: balance; }
+.home-hero .lead { max-width: 36em; text-wrap: balance; }
+.home-cta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 400px;
+  margin: 22px auto 0;
+}
+.home-cta > .btn { grid-column: 1 / -1; min-width: 0; padding: 0 18px; }
+/* On desktop browsers app-download.js turns "Download the app" into App Store + Google Play */
+.home-cta > .btn[data-app-download="ios"], .home-cta > .btn[data-app-download="android"] { grid-column: auto; }
+.home-risk { margin-top: 12px; font-size: 13px; color: var(--muted); }
+
+/* ── Sections ── */
+.sec { margin-top: 36px; scroll-margin-top: 72px; }
+/* The (i) follows the last word of the heading, also when it wraps */
+.sec-head { margin-bottom: 12px; font-size: 22px; line-height: 1.25; }
+.sec-head h2 { display: inline; font-size: inherit; font-weight: 750; letter-spacing: -0.02em; }
+.sec-head .tip-btn { margin-left: 0; }
+.grid { display: grid; gap: 12px; }
+.home .card h3 { font-size: 17px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
+.card-head h3 { min-width: 0; }
+.card-title { margin-bottom: 6px; }
+.row-title { font-size: 15px; line-height: 1.35; font-weight: 600; color: var(--text); }
+.home .card h3.row-title { font-size: 15px; font-weight: 600; letter-spacing: 0; }
+.list .tip-btn { margin: -10px -10px -10px 0; }
+.links .row-main > span:first-child { font-weight: 600; }
+.links .chev { min-width: 18px; text-align: center; }
+.chips-start { justify-content: flex-start; margin-top: 0; }
+
+/* Explore: links to the main pages */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tiles > li { display: flex; min-width: 0; }
+.tile-card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.tile-card:hover { text-decoration: none; border-color: var(--line-2); box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 14px 34px rgba(16, 24, 40, 0.1); }
+.tile-card:hover b { color: var(--blue-2); }
+.tile-text { display: grid; gap: 2px; min-width: 0; }
+.tile-text b { font-size: 15px; line-height: 1.3; font-weight: 650; }
+.tile-text small { font-size: 13px; line-height: 1.35; color: var(--muted); }
+
+/* ── ANET on BNB Chain: label/value rows on phones, four tiles from 720px ── */
+.kpis { margin: 0; }
+.kpi { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 10px 0; border-top: 1px solid var(--line); }
+.kpi:first-child { border-top: 0; padding-top: 0; }
+.kpi dt { font-size: 14px; color: var(--muted); }
+.kpi dd { min-width: 0; font-size: 16px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.home-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.home-actions > .btn { min-width: 0; padding: 0 12px; }
+.home-actions > .btn:first-child { grid-column: 1 / -1; }
+.addr-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; font-size: 14px; }
+.addr-row .row-label { font-size: 13px; }
+.addr-row code { min-width: 0; font-size: 12.5px; color: var(--text); }
+.token-card .addr-row { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.addr-row a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; }
+
+/* ── Fact cards: icon, title and (i); then one key number and one short line ── */
+.fact {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-areas: "icon title tip" "icon key key" "icon sub sub";
+  align-items: center;
+  align-content: start;
+  column-gap: 14px;
+}
+.fact > .tile { grid-area: icon; align-self: start; }
+.home .fact > h3 { grid-area: title; font-size: 15px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.fact > .tip-btn { grid-area: tip; margin: -10px -10px -10px 0; }
+.fact-key { grid-area: key; margin-top: 2px; font-size: 22px; line-height: 1.2; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.fact-sub { grid-area: sub; margin-top: 4px; font-size: 14px; color: var(--muted); }
+
+/* ── ANTS bubbles map ── */
+.ants-map-card { padding: 12px; }
+.ants-map-layout { display: grid; grid-template-areas: "map" "total" "detail" "zones"; gap: 12px; }
+.ants-map-info { display: contents; }
+.ants-map-surface {
+  --bubble-scale: 0.58;
+  --map-gap: 40px;
+  position: relative;
+  grid-area: map;
+  height: 340px;
+  overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 0%, rgba(47, 107, 255, 0.09), rgba(47, 107, 255, 0) 70%), var(--soft-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+/* Bubbles are placed in % of this box but sized in px: the gap keeps the last ones inside the surface */
+#antsBubbleLinks, #antsBubbleCloud { position: absolute; top: 4px; left: 4px; width: calc(100% - var(--map-gap)); height: calc(100% - var(--map-gap)); }
+#antsBubbleLinks { z-index: 0; pointer-events: none; }
+#antsBubbleCloud { z-index: 1; }
+.ants-cloud-link { stroke: var(--blue); stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 4 7; opacity: 0.32; vector-effect: non-scaling-stroke; }
+.ants-cloud-link.active { stroke: var(--blue-2); stroke-width: 2.2; stroke-dasharray: none; opacity: 0.9; }
+.ants-avatar-bubble {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: radial-gradient(circle at 30% 25%, #fff 0%, var(--blue-soft) 75%);
+  border: 1px solid rgba(47, 107, 255, 0.2);
+  border-radius: 50%;
+  box-shadow: 0 3px 10px rgba(16, 24, 40, 0.08);
+  cursor: pointer;
+  transform: scale(var(--bubble-scale));
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.ants-avatar-bubble:hover { z-index: 2; transform: scale(calc(var(--bubble-scale) * 1.08)); }
+.ants-avatar-bubble.is-selected {
+  z-index: 2;
+  background: var(--blue-soft);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px rgba(47, 107, 255, 0.22), 0 8px 20px rgba(47, 107, 255, 0.25);
+  transform: scale(calc(var(--bubble-scale) * 1.12));
+}
+.ants-avatar-bubble:focus-visible { outline: 3px solid rgba(47, 107, 255, 0.5); outline-offset: 2px; }
+.ants-avatar-core { display: flex; align-items: center; justify-content: center; width: 64%; height: 64%; padding: 7%; overflow: hidden; background: #fff; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-2); }
+.ants-avatar-core svg { display: block; width: 100%; height: 100%; }
+
+.ants-hover-card {
+  position: absolute;
+  z-index: 3;
+  width: min(240px, calc(100% - 20px));
+  padding: 12px 14px;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-pop);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.ants-hover-card.is-visible { opacity: 1; transform: none; }
+.ants-hover-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ants-hover-head .avatar { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; padding: 6px; background: var(--blue-soft); border-radius: 50%; }
+.ants-hover-head .avatar svg { display: block; width: 100%; height: 100%; }
+.ants-hover-head .title { font-size: 14px; line-height: 1.3; font-weight: 700; }
+.ants-hover-head .sub { font-size: 12px; line-height: 1.3; color: var(--muted); }
+.ants-hover-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.ants-hover-stat { padding: 6px 10px; background: var(--soft-2); border-radius: var(--radius-xs); }
+.ants-hover-stat small { display: block; font-size: 12px; color: var(--label); }
+.ants-hover-stat strong { display: block; font-size: 15px; font-weight: 700; color: var(--blue-2); font-variant-numeric: tabular-nums; }
+.ants-hover-card p { display: none; margin: 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
+
+.ants-map-kpi { min-width: 0; padding: 14px 16px; background: var(--soft-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.ants-map-total { grid-area: total; }
+.ants-map-detail { grid-area: detail; }
+.ants-map-zones { grid-area: zones; }
+.home .ants-map-kpi h3 { font-size: 14px; font-weight: 600; color: var(--label); letter-spacing: 0; }
+.ants-total { margin-top: 2px; font-size: 34px; line-height: 1.15; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ants-map-kpi .tiny { margin-top: 4px; font-size: 13px; color: var(--muted); }
+.ants-updated-at { display: block; margin-top: 4px; font-size: 12.5px; color: var(--label); }
+.home .ants-map-detail h3 { font-size: 16px; font-weight: 700; color: var(--text); }
+#antsDetailMeta { margin-top: 4px; font-size: 13px; color: var(--label); overflow-wrap: anywhere; }
+#antsDetailBody { margin-top: 6px; font-size: 14px; color: var(--muted); }
+
+.ants-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 10px; padding: 0; list-style: none; }
+.ants-legend:empty { display: none; }
+.ants-legend li { min-width: 0; }
+.ants-legend button {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.ants-legend button:hover { border-color: var(--line-2); }
+.ants-legend button span:first-child { overflow: hidden; font-size: 13px; line-height: 1.3; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.ants-legend button span:last-child { font-size: 15px; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ants-legend li.is-selected button { background: var(--blue-soft); border-color: rgba(47, 107, 255, 0.4); }
+.ants-legend li.is-selected button span { color: var(--blue-2); }
+
+/* ── Decentralization ── */
+.milestone { display: flex; align-items: center; gap: 4px; margin: 0 0 12px; }
+.milestone > span { flex: 1 1 auto; min-width: 0; }
+.milestone strong { display: block; }
+.milestone .tip-btn { margin: -10px -8px -10px 0; color: currentColor; opacity: 0.8; }
+.layers .row-main { justify-items: start; gap: 4px; }
+.layers .chip { min-height: 24px; padding: 2px 10px; font-size: 12.5px; white-space: normal; }
+.road { margin: 0; padding: 0; list-style: none; }
+.road li { position: relative; display: grid; gap: 1px; padding: 0 0 18px 34px; }
+.road li::before { content: ""; position: absolute; top: 3px; left: 4px; width: 16px; height: 16px; background: #fff; border: 2px solid var(--line-2); border-radius: 50%; }
+.road li::after { content: ""; position: absolute; top: 23px; bottom: 1px; left: 11px; width: 2px; background: var(--line-2); border-radius: 2px; }
+.road li:last-child { padding-bottom: 0; }
+.road li:last-child::after { display: none; }
+.road li.is-active::before { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+.road-label { font-size: 12.5px; font-weight: 600; color: var(--label); }
+.road li.is-active .road-label { color: var(--green); }
+.road-title { font-size: 15px; font-weight: 650; }
+.compare { display: grid; gap: 10px; margin-top: 12px; }
+.compare-col { min-width: 0; padding: 12px 14px; background: var(--soft-2); border-radius: var(--radius-sm); }
+.compare-col.is-anet { background: var(--blue-soft); }
+.compare-col h4 { font-size: 14px; font-weight: 700; }
+.compare-col.is-anet h4 { color: var(--blue-2); }
+.compare-col ul { margin-top: 6px; padding-left: 18px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.compare-col li { margin: 4px 0; }
+.compare-col li::marker { color: var(--faint); }
+.area-operators .tile { font-size: 14px; }
+
+/* ── Market ── */
+.market-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+.chart-box { position: relative; height: 460px; overflow: hidden; background: var(--soft-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.chart-box::before { content: attr(data-wait); position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; color: var(--label); }
+.chart-box iframe { position: relative; display: block; width: 100%; height: 100%; border: 0; }
+
+/* ── Popovers ── */
+.tip ul + p { margin-top: 10px; }
+
+@media (min-width: 600px) {
+  .home-cta { display: flex; flex-wrap: wrap; justify-content: center; max-width: 760px; }
+  .home-cta > .btn { flex: 0 0 auto; padding: 0 24px; }
+  .home-actions { display: flex; flex-wrap: wrap; }
+  .home-actions > .btn { flex: 0 0 auto; padding: 0 16px; }
+  .ants-map-surface { --bubble-scale: 0.78; --map-gap: 32px; height: 420px; }
+  .ants-hover-card p { display: block; }
+  .ants-legend { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ── Tablet ── */
+@media (min-width: 720px) {
+  .sec { margin-top: 48px; }
+  .sec-head { margin-bottom: 14px; font-size: 26px; }
+  .grid { gap: 16px; }
+  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .tile-card { flex-direction: row; align-items: center; gap: 14px; padding: 16px 18px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .kpi, .kpi:first-child { display: block; min-height: 0; padding: 14px 16px; background: var(--soft-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  .kpi dt { font-size: 13px; color: var(--label); }
+  .kpi dd { margin-top: 4px; font-size: clamp(17px, 2.1vw, 20px); line-height: 1.25; text-align: left; }
+  .token-card .addr-row { margin-top: 14px; padding-top: 0; border-top: 0; }
+
+  .fact { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "icon tip" "title title" "key key" "sub sub"; align-items: start; }
+  .fact > .tile { margin-bottom: 14px; }
+  .fact > .tip-btn { margin: -6px -10px 0 0; }
+  .fact-key { margin-top: 4px; font-size: clamp(19px, 2.5vw, 24px); }
+
+  .ants-map-card { padding: 16px; }
+  .ants-map-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "map map" "total detail" "zones zones"; gap: 14px; }
+  .ants-legend { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .decent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "layers roadmap" "compare compare" "consensus operators"; }
+  .area-layers { grid-area: layers; }
+  .area-roadmap { grid-area: roadmap; }
+  .area-compare { grid-area: compare; }
+  .area-consensus { grid-area: consensus; }
+  .area-operators { grid-area: operators; }
+  .channels .list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
+  .channels .list > li { border-top: 0; }
+  .chart-box { height: 540px; }
+}
+
+/* ── Desktop ── */
+@media (min-width: 1060px) {
+  .sec { margin-top: 56px; }
+  .ants-map-layout { grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "map total" "map detail" "zones zones"; }
+  .ants-map-surface { --bubble-scale: 0.8; height: auto; min-height: 400px; }
+  .ants-legend { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .dev-card .list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; }
+  .dev-card .list > li { align-items: flex-start; border-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-card, .ants-avatar-bubble, .ants-hover-card { transition: none; }
+}

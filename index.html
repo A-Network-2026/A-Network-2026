@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -25,990 +25,155 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://api.a-network.net" crossorigin>
   <link rel="preconnect" href="https://api.dexscreener.com" crossorigin>
   <link rel="preconnect" href="https://dexscreener.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #ffffff;
-      --bg-2: #f8f9fa;
-      --panel: #ffffff;
-      --panel-strong: #f8f9fa;
-      --line: #dadce0;
-      --line-strong: #bdc1c6;
-      --text: #202124;
-      --muted: #5f6368;
-      --accent: #1967d2;
-      --accent-2: #188038;
-      --warn: #b06000;
-      --shadow: none;
-    }
-
-    * { box-sizing: border-box; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      margin: 0;
-      font-family: Roboto, Arial, sans-serif;
-      color: var(--text);
-      line-height: 1.6;
-      overflow-x: hidden;
-    }
-
-    body::before,
-    body::after { display: none; }
-
-    body::before { display: none; }
-
-    body::after { display: none; }
-
-
-    .shell {
-      position: relative;
-      z-index: 1;
-      width: min(1200px, calc(100% - 32px));
-      margin: 0 auto;
-    }
-
-    header,
-    section,
-    footer {
-      position: relative;
-      z-index: 1;
-    }
-
-    header {
-      padding: 14px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      background: #ffffff;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      text-decoration: none;
-      color: var(--text);
-    }
-
-    .brand-mark,
-    .brand-fallback {
-      width: 40px;
-      height: 42px;
-      border: 0;
-    }
-
-    .brand-mark {
-      object-fit: contain;
-      display: block;
-    }
-
-    .brand-fallback {
-      display: none;
-      place-items: center;
-      font-family: Roboto, Arial, sans-serif;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-family: Roboto, Arial, sans-serif;
-      font-size: clamp(1rem, 2vw, 1.2rem);
-      font-weight: 400;
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 14px;
-    }
-
-    nav a {
-      color: var(--muted);
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 0.9rem;
-    }
-
-    nav a:hover {
-      color: var(--accent);
-    }
-
-    .hero {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 24px;
-      align-items: center;
-      padding: 56px 0 48px;
-      border: 0;
-    }
-
-    .eyebrow {
-      display: inline-block;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.875rem;
-      font-weight: 500;
-    }
-
-    .hero h2 {
-      margin: 18px 0 14px;
-      font-family: Roboto, Arial, sans-serif;
-      font-size: clamp(1.75rem, 3.6vw, 2.5rem);
-      font-weight: 400;
-      line-height: 1.2;
-    }
-
-    .hero h2 span {
-      color: inherit;
-    }
-
-    .hero p {
-      max-width: 720px;
-      margin: 0;
-      color: var(--muted);
-      font-size: clamp(1rem, 1.7vw, 1.15rem);
-    }
-
-    .text-card,
-    .section-copy-card,
-    .footer-card {
-      border: 0;
-      background: transparent;
-    }
-
-    .text-card {
-      padding: 0;
-    }
-
-    .section-copy-card {
-      padding: 0;
-      max-width: 860px;
-    }
-
-    .hero-copy {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      border: 0;
-    }
-
-    .cta-row,
-    .quick-links,
-    .action-row,
-    .social-links,
-    .legal-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .btn,
-    .btn-secondary,
-    .chip-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 40px;
-      padding: 8px 20px;
-      border-radius: 4px;
-      text-decoration: none;
-      cursor: pointer;
-      font-weight: 500;
-      font-size: 0.9375rem;
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-    }
-
-    button.btn,
-    button.btn-secondary {
-      border: none;
-      font-family: Roboto, Arial, sans-serif;
-    }
-
-    .btn {
-      color: #ffffff;
-      background: #1a73e8;
-    }
-
-    .btn-secondary,
-    .chip-link {
-      color: var(--text);
-      background: transparent;
-      border: 1px solid var(--line);
-    }
-
-    .btn:hover,
-    .btn-secondary:hover,
-    .chip-link:hover {
-      border-color: var(--line-strong);
-    }
-
-    .hero-panel,
-    .section-card,
-    .stat-card,
-    .economy-card,
-    .dev-card,
-    .dyor-card,
-    .market-card,
-    .social-card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-    }
-
-    .hero-panel {
-      padding: 18px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .panel-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .stat-card {
-      padding: 16px;
-      min-height: 118px;
-      background: transparent;
-    }
-
-    .stat-card h3,
-    .section-head h3,
-    .economy-card h3,
-    .dev-card h3,
-    .dyor-card h3,
-    .market-card h3,
-    .social-card h3 {
-      margin: 0 0 10px;
-      font-size: 0.86rem;
-      color: var(--accent);
-      font-weight: 500;
-    }
-
-    .stat-value {
-      font-family: Roboto, Arial, sans-serif;
-      font-size: clamp(1.1rem, 2vw, 1.45rem);
-      word-break: break-word;
-    }
-
-    .stat-note,
-    .tiny,
-    .section-copy,
-    .market-copy,
-    .dev-copy,
-    .dyor-copy {
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .hero-note {
-      margin-top: 14px;
-      padding: 14px 16px;
-      border-radius: 8px;
-      background: #fef7e0;
-      border: 1px solid #dadce0;
-      color: #b06000;
-      font-weight: 600;
-    }
-
-    .section {
-      padding: 28px 0;
-    }
-
-    .section-card {
-      padding: 24px;
-    }
-
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 14px;
-      align-items: end;
-      margin-bottom: 20px;
-    }
-
-    .section-head h2 {
-      margin: 0;
-      font-family: Roboto, Arial, sans-serif;
-      font-size: clamp(1.5rem, 3vw, 2.2rem);
-      font-weight: 400;
-    }
-
-    .economy-grid,
-    .dev-grid,
-    .dyor-grid,
-    .social-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .economy-card,
-    .dev-card,
-    .dyor-card,
-    .social-card,
-    .market-card {
-      padding: 18px;
-    }
-
-    .accent-line {
-      height: 1px;
-      margin: 14px 0;
-    }
-
-    .market-wrap {
-      display: grid;
-      grid-template-columns: 0.8fr 1.2fr;
-      gap: 14px;
-    }
-
-    .chart-box {
-      overflow: hidden;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      min-height: 540px;
-    }
-
-    .chart-box iframe {
-      width: 100%;
-      height: 100%;
-      min-height: 540px;
-      border: none;
-      background: #ffffff;
-    }
-
-    .social-links a,
-    .legal-links a,
-    .quick-links a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    .contract-box {
-      padding: 12px 14px;
-      border-radius: 8px;
-      background: transparent;
-      border: 1px solid var(--line);
-      font-size: 0.92rem;
-      color: var(--muted);
-      word-break: break-all;
-    }
-
-    .ants-map-layout {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 14px;
-      align-items: stretch;
-    }
-
-    .ants-map-surface {
-      position: relative;
-      min-height: 460px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      overflow: hidden;
-      padding: 12px;
-    }
-
-    .ants-map-surface::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    #antsBubbleCloud {
-      width: 100%;
-      height: 100%;
-      min-height: 500px;
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-    }
-
-    #antsBubbleLinks {
-      width: 100%;
-      height: 100%;
-      min-height: 500px;
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    .ants-avatar-bubble {
-      position: absolute;
-      border: none;
-      border-radius: 4px;
-      background: #e8f0fe;
-      display: grid;
-      place-items: center;
-      padding: 0;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .ants-avatar-bubble:hover {  }
-
-    .ants-avatar-bubble:focus-visible {
-      outline: 2px solid #1a73e8;
-      outline-offset: 2px;
-    }
-
-    .ants-avatar-core {
-      width: 62%;
-      height: 62%;
-      border-radius: 4px;
-      overflow: hidden;
-      border: 2px solid #dadce0;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 6%;
-    }
-
-    .ants-avatar-core svg {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-
-    .ants-cloud-link {
-      stroke: #1a73e8;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-dasharray: 6 10;
-      opacity: 0.72;
-    }
-
-    .ants-cloud-link.active {
-      stroke: #188038;
-      stroke-width: 2.4;
-      opacity: 1;
-    }
-
-    .ants-avatar-bubble.is-selected {
-      transform: scale(1.05);
-    }
-
-    .ants-map-info {
-      display: grid;
-      gap: 14px;
-    }
-
-    .ants-map-kpi {
-      padding: 18px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: transparent;
-    }
-
-    .ants-map-kpi h3 {
-      margin: 0 0 8px;
-      font-weight: 500;
-    }
-
-    .ants-total {
-      font-family: Roboto, Arial, sans-serif;
-      font-size: clamp(1.35rem, 3vw, 2rem);
-      color: var(--accent-2);
-    }
-
-    .ants-legend {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      display: grid;
-      gap: 10px;
-    }
-
-    .ants-legend li {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #dadce0;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .ants-legend button {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border: none;
-      background: transparent;
-      color: inherit;
-      cursor: pointer;
-      font: inherit;
-      padding: 0;
-      text-align: left;
-    }
-
-    .ants-legend button:hover,
-    .ants-legend button:focus-visible {
-      color: var(--text);
-      outline: none;
-    }
-
-    .ants-legend li.is-selected {
-      border-color: #188038;
-      background: #e6f4ea;
-    }
-
-    .ants-map-detail {
-      min-height: 180px;
-    }
-
-    .ants-updated-at {
-      display: block;
-      margin-top: 8px;
-      color: var(--muted);
-      font-size: 0.8rem;
-    }
-
-    .ants-hover-card {
-      position: absolute;
-      z-index: 3;
-      width: min(240px, calc(100% - 20px));
-      border-radius: 8px;
-      border: 1px solid #dadce0;
-      background: #ffffff;
-      color: #202124;
-      padding: 10px 12px;
-      pointer-events: none;
-      opacity: 0;
-      transform: translateY(8px) scale(0.98);
-      transition: opacity 0.18s ease, transform 0.18s ease;
-    }
-
-    .ants-hover-card.is-visible {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    .ants-hover-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .ants-hover-head .avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 4px;
-      border: 1px solid #dadce0;
-      background: #ffffff;
-      display: grid;
-      place-items: center;
-      padding: 4px;
-    }
-
-    .ants-hover-head .title {
-      font-family: Roboto, Arial, sans-serif;
-      font-size: 0.77rem;
-      color: #1967d2;
-      font-weight: 400;
-    }
-
-    .ants-hover-head .sub {
-      font-size: 0.72rem;
-      color: #202124;
-    }
-
-    .ants-hover-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .ants-hover-stat {
-      border-radius: 8px;
-      background: #e8f0fe;
-      padding: 6px;
-    }
-
-    .ants-hover-stat small {
-      display: block;
-      font-size: 0.62rem;
-      color: #5f6368;
-    }
-
-    .ants-hover-stat strong {
-      display: block;
-      font-family: Roboto, Arial, sans-serif;
-      font-size: 0.79rem;
-      color: #1967d2;
-    }
-
-    .ants-hover-card p {
-      margin: 0;
-      font-size: 0.72rem;
-      color: #202124;
-      line-height: 1.35;
-    }
-
-    .decent-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 14px;
-    }
-
-    .decent-card {
-      padding: 18px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: transparent;
-    }
-
-    .decent-card h3 {
-      margin: 0 0 10px;
-      font-size: 0.86rem;
-      color: var(--accent);
-      font-weight: 500;
-    }
-
-    .decent-card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .decent-compare {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    .decent-compare-col {
-      padding: 16px 18px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: transparent;
-    }
-
-    .decent-compare-col h4 {
-      margin: 0 0 10px;
-      font-family: Roboto, Arial, sans-serif;
-      font-size: 0.82rem;
-      color: var(--accent-2);
-      font-weight: 500;
-    }
-
-    .decent-compare-col ul {
-      margin: 0;
-      padding: 0 0 0 16px;
-      color: var(--muted);
-      font-size: 0.88rem;
-      line-height: 1.8;
-    }
-
-    .decent-roadmap {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin-top: 14px;
-    }
-
-    .decent-step {
-      padding: 14px 16px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .decent-step .step-label {
-      font-size: 0.72rem;
-      font-weight: 500;
-      color: var(--accent);
-    }
-
-    .decent-step .step-title {
-      font-family: Roboto, Arial, sans-serif;
-      font-size: 0.82rem;
-      color: var(--text);
-    }
-
-    .decent-step p {
-      margin: 0;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .decent-step.is-active {
-      border-color: #dadce0;
-      background: #e6f4ea;
-    }
-
-    .decent-step.is-active .step-label {
-      color: var(--accent-2);
-    }
-
-    @media (max-width: 980px) {
-      .decent-grid,
-      .decent-compare,
-      .decent-roadmap {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    
-
-    
-
-    .ants-legend span:last-child {
-      color: var(--text);
-      font-family: Roboto, Arial, sans-serif;
-      font-size: 0.85rem;
-    }
-
-    footer {
-      padding: 24px 0 48px;
-      text-align: center;
-      color: var(--muted);
-    }
-
-    .footer-card {
-      margin: 0 auto;
-      max-width: 980px;
-      padding: 14px 16px;
-      text-align: left;
-      color: var(--muted);
-    }
-
-    @media (max-width: 980px) {
-      .hero,
-      .market-wrap,
-      .ants-map-layout,
-      .economy-grid,
-      .dev-grid,
-      .dyor-grid,
-      .social-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .panel-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    @media (max-width: 720px) {
-      header {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      nav {
-        justify-content: flex-start;
-      }
-
-      .panel-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .shell {
-        width: min(1200px, calc(100% - 20px));
-      }
-
-      .hero {
-        padding-top: 28px;
-        border: 0;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261203c">
+  <link rel="stylesheet" href="assets/css/home.css?v=20261203c">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4393604935823547" crossorigin="anonymous"></script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <div class="shell">
-    <header>
-      <a class="brand" href="#top">
-        <img class="brand-mark" src="logo.png" alt="A Network logo" onerror="this.style.display='none';document.getElementById('brandFallback').style.display='grid';">
-        <div class="brand-fallback" id="brandFallback">A</div>
-        <div>
-          <h1>A NETWORK</h1>
-          <p>Web2 + Web3 + Web4 ecosystem</p>
-        </div>
-      </a>
-      <nav>
-        <a href="#economies">Economies</a>
-        <a href="#ants-map">ANTS Map</a>
-        <a href="#developers">Developers</a>
-        <a href="#decentralization">Decentralization</a>
-        <a href="#dyor">DYOR</a>
-        <a href="ants-program.html">ANTS Program</a>
-        <a href="whitepaper.html">Whitepaper</a>
-        <a href="reserves.html">Reserves</a>
-        <a href="web4.html">Web4</a>
-        <a href="nft.html">NFT</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="dex.html">DEX</a>
         <a href="identity/">NFT Identity</a>
-        <a href="domains.html">Names (.ant)</a>
-        <a href="support.html">Support</a>
-        <a href="#market">Market</a>
-        <a href="#social">Social</a>
-        <a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download App</a>
+        <a href="domains.html">Names</a>
+        <a href="scan.html">Explorer</a>
       </nav>
-    </header>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
 
-    <section class="hero" id="top">
-      <div class="hero-copy">
-        <div class="eyebrow">v1.0.5 Live | Two-Asset Model | Layer 1 ANTS Mainnet Active</div>
-        <h2>Where <span>Web2</span>, <span>Web3</span>, and <span>Web4</span> meet.</h2>
-        <div class="text-card">
-          <p>A Network now combines 6-hour proof-of-time mining, a fixed-supply <strong>21,000,000 ANET</strong> utility token on BNB Chain, and a separate Web4/Web5 Layer 1 mining economy where miners accumulate ANTS first and convert to spendable Layer 1 ANET after the <strong>1,000-session</strong> genesis threshold. The ANTS Program also acts as the gateway for contributors: developers, aligned investors, and community builders are expected to participate as miners and organize through colony groups rather than remain passive observers. The current release also includes a Live Layer 1 Mainnet with event-driven settlement blocks, optional migration wallet mapping, one-time account restore by email OTP, wallet PIN protection, and seed phrase continuity controls.</p>
-          <p><strong>Protocol Snapshot:</strong> Public Web3 investors can buy and sell ANET via standard BSC DEX swaps using compatible EVM wallets. In-app settlement (swap, transfer, cashout) remains policy-gated in authenticated A Network wallet flows, and first NFT profile activation requires a successful authenticated settlement event.</p>
-        </div>
-        <div class="cta-row">
-          <a class="btn" href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download App</a>
-          <a class="btn-secondary" href="#dyor">Start DYOR</a>
-          <a class="btn-secondary" href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A" target="_blank" rel="noopener noreferrer">View Contract</a>
-          <a class="btn-secondary" href="https://github.com/A-Network-2026" target="_blank" rel="noopener noreferrer">Explore GitHub</a>
-        </div>
-        <div class="quick-links">
-          <a class="chip-link" href="whitepaper.html">Whitepaper</a>
-          <a class="chip-link" href="ants-program.html">ANTS Program</a>
-          <a class="chip-link" href="web4.html">Web4 Vision</a>
-          <a class="chip-link" href="nft.html">NFT Utility</a>
-          <a class="chip-link" href="web5.html">Web5 Live View</a>
-          <a class="chip-link" href="https://t.me/A_Network_Community" target="_blank" rel="noopener noreferrer">Telegram Community</a>
-          <a class="chip-link" href="https://x.com/i/communities/2036398788349403365" target="_blank" rel="noopener noreferrer">X Community</a>
-          <a class="chip-link" href="support.html">Support</a>
-          <a class="chip-link" href="privacy.html">Privacy Policy</a>
-          <a class="chip-link" href="terms.html">Terms of Service</a>
-          <a class="chip-link" href="delete-account.html">Delete Account</a>
-        </div>
-        <div class="hero-note">A Network is not a guaranteed-return product. The BNB Chain utility token and the Layer 1 mining coin are separate economic layers, and any future Layer 1 launch pricing or release timing remains subject to readiness and open market discovery.</div>
+  <main id="main" class="page home">
+    <section class="page-hero home-hero" id="top" aria-labelledby="home-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="38" height="38" fill="none"><path d="M8.5 16.2L12 7.6L15.5 16.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.7 13.6H14.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
       </div>
+      <h1 id="home-title">Where Web2, Web3, and Web4 meet</h1>
+      <p class="lead">Phone mining, a 21M utility token on BNB Chain and a live Layer 1 Mainnet. <button type="button" class="tip-btn" aria-label="About A Network" aria-expanded="false" aria-controls="tip-about"></button></p>
+      <ul class="chips" aria-label="Current release">
+        <li class="good live">Layer 1 ANTS Mainnet active</li>
+        <li>v1.0.5 live</li>
+        <li>Two-asset model</li>
+      </ul>
+      <div class="home-cta">
+        <a class="btn" href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download the app</a>
+        <a class="btn btn-alt" href="dex.html">Open the DEX</a>
+        <a class="btn btn-alt" href="identity/">Create your NFT Identity</a>
+      </div>
+      <p class="home-risk">Not a guaranteed-return product <button type="button" class="tip-btn" aria-label="About risk and the two economic layers" aria-expanded="false" aria-controls="tip-risk"></button></p>
+    </section>
 
-      <div class="hero-panel">
-        <div class="panel-grid">
-          <div class="stat-card">
-            <h3>Wallet</h3>
-            <div class="stat-value" id="wallet">Not Connected</div>
-            <p class="stat-note">BNB Chain utility-token visibility and migration-ready identity</p>
-          </div>
-          <div class="stat-card">
-            <h3>Utility Token Balance</h3>
-            <div class="stat-value" id="balance">-</div>
-            <p class="stat-note">BEP-20 ANET on BNB Chain</p>
-          </div>
-          <div class="stat-card">
-            <h3>Utility Token Price</h3>
-            <div class="stat-value" id="price">-</div>
-            <p class="stat-note">Live BEP-20 market data from DEXScreener</p>
-          </div>
-          <div class="stat-card">
-            <h3>Architecture</h3>
-            <div class="stat-value">ANTS-First</div>
-            <p class="stat-note">Web3 utility token plus mining-only Layer 1 coin economy</p>
-          </div>
+    <nav class="sec" aria-label="Explore A Network">
+      <ul class="tiles">
+        <li><a class="tile-card" href="whitepaper.html">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+          <span class="tile-text"><b>Whitepaper</b><small>Protocol and tokenomics</small></span>
+        </a></li>
+        <li><a class="tile-card" href="ants-program.html">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.8c1.6.7 2.7 2.4 3 4.7"/></svg></span>
+          <span class="tile-text"><b>ANTS Program</b><small>Mining and colony groups</small></span>
+        </a></li>
+        <li><a class="tile-card" href="nft.html">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.2c.6-1.5 1.8-2.3 3.2-2.3s2.6.8 3.2 2.3M14.5 10h3.5M14.5 13.5h3.5"/></svg></span>
+          <span class="tile-text"><b>NFT Identities</b><small>Sealed on Layer 1</small></span>
+        </a></li>
+        <li><a class="tile-card" href="miners.html">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg></span>
+          <span class="tile-text"><b>Miners</b><small>Miner directory</small></span>
+        </a></li>
+        <li><a class="tile-card" href="reserves.html">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.4-7.5 9.5-4.3-1.1-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span>
+          <span class="tile-text"><b>Reserves</b><small>Proof of reserves</small></span>
+        </a></li>
+        <li><a class="tile-card" href="web4.html">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/><path d="M3.5 12.5l8.5 4.5 8.5-4.5M3.5 16.5l8.5 4.5 8.5-4.5"/></svg></span>
+          <span class="tile-text"><b>Web4</b><small>Live Mainnet and ANTS</small></span>
+        </a></li>
+      </ul>
+    </nav>
+
+    <section class="sec" id="token" aria-labelledby="token-title">
+      <div class="sec-head">
+        <h2 id="token-title">ANET on BNB Chain</h2>
+        <button type="button" class="tip-btn" aria-label="About ANET on BNB Chain" aria-expanded="false" aria-controls="tip-token"></button>
+      </div>
+      <div class="card token-card">
+        <dl class="kpis">
+          <div class="kpi"><dt>Wallet</dt><dd id="wallet">Not Connected</dd></div>
+          <div class="kpi"><dt>Balance</dt><dd id="balance">-</dd></div>
+          <div class="kpi"><dt>Price</dt><dd id="price">-</dd></div>
+          <div class="kpi"><dt>Architecture</dt><dd>ANTS-First</dd></div>
+        </dl>
+        <div class="home-actions">
+          <button type="button" class="btn btn-sm" data-home-action="connect">Connect wallet</button>
+          <button type="button" class="btn btn-alt btn-sm" data-home-action="balance">Check balance</button>
+          <button type="button" class="btn btn-alt btn-sm" data-home-action="price">Refresh price</button>
         </div>
-
-        <div class="accent-line"></div>
-
-        <div class="action-row">
-          <button class="btn" onclick="connectWallet()">Connect Wallet</button>
-          <button class="btn-secondary" onclick="getBalance()">Check Balance</button>
-          <button class="btn-secondary" onclick="getPrice()">Refresh Price</button>
-        </div>
-
-        <div class="accent-line"></div>
-
-        <div class="contract-box">
-          Contract: 0x791055A7d52AA392eaE8De04250497f33807E46A
-        </div>
+        <p class="addr-row"><span class="row-label">Contract</span> <code>0x791055A7d52AA392eaE8De04250497f33807E46A</code> <a href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A" target="_blank" rel="noopener noreferrer">BscScan ↗</a></p>
       </div>
     </section>
 
-    <section class="section" id="economies">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <h2>Three Linked Economies</h2>
-            <div class="section-copy-card">
-              <p class="section-copy">A clearer model helps users, builders, and researchers understand what is off-chain, what is visible on-chain, and how the long-term Web4 layer ties both together through migration-ready state.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="economy-grid">
-          <article class="economy-card">
-            <h3>Web2 Economy</h3>
-            <p>App-native mining sessions, ANTS accumulation, account recovery rails, wallet continuity controls, language-aware responses, and abuse-resistant server validation. The first 1,000 completed sessions form the non-spendable genesis threshold for future Layer 1 conversion.</p>
-          </article>
-          <article class="economy-card">
-            <h3>Web3 Economy</h3>
-            <p>The external utility layer of A Network. The deployed BNB Chain ANET token has a fixed supply of 21,000,000 ANET, and the token contract&rsquo;s <code>owner</code> role is permanently <strong>renounced</strong> (<code>mint</code>, <code>pause</code>, <code>setBlacklist</code> disabled forever). The allocation is co-stewarded 50/50 by two co-founders (<a href="https://x.com/Joel_Dupalco" target="_blank" rel="noopener noreferrer">@Joel_Dupalco</a> &middot; <a href="https://x.com/Digitalgold1979" target="_blank" rel="noopener noreferrer">@Digitalgold1979</a>) as ordinary holders with no on-chain administrative privileges. As of May 25, 2026 the Joel_Dupalco half (~10.5M wANET) is custodied on-chain by <strong>AnetBridgeVault</strong>, a 2-of-3 EIP-712 multisig &mdash; the Digitalgold1979 mirror deposit is the next milestone.</p>
-          </article>
-          <article class="economy-card">
-            <h3>Web4 Economy</h3>
-            <p>The mining and settlement layer. Web4 connects Web2 mining history, migration proofs, ANTS-denominated fee logic, and the live Layer 1 ANTS Mainnet. This Layer 1 ANET/ANTS coin model is intended to be 100% mining-based with no owner or founder allocation, and the ANTS Program serves as the contributor gateway where participants organize into colony groups and build standing through verified mining activity.</p>
-          </article>
-        </div>
+    <section class="sec" id="economies" aria-labelledby="economies-title">
+      <div class="sec-head">
+        <h2 id="economies-title">Three linked economies</h2>
+        <button type="button" class="tip-btn" aria-label="About the three economies" aria-expanded="false" aria-controls="tip-economies"></button>
+      </div>
+      <div class="grid grid-3">
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.2h3"/></svg></span>
+          <h3>Web2 economy</h3>
+          <button type="button" class="tip-btn" aria-label="About the Web2 economy" aria-expanded="false" aria-controls="tip-web2"></button>
+          <p class="fact-key">6-hour sessions</p>
+          <p class="fact-sub">App mining · ANTS first</p>
+        </article>
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg></span>
+          <h3>Web3 economy</h3>
+          <button type="button" class="tip-btn" aria-label="About the Web3 economy" aria-expanded="false" aria-controls="tip-web3"></button>
+          <p class="fact-key">21,000,000 ANET</p>
+          <p class="fact-sub">Fixed supply · owner renounced</p>
+        </article>
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="7" height="7" rx="1.6"/><rect x="14" y="13.5" width="7" height="7" rx="1.6"/><path d="M10 7h3.5a3 3 0 0 1 3 3v3.5M14 17h-3.5a3 3 0 0 1-3-3v-3.5"/></svg></span>
+          <h3>Web4 economy</h3>
+          <button type="button" class="tip-btn" aria-label="About the Web4 economy" aria-expanded="false" aria-controls="tip-web4"></button>
+          <p class="fact-key">Live Layer 1</p>
+          <p class="fact-sub">Mining and settlement layer</p>
+        </article>
       </div>
     </section>
 
-    <section class="section" id="ants-map">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <h2>ANTS Bubbles Map</h2>
-            <div class="section-copy-card">
-              <p class="section-copy">A visual map for colony momentum across A Network zones. Bubble size shows relative active miner concentration and updates with subtle live pulse motion.</p>
-            </div>
-          </div>
-        </div>
-
+    <section class="sec" id="ants-map" aria-labelledby="ants-map-title">
+      <div class="sec-head">
+        <h2 id="ants-map-title">ANTS bubbles map</h2>
+        <button type="button" class="tip-btn" aria-label="About the ANTS bubbles map" aria-expanded="false" aria-controls="tip-map"></button>
+      </div>
+      <div class="card ants-map-card">
         <div class="ants-map-layout">
-          <div class="ants-map-surface" aria-label="ANTS colony bubble map">
+          <div class="ants-map-surface" role="group" aria-label="ANTS colony bubble map">
             <svg id="antsBubbleLinks" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true"></svg>
             <div id="antsBubbleCloud" role="list" aria-label="ANTS avatar bubbles"></div>
             <aside class="ants-hover-card" id="antsHoverCard" aria-hidden="true"></aside>
           </div>
 
           <div class="ants-map-info">
-            <article class="ants-map-kpi">
-              <h3>Estimated Active Miner Units</h3>
+            <article class="ants-map-kpi ants-map-total">
+              <h3>Estimated active miner units</h3>
               <div class="ants-total" id="antsMapTotal">0</div>
               <p class="tiny">Live from backend stats: active miners and verified user distribution snapshots.</p>
               <span class="ants-updated-at" id="antsMapUpdatedAt">Last updated: pending...</span>
             </article>
 
-            <article class="ants-map-kpi">
-              <h3>Zone Snapshot</h3>
+            <article class="ants-map-kpi ants-map-zones">
+              <h3>Zone snapshot</h3>
               <ul class="ants-legend" id="antsLegend"></ul>
             </article>
 
@@ -1022,874 +187,494 @@
       </div>
     </section>
 
-    <section class="section" id="tokenomics">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <h2>Tokenomics &amp; Distribution</h2>
-            <div class="section-copy-card">
-              <p class="section-copy">A Network separates its public Web3 utility token from its mining-based Layer 1 coin economy so miners, holders, and researchers can inspect each role clearly.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="dev-grid">
-          <article class="dev-card">
-            <h3>Web3 Utility Token</h3>
-            <p class="dev-copy">The BNB Chain ANET token is the ecosystem utility layer. Fixed supply 21,000,000 ANET, owner role <strong>renounced</strong>, mint/pause/blacklist functions permanently disabled. The allocation is co-stewarded 50/50 between two co-founders (<a href="https://x.com/Joel_Dupalco" target="_blank" rel="noopener noreferrer" style="color: #1967d2">@Joel_Dupalco</a> &middot; <a href="https://x.com/Digitalgold1979" target="_blank" rel="noopener noreferrer" style="color: #1967d2">@Digitalgold1979</a>) as ordinary holders with no administrative privileges. Joel&rsquo;s 50% is now custodied by <strong>AnetBridgeVault</strong> (2-of-3 EIP-712 multisig) &mdash; see <a href="whitepaper.html#bridge-vault" style="color: #1967d2">whitepaper v3.4</a>.</p>
-          </article>
-          <article class="dev-card">
-            <h3>Layer 1 Mining Coin</h3>
-            <p class="dev-copy">The Web4/Web5 ANET/ANTS economy is separate from the BNB token. Users mine ANTS through verified 6-hour sessions, reach the 1,000-session genesis threshold, and then become eligible to convert into spendable Layer 1 ANET. This coin economy is intended to be 100% mining-based with no owner or founder allocation, and serious participants are expected to enter through the ANTS Program as miners within colony groups.</p>
-          </article>
-          <article class="dev-card">
-            <h3>Release Path</h3>
-            <p class="dev-copy">The current roadmap targets a broader Layer 1 release in roughly 8 months, subject to technical readiness. The utility token is intended to support buy-in and ecosystem access for the Layer 1 economy. Any early market reference such as 0.000001 remains illustrative only and is not a guaranteed launch price.</p>
-          </article>
-        </div>
+    <section class="sec" id="tokenomics" aria-labelledby="tokenomics-title">
+      <div class="sec-head">
+        <h2 id="tokenomics-title">Tokenomics &amp; distribution</h2>
+        <button type="button" class="tip-btn" aria-label="About tokenomics and distribution" aria-expanded="false" aria-controls="tip-tokenomics"></button>
+      </div>
+      <div class="grid grid-3">
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/></svg></span>
+          <h3>Web3 utility token</h3>
+          <button type="button" class="tip-btn" aria-label="About the Web3 utility token" aria-expanded="false" aria-controls="tip-utility"></button>
+          <p class="fact-key">50 / 50</p>
+          <p class="fact-sub">Co-stewarded by two co-founders</p>
+        </article>
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/></svg></span>
+          <h3>Layer 1 mining coin</h3>
+          <button type="button" class="tip-btn" aria-label="About the Layer 1 mining coin" aria-expanded="false" aria-controls="tip-l1coin"></button>
+          <p class="fact-key">100% mined</p>
+          <p class="fact-sub">No owner or founder allocation</p>
+        </article>
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+          <h3>Release path</h3>
+          <button type="button" class="tip-btn" aria-label="About the release path" aria-expanded="false" aria-controls="tip-release"></button>
+          <p class="fact-key">~8 months</p>
+          <p class="fact-sub">Broader Layer 1 release, subject to readiness</p>
+        </article>
       </div>
     </section>
 
-    <section class="section" id="developers">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <h2>Built For Developers Too</h2>
-            <div class="section-copy-card">
-              <p class="section-copy">A Network should not only attract users. It should give builders enough clarity to inspect the stack, evaluate the model, and contribute with conviction through the same mining culture as the rest of the network.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="dev-grid">
-          <article class="dev-card">
-            <h3>Transparent Direction</h3>
-            <p class="dev-copy">The project explicitly distinguishes off-chain mining logic, on-chain visibility, and future Web4 coordination instead of hiding product complexity behind hype language.</p>
-          </article>
-          <article class="dev-card">
-            <h3>Research-Friendly Surface</h3>
-            <p class="dev-copy">Developers and aligned investors can inspect the ANET contract, whitepaper, Web4 vision page, GitHub updates, public market data, legal pages, and the ANTS Program before participating as miners inside colony groups.</p>
-          </article>
-          <article class="dev-card">
-            <h3>Long-Term Product Focus</h3>
-            <p class="dev-copy">The ambition is ecosystem design, not short-term speculation. Release work now includes account continuity, wallet recovery controls, and open-test readiness alongside contract visibility.</p>
-          </article>
-        </div>
+    <section class="sec" id="developers" aria-labelledby="developers-title">
+      <div class="sec-head">
+        <h2 id="developers-title">Built for developers too</h2>
+        <button type="button" class="tip-btn" aria-label="About building on A Network" aria-expanded="false" aria-controls="tip-developers"></button>
+      </div>
+      <div class="card dev-card">
+        <ul class="list">
+          <li>
+            <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></span>
+            <div class="row-main"><h3 class="row-title">Transparent direction</h3><span class="row-sub">Off-chain, on-chain and Web4 kept distinct</span></div>
+            <button type="button" class="tip-btn" aria-label="About transparent direction" aria-expanded="false" aria-controls="tip-dev-direction"></button>
+          </li>
+          <li>
+            <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span>
+            <div class="row-main"><h3 class="row-title">Research-friendly surface</h3><span class="row-sub">Contract, docs, code and market data in the open</span></div>
+            <button type="button" class="tip-btn" aria-label="About the research-friendly surface" aria-expanded="false" aria-controls="tip-dev-research"></button>
+          </li>
+          <li>
+            <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>
+            <div class="row-main"><h3 class="row-title">Long-term product focus</h3><span class="row-sub">Ecosystem design, not short-term speculation</span></div>
+            <button type="button" class="tip-btn" aria-label="About the long-term product focus" aria-expanded="false" aria-controls="tip-dev-focus"></button>
+          </li>
+        </ul>
       </div>
     </section>
 
-    <section class="section" id="decentralization">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <h2>Decentralization: Participation First</h2>
-            <div class="section-copy-card">
-              <p class="section-copy">Decentralization is not binary — it is a process. A Network decentralizes who can participate from day one, then progressively decentralizes who validates the ledger.</p>
-              <p class="section-copy" style="margin-top: 10px;  padding: 10px 14px;  border-left: 3px solid #dadce0;  background: #f8f9fa;  border-radius: 6px"><strong style="color: #137333">Latest milestone &middot; May 25, 2026:</strong> AnetBridgeVault (2-of-3 EIP-712 multisig) deployed on BNB Chain and funded with the entire <strong>@Joel_Dupalco</strong> 50% founder allocation (~10.5M wANET). Founder tokens are now custodied on-chain &mdash; no single signer (including the founder himself) can release them. <a href="whitepaper.html#bridge-vault" style="color: #1967d2">Read details in whitepaper v3.4</a> &middot; <a href="https://bscscan.com/address/0x31438362a7667ce5559500023D025c7c14168B49" target="_blank" rel="noopener noreferrer" style="color: #1967d2">Verify on BscScan</a>.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="decent-grid">
-          <article class="decent-card">
-            <h3>Participation Layer — Decentralized Now</h3>
-            <p>From day one, no single entity controls who can join, contribute, or earn. Mining runs on individual smartphones through Proof-of-Time (TPoW) 6-hour verified sessions. No ASIC machines. No capital barrier. Global accessibility by default. Participation is already distributed across every miner running a session.</p>
-          </article>
-          <article class="decent-card">
-            <h3>Validation Layer — Decentralizing Over Time</h3>
-            <p>Early-stage validation is currently coordinated to enforce fairness: anti-bot protection, one-user-per-participant integrity, and abuse-resistant session scoring. This is a deliberate design choice — not a shortcut. As the network matures, seed nodes evolve into public validators, verification rules become open, and consensus shifts from coordinated to network-driven.</p>
-          </article>
-          <article class="decent-card">
-            <h3>Why Coordinated Validation Now</h3>
-            <p>Without structured enforcement in early stages, networks are vulnerable to bot farming, multi-account abuse, and unfair accumulation. The current validation layer protects the integrity of every honest miner's session history and ANTS balance — so that the eventual fully-decentralized ledger is built on clean, fair data from the start.</p>
-          </article>
-          <article class="decent-card">
-            <h3>Seed Nodes and the Path Forward</h3>
-            <p>The current ANTS Mainnet operates through coordinated seed nodes that enforce settlement blocks and session validation. These are the foundation that will progressively open to public validators as the network reaches the readiness thresholds defined in the roadmap. The end goal: no single authority decides the ledger.</p>
-          </article>
-        </div>
-
-        <div class="accent-line"></div>
-
-        <div class="decent-compare">
-          <div class="decent-compare-col">
-            <h4>Bitcoin</h4>
-            <ul>
-              <li>Decentralized participation + validation from day one</li>
-              <li>Secured by Proof-of-Work (energy + computation)</li>
-              <li>High hardware and capital requirements</li>
-              <li>Limited accessibility for everyday users</li>
-            </ul>
-          </div>
-          <div class="decent-compare-col">
-            <h4>A Network</h4>
-            <ul>
-              <li>Participation decentralized from day one via TPoW</li>
-              <li>Validation decentralizes progressively over time</li>
-              <li>Secured by verified participation — no hardware required</li>
-              <li>Smartphone-accessible from any country</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="decent-roadmap">
-          <div class="decent-step is-active">
-            <span class="step-label">Now — Active</span>
-            <span class="step-title">Participation Decentralized</span>
-            <p>TPoW mining open to all. Session validation enforced centrally for integrity. Seed nodes power ANTS Mainnet.</p>
-          </div>
-          <div class="decent-step">
-            <span class="step-label">Next — Transitioning</span>
-            <span class="step-title">Seed Nodes Open</span>
-            <p>Seed nodes begin transitioning toward public validators. Verification rules become inspectable. Multiple independent parties participate in settlement.</p>
-          </div>
-          <div class="decent-step">
-            <span class="step-label">End Goal — Target</span>
-            <span class="step-title">Both Layers Decentralized</span>
-            <p>Decentralized validators, public consensus rules, independent verification, and no reliance on a central server. Participation and validation both fully distributed.</p>
-          </div>
-        </div>
-
-        <div style="margin-top: 32px;  padding: 22px 24px;  border: 1px solid #dadce0;  border-radius: 8px">
-          <div style="font-size: .78rem;  font-weight: 700;  color: #202124;  margin-bottom: 10px">Consensus &middot; Hybrid TPoW + PoS</div>
-          <p class="section-copy" style="margin: 0 0 10px">A Network follows the Bitcoin precedent: <strong>there is no testnet stage</strong>. The Layer 1 you can query at <a href="https://explorer.a-network.net" target="_blank" rel="noopener" style="color: #1967d2">explorer.a-network.net</a> is the live <strong>Mainnet</strong>. Consensus is a hybrid of <strong>Time-Based Proof-of-Work (TPoW)</strong> for participation and <strong>Proof-of-Stake (PoS)</strong> for block finality &mdash; every block references both a TPoW participation root and a PoS signature set, so neither capital nor time can fork the chain alone.</p>
-          <p class="section-copy" style="margin: 0">There is no founder allocation on Layer 1. Every ANET on L1 originates from a mined ANTS session. The path to full decentralization is structural: capital cannot buy in without time, and time cannot ship blocks without stake.</p>
-        </div>
-
-        <div style="margin-top: 24px;  padding: 22px 24px;  border: 1px solid #dadce0;  border-radius: 8px;  background: #f8f9fa">
-          <div style="font-size: .78rem;  font-weight: 700;  color: #202124;  margin-bottom: 10px">Accountable Operators &middot; Pre-Validator-Set</div>
-          <p class="section-copy" style="margin: 0 0 14px">Until the open validator set is live, infrastructure is run by <strong>publicly named</strong> operators. There are no anonymous core multisig holders. This is deliberate: the first step in <em>"don't trust, verify"</em> is knowing who to hold accountable.</p>
-          <ul style="margin: 0;  padding-left: 20px;  color: var(--muted);  font-size: .95rem;  line-height: 1.7">
-            <li><strong style="color: #202124">Joel Dupalco</strong> (Coach Joel) &mdash; co-founder, L1 protocol, backend, bridge signer #1, 50% BEP-20 steward &middot; <a href="https://x.com/Joel_Dupalco" target="_blank" rel="noopener" style="color: #1967d2">@Joel_Dupalco</a></li>
-            <li><strong style="color: #202124">Khurram Zahid</strong> (Digital Gold) &mdash; co-founder, bridge signer #2, 50% BEP-20 steward, mobile release &amp; iOS/Android signing (Apple Team ID <code style="color: #5f6368">L792KSQ9VC</code>), Play Store / TestFlight delivery &middot; <a href="https://x.com/Digitalgold1979" target="_blank" rel="noopener" style="color: #1967d2">@Digitalgold1979</a></li>
+    <section class="sec" id="decentralization" aria-labelledby="decentralization-title">
+      <div class="sec-head">
+        <h2 id="decentralization-title">Decentralization: participation first</h2>
+        <button type="button" class="tip-btn" aria-label="About decentralization" aria-expanded="false" aria-controls="tip-decentral"></button>
+      </div>
+      <p class="notice good milestone"><span><strong>Latest milestone · May 25, 2026</strong> Founder tokens custodied on-chain by AnetBridgeVault, a 2-of-3 multisig.</span> <button type="button" class="tip-btn" aria-label="About the latest milestone" aria-expanded="false" aria-controls="tip-milestone"></button></p>
+      <div class="grid decent-grid">
+        <article class="card area-layers">
+          <h3 class="card-title">Participation and validation</h3>
+          <ul class="list layers">
+            <li>
+              <div class="row-main"><span class="row-title">Participation layer</span><span class="chip good">Decentralized now</span></div>
+              <button type="button" class="tip-btn" aria-label="About the participation layer" aria-expanded="false" aria-controls="tip-participation"></button>
+            </li>
+            <li>
+              <div class="row-main"><span class="row-title">Validation layer</span><span class="chip warn">Decentralizing over time</span></div>
+              <button type="button" class="tip-btn" aria-label="About the validation layer" aria-expanded="false" aria-controls="tip-validation"></button>
+            </li>
+            <li>
+              <div class="row-main"><span class="row-title">Why coordinated validation now</span></div>
+              <button type="button" class="tip-btn" aria-label="Why coordinated validation now" aria-expanded="false" aria-controls="tip-why-coordinated"></button>
+            </li>
+            <li>
+              <div class="row-main"><span class="row-title">Seed nodes and the path forward</span></div>
+              <button type="button" class="tip-btn" aria-label="About seed nodes and the path forward" aria-expanded="false" aria-controls="tip-seed-nodes"></button>
+            </li>
           </ul>
-        </div>
-      </div>
-    </section>
+        </article>
 
-    <section class="section" id="dyor">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <h2>Do Your Own Research</h2>
-            <div class="section-copy-card">
-              <p class="section-copy">If someone wants to understand A Network properly, this is where they should start. The goal is conviction through transparency, not attention through shortcuts.</p>
+        <article class="card area-roadmap">
+          <div class="card-head">
+            <h3>Roadmap</h3>
+            <button type="button" class="tip-btn" aria-label="About the decentralization roadmap" aria-expanded="false" aria-controls="tip-roadmap"></button>
+          </div>
+          <ol class="road">
+            <li class="is-active"><span class="road-label">Now · Active</span><span class="road-title">Participation decentralized</span></li>
+            <li><span class="road-label">Next · Transitioning</span><span class="road-title">Seed nodes open</span></li>
+            <li><span class="road-label">End goal · Target</span><span class="road-title">Both layers decentralized</span></li>
+          </ol>
+        </article>
+
+        <article class="card area-compare">
+          <h3 class="card-title">Bitcoin and A Network</h3>
+          <div class="compare">
+            <div class="compare-col">
+              <h4>Bitcoin</h4>
+              <ul>
+                <li>Decentralized participation + validation from day one</li>
+                <li>Secured by Proof-of-Work (energy + computation)</li>
+                <li>High hardware and capital requirements</li>
+                <li>Limited accessibility for everyday users</li>
+              </ul>
+            </div>
+            <div class="compare-col is-anet">
+              <h4>A Network</h4>
+              <ul>
+                <li>Participation decentralized from day one via TPoW</li>
+                <li>Validation decentralizes progressively over time</li>
+                <li>Secured by verified participation — no hardware required</li>
+                <li>Smartphone-accessible from any country</li>
+              </ul>
             </div>
           </div>
-        </div>
+        </article>
 
-        <div class="dyor-grid">
-          <article class="dyor-card">
-            <h3>Read The Legal Base</h3>
-            <p class="dyor-copy">Understand the privacy policy, terms, and account deletion flow before using mining, wallet, restore, or recovery features. The current mobile app release does not require contacts or location permissions for core use.</p>
-            <div class="legal-links">
-              <a class="chip-link" href="privacy.html">Privacy Policy</a>
-              <a class="chip-link" href="terms.html">Terms of Service</a>
-              <a class="chip-link" href="support.html">Support</a>
-              <a class="chip-link" href="delete-account.html">Delete Account</a>
-            </div>
-          </article>
-          <article class="dyor-card">
-            <h3>Inspect The Chain</h3>
-            <p class="dyor-copy">Check the ANET contract, the AnetBridgeVault (2-of-3 EIP-712 multisig holding ~10.5M wANET in founder treasury), holders, and transactions directly on BscScan.</p>
-            <div class="legal-links">
-              <a class="chip-link" href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A" target="_blank" rel="noopener noreferrer">BscScan Token Page</a>
-              <a class="chip-link" href="https://bscscan.com/address/0x31438362a7667ce5559500023D025c7c14168B49" target="_blank" rel="noopener noreferrer">AnetBridgeVault</a>
-            </div>
-          </article>
-          <article class="dyor-card">
-            <h3>Review The Build Surface</h3>
-            <p class="dyor-copy">Explore the whitepaper, Web4 page, codebase, product structure, and ongoing technical direction before participating.</p>
-            <div class="legal-links">
-              <a class="chip-link" href="whitepaper.html">Read Whitepaper</a>
-              <a class="chip-link" href="ants-program.html">Read ANTS Program</a>
-              <a class="chip-link" href="web4.html">Read Web4 Page</a>
-              <a class="chip-link" href="https://github.com/A-Network-2026" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="market">
-      <div class="market-wrap">
-        <div class="market-card">
-          <h3>Web3 Utility Token Market Context</h3>
-          <p class="market-copy">Live chart access helps visitors inspect the current BNB Chain utility-token pair independently. Market visibility should support research, not replace it, and it should not be confused with future Layer 1 coin pricing.</p>
-          <div class="accent-line"></div>
-          <div class="contract-box">DEX pair: 0xb90071e377a31a6ea2cfdebe19a4d5226c420b6b</div>
-          <div class="accent-line"></div>
-          <p class="market-copy">Before participating, review the contract, liquidity, official tokenomics, legal pages, GitHub activity, and official channels. The Web3 utility token and the future Layer 1 mining coin are separate parts of the same roadmap.</p>
-          <div class="action-row">
-            <a class="btn-secondary" href="https://dexscreener.com/bsc/0xb90071e377a31a6ea2cfdebe19a4d5226c420b6b" target="_blank" rel="noopener noreferrer">Open Full Chart</a>
-            <button class="btn-secondary" onclick="getPrice()">Refresh Price</button>
+        <article class="card area-consensus">
+          <div class="card-head">
+            <h3>Consensus: hybrid TPoW + PoS</h3>
+            <button type="button" class="tip-btn" aria-label="About consensus" aria-expanded="false" aria-controls="tip-consensus"></button>
           </div>
-        </div>
-        <div class="chart-box">
-            <iframe loading="lazy" src="https://dexscreener.com/bsc/0xb90071e377a31a6ea2cfdebe19a4d5226c420b6b?embed=1&theme=light"></iframe>
-        </div>
-      </div>
-    </section>
+          <ul class="chips chips-start" aria-label="Consensus facts">
+            <li class="good">Live Mainnet, no testnet stage</li>
+            <li>TPoW for participation</li>
+            <li>PoS for block finality</li>
+            <li class="plain">No founder allocation on Layer 1</li>
+          </ul>
+        </article>
 
-    <section class="section" id="social">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <h2>Official Channels</h2>
-            <div class="section-copy-card">
-              <p class="section-copy">Use official sources for updates, research, and ecosystem participation.</p>
-            </div>
+        <article class="card area-operators">
+          <div class="card-head">
+            <h3>Accountable operators</h3>
+            <button type="button" class="tip-btn" aria-label="About the accountable operators" aria-expanded="false" aria-controls="tip-operators"></button>
           </div>
-        </div>
+          <ul class="list links">
+            <li><a href="https://x.com/Joel_Dupalco" target="_blank" rel="noopener noreferrer">
+              <span class="tile" aria-hidden="true">JD</span>
+              <span class="row-main"><span class="row-title">Joel Dupalco (Coach Joel)</span><span class="row-sub">Co-founder · L1 protocol · bridge signer #1 · @Joel_Dupalco</span></span>
+              <span class="chev" aria-hidden="true">↗</span>
+            </a></li>
+            <li><a href="https://x.com/Digitalgold1979" target="_blank" rel="noopener noreferrer">
+              <span class="tile" aria-hidden="true">KZ</span>
+              <span class="row-main"><span class="row-title">Khurram Zahid (Digital Gold)</span><span class="row-sub">Co-founder · bridge signer #2 · mobile release · @Digitalgold1979</span></span>
+              <span class="chev" aria-hidden="true">↗</span>
+            </a></li>
+          </ul>
+        </article>
+      </div>
+    </section>
 
-        <div class="social-grid">
-          <article class="social-card">
-            <h3>Official Communities</h3>
-            <p>Use the Telegram community and X community for announcements, discussion, and public communication.</p>
-            <div class="social-links">
-              <a class="chip-link" href="https://t.me/A_Network_Community" target="_blank" rel="noopener noreferrer">Open Telegram</a>
-              <a class="chip-link" href="https://x.com/i/communities/2036398788349403365" target="_blank" rel="noopener noreferrer">Open X Community</a>
-            </div>
-          </article>
-          <article class="social-card">
-            <h3>GitHub</h3>
-            <p>Review code, repo history, and technical direction directly.</p>
-            <div class="social-links">
-              <a class="chip-link" href="https://github.com/A-Network-2026" target="_blank" rel="noopener noreferrer">Open GitHub</a>
-            </div>
-          </article>
-          <article class="social-card">
-            <h3>Legal</h3>
-            <p>Privacy, terms, delete-account guidance, Web4 vision, and the whitepaper should be public, easy to find, and easy to review. Our legal pages also state the current app's minimum-scope permission posture.</p>
-            <div class="social-links">
-              <a class="chip-link" href="whitepaper.html">Whitepaper</a>
-              <a class="chip-link" href="ants-program.html">ANTS Program</a>
-              <a class="chip-link" href="web4.html">Web4</a>
-              <a class="chip-link" href="nft.html">NFT</a>
-              <a class="chip-link" href="privacy.html">Privacy</a>
-              <a class="chip-link" href="terms.html">Terms</a>
-              <a class="chip-link" href="support.html">Support</a>
-              <a class="chip-link" href="delete-account.html">Delete Account</a>
-            </div>
-          </article>
+    <section class="sec" id="dyor" aria-labelledby="dyor-title">
+      <div class="sec-head">
+        <h2 id="dyor-title">Do your own research</h2>
+        <button type="button" class="tip-btn" aria-label="About doing your own research" aria-expanded="false" aria-controls="tip-dyor"></button>
+      </div>
+      <div class="grid grid-3">
+        <article class="card">
+          <div class="card-head">
+            <h3>Read the legal base</h3>
+            <button type="button" class="tip-btn" aria-label="About the legal base" aria-expanded="false" aria-controls="tip-legal"></button>
+          </div>
+          <ul class="list links">
+            <li><a href="privacy.html"><span class="row-main"><span>Privacy Policy</span></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+            <li><a href="terms.html"><span class="row-main"><span>Terms of Service</span></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+            <li><a href="support.html"><span class="row-main"><span>Support</span></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+            <li><a href="delete-account.html"><span class="row-main"><span>Delete Account</span></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <h3>Inspect the chain</h3>
+            <button type="button" class="tip-btn" aria-label="About inspecting the chain" aria-expanded="false" aria-controls="tip-chain"></button>
+          </div>
+          <ul class="list links">
+            <li><a href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>BscScan token page</span><span class="row-sub">ANET contract, holders, transactions</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+            <li><a href="https://bscscan.com/address/0x31438362a7667ce5559500023D025c7c14168B49" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>AnetBridgeVault</span><span class="row-sub">2-of-3 multisig on BscScan</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <h3>Review the build surface</h3>
+            <button type="button" class="tip-btn" aria-label="About the build surface" aria-expanded="false" aria-controls="tip-build"></button>
+          </div>
+          <ul class="list links">
+            <li><a href="whitepaper.html"><span class="row-main"><span>Read the whitepaper</span></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+            <li><a href="ants-program.html"><span class="row-main"><span>Read the ANTS Program</span></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+            <li><a href="web4.html"><span class="row-main"><span>Read the Web4 page</span></span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></li>
+            <li><a href="https://github.com/A-Network-2026" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>GitHub repository</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="sec" id="market" aria-labelledby="market-title">
+      <div class="sec-head">
+        <h2 id="market-title">Utility token market</h2>
+        <button type="button" class="tip-btn" aria-label="About the utility token market" aria-expanded="false" aria-controls="tip-market"></button>
+      </div>
+      <div class="card market-card">
+        <div class="market-head">
+          <p class="addr-row"><span class="row-label">DEX pair</span> <code>0xb90071e377a31a6ea2cfdebe19a4d5226c420b6b</code></p>
+          <a class="btn btn-alt btn-sm" href="https://dexscreener.com/bsc/0xb90071e377a31a6ea2cfdebe19a4d5226c420b6b" target="_blank" rel="noopener noreferrer">Open full chart ↗</a>
+        </div>
+        <div class="chart-box" data-wait="Loading the chart…">
+          <iframe loading="lazy" title="ANET utility token chart on DEX Screener" src="https://dexscreener.com/bsc/0xb90071e377a31a6ea2cfdebe19a4d5226c420b6b?embed=1&amp;theme=light"></iframe>
         </div>
       </div>
     </section>
 
-    <footer>
-      <div class="legal-links" style="justify-content: center;  margin-bottom: 14px">
-        <a class="chip-link" href="whitepaper.html">Whitepaper</a>
-        <a class="chip-link" href="ants-program.html">ANTS Program</a>
-        <a class="chip-link" href="web4.html">Web4</a>
-        <a class="chip-link" href="nft.html">NFT</a>
-        <a class="chip-link" href="identity/">NFT Identity</a>
-        <a class="chip-link" href="privacy.html">Privacy</a>
-        <a class="chip-link" href="terms.html">Terms</a>
-        <a class="chip-link" href="support.html">Support</a>
+    <section class="sec" id="social" aria-labelledby="social-title">
+      <div class="sec-head">
+        <h2 id="social-title">Official channels</h2>
+        <button type="button" class="tip-btn" aria-label="About the official channels" aria-expanded="false" aria-controls="tip-channels"></button>
       </div>
-      <div class="app-badges center" data-app-badges>
-        <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
-        <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+      <div class="card channels">
+        <ul class="list links">
+          <li><a href="https://t.me/A_Network_Community" target="_blank" rel="noopener noreferrer">
+            <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3.5L2.8 10.8l6.8 2.6 2.6 6.8z"/><path d="M9.6 13.4L21 3.5"/></svg></span>
+            <span class="row-main"><span>Telegram community</span><span class="row-sub">Announcements and discussion</span></span>
+            <span class="chev" aria-hidden="true">↗</span>
+          </a></li>
+          <li><a href="https://x.com/i/communities/2036398788349403365" target="_blank" rel="noopener noreferrer">
+            <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4.5l14 15M19 4.5l-14 15"/></svg></span>
+            <span class="row-main"><span>X community</span><span class="row-sub">Public communication</span></span>
+            <span class="chev" aria-hidden="true">↗</span>
+          </a></li>
+          <li><a href="https://github.com/A-Network-2026" target="_blank" rel="noopener noreferrer">
+            <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5"/></svg></span>
+            <span class="row-main"><span>GitHub</span><span class="row-sub">Code and repo history</span></span>
+            <span class="chev" aria-hidden="true">↗</span>
+          </a></li>
+        </ul>
       </div>
-      <div class="footer-card">
-        <p>&copy; 2026 A Network. Built for long-term ecosystem development across Web2 session mining, a 21M Web3 utility token, live Layer 1 settlement, and a mining-first Web4/Web5 migration path.</p>
-      </div>
-    </footer>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav aria-label="More from A Network">
+      <a href="whitepaper.html">Whitepaper</a>
+      <a href="nft.html">NFT Identities</a>
+      <a href="ants-program.html">ANTS Program</a>
+      <a href="miners.html">Miners</a>
+      <a href="reserves.html">Reserves</a>
+      <a href="web4.html">Web4</a>
+      <a href="web5.html">Web5</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="nft-identity-terms.html">NFT Identity Terms</a>
+      <a href="delete-account.html">Delete Account</a>
+    </nav>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p>© 2026 A Network. Built for long-term ecosystem development across Web2 session mining, a 21M Web3 utility token, live Layer 1 settlement, and a mining-first Web4/Web5 migration path.</p>
+  </footer>
+
+  <!-- (i) popovers (assets/js/anet-ui.js) -->
+  <div id="tip-about" class="tip" role="dialog" aria-labelledby="tip-about-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-about-title">About A Network</h3>
+    <ul>
+      <li>6-hour proof-of-time mining in the app.</li>
+      <li>A fixed-supply <strong>21,000,000 ANET</strong> utility token on BNB Chain.</li>
+      <li>A separate Web4/Web5 Layer 1 mining economy where miners accumulate ANTS first and convert to spendable Layer 1 ANET after the <strong>1,000-session</strong> genesis threshold.</li>
+      <li>The ANTS Program is the gateway for contributors: developers, aligned investors, and community builders are expected to participate as miners and organize through colony groups rather than remain passive observers.</li>
+      <li>The current release also includes a Live Layer 1 Mainnet with event-driven settlement blocks, optional migration wallet mapping, one-time account restore by email OTP, wallet PIN protection, and seed phrase continuity controls.</li>
+    </ul>
+  </div>
+
+  <div id="tip-risk" class="tip" role="dialog" aria-labelledby="tip-risk-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-risk-title">Two separate economic layers</h3>
+    <p>A Network is not a guaranteed-return product. The BNB Chain utility token and the Layer 1 mining coin are separate economic layers, and any future Layer 1 launch pricing or release timing remains subject to readiness and open market discovery.</p>
+  </div>
+
+  <div id="tip-token" class="tip" role="dialog" aria-labelledby="tip-token-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-token-title">ANET on BNB Chain</h3>
+    <ul>
+      <li><strong>Wallet:</strong> BNB Chain utility-token visibility and migration-ready identity, with MetaMask or another compatible wallet.</li>
+      <li><strong>Balance:</strong> BEP-20 ANET on BNB Chain.</li>
+      <li><strong>Price:</strong> live BEP-20 market data from DEXScreener.</li>
+      <li><strong>Architecture:</strong> ANTS-first: a Web3 utility token plus a mining-only Layer 1 coin economy.</li>
+    </ul>
+    <p><strong>Protocol snapshot:</strong> Public Web3 investors can buy and sell ANET via standard BSC DEX swaps using compatible EVM wallets. In-app settlement (swap, transfer, cashout) remains policy-gated in authenticated A Network wallet flows, and first NFT profile activation requires a successful authenticated settlement event.</p>
+  </div>
+
+  <div id="tip-economies" class="tip" role="dialog" aria-labelledby="tip-economies-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-economies-title">Three linked economies</h3>
+    <p>A clearer model helps users, builders, and researchers understand what is off-chain, what is visible on-chain, and how the long-term Web4 layer ties both together through migration-ready state.</p>
+  </div>
+
+  <div id="tip-web2" class="tip" role="dialog" aria-labelledby="tip-web2-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-web2-title">Web2 economy</h3>
+    <p>App-native mining sessions, ANTS accumulation, account recovery rails, wallet continuity controls, language-aware responses, and abuse-resistant server validation. The first 1,000 completed sessions form the non-spendable genesis threshold for future Layer 1 conversion.</p>
+  </div>
+
+  <div id="tip-web3" class="tip" role="dialog" aria-labelledby="tip-web3-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-web3-title">Web3 economy</h3>
+    <p>The external utility layer of A Network. The deployed BNB Chain ANET token has a fixed supply of 21,000,000 ANET, and the token contract&rsquo;s <code>owner</code> role is permanently <strong>renounced</strong> (<code>mint</code>, <code>pause</code>, <code>setBlacklist</code> disabled forever).</p>
+    <p>The allocation is co-stewarded 50/50 by two co-founders (<a href="https://x.com/Joel_Dupalco" target="_blank" rel="noopener noreferrer">@Joel_Dupalco</a> &middot; <a href="https://x.com/Digitalgold1979" target="_blank" rel="noopener noreferrer">@Digitalgold1979</a>) as ordinary holders with no on-chain administrative privileges. As of May 25, 2026 the Joel_Dupalco half (~10.5M wANET) is custodied on-chain by <strong>AnetBridgeVault</strong>, a 2-of-3 EIP-712 multisig &mdash; the Digitalgold1979 mirror deposit is the next milestone.</p>
+  </div>
+
+  <div id="tip-web4" class="tip" role="dialog" aria-labelledby="tip-web4-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-web4-title">Web4 economy</h3>
+    <p>The mining and settlement layer. Web4 connects Web2 mining history, migration proofs, ANTS-denominated fee logic, and the live Layer 1 ANTS Mainnet.</p>
+    <p>This Layer 1 ANET/ANTS coin model is intended to be 100% mining-based with no owner or founder allocation, and the ANTS Program serves as the contributor gateway where participants organize into colony groups and build standing through verified mining activity.</p>
+  </div>
+
+  <div id="tip-map" class="tip" role="dialog" aria-labelledby="tip-map-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-map-title">ANTS bubbles map</h3>
+    <p>A visual map for colony momentum across A Network zones. Bubble size shows relative active miner concentration and updates with subtle live pulse motion.</p>
+    <p>Each bubble represents a zone. Tap a bubble or a zone to display active miners, live links, conversion state, and zone purpose. The headline number comes live from the backend network stats; when the backend is unreachable the map shows fallback estimates.</p>
+  </div>
+
+  <div id="tip-tokenomics" class="tip" role="dialog" aria-labelledby="tip-tokenomics-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-tokenomics-title">Tokenomics &amp; distribution</h3>
+    <p>A Network separates its public Web3 utility token from its mining-based Layer 1 coin economy so miners, holders, and researchers can inspect each role clearly.</p>
+  </div>
+
+  <div id="tip-utility" class="tip" role="dialog" aria-labelledby="tip-utility-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-utility-title">Web3 utility token</h3>
+    <p>The BNB Chain ANET token is the ecosystem utility layer. Fixed supply 21,000,000 ANET, owner role <strong>renounced</strong>, mint/pause/blacklist functions permanently disabled.</p>
+    <p>The allocation is co-stewarded 50/50 between two co-founders (<a href="https://x.com/Joel_Dupalco" target="_blank" rel="noopener noreferrer">@Joel_Dupalco</a> &middot; <a href="https://x.com/Digitalgold1979" target="_blank" rel="noopener noreferrer">@Digitalgold1979</a>) as ordinary holders with no administrative privileges. Joel&rsquo;s 50% is now custodied by <strong>AnetBridgeVault</strong> (2-of-3 EIP-712 multisig) &mdash; see <a href="whitepaper.html#bridge-vault">whitepaper v3.4</a>.</p>
+  </div>
+
+  <div id="tip-l1coin" class="tip" role="dialog" aria-labelledby="tip-l1coin-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-l1coin-title">Layer 1 mining coin</h3>
+    <p>The Web4/Web5 ANET/ANTS economy is separate from the BNB token. Users mine ANTS through verified 6-hour sessions, reach the 1,000-session genesis threshold, and then become eligible to convert into spendable Layer 1 ANET.</p>
+    <p>This coin economy is intended to be 100% mining-based with no owner or founder allocation, and serious participants are expected to enter through the ANTS Program as miners within colony groups.</p>
+  </div>
+
+  <div id="tip-release" class="tip" role="dialog" aria-labelledby="tip-release-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-release-title">Release path</h3>
+    <p>The current roadmap targets a broader Layer 1 release in roughly 8 months, subject to technical readiness. The utility token is intended to support buy-in and ecosystem access for the Layer 1 economy.</p>
+    <p>Any early market reference such as 0.000001 remains illustrative only and is not a guaranteed launch price.</p>
+  </div>
+
+  <div id="tip-developers" class="tip" role="dialog" aria-labelledby="tip-developers-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-developers-title">Built for developers too</h3>
+    <p>A Network should not only attract users. It should give builders enough clarity to inspect the stack, evaluate the model, and contribute with conviction through the same mining culture as the rest of the network.</p>
+  </div>
+
+  <div id="tip-dev-direction" class="tip" role="dialog" aria-labelledby="tip-dev-direction-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-dev-direction-title">Transparent direction</h3>
+    <p>The project explicitly distinguishes off-chain mining logic, on-chain visibility, and future Web4 coordination instead of hiding product complexity behind hype language.</p>
+  </div>
+
+  <div id="tip-dev-research" class="tip" role="dialog" aria-labelledby="tip-dev-research-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-dev-research-title">Research-friendly surface</h3>
+    <p>Developers and aligned investors can inspect the ANET contract, whitepaper, Web4 vision page, GitHub updates, public market data, legal pages, and the ANTS Program before participating as miners inside colony groups.</p>
+  </div>
+
+  <div id="tip-dev-focus" class="tip" role="dialog" aria-labelledby="tip-dev-focus-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-dev-focus-title">Long-term product focus</h3>
+    <p>The ambition is ecosystem design, not short-term speculation. Release work now includes account continuity, wallet recovery controls, and open-test readiness alongside contract visibility.</p>
+  </div>
+
+  <div id="tip-decentral" class="tip" role="dialog" aria-labelledby="tip-decentral-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-decentral-title">Decentralization: participation first</h3>
+    <p>Decentralization is not binary — it is a process. A Network decentralizes who can participate from day one, then progressively decentralizes who validates the ledger.</p>
+  </div>
+
+  <div id="tip-milestone" class="tip" role="dialog" aria-labelledby="tip-milestone-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-milestone-title">Latest milestone · May 25, 2026</h3>
+    <p>AnetBridgeVault (2-of-3 EIP-712 multisig) deployed on BNB Chain and funded with the entire <strong>@Joel_Dupalco</strong> 50% founder allocation (~10.5M wANET). Founder tokens are now custodied on-chain &mdash; no single signer (including the founder himself) can release them.</p>
+    <p class="tip-links"><a href="whitepaper.html#bridge-vault">Read details in whitepaper v3.4</a> &middot; <a href="https://bscscan.com/address/0x31438362a7667ce5559500023D025c7c14168B49" target="_blank" rel="noopener noreferrer">Verify on BscScan ↗</a></p>
+  </div>
+
+  <div id="tip-participation" class="tip" role="dialog" aria-labelledby="tip-participation-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-participation-title">Participation layer — decentralized now</h3>
+    <p>From day one, no single entity controls who can join, contribute, or earn. Mining runs on individual smartphones through Proof-of-Time (TPoW) 6-hour verified sessions. No ASIC machines. No capital barrier. Global accessibility by default. Participation is already distributed across every miner running a session.</p>
+  </div>
+
+  <div id="tip-validation" class="tip" role="dialog" aria-labelledby="tip-validation-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-validation-title">Validation layer — decentralizing over time</h3>
+    <p>Early-stage validation is currently coordinated to enforce fairness: anti-bot protection, one-user-per-participant integrity, and abuse-resistant session scoring. This is a deliberate design choice — not a shortcut.</p>
+    <p>As the network matures, seed nodes evolve into public validators, verification rules become open, and consensus shifts from coordinated to network-driven.</p>
+  </div>
+
+  <div id="tip-why-coordinated" class="tip" role="dialog" aria-labelledby="tip-why-coordinated-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-why-coordinated-title">Why coordinated validation now</h3>
+    <p>Without structured enforcement in early stages, networks are vulnerable to bot farming, multi-account abuse, and unfair accumulation. The current validation layer protects the integrity of every honest miner's session history and ANTS balance — so that the eventual fully-decentralized ledger is built on clean, fair data from the start.</p>
+  </div>
+
+  <div id="tip-seed-nodes" class="tip" role="dialog" aria-labelledby="tip-seed-nodes-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-seed-nodes-title">Seed nodes and the path forward</h3>
+    <p>The current ANTS Mainnet operates through coordinated seed nodes that enforce settlement blocks and session validation. These are the foundation that will progressively open to public validators as the network reaches the readiness thresholds defined in the roadmap. The end goal: no single authority decides the ledger.</p>
+  </div>
+
+  <div id="tip-roadmap" class="tip" role="dialog" aria-labelledby="tip-roadmap-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-roadmap-title">Decentralization roadmap</h3>
+    <ul>
+      <li><strong>Now — Active:</strong> TPoW mining open to all. Session validation enforced centrally for integrity. Seed nodes power ANTS Mainnet.</li>
+      <li><strong>Next — Transitioning:</strong> Seed nodes begin transitioning toward public validators. Verification rules become inspectable. Multiple independent parties participate in settlement.</li>
+      <li><strong>End goal — Target:</strong> Decentralized validators, public consensus rules, independent verification, and no reliance on a central server. Participation and validation both fully distributed.</li>
+    </ul>
+  </div>
+
+  <div id="tip-consensus" class="tip" role="dialog" aria-labelledby="tip-consensus-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-consensus-title">Consensus · Hybrid TPoW + PoS</h3>
+    <p>A Network follows the Bitcoin precedent: <strong>there is no testnet stage</strong>. The Layer 1 you can query at <a href="https://explorer.a-network.net" target="_blank" rel="noopener noreferrer">explorer.a-network.net</a> is the live <strong>Mainnet</strong>. Consensus is a hybrid of <strong>Time-Based Proof-of-Work (TPoW)</strong> for participation and <strong>Proof-of-Stake (PoS)</strong> for block finality &mdash; every block references both a TPoW participation root and a PoS signature set, so neither capital nor time can fork the chain alone.</p>
+    <p>There is no founder allocation on Layer 1. Every ANET on L1 originates from a mined ANTS session. The path to full decentralization is structural: capital cannot buy in without time, and time cannot ship blocks without stake.</p>
+  </div>
+
+  <div id="tip-operators" class="tip" role="dialog" aria-labelledby="tip-operators-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-operators-title">Accountable operators · Pre-validator set</h3>
+    <p>Until the open validator set is live, infrastructure is run by <strong>publicly named</strong> operators. There are no anonymous core multisig holders. This is deliberate: the first step in <em>"don't trust, verify"</em> is knowing who to hold accountable.</p>
+    <ul>
+      <li><strong>Joel Dupalco</strong> (Coach Joel) &mdash; co-founder, L1 protocol, backend, bridge signer #1, 50% BEP-20 steward &middot; <a href="https://x.com/Joel_Dupalco" target="_blank" rel="noopener noreferrer">@Joel_Dupalco</a></li>
+      <li><strong>Khurram Zahid</strong> (Digital Gold) &mdash; co-founder, bridge signer #2, 50% BEP-20 steward, mobile release &amp; iOS/Android signing (Apple Team ID <code>L792KSQ9VC</code>), Play Store / TestFlight delivery &middot; <a href="https://x.com/Digitalgold1979" target="_blank" rel="noopener noreferrer">@Digitalgold1979</a></li>
+    </ul>
+  </div>
+
+  <div id="tip-dyor" class="tip" role="dialog" aria-labelledby="tip-dyor-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-dyor-title">Do your own research</h3>
+    <p>If someone wants to understand A Network properly, this is where they should start. The goal is conviction through transparency, not attention through shortcuts.</p>
+  </div>
+
+  <div id="tip-legal" class="tip" role="dialog" aria-labelledby="tip-legal-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-legal-title">Read the legal base</h3>
+    <p>Understand the privacy policy, terms, and account deletion flow before using mining, wallet, restore, or recovery features. The current mobile app release does not require contacts or location permissions for core use.</p>
+  </div>
+
+  <div id="tip-chain" class="tip" role="dialog" aria-labelledby="tip-chain-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-chain-title">Inspect the chain</h3>
+    <p>Check the ANET contract, the AnetBridgeVault (2-of-3 EIP-712 multisig holding ~10.5M wANET in founder treasury), holders, and transactions directly on BscScan.</p>
+  </div>
+
+  <div id="tip-build" class="tip" role="dialog" aria-labelledby="tip-build-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-build-title">Review the build surface</h3>
+    <p>Explore the whitepaper, Web4 page, codebase, product structure, and ongoing technical direction before participating.</p>
+  </div>
+
+  <div id="tip-market" class="tip" role="dialog" aria-labelledby="tip-market-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-market-title">Web3 utility token market context</h3>
+    <p>Live chart access helps visitors inspect the current BNB Chain utility-token pair independently. Market visibility should support research, not replace it, and it should not be confused with future Layer 1 coin pricing.</p>
+    <p>Before participating, review the contract, liquidity, official tokenomics, legal pages, GitHub activity, and official channels. The Web3 utility token and the future Layer 1 mining coin are separate parts of the same roadmap.</p>
+  </div>
+
+  <div id="tip-channels" class="tip" role="dialog" aria-labelledby="tip-channels-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-channels-title">Official channels</h3>
+    <p>Use official sources for updates, research, and ecosystem participation.</p>
+    <ul>
+      <li><strong>Official communities:</strong> use the Telegram community and X community for announcements, discussion, and public communication.</li>
+      <li><strong>GitHub:</strong> review code, repo history, and technical direction directly.</li>
+      <li><strong>Legal:</strong> privacy, terms, delete-account guidance, Web4 vision, and the whitepaper should be public, easy to find, and easy to review. Our legal pages also state the current app's minimum-scope permission posture.</li>
+    </ul>
   </div>
 
   <script src="assets/js/app-download.js?v=20261104-app"></script>
-  <script>
-
-    async function fetchJsonWithFallback(path) {
-      const apiBaseUrls = ['https://api.a-network.net', 'https://rmp-site.onrender.com'];
-      let lastError = null;
-
-      for (const baseUrl of apiBaseUrls) {
-        try {
-          const res = await fetch(`${baseUrl}${path}`, { cache: 'no-store' });
-          if (!res.ok) {
-            throw new Error(`HTTP ${res.status}`);
-          }
-          const payload = await res.json();
-          if (payload && payload.error) {
-            throw new Error(payload.error);
-          }
-          return payload;
-        } catch (err) {
-          lastError = err;
-        }
-      }
-
-      throw lastError || new Error(`Failed to fetch ${path}`);
-    }
-
-    async function initAntsBubbleMap() {
-      const cloud = document.getElementById('antsBubbleCloud');
-      const linksSvg = document.getElementById('antsBubbleLinks');
-      const legend = document.getElementById('antsLegend');
-      const totalEl = document.getElementById('antsMapTotal');
-      const detailTitle = document.getElementById('antsDetailTitle');
-      const detailMeta = document.getElementById('antsDetailMeta');
-      const detailBody = document.getElementById('antsDetailBody');
-      const updatedAtEl = document.getElementById('antsMapUpdatedAt');
-      const hoverCard = document.getElementById('antsHoverCard');
-      if (!cloud || !linksSvg || !legend || !totalEl || !detailTitle || !detailMeta || !detailBody || !updatedAtEl || !hoverCard) {
-        return;
-      }
-
-      const zones = [
-        'Hive Core', 'Atlas Node', 'Kite Route', 'Forge South', 'Delta Mesh', 'Ridge Link',
-        'Nova Grid', 'Pulse Yard', 'Cobalt Wing', 'Orion Field', 'Helix Gate', 'Signal Nest'
-      ];
-
-      // Maps short country codes returned by the backend to a friendly
-      // display name so the legend reads naturally ("Singapore" not "SG").
-      const countryCodeToName = {
-        SG: 'Singapore', NP: 'Nepal', ET: 'Ethiopia', BJ: 'Benin',
-        CI: 'Ivory Coast', BF: 'Burkina Faso', MY: 'Malaysia', KW: 'Kuwait',
-        RW: 'Rwanda', TG: 'Togo', UAE: 'UAE', USA: 'USA'
-      };
-      function prettyCountryName(raw) {
-        const name = String(raw || '').trim();
-        if (!name) return 'Global';
-        return countryCodeToName[name] || name;
-      }
-
-      let networkStats = null;
-      let countryStats = null;
-      let statsFetchError = null;
-      try {
-        const [networkPayload, countriesPayload] = await Promise.all([
-          fetchJsonWithFallback('/stats/network'),
-          fetchJsonWithFallback('/stats/countries')
-        ]);
-        networkStats = networkPayload;
-        countryStats = countriesPayload;
-      } catch (err) {
-        statsFetchError = err;
-        console.warn('Using fallback seeded stats for ANTS map:', err);
-      }
-
-      function seededRandom(seed) {
-        const x = Math.sin(seed) * 10000;
-        return x - Math.floor(x);
-      }
-
-      function generateAntSvg(colorIndex) {
-        const bodies = ['#1a1a1a','#8b1a0a','#5c3010','#2a5a1a','#c47a2a','#3a1a6e','#1a3520','#6b3a1a'];
-        const legs  = ['#2a2a2a','#a02800','#7a4818','#3a7a28','#e09040','#4a2a8a','#28483a','#8b5220'];
-        const ci = Math.abs(Math.floor(colorIndex * 100)) % bodies.length;
-        const b = bodies[ci], l = legs[ci];
-        return `<svg width="100%" height="100%" viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg" overflow="visible">`
-          + `<line x1="22" y1="8" x2="14" y2="2" stroke="${l}" stroke-width="1.4" stroke-linecap="round"/>`
-          + `<circle cx="13.5" cy="1.5" r="1.6" fill="${b}"/>`
-          + `<line x1="28" y1="8" x2="36" y2="2" stroke="${l}" stroke-width="1.4" stroke-linecap="round"/>`
-          + `<circle cx="36.5" cy="1.5" r="1.6" fill="${b}"/>`
-          + `<circle cx="25" cy="13" r="6" fill="${b}"/>`
-          + `<circle cx="22" cy="11.5" r="1.4" fill="rgba(255,255,255,0.85)"/>`
-          + `<circle cx="28" cy="11.5" r="1.4" fill="rgba(255,255,255,0.85)"/>`
-          + `<circle cx="22.4" cy="11.7" r="0.7" fill="#111"/>`
-          + `<circle cx="28.4" cy="11.7" r="0.7" fill="#111"/>`
-          + `<line x1="25" y1="19" x2="25" y2="21" stroke="${l}" stroke-width="2"/>`
-          + `<circle cx="25" cy="25" r="5.2" fill="${b}"/>`
-          + `<line x1="19.8" y1="22.5" x2="8" y2="18" stroke="${l}" stroke-width="1.5" stroke-linecap="round"/>`
-          + `<line x1="19.8" y1="25" x2="8" y2="25" stroke="${l}" stroke-width="1.5" stroke-linecap="round"/>`
-          + `<line x1="19.8" y1="27.5" x2="8" y2="32" stroke="${l}" stroke-width="1.5" stroke-linecap="round"/>`
-          + `<line x1="30.2" y1="22.5" x2="42" y2="18" stroke="${l}" stroke-width="1.5" stroke-linecap="round"/>`
-          + `<line x1="30.2" y1="25" x2="42" y2="25" stroke="${l}" stroke-width="1.5" stroke-linecap="round"/>`
-          + `<line x1="30.2" y1="27.5" x2="42" y2="32" stroke="${l}" stroke-width="1.5" stroke-linecap="round"/>`
-          + `<line x1="25" y1="30.2" x2="25" y2="32.5" stroke="${l}" stroke-width="1.8"/>`
-          + `<ellipse cx="25" cy="41" rx="5.8" ry="8" fill="${b}"/>`
-          + `</svg>`;
-      }
-
-      function escapeHtml(value) {
-        return String(value)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      const bubblesData = [];
-      const bubbleCount = 92;
-      const liveCountries = Array.isArray(countryStats?.countries) ? countryStats.countries : [];
-      const topCountries = liveCountries.slice(0, zones.length);
-      const totalCountryUsers = topCountries.reduce((sum, item) => sum + Number(item?.users || 0), 0);
-      // Prefer real backend signals in this order:
-      //   1. usersOnline           — miners currently online right now ("live")
-      //   2. totalActiveMiners     — active in the current rolling window
-      //   3. totalRealMiners       — cumulative real miner accounts
-      //   4. fallback synthetic    — only if the backend is unreachable
-      const fallbackTotalMiners = Math.round(25000 + seededRandom(99) * 10000);
-      const usersOnlineLive = Number(
-        networkStats?.usersOnline ?? networkStats?.users_online ?? 0,
-      );
-      const totalActiveLive = Number(
-        networkStats?.totalActiveMiners ?? networkStats?.total_active_miners ?? 0,
-      );
-      const totalRealLive = Number(
-        networkStats?.totalRealMiners ?? networkStats?.total_real_miners ?? 0,
-      );
-      const totalUsersLive = Number(
-        networkStats?.totalUsers ?? networkStats?.total_users ?? 0,
-      );
-      const totalActiveMiners =
-        usersOnlineLive > 0 ? usersOnlineLive
-        : totalActiveLive > 0 ? totalActiveLive
-        : totalRealLive > 0 ? totalRealLive
-        : fallbackTotalMiners;
-      const headlineLabel =
-        usersOnlineLive > 0 ? 'Miners online right now'
-        : totalActiveLive > 0 ? 'Active miners (rolling window)'
-        : totalRealLive > 0 ? 'Total real miners'
-        : 'Estimated active miner units';
-
-      const zoneMeta = zones.map((zoneName, idx) => {
-        const country = topCountries[idx];
-        if (country && totalCountryUsers > 0) {
-          const users = Number(country.users || 0);
-          const friendly = prettyCountryName(country.country);
-          return {
-            // Use the real country name as the visible zone label so the
-            // map and legend show backend truth, not synthetic codenames.
-            zoneName: friendly,
-            country: friendly,
-            users,
-            share: users / totalCountryUsers,
-            fromLive: true,
-          };
-        }
-
-        return {
-          zoneName,
-          country: 'Synthetic',
-          users: 0,
-          share: 0,
-          fromLive: false,
-        };
-      });
-
-      const liveShareCount = zoneMeta.filter((z) => z.fromLive).length;
-      for (let i = 0; i < bubbleCount; i++) {
-        const seed = i + 1;
-        const size = Math.round(42 + seededRandom(seed * 1.7) * 20);
-        const x = Math.round(20 + seededRandom(seed * 2.1) * 930);
-        const y = Math.round(18 + seededRandom(seed * 2.9) * 500);
-        const zoneName = zones[i % zones.length];
-        const zoneInfo = zoneMeta[i % zoneMeta.length];
-        const zoneShare = zoneInfo.fromLive
-          ? zoneInfo.share
-          : (1 / zones.length);
-        const weightJitter = 0.7 + (seededRandom(seed * 4.7) * 0.6);
-        const value = Math.max(1, Math.round(totalActiveMiners * zoneShare * weightJitter));
-        const id = `${zoneName.toLowerCase().replace(/\s+/g, '-')}-${i + 1}`;
-        bubblesData.push({
-          id,
-          x,
-          y,
-          size,
-          value,
-          zoneName,
-          role: `${zoneName} colony`,
-          inside: `Inside this bubble: miner pods, session reliability score, ANTS pressure index, and conversion readiness signals for ${zoneName}.${zoneInfo.fromLive ? ` Country focus: ${zoneInfo.country}.` : ''}`,
-          country: zoneInfo.country,
-          source: zoneInfo.fromLive ? 'live' : 'fallback',
-          colorIndex: seededRandom((i + 1) * 3.7)
-        });
-      }
-
-      cloud.innerHTML = bubblesData.map((item, index) => {
-        const left = Math.max(0, Math.min(1000 - item.size, item.x)) / 1000 * 100;
-        const top = Math.max(0, Math.min(560 - item.size, item.y)) / 560 * 100;
-        const delay = (index % 11) * -0.6;
-        const duration = 7 + (index % 5);
-        return `
-          <button class="ants-avatar-bubble" role="listitem" data-id="${item.id}" data-value="${item.value}" data-zone="${item.zoneName}" aria-label="${item.zoneName} bubble"
-            style="left: ${left}%;  top: ${top}%;  width: ${item.size}px;  height: ${item.size}px;  --float-delay: ${delay}s;  --float-duration: ${duration}s">
-            <span class="ants-avatar-core">${generateAntSvg(item.colorIndex)}</span>
-          </button>`;
-      }).join('');
-
-      const bubbles = Array.from(cloud.querySelectorAll('.ants-avatar-bubble'));
-      const indexById = {};
-      bubblesData.forEach((item, idx) => { indexById[item.id] = idx; });
-
-      const links = [];
-      for (let i = 0; i < bubblesData.length; i++) {
-        const origin = bubblesData[i];
-        let nearestIndex = -1;
-        let nearestDistance = Infinity;
-        for (let j = 0; j < bubblesData.length; j++) {
-          if (i === j) continue;
-          const other = bubblesData[j];
-          const dx = origin.x - other.x;
-          const dy = origin.y - other.y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-          if (distance < nearestDistance) {
-            nearestDistance = distance;
-            nearestIndex = j;
-          }
-        }
-
-        if (nearestIndex >= 0 && nearestDistance < 210) {
-          const first = Math.min(i, nearestIndex);
-          const second = Math.max(i, nearestIndex);
-          const key = `${first}-${second}`;
-          if (!links.some((l) => l.key === key)) {
-            links.push({
-              key,
-              a: bubblesData[first].id,
-              b: bubblesData[second].id,
-              x1: bubblesData[first].x + (bubblesData[first].size / 2),
-              y1: bubblesData[first].y + (bubblesData[first].size / 2),
-              x2: bubblesData[second].x + (bubblesData[second].size / 2),
-              y2: bubblesData[second].y + (bubblesData[second].size / 2)
-            });
-          }
-        }
-      }
-
-      linksSvg.innerHTML = links.map((link) => {
-        return `<line class="ants-cloud-link" data-a="${link.a}" data-b="${link.b}" x1="${link.x1}" y1="${link.y1}" x2="${link.x2}" y2="${link.y2}"></line>`;
-      }).join('');
-      const linkEls = Array.from(linksSvg.querySelectorAll('.ants-cloud-link'));
-
-      const zoneInsights = {
-        'Hive Core': 'Primary coordination hub',
-        'Atlas Node': 'Validation corridor',
-        'Kite Route': 'Transit channel',
-        'Forge South': 'Growth basin',
-        'Delta Mesh': 'Settlement mesh',
-        'Ridge Link': 'Edge relay'
-      };
-
-      let total = 0;
-      // Aggregate bubble values by zone so the legend lists each zone once
-      // with the combined active-miner count (the previous code listed the
-      // top 12 individual bubbles which produced duplicated zone names).
-      const zoneTotals = new Map();
-      const zoneFirstId = new Map();
-      bubblesData.forEach((item) => {
-        const value = Number(item.value || 0);
-        total += value;
-        zoneTotals.set(item.zoneName, (zoneTotals.get(item.zoneName) || 0) + value);
-        if (!zoneFirstId.has(item.zoneName)) {
-          zoneFirstId.set(item.zoneName, item.id);
-        }
-      });
-
-      const aggregatedZones = Array.from(zoneTotals.entries())
-        .map(([zoneName, value]) => ({
-          zoneName,
-          value,
-          id: zoneFirstId.get(zoneName),
-        }))
-        .sort((a, b) => b.value - a.value)
-        .slice(0, 12);
-
-      const legendHtml = aggregatedZones.map((item) => {
-        return `<li data-zoneid="${item.id}"><button type="button"><span>${escapeHtml(item.zoneName)}</span><span>${item.value.toLocaleString()}</span></button></li>`;
-      }).join('');
-
-      totalEl.textContent = totalActiveMiners.toLocaleString();
-      // Rename the headline so it reflects which backend signal we used.
-      const headlineHeading = totalEl.parentElement && totalEl.parentElement.querySelector('h3');
-      if (headlineHeading) headlineHeading.textContent = headlineLabel;
-      // Surface additional real numbers under the headline so the page is
-      // honest about what's a live signal vs a fallback.
-      const headlineSub = totalEl.parentElement && totalEl.parentElement.querySelector('.tiny');
-      if (headlineSub) {
-        const parts = [];
-        if (totalRealLive > 0) parts.push(`${totalRealLive.toLocaleString()} total real miners`);
-        if (totalUsersLive > 0) parts.push(`${totalUsersLive.toLocaleString()} verified users`);
-        headlineSub.textContent = parts.length
-          ? `Live from /stats/network — ${parts.join(' · ')}.`
-          : 'Live from backend stats: active miners and verified user distribution snapshots.';
-      }
-      legend.innerHTML = legendHtml;
-
-      const legendItems = Array.from(legend.querySelectorAll('li'));
-
-      function setLastUpdatedLabel(dateValue) {
-        const date = dateValue ? new Date(dateValue) : new Date();
-        updatedAtEl.textContent = `Last updated: ${date.toLocaleString()}`;
-      }
-
-      function positionHoverCard(x, y) {
-        const surface = hoverCard.parentElement;
-        const surfaceW = surface.offsetWidth || 600;
-        const surfaceH = surface.offsetHeight || 460;
-        const cardWidth = hoverCard.offsetWidth || 240;
-        const cardHeight = hoverCard.offsetHeight || 160;
-        const left = Math.min(Math.max(8, x), surfaceW - cardWidth - 8);
-        const top = Math.min(Math.max(8, y), surfaceH - cardHeight - 8);
-
-        hoverCard.style.left = `${left}px`;
-        hoverCard.style.top = `${top}px`;
-      }
-
-      function showHoverCard(selected) {
-        const connections = linkEls.filter((line) => line.dataset.a === selected.id || line.dataset.b === selected.id).length;
-        hoverCard.innerHTML = `
-          <div class="ants-hover-head">
-            <span class="avatar">${generateAntSvg(selected.colorIndex)}</span>
-            <div>
-              <div class="title">${escapeHtml(selected.zoneName)}</div>
-              <div class="sub">${escapeHtml(selected.country || 'Unknown')} | ${escapeHtml(selected.source === 'live' ? 'Live backend' : 'Fallback')}</div>
-            </div>
-          </div>
-          <div class="ants-hover-grid">
-            <div class="ants-hover-stat"><small>Active miners</small><strong>${Number(selected.value || 0).toLocaleString()}</strong></div>
-            <div class="ants-hover-stat"><small>Live links</small><strong>${connections.toLocaleString()}</strong></div>
-          </div>
-          <p>${escapeHtml(selected.inside)}</p>
-        `;
-
-        const surface = hoverCard.parentElement;
-        const surfaceW = surface.offsetWidth || 600;
-        const surfaceH = surface.offsetHeight || 460;
-        const bubbleX = ((selected.x + selected.size / 2) / 1000) * surfaceW;
-        const bubbleY = ((selected.y + selected.size / 2) / 560) * surfaceH;
-        const preferRight = bubbleX < surfaceW * 0.64;
-        const cardX = preferRight ? bubbleX + 16 : bubbleX - 256;
-        const cardY = bubbleY - 72;
-        positionHoverCard(cardX, cardY);
-
-        hoverCard.classList.add('is-visible');
-        hoverCard.setAttribute('aria-hidden', 'false');
-      }
-
-      function hideHoverCard() {
-        hoverCard.classList.remove('is-visible');
-        hoverCard.setAttribute('aria-hidden', 'true');
-      }
-
-      function setActiveZone(zoneId) {
-        bubbles.forEach((bubble) => {
-          bubble.classList.toggle('is-selected', bubble.dataset.id === zoneId);
-        });
-
-        legendItems.forEach((item) => {
-          item.classList.toggle('is-selected', item.dataset.zoneid === zoneId);
-        });
-
-        linkEls.forEach((line) => {
-          line.classList.toggle('active', line.dataset.a === zoneId || line.dataset.b === zoneId);
-        });
-
-        const zoneIndex = indexById[zoneId];
-        const selected = typeof zoneIndex === 'number' ? bubblesData[zoneIndex] : null;
-        if (!selected) {
-          return;
-        }
-        const role = zoneInsights[selected.zoneName] || `${selected.zoneName} colony`;
-        const connections = linkEls.filter((line) => line.dataset.a === zoneId || line.dataset.b === zoneId).length;
-        const sourceLabel = selected.source === 'live' ? 'Live backend' : 'Fallback estimate';
-        const countryLabel = selected.country ? ` | Country: ${selected.country}` : '';
-
-        detailTitle.textContent = `${selected.zoneName} | Inside View`;
-        detailMeta.textContent = `${role} | Active miners: ${selected.value.toLocaleString()} | Live links: ${connections}${countryLabel} | Source: ${sourceLabel}`;
-        detailBody.textContent = selected.inside;
-        showHoverCard(selected);
-      }
-
-      bubbles.forEach((bubble) => {
-        bubble.addEventListener('mouseenter', () => {
-          setActiveZone(bubble.dataset.id || '');
-        });
-
-        bubble.addEventListener('click', () => {
-          setActiveZone(bubble.dataset.id || '');
-        });
-
-        bubble.addEventListener('keydown', (event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            setActiveZone(bubble.dataset.id || '');
-          }
-        });
-      });
-
-      cloud.addEventListener('mouseleave', () => {
-        hideHoverCard();
-      });
-
-      cloud.addEventListener('touchstart', (event) => {
-        const touchedBubble = event.target.closest('.ants-avatar-bubble');
-        if (!touchedBubble) {
-          hideHoverCard();
-        }
-      }, { passive: true });
-
-      legendItems.forEach((item) => {
-        item.querySelector('button')?.addEventListener('click', () => {
-          setActiveZone(item.dataset.zoneid || '');
-        });
-      });
-
-      setActiveZone(bubbles[0]?.dataset.id || '');
-      setLastUpdatedLabel(networkStats?.snapshotComputedAt || networkStats?.updatedAt || Date.now());
-
-      if (statsFetchError) {
-        detailMeta.textContent = 'Backend stats unavailable now. Showing fallback estimates.';
-      } else if (liveShareCount === 0) {
-        detailMeta.textContent = 'Live active miners loaded; country distribution unavailable, showing even zone weights.';
-      }
-    }
-
-    initAntsBubbleMap();
-
-    let provider;
-    let signer;
-    let userAddress;
-    let ethersLoader;
-
-    const tokenAddress = '0x791055A7d52AA392eaE8De04250497f33807E46A';
-    const pairAddress = '0xb90071e377a31a6ea2cfdebe19a4d5226c420b6b';
-    const abi = [
-      'function balanceOf(address owner) view returns (uint256)',
-      'function decimals() view returns (uint8)'
-    ];
-
-    function ensureEthers() {
-      if (window.ethers) {
-        return Promise.resolve(window.ethers);
-      }
-
-      if (!ethersLoader) {
-        ethersLoader = new Promise((resolve, reject) => {
-          const script = document.createElement('script');
-          script.src = 'https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js';
-          script.async = true;
-          script.onload = () => resolve(window.ethers);
-          script.onerror = () => reject(new Error('Failed to load wallet library'));
-          document.head.appendChild(script);
-        });
-      }
-
-      return ethersLoader;
-    }
-
-    async function connectWallet() {
-      if (!window.ethereum) {
-        alert('Install MetaMask or another compatible wallet.');
-        return;
-      }
-
-      const ethers = await ensureEthers();
-
-      provider = new ethers.providers.Web3Provider(window.ethereum);
-
-      try {
-        await provider.send('eth_requestAccounts', []);
-        await provider.send('wallet_switchEthereumChain', [{ chainId: '0x38' }]);
-      } catch (err) {
-        if (err.code === 4902) {
-          await provider.send('wallet_addEthereumChain', [{
-            chainId: '0x38',
-            chainName: 'BNB Smart Chain',
-            nativeCurrency: { name: 'BNB', symbol: 'BNB', decimals: 18 },
-            rpcUrls: ['https://bsc-dataseed.binance.org/'],
-            blockExplorerUrls: ['https://bscscan.com']
-          }]);
-        } else {
-          console.error(err);
-          return;
-        }
-      }
-
-      signer = provider.getSigner();
-      userAddress = await signer.getAddress();
-      document.getElementById('wallet').innerText = `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
-      await getBalance();
-    }
-
-    async function getBalance() {
-      try {
-        const ethers = await ensureEthers();
-
-        if (!provider || !userAddress) {
-          alert('Connect wallet first');
-          return;
-        }
-
-        const network = await provider.getNetwork();
-        if (network.chainId !== 56) {
-          alert('Switch to BNB Smart Chain');
-          return;
-        }
-
-        const contract = new ethers.Contract(tokenAddress, abi, provider);
-        const balance = await contract.balanceOf(userAddress);
-        const decimals = await contract.decimals();
-        const formatted = Number(ethers.utils.formatUnits(balance, decimals));
-        document.getElementById('balance').innerText = formatted.toLocaleString(undefined, { maximumFractionDigits: 4 });
-      } catch (e) {
-        console.error(e);
-        alert('Failed to fetch balance');
-      }
-    }
-
-    async function getPrice() {
-      try {
-        const res = await fetch(`https://api.dexscreener.com/latest/dex/pairs/bsc/${pairAddress}`);
-        const data = await res.json();
-        const usd = Number(data?.pair?.priceUsd || 0);
-        document.getElementById('price').innerText = usd ? `$${usd.toFixed(4)}` : 'Unavailable';
-      } catch (e) {
-        console.error(e);
-        document.getElementById('price').innerText = 'Unavailable';
-      }
-    }
-
-    getPrice();
-
-    if (window.ethereum) {
-      window.ethereum.on('chainChanged', () => location.reload());
-      window.ethereum.on('accountsChanged', () => location.reload());
-    }
-
-    (function handleReferralRedirect() {
-      const params = new URLSearchParams(window.location.search);
-      const rawCode =
-        params.get('ref') ||
-        params.get('code') ||
-        params.get('ant') ||
-        params.get('invite') ||
-        '';
-      const antCode = rawCode.trim();
-      if (!antCode) {
-        return;
-      }
-
-      const src = (params.get('src') || 'google').toLowerCase();
-      // Public store listing for the visitor's platform (assets/js/app-download.js); the Telegram
-      // channel stays the fallback only for the sideload (APK) campaign.
-      const app = window.AnetApp;
-      const store = app ? (app.storeUrl(app.platform()) || app.PLAY_STORE) : 'https://play.google.com/store/apps/details?id=com.anetwork.app';
-      const fallback = src === 'apk' ? 'https://t.me/A_Network_Community/8189' : store;
-
-      const deepLink = `anetwork://invite?ref=${encodeURIComponent(antCode)}&src=${encodeURIComponent(src)}`;
-
-      const fallbackTimer = window.setTimeout(() => {
-        if (!document.hidden) {
-          window.location.replace(fallback);
-        }
-      }, 1800);
-
-      const cancelFallback = () => window.clearTimeout(fallbackTimer);
-      window.addEventListener('blur', cancelFallback, { once: true });
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-          cancelFallback();
-        }
-      }, { once: true });
-
-      window.location.href = deepLink;
-    })();
-  </script>
+  <script src="assets/js/home.js?v=20261203c"></script>
+  <script src="assets/js/anet-ui.js?v=20261203a"></script>
   <script src="assets/js/site-ai.js" defer></script>
 </body>
 </html>
