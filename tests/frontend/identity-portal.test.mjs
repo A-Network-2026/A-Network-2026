@@ -1,5 +1,5 @@
-// assets/js/identity-portal.js — NFT Identity portal helpers: checkout gating, status and order views,
-// PI amounts, badge options, the owner claim, preview integrity and the Layer 1 authenticity lookup
+// assets/js/identity-portal.js — NFT Identity portal helpers: Pay and Create gating, status and order views,
+// PI amounts, badge options, the owner claim, design and upload integrity, viewer zoom and the Layer 1 lookup
 // (no DOM, no network).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import { read } from './harness.mjs';
 
-const ctx = { console, crypto: globalThis.crypto, TextEncoder, btoa: (s) => Buffer.from(s, 'binary').toString('base64') };
+const ctx = { console, crypto: globalThis.crypto, TextEncoder, btoa: (s) => Buffer.from(s, 'binary').toString('base64'), atob: (s) => Buffer.from(s, 'base64').toString('binary') };
 ctx.window = ctx;
 vm.createContext(ctx);
 vm.runInContext(read('assets/js/identity-portal.js'), ctx, { filename: 'identity-portal.js' });
@@ -30,14 +30,24 @@ function signedEnvelope(payload, overrides = {}) {
   return { wallet: OWNER, nonce, timestamp: new Date(nonce).toISOString(), chain_id: CHAIN, payload, signature: 'ab'.repeat(65), action_hash: sha256(preimage), ...overrides };
 }
 
-test('createGate keeps Continue disabled until checkout is open, the preview is ready and all three boxes are ticked', () => {
-  const ready = { paymentsOpen: true, previewReady: true, terms: true, privacy: true, nftAck: true, busy: false };
-  assert.equal(P.createGate(ready).enabled, true);
-  for (const key of ['previewReady', 'terms', 'privacy', 'nftAck']) assert.equal(P.createGate({ ...ready, [key]: false }).enabled, false, key);
-  assert.equal(P.createGate({ ...ready, busy: true }).enabled, false);
-  const closed = P.createGate({ ...ready, paymentsOpen: false });
-  assert.equal(closed.enabled, false);
-  assert.deepEqual(plain(closed.reasons), ['Checkout is not open yet — no payment can be made.']);
+test('Pay is enabled only while checkout is open and all three boxes are ticked; Create needs a checked design', () => {
+  const ready = { paymentsOpen: true, terms: true, privacy: true, nftAck: true, busy: false };
+  assert.equal(P.checkoutGate(ready).enabled, true);
+  for (const key of ['terms', 'privacy', 'nftAck']) assert.equal(P.checkoutGate({ ...ready, [key]: false }).enabled, false, key);
+  assert.equal(P.checkoutGate({ ...ready, busy: true }).enabled, false);
+  assert.deepEqual(plain(P.checkoutGate({ ...ready, paymentsOpen: false }).reasons), ['Checkout is not open yet — no payment can be made.']);
+
+  const theme = { mode: 'theme', nameOk: true, previewReady: true, busy: false };
+  assert.equal(P.createGate(theme).enabled, true);
+  assert.deepEqual(plain(P.createGate({ ...theme, previewReady: false }).reasons), ['Wait for the preview.']);
+  assert.deepEqual(plain(P.createGate({ ...theme, nameOk: false }).reasons), ['Enter a display name.']);
+  assert.equal(P.createGate({ ...theme, busy: true }).enabled, false);
+
+  const upload = { mode: 'upload', nameOk: true, uploadReady: true, rights: true, busy: false };
+  assert.equal(P.createGate(upload).enabled, true, 'a paid order can be completed even while checkout is paused');
+  assert.deepEqual(plain(P.createGate({ ...upload, uploadReady: false }).reasons), ['Upload your artwork.']);
+  assert.deepEqual(plain(P.createGate({ ...upload, uploadReady: false, uploading: true }).reasons), ['Wait until your image is processed.']);
+  assert.deepEqual(plain(P.createGate({ ...upload, rights: false }).reasons), ['Confirm that you own the rights to the image.']);
 });
 
 test('paymentsOpen fails closed unless payments_enabled is true and the amount and wallet match', () => {
@@ -50,18 +60,22 @@ test('paymentsOpen fails closed unless payments_enabled is true and the amount a
   assert.equal(P.paymentsOpen({ payments_enabled: true }), true);
 });
 
-test('buildCheckoutBody sends the design, acceptance and policy versions, and refuses incomplete acceptance', () => {
-  const versions = { terms: 'nft-terms-2026-12-02b', payment: 'nft-payment-2026-12-02b', privacy: 'privacy-2026-12-02b', badge: 'badge-2026-12-02b' };
+test('checkout sends only the acceptance; the design and the signed claim are sent to /design and /create', () => {
+  const versions = { terms: 'nft-terms-2026-12-02c', payment: 'nft-payment-2026-12-02b', privacy: 'privacy-2026-12-02c', badge: 'badge-2026-12-02b' };
   const accept = { terms: true, privacy: true, nft_ack: true };
+  assert.deepEqual(plain(P.buildCheckoutBody({ accept, config: { policy_versions: versions }, locale: 'en-US' })), { accept, policy_versions: versions, locale: 'en-US' });
+  assert.deepEqual(plain(P.buildCheckoutBody({ accept, config: null }).policy_versions), versions, 'falls back to the published versions');
+  assert.throws(() => P.buildCheckoutBody({ accept: { ...accept, privacy: false } }), /three boxes/);
+
+  assert.deepEqual(plain(P.designRequest({ mode: 'theme', displayName: '  Ada   Lovelace ', theme: 'ruby', frame: 'hex' })),
+    { design: 'theme', display_name: 'Ada Lovelace', theme: 'ruby', frame: 'hex' });
+  assert.deepEqual(plain(P.designRequest({ mode: 'upload', displayName: 'Ada', theme: 'ruby', frame: 'hex' })), { design: 'upload', display_name: 'Ada' });
+  assert.throws(() => P.designRequest({ mode: 'theme', displayName: 'Ada', theme: 'neon', frame: 'hex' }), /theme/);
+  assert.throws(() => P.designRequest({ mode: 'video', displayName: 'Ada' }), /official design or upload/);
+
   const claimAuth = { wallet: OWNER };
-  const input = { displayName: '  Ada   Lovelace ', theme: 'ruby', frame: 'hex', accept, config: { policy_versions: versions }, locale: 'en-US', claimAuth };
-  assert.deepEqual(plain(P.buildCheckoutBody(input)), {
-    display_name: 'Ada Lovelace', theme: 'ruby', frame: 'hex', accept, policy_versions: versions, locale: 'en-US', claim_auth: claimAuth,
-  });
-  assert.deepEqual(plain(P.buildCheckoutBody({ ...input, config: null }).policy_versions), versions, 'falls back to the published versions');
-  assert.throws(() => P.buildCheckoutBody({ ...input, accept: { ...accept, privacy: false } }), /three boxes/);
-  assert.throws(() => P.buildCheckoutBody({ ...input, claimAuth: null }), /Sign the claim/);
-  assert.throws(() => P.buildCheckoutBody({ ...input, theme: 'neon' }), /theme/);
+  assert.deepEqual(plain(P.buildCreateBody({ design: 'upload', display_name: 'Ada' }, claimAuth)), { design: 'upload', display_name: 'Ada', claim_auth: claimAuth });
+  assert.throws(() => P.buildCreateBody({ design: 'upload', display_name: 'Ada' }, null), /Sign the claim/);
 });
 
 test('normalizeDisplayName mirrors the server rules (1–32 letters, digits, spaces, dots, underscores, hyphens)', () => {
@@ -130,14 +144,22 @@ test('orderView fails closed unless the order pays the published price in PI to 
   assert.equal(P.orderView(null), null);
 });
 
-test('statusView maps every NFT status to a portal view and restores open orders; unknown never offers checkout', () => {
-  const cases = { none: 'none', awaiting_payment: 'awaiting_payment', paid_pending_issuance: 'processing', issued: 'issued', payment_review: 'review', revoked: 'revoked', surprise: 'unknown' };
-  for (const [status, key] of Object.entries(cases)) {
+test('statusView maps every NFT status to a portal view and a step of Sign in → Pay → Create → Done', () => {
+  const cases = {
+    none: ['none', 'pay'], awaiting_payment: ['awaiting_payment', 'pay'], paid_awaiting_design: ['design', 'create'],
+    paid_pending_issuance: ['processing', 'done'], issued: ['issued', 'done'], payment_review: ['review', 'pay'], revoked: ['revoked', ''], surprise: ['unknown', ''],
+  };
+  for (const [status, [key, step]] of Object.entries(cases)) {
     assert.equal(P.statusView({ status }).key, key, status);
     assert.equal(P.statusView({ nft: { status } }).key, key, 'nft.' + status);
+    assert.equal(P.statusView({ status }).step, step, 'step of ' + status);
   }
-  for (const raw of [null, {}, { status: 'surprise' }, { status: 'awaiting_payment' }, { status: 'toString' }]) assert.equal(P.statusView(raw).canCreate, false);
-  assert.equal(P.statusView({ status: 'none' }).canCreate, true);
+  for (const raw of [null, {}, { status: 'surprise' }, { status: 'awaiting_payment' }, { status: 'toString' }, { status: 'paid_awaiting_design' }]) {
+    assert.equal(P.statusView(raw).canPay, false, JSON.stringify(raw));
+  }
+  assert.equal(P.statusView({ status: 'none' }).canPay, true);
+  assert.equal(P.statusView({ status: 'paid_awaiting_design' }).canDesign, true);
+  assert.equal(P.statusView({ status: 'paid_pending_issuance' }).canDesign, false);
 
   const awaiting = P.statusView({ nft: { status: 'awaiting_payment', identity_id: ID }, open_orders: [order({ received: '19.9' }), order({ memo: 'bad' })], payments_enabled: true });
   assert.equal(awaiting.orders.length, 1, 'an order that fails the checks is dropped');
@@ -145,18 +167,22 @@ test('statusView maps every NFT status to a portal view and restores open orders
   assert.equal(awaiting.poll, 10000);
   assert.equal(awaiting.showBadges, false);
   assert.equal(P.statusView({ status: 'issued' }).poll, 0);
+  assert.equal(P.statusView({ status: 'paid_awaiting_design' }).showBadges, true, 'a paid order already counts for badges');
 });
 
 test('statusView: paid identity waiting for its block, issued identity and badge display', () => {
   const pending = P.statusView({ status: 'paid_pending_issuance', identity_id: ID, issuance: { activation_height: 44650, next_block_height: 44403, active: false }, verified_sessions: 930 });
-  assert.equal(pending.title, 'Paid ✓');
-  assert.equal(pending.message, 'Your NFT Identity is sealed automatically at Layer 1 block 44,650. Current block: 44,402.');
+  assert.equal(pending.title, 'NFT Identity created ✓');
+  assert.equal(pending.message, 'Sealed on the ANET L1 from block 44,650. Next block: 44,403. No further payment is needed.');
   assert.equal(pending.showBadges, true);
   assert.equal(pending.poll, 60000);
   assert.equal(pending.sessions, 930);
   assert.equal(pending.permanentSessions, 1000);
   assert.match(P.statusView({ status: 'paid_pending_issuance', issuance: { activation_height: 44650, next_block_height: 44700, active: true } }).message, /being sealed .* now/);
-  assert.match(P.statusView({ status: 'paid_pending_issuance', issuance: null }).message, /sealed automatically on A Network Layer 1/);
+  assert.match(P.statusView({ status: 'paid_pending_issuance', issuance: null }).message, /sealed on the ANET L1 automatically/);
+  const issuedWebp = P.statusView({ status: 'issued', identity_id: ID, image_url: 'https://api.a-network.net/nft-identity/artwork/' + ID + '.webp' });
+  assert.equal(issuedWebp.imageUrl, 'https://api.a-network.net/nft-identity/artwork/' + ID + '.webp', 'the image URL is used as the API returns it');
+  assert.equal(P.statusView({ status: 'issued', image_url: 'http://evil.example/a.png' }).imageUrl, '', 'only https images');
 
   const badges = { blue: { active: true, permanent: false, active_until: '2027-01-01T00:00:00Z' }, gold: { active: false, permanent: false, active_until: null } };
   const issued = P.statusView({ status: 'issued', identity_id: ID.toLowerCase(), nft: { block_height: '44651' }, badges });
@@ -193,7 +219,7 @@ test('badgeOptions: badges need a paid NFT Identity, Gold needs an active Blue b
 });
 
 test('buildBadgeCheckoutBody and txidOf send only valid requests', () => {
-  const versions = { terms: 'nft-terms-2026-12-02b', payment: 'nft-payment-2026-12-02b', privacy: 'privacy-2026-12-02b', badge: 'badge-2026-12-02b' };
+  const versions = { terms: 'nft-terms-2026-12-02c', payment: 'nft-payment-2026-12-02b', privacy: 'privacy-2026-12-02c', badge: 'badge-2026-12-02b' };
   assert.deepEqual(plain(P.buildBadgeCheckoutBody({ tier: 'gold', accept: true, config: null, locale: 'en-PH' })),
     { tier: 'gold', accept: { badge: true, payment: true }, policy_versions: versions, locale: 'en-PH' });
   assert.throws(() => P.buildBadgeCheckoutBody({ tier: 'blue', accept: false }), /Badge Policy/);
@@ -212,19 +238,38 @@ test('errorText turns API error codes into short messages', () => {
   assert.match(P.errorText(new TypeError('Failed to fetch')), /Could not reach A Network/);
 });
 
-test('buildClaimPayload returns exactly the SPEC §3 claim and rejects malformed server values', async () => {
+test('checkDesign accepts only the exact claim of the requested design, bound to the owner, artwork and metadata', async () => {
   assert.equal(await P.identityIdFor(OWNER.toLowerCase()), ID);
-  assert.deepEqual(plain(P.buildClaimPayload({ identityId: ID, owner: ` ${OWNER.toLowerCase()} `, metadataHash: MH, artworkHash: AH })),
-    { route: 'nft_identity_claim', identity_id: ID, owner: OWNER, metadata_hash: MH, artwork_hash: AH });
-  const good = { identityId: ID, owner: OWNER, metadataHash: MH, artworkHash: AH };
-  for (const bad of [{ identityId: ID.toLowerCase() }, { identityId: 'ANID-123' }, { metadataHash: MH.toUpperCase() }, { artworkHash: 'b'.repeat(63) }]) {
-    assert.throws(() => P.buildClaimPayload({ ...good, ...bad }), /server/, JSON.stringify(bad));
-  }
-  assert.throws(() => P.buildClaimPayload({ ...good, owner: 'ANET123' }), /ANET wallet/);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>Zo\u00eb</text></svg>';
+  const request = { design: 'theme', display_name: 'Zo\u00eb', theme: 'pearl', frame: 'circle' };
+  const metadata = { standard: 'anet-nft-identity-v1', identity_id: ID, owner: OWNER, name: 'Zo\u00eb', theme: 'pearl', frame: 'circle' };
+  const claim = { route: 'nft_identity_claim', identity_id: ID, owner: OWNER, metadata_hash: sha256(sorted(metadata)), artwork_hash: sha256(svg) };
+  const response = { design: 'theme', identity_id: ID, owner: OWNER, metadata, metadata_hash: claim.metadata_hash, artwork_hash: claim.artwork_hash, claim_payload: claim, svg };
+  const result = P.designResult(response);
+  assert.equal(result.imageSrc, 'data:image/svg+xml;base64,' + Buffer.from(svg, 'utf8').toString('base64'));
+  assert.deepEqual(plain(await P.checkDesign(result, { request })), claim);
+
+  const bad = async (resp, expected, pattern) => assert.rejects(P.checkDesign(P.designResult({ ...response, ...resp }), { request, ...expected }), pattern);
+  await bad({ design: 'upload' }, {}, /different design/);
+  await bad({ claim_payload: { ...claim, extra: 1 } }, {}, /claim from the server is not valid/);
+  await bad({ claim_payload: { ...claim, owner: OTHER } }, {}, /does not match the design/);
+  await bad({ svg: svg + ' ' }, {}, /artwork does not match its hash/);
+  await bad({ metadata: { ...metadata, theme: 'ruby' } }, {}, /metadata does not match its hash/);
+  await assert.rejects(P.checkDesign(result, { request: { ...request, frame: 'hex' } }), /metadata does not match your design \(frame\)/);
+  assert.throws(() => P.designResult({ svg: '<script>alert(1)</script>' }), /SVG/);
+
+  // Own artwork: the claim must carry the hash of the processed image shown on the page.
+  const art = 'c'.repeat(64);
+  const upMeta = { standard: 'anet-nft-identity-v1', identity_id: ID, owner: OWNER, name: 'Ada', design: 'custom', image: 'https://api.a-network.net/nft-identity/artwork/' + ID + '.webp' };
+  const upClaim = { route: 'nft_identity_claim', identity_id: ID, owner: OWNER, metadata_hash: sha256(sorted(upMeta)), artwork_hash: art };
+  const up = P.designResult({ design: 'upload', identity_id: ID, owner: OWNER, metadata: upMeta, metadata_hash: upClaim.metadata_hash, artwork_hash: art, claim_payload: upClaim });
+  const upRequest = { design: 'upload', display_name: 'Ada' };
+  assert.deepEqual(plain(await P.checkDesign(up, { request: upRequest, uploadHash: art })), upClaim);
+  await assert.rejects(P.checkDesign(up, { request: upRequest, uploadHash: 'd'.repeat(64) }), /not the image shown here/);
 });
 
 test('checkClaimAuth accepts a claim signed by the account wallet on mainnet for the exact payload only', async () => {
-  const payload = plain(P.buildClaimPayload({ identityId: ID, owner: OWNER, metadataHash: MH, artworkHash: AH }));
+  const payload = { route: 'nft_identity_claim', identity_id: ID, owner: OWNER, metadata_hash: MH, artwork_hash: AH };
   const envelope = signedEnvelope(payload);
   const out = plain(await P.checkClaimAuth(envelope, payload));
   assert.deepEqual(out, envelope);
@@ -239,19 +284,53 @@ test('checkClaimAuth accepts a claim signed by the account wallet on mainnet for
   await assert.rejects(P.checkClaimAuth({ ...envelope, signature: 'ab' }, payload), /incomplete/);
 });
 
-test('previewFrom renders the SVG only as a data URL and checkPreview refuses hashes or metadata that do not match', async () => {
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>Zo\u00eb</text></svg>';
-  const design = { display_name: 'Zo\u00eb', theme: 'pearl', frame: 'circle' };
-  const metadata = { standard: 'anet-nft-identity-v1', identity_id: ID, owner: OWNER, name: design.display_name, theme: 'pearl', frame: 'circle' };
-  const preview = P.previewFrom({ identity_id: ID, svg, metadata, metadata_hash: sha256(sorted(metadata)), artwork_hash: sha256(svg) });
-  assert.equal(preview.imageSrc, 'data:image/svg+xml;base64,' + Buffer.from(svg, 'utf8').toString('base64'));
-  assert.equal(preview.claimReady, true);
-  const expected = { identityId: ID, owner: OWNER, design };
-  await P.checkPreview(preview, expected);
-  await assert.rejects(P.checkPreview({ ...preview, artworkHash: sha256(svg + ' ') }, expected), /artwork/);
-  await assert.rejects(P.checkPreview({ ...preview, metadataHash: MH }, expected), /metadata does not match its hash/);
-  await assert.rejects(P.checkPreview(preview, { ...expected, design: { ...design, theme: 'ruby' } }), /theme/);
-  assert.throws(() => P.previewFrom({ svg: '<script>alert(1)</script>' }), /SVG/);
+test('own artwork: type, size and dimensions are checked before upload, and the processed WebP must match its hash', async () => {
+  const png = (w, h) => {
+    const b = Buffer.alloc(33);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]).copy(b, 0);
+    b.write('IHDR', 12, 'ascii');
+    b.writeUInt32BE(w, 16);
+    b.writeUInt32BE(h, 20);
+    return new Uint8Array(b);
+  };
+  assert.deepEqual(plain(P.imageInfo(png(1600, 900))), { mime: 'image/png', width: 1600, height: 900 });
+  assert.equal(P.imageInfo(new Uint8Array([0x47, 0x49, 0x46, 0x38])), null, 'GIF is not accepted');
+
+  assert.equal(P.checkUpload({ type: 'image/png', size: 1000 }), null, 'type and size pass before the bytes are read');
+  assert.throws(() => P.checkUpload({ type: 'image/gif', size: 1000 }), /PNG, JPEG or WebP/);
+  assert.throws(() => P.checkUpload({ type: 'image/png', size: 0 }), /empty/);
+  assert.throws(() => P.checkUpload({ type: 'image/png', size: P.MAX_UPLOAD_BYTES + 1 }), /5 MB or smaller/);
+  assert.deepEqual(plain(P.checkUpload({ type: 'image/png', size: 1000, info: P.imageInfo(png(512, 300)) })), { mime: 'image/png', width: 512, height: 300 });
+  assert.throws(() => P.checkUpload({ type: 'image/png', size: 1000, info: P.imageInfo(png(1200, 255)) }), /at least 256 × 256/);
+  assert.throws(() => P.checkUpload({ type: 'image/png', size: 1000, info: P.imageInfo(png(8000, 6000)) }), /40 megapixels/);
+  assert.throws(() => P.checkUpload({ type: '', size: 1000, info: null }), /PNG, JPEG or WebP/);
+  assert.equal(P.dataUrlOf('image/png', new Uint8Array([1, 2, 3])), 'data:image/png;base64,AQID');
+  assert.throws(() => P.dataUrlOf('image/svg+xml', new Uint8Array([1])), /PNG, JPEG or WebP/);
+
+  // A 1200 × 1200 lossless WebP header (VP8L): width-1 and height-1 in 14 bits each.
+  const webp = Buffer.alloc(40);
+  webp.write('RIFF', 0, 'ascii');
+  webp.writeUInt32LE(32, 4);
+  webp.write('WEBPVP8L', 8, 'ascii');
+  webp.writeUInt32LE(20, 16);
+  webp[20] = 0x2f;
+  webp.writeUInt32LE((1199) | (1199 << 14), 21);
+  const image = 'data:image/webp;base64,' + webp.toString('base64');
+  const hash = createHash('sha256').update(webp).digest('hex');
+  assert.deepEqual(plain(await P.uploadResult({ artwork_hash: hash, image })), { hash, src: image, width: 1200, height: 1200 });
+  await assert.rejects(P.uploadResult({ artwork_hash: 'e'.repeat(64), image }), /does not match its hash/);
+  await assert.rejects(P.uploadResult({ artwork_hash: hash, image: 'data:image/png;base64,' + webp.toString('base64') }), /not valid/);
+});
+
+test('viewer zoom stays between 1× and 6× and never pans the artwork out of view', () => {
+  const box = { width: 300, height: 300, stageWidth: 400, stageHeight: 600 };
+  assert.deepEqual(plain(P.clampView({ scale: 9, x: 5000, y: -5000 }, box)), { scale: P.ZOOM_MAX, x: (300 * P.ZOOM_MAX - 400) / 2, y: -(300 * P.ZOOM_MAX - 600) / 2 });
+  assert.deepEqual(plain(P.clampView({ scale: 0.2, x: 40, y: 40 }, box)), { scale: 1, x: 0, y: 0 }, 'at 1× the artwork stays centred');
+  const zoomed = P.toggleZoom({ scale: 1, x: 0, y: 0 }, { x: 100, y: 0 }, box);
+  assert.equal(zoomed.scale, P.ZOOM_TOGGLE);
+  assert.equal(zoomed.x, -150, 'zooms in around the tapped point');
+  assert.deepEqual(plain(P.toggleZoom(zoomed, { x: 0, y: 0 }, box)), { scale: 1, x: 0, y: 0 });
+  assert.equal(P.zoomTo({ scale: 2, x: 0, y: 0 }, 0.5, { x: 0, y: 0 }, box).scale, 1);
 });
 
 test('isPortalSession only accepts a token issued to the portal with the nft scope', () => {
@@ -290,8 +369,8 @@ test('a sealed identity revoked by support (metadata 410) is not shown as authen
   assert.deepEqual(plain(P.verdictFor(record, revoked)), { tone: 'bad', text: 'Revoked by A Network support — the badge was removed; the Layer 1 record remains for history' });
 
   const authentic = 'Authentic: sealed on A Network Layer 1 at block #4,321.';
-  assert.deepEqual(plain(await P.metadataCheck(200, body, record)), { state: 'ok', matches: true });
-  assert.deepEqual(plain(await P.metadataCheck(200, body + ' ', record)), { state: 'ok', matches: false }, 'served metadata must hash to the sealed value');
+  assert.deepEqual(plain(await P.metadataCheck(200, body, record)), { state: 'ok', matches: true, image: '' });
+  assert.deepEqual(plain(await P.metadataCheck(200, body + ' ', record)), { state: 'ok', matches: false, image: '' }, 'served metadata must hash to the sealed value');
   for (const [status, text] of [[404, null], [500, null], [0, null]]) {
     const meta = await P.metadataCheck(status, text, record);
     assert.equal(meta.state, 'unavailable', String(status));
@@ -307,7 +386,7 @@ test('appDeepLink only ever links to the A Network app scheme', () => {
   assert.equal(P.appDeepLink({ id: '<x>', deep_link: 'https://evil.example/' }), '');
 });
 
-test('identity/index.html: strict CSP without the Pi SDK, unchecked agreements with policy links, Continue disabled', () => {
+test('identity/index.html: strict CSP without the Pi SDK, unchecked agreements with policy links, Pay and Create disabled', () => {
   const html = read('identity/index.html');
   const csp = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
   assert.match(csp, /script-src 'self';/);
@@ -317,6 +396,7 @@ test('identity/index.html: strict CSP without the Pi SDK, unchecked agreements w
     'nid-accept-privacy': ['../privacy.html', 'public wallet address, payment records, NFT Identity and badge status'],
     'nid-accept-nft': ['optional, does not replace Pi Network KYC, does not bypass the 1,000-session requirement and does not guarantee financial returns'],
     'nid-accept-badge': ['../badge-policy.html', '../nft-payment-policy.html', 'does not renew automatically'],
+    'nid-accept-rights': ['own this artwork or have the right to use it', '../nft-identity-terms.html'],
   };
   for (const [id, parts] of Object.entries(statements)) {
     assert.ok(html.includes(`<input type="checkbox" id="${id}">`), `${id} is unchecked by default`);
@@ -326,6 +406,10 @@ test('identity/index.html: strict CSP without the Pi SDK, unchecked agreements w
   }
   assert.doesNotMatch(html, /non-refundable after successful/);
   assert.ok(html.includes('Payments are final and non-refundable once confirmed, except failure to deliver or where the law requires otherwise. The memo is required.'));
-  assert.ok(html.includes('<button type="button" id="nid-continue" class="btn btn-block" disabled>'));
+  assert.ok(html.includes('<button type="button" id="nid-pay-start" class="btn btn-block" disabled>'));
+  assert.ok(html.includes('<button type="button" id="nid-sign-create" class="btn btn-block" disabled>'));
+  assert.ok(html.indexOf('id="nid-start"') < html.indexOf('id="nid-create"'), 'Pay comes before Create');
+  assert.match(html, /<input id="nid-file" type="file" accept="image\/png,image\/jpeg,image\/webp"/);
+  assert.match(html, /id="nid-viewer" class="viewer" role="dialog" aria-modal="true"/);
   assert.ok(html.includes('src="../assets/img/pi-wallet-qr.svg"'));
 });

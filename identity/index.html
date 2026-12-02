@@ -18,7 +18,7 @@
   <link rel="canonical" href="https://a-network.net/identity/">
   <link rel="icon" type="image/png" href="../logo.png">
   <link rel="manifest" href="../site.webmanifest">
-  <link rel="stylesheet" href="../assets/css/identity.css?v=20261202c">
+  <link rel="stylesheet" href="../assets/css/identity.css?v=20261202d">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -44,6 +44,12 @@
         <li>Pi Mainnet</li>
         <li>Not KYC</li>
       </ul>
+      <ol id="nid-steps" class="steps" aria-label="How it works">
+        <li><span class="step-num" aria-hidden="true">1</span>Sign in<span class="step-state sr"></span></li>
+        <li><span class="step-num" aria-hidden="true">2</span>Pay<span class="step-state sr"></span></li>
+        <li><span class="step-num" aria-hidden="true">3</span>Create<span class="step-state sr"></span></li>
+        <li><span class="step-num" aria-hidden="true">4</span>Done<span class="step-state sr"></span></li>
+      </ol>
       <p id="nid-checkout-state" class="notice" hidden>Checkout is not open yet — no payment can be made.</p>
       <noscript><p class="notice">This page needs JavaScript to sign in and to verify identities.</p></noscript>
     </section>
@@ -86,7 +92,11 @@
             </div>
 
             <div id="nid-identity" class="identity" hidden>
-              <img id="nid-art" class="art" alt="" width="320" height="320" hidden>
+              <button type="button" id="nid-art-zoom" class="zoom" data-title="Your NFT Identity" hidden>
+                <img id="nid-art" class="art" alt="" width="320" height="320">
+                <span class="sr">, view larger</span>
+                <span class="zoom-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5"/></svg></span>
+              </button>
               <div>
                 <ul class="list">
                   <li><span class="row-label">Identity id</span><code id="nid-identity-id" class="row-value"></code></li>
@@ -101,12 +111,57 @@
           </div>
         </section>
 
+        <section class="card" id="nid-start" aria-labelledby="nid-start-title" hidden>
+          <div class="card-head">
+            <div>
+              <h2 id="nid-start-title" tabindex="-1">Pay 20 PI</h2>
+              <p class="sub">One time · from any Pi wallet or exchange</p>
+            </div>
+            <button type="button" class="tip-btn" aria-label="How it works" aria-expanded="false" aria-controls="tip-flow"></button>
+          </div>
+          <p id="nid-closed" class="notice" hidden>Checkout is not open yet — no payment can be made.</p>
+          <fieldset class="agree">
+            <legend class="sr">Your agreement</legend>
+            <div class="check">
+              <input type="checkbox" id="nid-accept-terms">
+              <label for="nid-accept-terms">I agree to the <a href="../nft-identity-terms.html" target="_blank" rel="noopener">NFT Identity Terms</a> and the <a href="../nft-payment-policy.html" target="_blank" rel="noopener">Payment Policy</a>. The one-time 20 PI payment is final and non-refundable once confirmed, except failure to deliver or where the law requires otherwise.</label>
+            </div>
+            <div class="check">
+              <input type="checkbox" id="nid-accept-privacy">
+              <label for="nid-accept-privacy">I acknowledge the <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and how my account information, public wallet address, payment records, NFT Identity and badge status are processed.</label>
+            </div>
+            <div class="check">
+              <input type="checkbox" id="nid-accept-nft">
+              <label for="nid-accept-nft">I understand that NFT Identity is optional, does not replace Pi Network KYC, does not bypass the 1,000-session requirement and does not guarantee financial returns.</label>
+            </div>
+          </fieldset>
+          <p id="nid-start-msg" class="msg" aria-live="polite"></p>
+          <div class="cta">
+            <button type="button" id="nid-pay-start" class="btn btn-block" disabled>Continue to payment</button>
+            <ul id="nid-start-reasons" class="reasons" aria-label="What is still needed"></ul>
+          </div>
+        </section>
+
         <section class="card" id="nid-create" aria-labelledby="nid-create-title" hidden>
-          <h2 id="nid-create-title" tabindex="-1">Create your NFT Identity</h2>
-          <p id="nid-closed" class="notice" hidden>Checkout is not open yet — no payment can be made. You can still design and preview.</p>
+          <div class="card-head">
+            <div>
+              <h2 id="nid-create-title" tabindex="-1">Create your NFT Identity</h2>
+              <p class="sub">Paid ✓ Choose an official design or upload your own.</p>
+            </div>
+            <button type="button" class="tip-btn" aria-label="About designs" aria-expanded="false" aria-controls="tip-design"></button>
+          </div>
+          <fieldset class="mode">
+            <legend class="sr">Design</legend>
+            <label><input type="radio" name="nid-mode" value="theme" checked><span>Official design</span></label>
+            <label><input type="radio" name="nid-mode" value="upload"><span>Upload your own</span></label>
+          </fieldset>
           <div class="design">
-            <figure class="preview">
-              <img id="nid-preview-img" alt="" width="260" height="260" hidden>
+            <figure id="nid-preview" class="preview">
+              <button type="button" id="nid-preview-zoom" class="zoom" data-title="Design preview" hidden>
+                <img id="nid-preview-img" alt="" width="260" height="260">
+                <span class="sr">, view larger</span>
+                <span class="zoom-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5"/></svg></span>
+              </button>
               <p id="nid-preview-empty" class="preview-empty">Enter a display name to see a live preview.</p>
               <figcaption id="nid-preview-msg" class="msg" aria-live="polite"></figcaption>
             </figure>
@@ -117,6 +172,7 @@
               </div>
               <input id="nid-name" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="1–32 characters" aria-describedby="nid-name-error">
               <p id="nid-name-error" class="msg" aria-live="polite"></p>
+              <div id="nid-theme-fields">
               <fieldset class="choice">
                 <legend>Theme</legend>
                 <div class="pills">
@@ -134,25 +190,23 @@
                   <label><input type="radio" name="nid-frame" value="circle"><span>Circle</span></label>
                 </div>
               </fieldset>
+              </div>
+              <div id="nid-upload-fields" hidden>
+                <div id="nid-drop" class="drop">
+                  <input id="nid-file" type="file" accept="image/png,image/jpeg,image/webp" aria-labelledby="nid-drop-title nid-drop-rules">
+                  <span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="M20.5 15.5l-4.5-4.5-8.5 9"/></svg></span>
+                  <span id="nid-drop-title" class="drop-title">Choose an image</span>
+                  <span id="nid-drop-sub" class="drop-sub">or drop it here</span>
+                  <span id="nid-drop-rules" class="drop-rules">PNG, JPEG or WebP · up to 5 MB · at least 256 × 256</span>
+                </div>
+                <p id="nid-upload-msg" class="msg" aria-live="polite"></p>
+                <div class="check">
+                  <input type="checkbox" id="nid-accept-rights">
+                  <label for="nid-accept-rights">I own this artwork or have the right to use it, and it follows the artwork rules of the <a href="../nft-identity-terms.html" target="_blank" rel="noopener">NFT Identity Terms</a>.</label>
+                </div>
+              </div>
             </div>
           </div>
-
-          <h3 class="section-label">Agreement</h3>
-          <fieldset class="agree">
-            <legend class="sr">Your agreement</legend>
-            <div class="check">
-              <input type="checkbox" id="nid-accept-terms">
-              <label for="nid-accept-terms">I agree to the <a href="../nft-identity-terms.html" target="_blank" rel="noopener">NFT Identity Terms</a> and the <a href="../nft-payment-policy.html" target="_blank" rel="noopener">Payment Policy</a>. The one-time 20 PI payment is final and non-refundable once confirmed, except failure to deliver or where the law requires otherwise.</label>
-            </div>
-            <div class="check">
-              <input type="checkbox" id="nid-accept-privacy">
-              <label for="nid-accept-privacy">I acknowledge the <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and how my account information, public wallet address, payment records, NFT Identity and badge status are processed.</label>
-            </div>
-            <div class="check">
-              <input type="checkbox" id="nid-accept-nft">
-              <label for="nid-accept-nft">I understand that NFT Identity is optional, does not replace Pi Network KYC, does not bypass the 1,000-session requirement and does not guarantee financial returns.</label>
-            </div>
-          </fieldset>
 
           <div id="nid-app-request" class="app-request" hidden>
             <h3 id="nid-app-title" tabindex="-1">Approve in the A Network app</h3>
@@ -171,7 +225,7 @@
           <p class="cta-note">Next: approve a free claim in the app <button type="button" class="tip-btn" aria-label="About the claim" aria-expanded="false" aria-controls="tip-approve"></button></p>
 
           <div class="cta">
-            <button type="button" id="nid-continue" class="btn btn-block" disabled>Continue</button>
+            <button type="button" id="nid-sign-create" class="btn btn-block" disabled>Sign &amp; create</button>
             <ul id="nid-reasons" class="reasons" aria-label="What is still needed"></ul>
           </div>
         </section>
@@ -228,6 +282,7 @@
             <button type="button" id="nid-confirm" class="btn btn-block">I’ve paid — confirm</button>
           </div>
           <p id="nid-pay-msg" class="msg" aria-live="polite"></p>
+          <p id="nid-pay-next" class="hint pay-next" hidden>Next: once your payment is confirmed, create your design right here.</p>
           <details id="nid-txid-box" class="txid">
             <summary>Have a transaction hash?</summary>
             <form id="nid-txid-form">
@@ -298,7 +353,11 @@
           <p id="nid-verify-msg" class="msg" aria-live="polite"></p>
           <div id="nid-verify-result" hidden>
             <p id="nid-verdict" class="verdict"></p>
-            <img id="nid-verify-art" class="art" alt="" width="320" height="320" hidden>
+            <button type="button" class="zoom" data-title="NFT Identity" hidden>
+              <img id="nid-verify-art" class="art" alt="" width="320" height="320">
+              <span class="sr">, view larger</span>
+              <span class="zoom-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M11 8.5v5M8.5 11h5"/></svg></span>
+            </button>
             <dl id="nid-verify-record" class="record"></dl>
           </div>
         </section>
@@ -373,10 +432,33 @@
     <p>1–32 letters, digits, spaces, dots, underscores or hyphens. It is public, so don’t use your email address or other private information.</p>
   </div>
 
+  <div id="tip-flow" class="tip" role="dialog" aria-labelledby="tip-flow-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-flow-title">How it works</h3>
+    <ol>
+      <li><strong>Pay</strong> 20 PI once, from any Pi wallet or exchange, with your order’s memo.</li>
+      <li><strong>Create</strong> your design: an official certificate or your own artwork.</li>
+      <li><strong>Approve</strong> a free claim in the A Network app. Your NFT Identity is then sealed on A Network Layer 1.</li>
+    </ol>
+    <p>A paid order stays paid: if you stop before creating your design, come back any time to finish it.</p>
+  </div>
+
+  <div id="tip-design" class="tip" role="dialog" aria-labelledby="tip-design-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-design-title">Designs</h3>
+    <ul>
+      <li><strong>Official design:</strong> a certificate in one of four themes and three frames, with your display name.</li>
+      <li><strong>Your own artwork:</strong> PNG, JPEG or WebP, up to 5 MB and at least 256 × 256. It is centre-cropped to a square 1200 × 1200 WebP, and embedded data such as camera details and GPS location is removed.</li>
+      <li>Only upload artwork you own or may use. Illegal, explicit, hateful, violent, impersonating or infringing images are not allowed.</li>
+      <li>Your design becomes public once issued, and its fingerprint is sealed on Layer 1 permanently.</li>
+    </ul>
+    <p class="tip-links"><a href="../nft-identity-terms.html" target="_blank" rel="noopener">NFT Identity Terms</a></p>
+  </div>
+
   <div id="tip-approve" class="tip" role="dialog" aria-labelledby="tip-approve-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-approve-title">Approve, then pay</h3>
-    <p>Your wallet signs a free claim that this NFT Identity belongs to it. Signing cannot move funds. If the ANET Wallet extension in this browser holds your account wallet, it signs; otherwise you approve the request in the A Network app. Then you get the payment details.</p>
+    <h3 id="tip-approve-title">Approve your claim</h3>
+    <p>Your wallet signs a free claim that this NFT Identity and its design belong to it. Signing cannot move funds. If the ANET Wallet extension in this browser holds your account wallet, it signs; otherwise you approve the request in the A Network app (with your wallet PIN).</p>
   </div>
 
   <div id="tip-pay" class="tip" role="dialog" aria-labelledby="tip-pay-title" tabindex="-1" hidden>
@@ -423,7 +505,30 @@
     </ul>
   </div>
 
+  <div id="nid-viewer" class="viewer" role="dialog" aria-modal="true" aria-labelledby="nid-viewer-title" hidden>
+    <div class="viewer-bar">
+      <h2 id="nid-viewer-title" class="viewer-title">NFT Identity</h2>
+      <button type="button" id="nid-viewer-close" class="round" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="nid-viewer-stage" class="viewer-stage">
+      <img id="nid-viewer-img" alt="">
+    </div>
+    <div class="viewer-tools">
+      <button type="button" id="nid-zoom-out" class="round" aria-label="Zoom out">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>
+      </button>
+      <span id="nid-zoom-level" class="zoom-level" aria-live="polite">100%</span>
+      <button type="button" id="nid-zoom-in" class="round" aria-label="Zoom in">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg>
+      </button>
+      <button type="button" id="nid-zoom-reset" class="btn btn-alt btn-sm">Reset</button>
+    </div>
+    <p id="nid-viewer-help" class="viewer-help"></p>
+  </div>
+
   <script src="../assets/js/anet-auth.js?v=20261202"></script>
-  <script src="../assets/js/identity-portal.js?v=20261202c"></script>
+  <script src="../assets/js/identity-portal.js?v=20261202d"></script>
 </body>
 </html>
