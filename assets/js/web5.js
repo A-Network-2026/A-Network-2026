@@ -30,7 +30,8 @@
       const errorBox = document.getElementById('errorBox');
       try {
         const [blocksRes, statsRes] = await Promise.all([
-          fetch(buildApiUrl('blocks'), { cache: 'no-store' }),
+          // Only the 12 newest blocks (ascending): the full list is tens of megabytes.
+          fetch(buildApiUrl('blocks?limit=12'), { cache: 'no-store' }),
           fetch(buildApiUrl('stats/investor'), {
             cache: 'no-store',
             headers: { 'Accept': 'application/json' }
