@@ -1,0 +1,27 @@
+/* Public profile (profile.html), on top of assets/css/anet-ui.css. */
+.pf-blob { position: relative; overflow: hidden; }
+.pf-blob img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pf-title { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.pf-title span { min-width: 0; overflow-wrap: anywhere; }
+.pf-title .badge-icon { flex: 0 0 auto; }
+.pf-wallet { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; }
+.pf-wallet code { font-size: 13px; color: var(--muted); }
+.pf-search { margin-top: 20px; }
+.pf-search-row { display: flex; gap: 10px; }
+.pf-search-row input { flex: 1 1 auto; min-width: 0; }
+.pf-search-row .btn { flex: 0 0 auto; }
+#pf-identity, #pf-mining, .pf-app { margin-top: 16px; }
+.pf-identity { display: grid; gap: 16px; }
+.pf-art { max-width: 320px; margin: 0 auto; border-radius: 20px; }
+.pf-art img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; background: var(--soft); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.pf-identity code.row-value { font-size: 13px; }
+.pf-verify { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; }
+.pf-none { margin: 0; }
+.pf-app h2 { margin-bottom: 4px; }
+.pf-app p { margin: 0 0 12px; }
+.pf-app-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (min-width: 720px) {
+  .pf-identity { grid-template-columns: 240px minmax(0, 1fr); align-items: center; }
+  .pf-art { max-width: 240px; margin: 0; }
+}

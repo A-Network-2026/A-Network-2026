@@ -61,6 +61,7 @@
       design: o.design === 'custom' ? 'Own artwork' : has(THEME_LABELS, str(o.theme)) ? THEME_LABELS[o.theme] + ' design' : 'Official design',
       block: Number.isSafeInteger(o.block_height) && o.block_height >= 0 ? o.block_height : null,
       verifyUrl: 'identity/?id=' + id,
+      profileUrl: 'profile.html?wallet=' + owner,
     };
   }
 
@@ -140,7 +141,10 @@
     zoom.append(img, badge);
 
     const name = el('h3', 'ng-name');
-    name.appendChild(el('span', '', item.name));
+    const profile = el('a', '', item.name);
+    profile.href = item.profileUrl;
+    profile.title = 'Profile of ' + item.name;
+    name.appendChild(profile);
     if (item.badge !== 'none') {
       const icon = el('img', 'badge-icon');
       icon.src = BADGES[item.badge].icon;

@@ -34,7 +34,7 @@ test('searchQuery sends an identity id or wallet upper-cased, a name as typed, a
 test('itemView shows only artwork served by A Network for that identity, and normalises the rest', () => {
   assert.deepEqual(plain(G.itemView(item())), {
     id: ID, owner: OWNER, image: `https://api.a-network.net/nft-identity/artwork/${ID}.svg`, name: 'Satoshi Nakamoto', badge: 'gold',
-    design: 'Pearl design', block: 44650, verifyUrl: `identity/?id=${ID}`,
+    design: 'Pearl design', block: 44650, verifyUrl: `identity/?id=${ID}`, profileUrl: `profile.html?wallet=${OWNER}`,
   });
   assert.equal(G.itemView(item({ design: 'custom', image_url: `https://api.a-network.net/nft-identity/artwork/${ID}.webp` })).design, 'Own artwork');
   assert.equal(G.itemView(item({ theme: 'plaid' })).design, 'Official design');
