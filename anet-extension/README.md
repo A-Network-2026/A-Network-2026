@@ -3,7 +3,9 @@
 A non-custodial browser wallet for the **A Network Layer 1** (ANET / ANTS).
 It reuses the exact key derivation and signing scheme the L1 verifies
 (`assets/js/anet-wallet.js` + the vendored `@noble` crypto), so a wallet created
-in the A Network app, the website, or this extension is the **same account**.
+in the A Network app or this extension (or saved in the website by earlier DEX
+versions) is the **same account**. The website itself never asks for a recovery
+phrase or private key.
 
 ## What it does
 
@@ -17,6 +19,9 @@ in the A Network app, the website, or this extension is the **same account**.
   shows the name, resolved address, amount, fee and network for confirmation, re-checks
   the name just before signing, and signs the transfer to the address. Your primary
   `.ant` name is shown on the dashboard and the Receive screen.
+- **Network fee** — transfers and approval windows show the fixed network fee
+  (`Network fee: 0.00025 ANET (25,000 ANTS)`) once it is active on the L1
+  (`GET /network/fee`); before activation the legacy 1,000 ANTS transfer fee applies.
 - **Connect to dapps** — injects a standard `window.anet` provider so any website
   can request your address, balance, and signatures, with an approval popup.
 - **Sell in MetaMask** — one‑click link to the DEX bridge flow (L1 ANET → wANET
@@ -48,14 +53,31 @@ const { address } = await window.anet.connect();
 // Read
 const bal = await window.anet.getBalance();      // { address, ants, anet, assets }
 
-// Ask the wallet to sign an L1 action (DEX swap, liquidity, etc.)
+// Ask the wallet to sign an L1 action (DEX swap, liquidity, etc.). The payload is
+// signed exactly as given: on fee routes add "network_fee_ants": 25000 yourself
+// once GET /network/fee reports active (and omit it before activation).
 const auth = await window.anet.signAction('dex_swap', { /* payload */ });
 
-// Native transfer (signs + broadcasts, returns the signed tx incl. tx_hash)
+// Native transfer (signs + broadcasts, returns the signed tx incl. tx_hash).
+// feeAnts is optional: 25000 once the network fee is active, else 1000.
 const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000 });
 
 window.anet.on('accountsChanged', (accts) => { /* … */ });
 ```
+
+## Changes in 1.2.0
+
+- Approval window shows `Network fee: 0.00025 ANET (25,000 ANTS)` for signed actions
+  whose payload carries `network_fee_ants`, and the fee of every transfer.
+- Transfers default to the fixed 25,000 ANTS fee when `GET /network/fee` reports it
+  active, else the legacy 1,000 ANTS (an old node answering 404 counts as inactive).
+  The fee stays a signed field; a page may still pass `feeAnts` explicitly. The
+  popup's Send screen uses the same rule.
+- `signAction` signs the payload exactly as the page passed it (pages add
+  `network_fee_ants` on fee routes).
+- Action nonces are strictly increasing per wallet (`max(now, last + 1)`, persisted
+  in extension storage). Transfers requested without a nonce use the account's
+  `next_nonce` from the L1, as the L1 requires sequential transfer nonces.
 
 ## Files
 
@@ -68,6 +90,7 @@ window.anet.on('accountsChanged', (accts) => { /* … */ });
 | `inpage.js` | `window.anet` provider (page context) |
 | `approve.html/.js` | Connect / signature approval window (signing happens here) |
 | `lib/anet-wallet.js` | ANET key derivation + signing (shared with the site) |
+| `lib/network-fee.js` | Reads `GET /network/fee` and formats the fixed network fee |
 | `vendor/anet-crypto.bundle.js` | Vendored `@noble` secp256k1 / sha256 / ripemd160 |
 
 ## Security

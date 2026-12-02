@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ANET Names (.ant) | A Network</title>
-  <meta name="description" content="Register, manage and trade .ant names on the A Network Layer 1. No fees, permanent ownership.">
+  <meta name="description" content="Register, manage and trade .ant names on the A Network Layer 1. No registration fee, permanent ownership.">
   <meta name="theme-color" content="#ffffff">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'">
   <meta http-equiv="X-Frame-Options" content="DENY">
@@ -34,7 +34,7 @@
     <main>
       <h1>ANET Names (.ant)</h1>
       <p class="notice"><strong>.ant names are an A Network Layer 1 naming system, not internet domains; browsers do not open them.</strong></p>
-      <p class="muted">Register, manage and trade names on the A Network Layer 1. There is no registration fee, no commission and no network fee, and ownership is permanent. Registering, buying, bidding and receiving a name need at least 1,000 completed mining sessions and a sealed Layer 1 settlement.</p>
+      <p class="muted">Register, manage and trade names on the A Network Layer 1. There is no registration fee and no commission, and ownership is permanent. Once the fixed network fee is active on the Layer 1, each signed name action costs 0.00025 ANET (25,000 ANTS). Registering, buying, bidding and receiving a name need at least 1,000 completed mining sessions and a sealed Layer 1 settlement.</p>
 
       <section class="card" aria-labelledby="dn-wallet-title">
         <h2 id="dn-wallet-title">Wallet</h2>
@@ -46,7 +46,7 @@
           <button type="button" id="dn-lock-btn" class="btn btn-alt">Lock</button>
         </div>
         <div id="dn-wallet-off">
-          <p class="muted">Your key stays in this browser (encrypted with your password) or in the ANET Wallet extension; only signatures are sent. The saved wallet is shared with the <a href="dex.html">DEX</a>.</p>
+          <p class="muted">Sign with the ANET Wallet extension, or manage your names in the A Network app. This page never asks for a recovery phrase or private key: never paste one into a website. A wallet saved in this browser by an earlier version (shared with the <a href="dex.html">DEX</a>) can still be unlocked here.</p>
           <button type="button" id="dn-ext-btn" class="btn" hidden>Connect ANET Wallet extension</button>
           <form id="dn-unlock-form" hidden>
             <div class="kv"><b>Saved wallet: </b><code id="dn-vault-addr"></code></div>
@@ -56,19 +56,6 @@
               <button type="submit" class="btn">Unlock</button>
             </div>
           </form>
-          <details id="dn-import">
-            <summary>Import a wallet (seed phrase or private key)</summary>
-            <form id="dn-import-form">
-              <label for="dn-secret">Seed phrase or private key</label>
-              <textarea id="dn-secret" rows="2" autocomplete="off" spellcheck="false" required></textarea>
-              <label for="dn-import-pw">Password (at least 8 characters)</label>
-              <input id="dn-import-pw" type="password" autocomplete="new-password" minlength="8" required>
-              <label for="dn-import-pw2">Confirm password</label>
-              <input id="dn-import-pw2" type="password" autocomplete="new-password" minlength="8" required>
-              <p class="hint">The key is encrypted with this password and saved only in this browser, replacing any wallet saved here.</p>
-              <button type="submit" class="btn">Import and unlock</button>
-            </form>
-          </details>
         </div>
       </section>
 
@@ -161,7 +148,8 @@
   <div id="dn-status" class="status" role="status" aria-live="polite"></div>
 
   <script src="assets/js/vendor/anet-crypto.bundle.js?v=20260628"></script>
-  <script src="assets/js/anet-wallet.js?v=20260628"></script>
-  <script src="assets/js/domains.js?v=20261124"></script>
+  <script src="assets/js/anet-wallet.js?v=20261202-auth"></script>
+  <script src="assets/js/anet-auth.js?v=20261202"></script>
+  <script src="assets/js/domains.js?v=20261202-auth"></script>
 </body>
 </html>

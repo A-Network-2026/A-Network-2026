@@ -1000,12 +1000,18 @@
   }
 
   async function connectEvm() {
-    if (!window.ethereum) { notify('No EVM wallet found. Install MetaMask.', 'error', 5000); return; }
+    if (!window.ethereum) {
+      // Mobile browsers: offer "Open in MetaMask" (dex.js) instead of a dead end.
+      if (typeof offerMetaMaskMobile === 'function' && offerMetaMaskMobile()) return;
+      notify('No EVM wallet found. Install MetaMask.', 'error', 5000);
+      return;
+    }
     try {
       const accts = await window.ethereum.request({ method: 'eth_requestAccounts' });
       walletState.evm = accts[0];
       const cid = parseInt(await window.ethereum.request({ method: 'eth_chainId' }), 16);
       walletState.evmChain = cid;
+      if (typeof markEvmConnected === 'function') markEvmConnected(accts[0], cid).catch(() => {});
       if (cid !== ui.chain) await switchChain(ui.chain);
       notify('EVM wallet connected', 'success');
       updateConnectBtn(); refreshOnchainBalances(); renderOnchainQuote(); renderBalancesPanel();
@@ -1727,9 +1733,16 @@
     setInterval(refreshPrices, 20_000);
 
     if (window.ethereum) {
-      window.ethereum.on?.('accountsChanged', (a) => { walletState.evm = a?.[0] || ''; updateConnectBtn(); refreshOnchainBalances(); renderBalancesPanel(); if (ui.mode === 'liquidity') { refreshLiqBalances(); setLiqSub(ui.liqSub); } });
+      window.ethereum.on?.('accountsChanged', (a) => {
+        // After "Disconnect" (dex.js), ignore the wallet until the user connects again.
+        if (a?.[0] && typeof evmUserDisconnected === 'function' && evmUserDisconnected()) return;
+        walletState.evm = a?.[0] || ''; updateConnectBtn(); refreshOnchainBalances(); renderBalancesPanel(); if (ui.mode === 'liquidity') { refreshLiqBalances(); setLiqSub(ui.liqSub); }
+      });
       window.ethereum.on?.('chainChanged', (c) => { walletState.evmChain = parseInt(c, 16); refreshOnchainBalances(); if (ui.mode === 'liquidity') refreshLiqBalances(); });
     }
+    window.addEventListener('anet:evm-disconnected', () => {
+      walletState.evm = ''; updateConnectBtn(); refreshOnchainBalances(); renderBalancesPanel(); if (ui.mode === 'liquidity') { refreshLiqBalances(); setLiqSub(ui.liqSub); }
+    });
   }
 
   /* Public surface: operator helper + pure functions for the Node test harness. */

@@ -106,6 +106,9 @@
           <span class="dot"></span>
           <span>Connect EVM Wallet (Bridge only)</span>
         </button>
+        <button class="wallet-btn" id="evm-disconnect-btn" onclick="disconnectEvmWallet()" style="display: none" aria-label="Disconnect the external EVM wallet" title="Disconnect MetaMask / EVM wallet from this site">
+          <span>Disconnect</span>
+        </button>
       </div>
     </header>
 
@@ -281,7 +284,7 @@ Cash Out
 
             <!-- Wallet required hint -->
             <div class="info-box" id="wallet-hint" style="text-align: center;  font-size: 12px">
-              Connect your ANET wallet to sign swaps on native L1 — your key stays encrypted in this browser. Swap and cashout unlock at <strong>1,000 verified sessions</strong>.
+              Connect with A Network or the ANET Wallet extension to sign swaps on native L1. Your recovery phrase is never entered on this website. Swap and cashout unlock at <strong>1,000 verified sessions</strong>.
             </div>
 
           </div><!-- /card-body -->
@@ -416,6 +419,7 @@ Cash Out
         <div>
           <h3>ANRC-20 tokens</h3>
           <p>Issue a native Layer 1 token after 1,000 sessions. Initial supply goes to your wallet.</p>
+          <p data-network-fee-note style="display: none"></p>
         </div>
         <span class="chain-label">A Network L1</span>
       </div>
@@ -553,6 +557,7 @@ Cash Out
           </div>
 
           <div class="info-box" id="l1-market-status" style="font-size: 12.5px">Connect your ANET wallet (or the extension) to begin.</div>
+          <div class="info-box" data-network-fee-note style="display: none;  font-size: 12px"></div>
           <div class="info-box" id="l1-pair-note" style="font-size: 11.5px;  color: var(--muted)">wANET pairs 1:1 with ANET — an on-ramp from the open market. The community sets the depth; the market sets the price.</div>
 
           <!-- One-click seed (wANET on-ramp only) -->
@@ -624,6 +629,7 @@ Cash Out
                 Liquidity is added at the current pool ratio. You will receive LP units
                 proportional to your contribution. Fees accrue to LP holders.
               </div>
+              <div class="info-box" data-network-fee-note style="display: none"></div>
               <button class="btn btn-primary btn-full" id="add-liq-btn" onclick="doAddLiquidity()"
                       style="padding: 13px">
                 Add Liquidity
@@ -690,6 +696,7 @@ Cash Out
                 <input class="form-input" id="create-fee-bps" type="number" value="30" min="1" max="300">
                 <span style="font-size: 11px;  color: var(--muted-2);  margin-top: 4px">30 bps = 0.30% per swap</span>
               </div>
+              <div class="info-box" data-network-fee-note style="display: none"></div>
               <button class="btn btn-outline btn-full" id="create-pool-btn" onclick="doCreatePool()"
                       style="padding: 13px">
                 Create Pool
@@ -974,8 +981,8 @@ Cash Out
                   <div style="font-size: 10px;  color: var(--muted-2)">ANET available</div>
                 </div>
               </div>
-              <button class="btn btn-primary btn-full" id="co-connect-btn" onclick="openWalletApp('connect')">
-                Open Wallet App
+              <button class="btn btn-primary btn-full" id="co-connect-btn" onclick="openAnetWalletModal()">
+                Connect ANET Wallet
               </button>
               <div class="info-box" style="font-size: 12px">
                 No seed phrase is used on web. Wallet actions require secure app authorization + short-lived session token.
@@ -1026,6 +1033,10 @@ Cash Out
                 <div style="display: flex;  justify-content: space-between">
                   <span style="color: var(--muted)">Swap fee (0.30%)</span>
                   <span id="co-fee-amt">—</span>
+                </div>
+                <div id="co-network-fee-row" style="display: none;  justify-content: space-between">
+                  <span style="color: var(--muted)">Network fee</span>
+                  <span id="co-network-fee-amt">—</span>
                 </div>
                 <div style="display: flex;  justify-content: space-between">
                   <span style="color: var(--muted)">Price impact</span>
@@ -1311,13 +1322,14 @@ Cash Out
   <script src="assets/js/vendor/anet-solana.bundle.js?v=20260706"></script>
   <script src="assets/js/anet-rpc.js?v=20261104-relay"></script>
   <script src="assets/js/app-download.js?v=20261104-app"></script>
-  <script src="assets/js/anet-wallet.js?v=20260628"></script>
-  <script src="assets/js/dex.js?v=20261103-reserves"></script>
+  <script src="assets/js/anet-wallet.js?v=20261202-auth"></script>
+  <script src="assets/js/anet-auth.js?v=20261202"></script>
+  <script src="assets/js/dex.js?v=20261202-auth"></script>
   <!-- TradingView Lightweight Charts™ (Apache-2.0, self-hosted — see assets/js/vendor/README-crypto.md) -->
   <script src="assets/js/vendor/lightweight-charts.standalone.production.js?v=5.2.1"></script>
   <script src="assets/js/dex-terminal.js?v=20261103-reserves"></script>
-  <script src="assets/js/dex-onchain.js?v=20261104-relay"></script>
-  <script src="assets/js/dex-bridge.js?v=20261104-rpc"></script>
+  <script src="assets/js/dex-onchain.js?v=20261202-auth"></script>
+  <script src="assets/js/dex-bridge.js?v=20261202-auth"></script>
 
 </body>
 </html>

@@ -15,6 +15,7 @@ const $ = (id) => document.getElementById(id);
 const W = () => window.AnetWallet;
 const reqId = new URLSearchParams(location.search).get('req');
 let pending = null;
+let FEE_INFO = null; // GET /network/fee; null → legacy rules
 
 function toast(msg, type = '') {
   const t = $('toast'); t.textContent = msg; t.className = 'toast ' + type; t.hidden = false;
@@ -23,6 +24,30 @@ function toast(msg, type = '') {
 
 async function refreshChainId() {
   try { const r = await fetch(`${API_BASE}/sync/head`); const d = await r.json(); if (d && d.chain_id) CHAIN_ID = String(d.chain_id); } catch (_) {}
+}
+
+// The page may set feeAnts (it stays a signed field); otherwise the fixed
+// network fee once active, else the legacy minimum.
+function transferFeeAnts(params) {
+  return params.feeAnts != null ? Math.round(Number(params.feeAnts)) : AnetNetworkFee.transferFeeAnts(FEE_INFO);
+}
+
+// Action nonces must be strictly increasing per wallet; a bare timestamp can
+// repeat within a millisecond or go backwards when the clock changes.
+async function nextActionNonce(wallet) {
+  const key = 'lastActionNonce:' + String(wallet).toUpperCase();
+  const last = Number((await chrome.storage.local.get(key))[key]) || 0;
+  const nonce = Math.max(Date.now(), last + 1);
+  await chrome.storage.local.set({ [key]: nonce });
+  return nonce;
+}
+
+// Native transfers use the account's sequential nonce (the L1 rejects any other).
+async function nextTransferNonce(wallet) {
+  const res = await fetch(`${API_BASE}/accounts/${encodeURIComponent(wallet)}/activity?limit=1`);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !Number.isSafeInteger(data.next_nonce)) throw new Error(data.error || 'Could not read your next transaction nonce');
+  return data.next_nonce;
 }
 
 function needsUnlock() {
@@ -44,12 +69,14 @@ function render() {
     $('ap-title').textContent = 'Approve transfer';
     $('ap-desc').textContent = `${origin} is requesting a Layer-1 transfer from your wallet.`;
     $('ap-details').textContent =
-      `From:   ${addr}\nTo:     ${params.to}\nAmount: ${anet} ANET\nFee:    ${(Number(params.feeAnts || W().MIN_FEE_ANTS || 1000) / ANTS_PER_ANET)} ANET`;
+      `From:   ${addr}\nTo:     ${params.to}\nAmount: ${anet} ANET\nNetwork fee: ${AnetNetworkFee.describe(transferFeeAnts(params))}`;
     $('ap-approve').textContent = 'Sign & Send';
   } else if (method === 'signAction') {
+    const payload = params.payload || {};
+    const fee = payload.network_fee_ants != null ? `Network fee: ${AnetNetworkFee.describe(payload.network_fee_ants)}\n` : '';
     $('ap-title').textContent = 'Approve signature';
     $('ap-desc').textContent = `${origin} is requesting a signed L1 action (${params.actionType}).`;
-    $('ap-details').textContent = `Action: ${params.actionType}\nAccount: ${addr}\n\nPayload:\n${JSON.stringify(params.payload, null, 2)}`;
+    $('ap-details').textContent = `Action: ${params.actionType}\nAccount: ${addr}\n${fee}\nPayload:\n${JSON.stringify(params.payload, null, 2)}`;
     $('ap-approve').textContent = 'Sign';
   } else {
     $('ap-title').textContent = 'Unknown request';
@@ -72,13 +99,15 @@ async function approve() {
     const { method, params } = pending;
 
     if (method === 'signAction') {
-      result = W().signAction(params.actionType, params.payload, CHAIN_ID);
+      // Signs the payload exactly as given (pages add network_fee_ants).
+      const nonce = await nextActionNonce(W().currentAddress());
+      result = W().signAction(params.actionType, params.payload, CHAIN_ID, nonce);
     } else if (method === 'signTransfer') {
       const signed = W().signTransfer({
         to: String(params.to || '').toUpperCase(),
         amountAnts: Math.round(Number(params.amountAnts || 0)),
-        feeAnts: params.feeAnts != null ? Math.round(Number(params.feeAnts)) : undefined,
-        nonce: params.nonce || Date.now(),
+        feeAnts: transferFeeAnts(params),
+        nonce: params.nonce || await nextTransferNonce(W().currentAddress()),
         chainId: CHAIN_ID,
         payload: params.payload || {},
       });
@@ -108,7 +137,7 @@ async function reject() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  await refreshChainId();
+  [FEE_INFO] = await Promise.all([AnetNetworkFee.load(), refreshChainId()]);
   pending = await chrome.runtime.sendMessage({ type: 'GET_PENDING', reqId });
   if (!pending) { $('ap-title').textContent = 'Request expired'; $('ap-desc').textContent = 'Please try again from the site.'; $('ap-approve').hidden = true; return; }
   render();

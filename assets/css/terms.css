@@ -74,5 +74,9 @@
     }
 
     a { color: var(--accent); }
+
+    /* Policy pages (NFT Identity terms, payment and badge policies) */
+    ol { margin: 10px 0 0 18px; padding: 0; }
+    code { overflow-wrap: anywhere; }
   
 

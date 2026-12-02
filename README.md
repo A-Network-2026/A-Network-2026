@@ -646,8 +646,12 @@ Public pages live in the repository root (served via GitHub Pages / CNAME):
 - `index.html` — Main website
 - `dex.html` — DEX: on-chain **Trade** terminal (BNB Chain / Ethereum / Solana) + native Layer 1 AMM tabs
 - `domains.html` — `.ant` names on Layer 1: search, register, manage, trade and verify
+- `identity/` — NFT Identity portal: "Continue with A Network" sign-in, design and claim, one-time 20 PI checkout in Pi Browser (only while the API reports `payments_enabled`), status and badges, public Layer 1 authenticity check (`assets/js/identity-portal.js`, tests in `tests/frontend/identity-portal.test.mjs`)
+- `nft-identity-terms.html` — NFT Identity Terms and Conditions (`nft-terms-2026-12-02`)
+- `nft-payment-policy.html` — NFT Payment and Non-Refundable Policy (`nft-payment-2026-12-02`)
+- `badge-policy.html` — Digital Identity and Profile Badge Policy (`badge-2026-12-02`)
 - `whitepaper.html` — Official Whitepaper v4.8 (November 2026)
-- `privacy.html` — Privacy Policy
+- `privacy.html` — Privacy Policy (`privacy-2026-12-02`)
 - `terms.html` — Terms of Service
 - `delete-account.html` — Account Deletion instructions
 - `app-ads.txt` — AdMob publisher verification
@@ -657,6 +661,10 @@ Public URLs:
 - `https://a-network.net/`
 - `https://a-network.net/dex.html`
 - `https://a-network.net/domains.html`
+- `https://a-network.net/identity/`
+- `https://a-network.net/nft-identity-terms.html`
+- `https://a-network.net/nft-payment-policy.html`
+- `https://a-network.net/badge-policy.html`
 - `https://a-network.net/whitepaper.html`
 - `https://a-network.net/privacy.html`
 - `https://a-network.net/terms.html`

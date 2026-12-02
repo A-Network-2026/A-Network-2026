@@ -1,8 +1,10 @@
 /**
  * domains.js — ANET Names (.ant) on the A Network Layer 1 (anet-chain docs/ANT_DOMAINS_SPEC.md).
  * Reads use the public node RPC. Changes are signed `action-v1` envelopes exactly like the DEX: the
- * ANET Wallet extension when connected, otherwise the encrypted in-browser keystore (anet-wallet.js,
- * shared with dex.html). Keys never leave the browser or extension, and name actions carry no fee.
+ * ANET Wallet extension when connected, otherwise a wallet saved in this browser by an earlier
+ * version (anet-wallet.js, shared with dex.html). This page never asks for a recovery phrase or
+ * private key. Name actions pay no registration fee; once the fixed network fee is active the signed
+ * payload carries `network_fee_ants` (assets/js/anet-auth.js).
  */
 (function (global) {
   'use strict';
@@ -96,12 +98,19 @@
   const document = global.document;
   if (!document || !document.getElementById('dn-search-form')) return;
 
-  const state = { chainId: 'anet-private-mainnet-1', address: '', viaExtension: false, selected: null, searched: '', details: '', marketSeq: 0 };
+  const state = { chainId: 'anet-private-mainnet-1', address: '', viaExtension: false, selected: null, searched: '', details: '', marketSeq: 0, fee: null };
   const $ = (id) => document.getElementById(id);
   const keystore = () => global.AnetWallet;
   const extension = () => (global.anet && global.anet.isAnet ? global.anet : null);
   const fmtAnet = (ants) => antsToAnet(ants) + ' ANET';
   const fmtTime = (s) => (s && !isNaN(new Date(s)) ? new Date(s).toLocaleString() : '—');
+  const feeText = (ants) => `${antsToAnet(ants).replace(/\.?0+$/, '')} ANET (${Number(ants).toLocaleString('en-US')} ANTS)`;
+
+  // GET /network/fee via anet-auth.js; inactive when unavailable (old node or offline).
+  async function networkFee() {
+    state.fee = global.AnetAuth ? await global.AnetAuth.networkFee() : { active: false };
+    return state.fee;
+  }
 
   // DOM builder: text only ever goes through textContent / text nodes, never innerHTML.
   function el(tag, props, kids) {
@@ -145,19 +154,22 @@
     btn.textContent = text;
   }
 
-  // ── Wallet: the same two signers as dex.js ──
+  // ── Wallet: the extension or a wallet saved by an earlier version ──
   function needKeystore() {
     if (!keystore()) throw new Error('Wallet module failed to load. Refresh the page.');
     return keystore();
   }
 
-  async function sign(action, payload) {
+  // Fee routes carry the fixed network fee once active (and never before); the
+  // payload is otherwise signed exactly as the node rebuilds it.
+  async function sign(action, payload, feeInfo) {
+    const signed = global.AnetAuth ? global.AnetAuth.withNetworkFee(action, payload, feeInfo) : payload;
     if (!state.viaExtension) {
       if (!needKeystore().isUnlocked()) throw new Error('Unlock your ANET wallet to sign.');
-      return keystore().signAction(action, payload, state.chainId);
+      return keystore().signAction(action, signed, state.chainId);
     }
     if (!extension()) throw new Error('ANET Wallet extension not found. Reload the page.');
-    return extension().signAction(action, payload);
+    return extension().signAction(action, signed);
   }
 
   function setWallet(address, viaExtension) {
@@ -177,7 +189,6 @@
     $('dn-ext-btn').hidden = !extension();
     $('dn-unlock-form').hidden = !vault;
     $('dn-vault-addr').textContent = vault ? keystore().vaultAddress() : '';
-    $('dn-import').open = !vault;
     if (!address) return;
     $('dn-addr').textContent = address;
     $('dn-via').textContent = state.viaExtension ? 'ANET Wallet extension' : 'Browser wallet (encrypted on this device)';
@@ -191,7 +202,7 @@
     }, (e) => { if (address === state.address) $('dn-sessions').textContent = $('dn-balance').textContent = `— (${e.message})`; });
   }
 
-  // Unlock, import and extension connect each resolve the address the page then signs with.
+  // Unlock and extension connect each resolve the address the page then signs with.
   function connectWith(btn, viaExtension, message, getAddress) {
     busy(btn, async () => {
       const address = await getAddress();
@@ -204,19 +215,6 @@
   async function unlockKeystore() {
     const address = await needKeystore().unlock($('dn-unlock-pw').value);
     $('dn-unlock-pw').value = '';
-    return address;
-  }
-
-  async function importKeystore() {
-    const ks = needKeystore();
-    const secret = $('dn-secret').value.trim();
-    const password = $('dn-import-pw').value;
-    if (!secret) throw new Error('Enter your seed phrase or private key.');
-    if (password.length < 8) throw new Error('Password must be at least 8 characters.');
-    if (password !== $('dn-import-pw2').value) throw new Error('Passwords do not match.');
-    if (ks.hasVault() && !global.confirm('Replace the wallet saved in this browser? The DEX uses the same saved wallet.')) return '';
-    const address = await ks.importSecret({ secret, password, persist: true });
-    $('dn-import-form').reset();
     return address;
   }
 
@@ -276,9 +274,10 @@
     if (name !== state.searched) return;
     if (v.reserved) show(el('p', { class: 'bad', text: `${v.name} is reserved and cannot be registered.` }));
     else if (v.available) {
+      const fee = state.fee && state.fee.active ? `Network fee: ${feeText(state.fee.fixed_fee_ants)}` : 'no network fee';
       show(el('p', { class: 'good', text: `${v.name} is available.` }),
         el('button', { type: 'button', class: 'btn', text: `Register ${v.name}`, onclick: (e) => runAction(e.currentTarget, 'ant_register', v.name) }),
-        el('p', { class: 'hint', text: 'Free: no registration fee and no network fee. Ownership is permanent.' }));
+        el('p', { class: 'hint', text: `No registration fee; ${fee}. Ownership is permanent.` }));
     } else {
       show(el('p', { text: `${v.name} is registered${v.pending ? ' (pending confirmation)' : ''}.` }),
         kv('Owner', v.owner), kv('Resolves to', v.resolver), v.listing && kv('For sale', listingText(v.listing)));
@@ -430,7 +429,7 @@
   // ── Signed actions ──
   const label = (action, p) => (action === 'ant_set_primary' && !p.name ? 'Clear primary name' : `${LABELS[action]} ${p.name}`);
 
-  function summary(action, p) {
+  function summary(action, p, fee) {
     const lines = [label(action, p), `Wallet: ${state.address}`];
     if (p.to) lines.push(`Recipient: ${p.to}`);
     if (p.address) lines.push(`Resolves to: ${p.address}`);
@@ -438,7 +437,7 @@
     if (p.listing_id) lines.push(`Listing: #${p.listing_id}`);
     const amount = p.amount_ants || p.price_ants;
     if (amount) lines.push(`${p.amount_ants ? 'Bid' : p.kind && p.kind !== 'fixed' ? 'Minimum bid' : 'Price'}: ${antsToAnet(amount)} ANET (${amount} ANTS)`);
-    lines.push(`Network: A Network Layer 1 (${state.chainId})`, 'Fee: none');
+    lines.push(`Network: A Network Layer 1 (${state.chainId})`, fee && fee.active ? `Network fee: ${feeText(fee.fixed_fee_ants)}` : 'Network fee: none');
     return lines.join('\n');
   }
 
@@ -461,10 +460,12 @@
       return setStatus(e.message, 'bad');
     }
     if (!state.address) return setStatus('Connect or unlock your ANET wallet first.', 'bad');
-    if (!global.confirm(summary(action, payload))) return;
+    // The fee shown in the confirmation is the one that gets signed.
+    const fee = await networkFee();
+    if (!global.confirm(summary(action, payload, fee))) return;
     await busy(btn, async () => {
       const tip = payload.name ? 0 : (await api('/sync/head')).tip_height;
-      const body = Object.assign({ auth: await sign(action, payload) }, payload);
+      const body = Object.assign({ auth: await sign(action, payload, fee) }, payload);
       delete body.route;
       await api(ROUTES[action], body);
       setStatus('Pending — waiting for the next block…', 'info');
@@ -485,7 +486,6 @@
 
   onSubmit('dn-search-form', onSearch);
   onSubmit('dn-unlock-form', (btn) => connectWith(btn, false, 'Wallet unlocked.', unlockKeystore));
-  onSubmit('dn-import-form', (btn) => connectWith(btn, false, 'Wallet imported, encrypted on this device and unlocked.', importKeystore));
   onClick('dn-ext-btn', (btn) => connectWith(btn, true, 'ANET Wallet extension connected.', connectExtension));
   onClick('dn-lock-btn', lockWallet);
   onSubmit('dn-resolver-form', (btn) => runAction(btn, 'ant_set_resolver', selected(), () => ({ address: $('dn-resolver-input').value })));
@@ -511,5 +511,6 @@
     $('dn-search-input').value = initialName;
     onSearch();
   }
+  networkFee().catch(() => {});
   api('/sync/head').then((head) => { if (head && head.chain_id) state.chainId = String(head.chain_id); }, (e) => setStatus(e.message, 'bad'));
 })(typeof window !== 'undefined' ? window : globalThis);

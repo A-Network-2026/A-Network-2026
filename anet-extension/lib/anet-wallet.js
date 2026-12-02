@@ -137,9 +137,11 @@
   }
 
   // ── signing (low level; requires an explicit key) ─────────────────────────
-  function buildSignedActionWithKey(priv, wallet, actionType, payload, chainId) {
+  // `nonceOverride` lets callers that persist nonces keep them strictly
+  // increasing; by default the nonce is the current ms timestamp.
+  function buildSignedActionWithKey(priv, wallet, actionType, payload, chainId, nonceOverride) {
     var ts = Date.now();
-    var nonce = ts; // app uses millis as the monotonic nonce
+    var nonce = nonceOverride == null ? ts : nonceOverride; // app uses millis as the monotonic nonce
     var walletUc = String(wallet).trim().toUpperCase();
     var safePayload = payload || { route: actionType };
     var payloadCanonical = canonicalJson(safePayload);
@@ -389,11 +391,14 @@
     /**
      * Sign a Layer-1 action authorization with the unlocked key.
      * Returns the `auth` object expected by the chain (POST bodies).
+     * The payload is signed exactly as given. `nonce` is optional (default:
+     * the current ms timestamp) and must be a positive safe integer.
      */
-    signAction: function (actionType, payload, chainId) {
+    signAction: function (actionType, payload, chainId, nonce) {
       requireUnlocked();
       if (!chainId) throw new Error('chainId is required to sign.');
-      return buildSignedActionWithKey(unlockedKey, unlockedAddress, actionType, payload, chainId);
+      if (nonce != null && !(Number.isSafeInteger(nonce) && nonce > 0)) throw new Error('nonce must be a positive integer.');
+      return buildSignedActionWithKey(unlockedKey, unlockedAddress, actionType, payload, chainId, nonce);
     },
 
     /** Sign a native ANET transfer transaction with the unlocked key. */

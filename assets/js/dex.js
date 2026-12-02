@@ -124,15 +124,20 @@ const ANTS_PER_ANET = 100_000_000;  // 1 ANET = 10^8 ants
 // Fallback L1 chain id used when signing actions. Refreshed from /sync/head at
 // init so the signed `chain_id` always matches the live node.
 const ANET_L1_CHAIN_ID = 'anet-private-mainnet-1';
-// Native, non-custodial in-browser trading. Users connect an ANET wallet whose
-// private key is held encrypted in this browser (MetaMask-style, see
-// anet-wallet.js) and sign swaps/liquidity locally; every action is recorded
-// on the A Network L1. Set true to fall back to the deep-link "open app" flow.
+// Native, non-custodial trading. Users connect with "Continue with A Network"
+// (ANET Auth; the A Network app or the ANET Wallet extension signs) or the
+// extension directly; the DEX never asks for a recovery phrase or private key.
+// Every action is recorded on the A Network L1. Set true to fall back to the
+// deep-link "open app" flow.
 const INVESTOR_WEB_VIEW_ONLY = false;
 const WALLET_APP_DEEPLINK = 'anetwork://invite';
 // Store listing for the visitor's platform (assets/js/app-download.js); Google Play when unknown.
 const WALLET_APP_FALLBACK_URL = (window.AnetApp && (window.AnetApp.storeUrl(window.AnetApp.platform()) || window.AnetApp.PLAY_STORE)) || 'https://play.google.com/store/apps/details?id=com.anetwork.app';
 const APP_WALLET_CONNECTION_KEY = 'anet:walletConnection';
+const EVM_DISCONNECTED_KEY = 'anet:dex:evmDisconnected';
+const LEGACY_VAULT_NOTICE_KEY = 'anet:dex:secretImportRemovedNotice';
+const WALLET_PROOF_KEY = 'anet:dex:walletProof';
+const ANET_AUTH_CLIENT_ID = 'anet-dex';
 
 function isEmbeddedWebView() {
   const ua = String(navigator.userAgent || '').toLowerCase();
@@ -142,6 +147,7 @@ function isEmbeddedWebView() {
 function openWalletApp(actionLabel = 'trade') {
   const action = String(actionLabel || 'trade').trim().toLowerCase();
   if (action === 'connect' && hydrateEvmWalletFromAppConnection()) {
+    setEvmUserDisconnected(false);
     toast('Wallet already connected in ANTS Browser.', 'success', 2200);
     return;
   }
@@ -177,6 +183,7 @@ function initAppWalletEventHooks() {
   window.addEventListener('anet:wallet-connected', (evt) => {
     const payload = evt?.detail || {};
     if (!payload.wallet) return;
+    setEvmUserDisconnected(false);
     state.evmWallet.address = String(payload.wallet).trim();
     state.evmWallet.chainId = parseInt(payload.chainId || 56, 10) || 56;
     state.evmWallet.balance = null;
@@ -383,11 +390,19 @@ const DEX_CHART_MAX_VISIBLE_CANDLES = 150;
 
 /* ── App state ──────────────────────────────── */
 const state = {
-  // Native ANET L1 wallet. The private key never leaves the browser: it is held
-  // encrypted at rest by anet-wallet.js and only decrypted in memory to sign.
-  // `sessionToken` is retained only for backward compatibility and is unused by
-  // the native signing path.
-  anetWallet: { address: '', sessionToken: '', balance: null, assets: {}, account: null, viaExtension: false },
+  // Native ANET L1 wallet. Signatures come from the ANET Wallet extension
+  // (viaExtension), the account wallet of an ANET Auth sign-in (viaAuth: the
+  // extension or the A Network app signs), or a legacy encrypted in-page vault
+  // (anet-wallet.js) that existing users can still unlock. `sessionToken` is
+  // retained only for backward compatibility and is unused by the signing path.
+  anetWallet: { address: '', sessionToken: '', balance: null, assets: {}, account: null, viaExtension: false, viaAuth: false },
+
+  // "Continue with A Network" (ANET Auth) account. Signing in identifies the
+  // account only; it never authorizes a transaction.
+  anetAuth: { signedIn: false, sub: '', name: '', wallet: '', proven: false, extensionMatch: false, request: null },
+
+  // GET /network/fee (fixed network fee, protocol amendment v4.9).
+  networkFee: null,
 
   // L1 chain id used to sign actions (refreshed from /sync/head at init).
   chainId: ANET_L1_CHAIN_ID,
@@ -435,6 +450,20 @@ const state = {
 
 /* ── Utility helpers ────────────────────────── */
 function ants2anet(ants) { return (Number(ants) / ANTS_PER_ANET).toFixed(8); }
+function anetPlain(ants) { return ants2anet(ants).replace(/\.?0+$/, ''); }
+
+// Fixed network fee (SPEC §1): "0.00025 ANET (25,000 ANTS)".
+function networkFeeAmountText(ants) {
+  const n = Number(ants) || 0;
+  return `${anetPlain(n)} ANET (${n.toLocaleString('en-US')} ANTS)`;
+}
+function networkFeeActive() { return !!(state.networkFee && state.networkFee.active); }
+function networkFeeText() { return networkFeeActive() ? `Network fee: ${networkFeeAmountText(state.networkFee.fixed_fee_ants)}` : ''; }
+function networkFeeRowHtml() {
+  return networkFeeActive()
+    ? `<div class="price-row"><span>Network fee</span><span class="val">${escapeHtml(networkFeeAmountText(state.networkFee.fixed_fee_ants))}</span></div>`
+    : '';
+}
 function decimalAmountToUnits(amount, decimals, symbol = 'token') {
   const raw = String(amount == null ? '' : amount).trim();
   if (!/^(?:\d+|\d+\.\d*|\.\d+)$/.test(raw)) {
@@ -580,20 +609,27 @@ async function getSwapQuote({ tokenSymbol, amountIn, anetToToken }) {
 /* ── Native L1 signing helpers ──────────────────
    Every write below is a secp256k1-signed action recovered on-chain to the
    trader's ANET address, so each swap/liquidity move is recorded in a block.
-   The private key is supplied by the locally-unlocked, encrypted wallet
-   (anet-wallet.js); it is never transmitted. */
+   Signatures come from the ANET Wallet extension, the A Network app (via an
+   ANET Auth signing request) or a legacy encrypted in-page vault; no private
+   key or recovery phrase is ever entered on this page or transmitted. */
 function activeChainId() { return state.chainId || ANET_L1_CHAIN_ID; }
 function normSym(sym) { return String(sym == null ? '' : sym).trim().toUpperCase(); }
 
 function anetSignerReady() {
+  if (state.anetWallet.viaAuth) return !!(state.anetWallet.address && state.anetAuth.proven);
   if (state.anetWallet.viaExtension && state.anetWallet.address) return true;
   return !!(window.AnetWallet && window.AnetWallet.isUnlocked() && state.anetWallet.address);
 }
 
 function requireAnetSigner() {
+  if (state.anetWallet.viaAuth) {
+    if (!state.anetWallet.address) throw new Error('Your A Network account has no ANET wallet yet.');
+    if (!state.anetAuth.proven) throw new Error('Verify you own this wallet first (Connect ANET Wallet → Verify wallet ownership).');
+    return state.anetWallet.address;
+  }
   if (state.anetWallet.viaExtension && state.anetWallet.address) return state.anetWallet.address;
-  if (!window.AnetWallet) throw new Error('Wallet module failed to load. Refresh the page.');
-  if (!window.AnetWallet.isUnlocked()) throw new Error('Unlock your ANET wallet to sign this action.');
+  if (!window.AnetWallet) throw new Error('Connect your ANET wallet first.');
+  if (!window.AnetWallet.isUnlocked()) throw new Error('Connect your ANET wallet to sign this action.');
   return window.AnetWallet.currentAddress();
 }
 
@@ -603,19 +639,37 @@ function requireAnetSigner() {
    approval flow (the key stays in the extension). */
 function hasAnetExtension() { return !!(window.anet && window.anet.isAnet); }
 
-// Unified signer: extension when connected via it, else the in-page wallet.
-async function anetSignAction(actionType, payload) {
-  if (state.anetWallet.viaExtension) {
-    if (!window.anet) throw new Error('ANET Wallet extension not found. Reload the page.');
-    return await window.anet.signAction(actionType, payload);
-  }
-  requireAnetSigner();
-  return window.AnetWallet.signAction(actionType, payload, activeChainId());
+// Fee routes must carry the fixed network fee in the signed payload once it is
+// active (and must not before). Returns a copy; request bodies stay unchanged.
+async function withNetworkFeePayload(actionType, payload) {
+  if (!window.AnetAuth) return payload;
+  const info = await window.AnetAuth.networkFee();
+  state.networkFee = info;
+  return window.AnetAuth.withNetworkFee((payload && payload.route) || actionType, payload, info);
 }
 
-// Gate helper: connect the extension (when present) or open the in-page modal.
+// Unified signer: ANET Auth account (extension or app), extension, else the
+// legacy in-page vault. The payload is signed exactly as passed here.
+async function anetSignAction(actionType, payload) {
+  const signedPayload = await withNetworkFeePayload(actionType, payload);
+  if (state.anetWallet.viaAuth) return signWithAnetAuth(actionType, signedPayload);
+  if (state.anetWallet.viaExtension) {
+    if (!window.anet) throw new Error('ANET Wallet extension not found. Reload the page.');
+    return await window.anet.signAction(actionType, signedPayload);
+  }
+  requireAnetSigner();
+  return window.AnetWallet.signAction(actionType, signedPayload, activeChainId());
+}
+
+// Gate helper: verify the ANET Auth wallet, connect the extension (when
+// present) or open the connect modal.
 function ensureAnetSigner() {
   if (anetSignerReady()) return true;
+  if (state.anetWallet.viaAuth) {
+    openAnetWalletModal('auth');
+    toast('Verify you own this wallet before your first transaction.', 'info', 5000);
+    return false;
+  }
   if (hasAnetExtension()) { connectAnetExtension(); return false; }
   openAnetWalletModal();
   return false;
@@ -627,24 +681,35 @@ async function connectAnetExtension() {
     const res = await window.anet.connect();
     const addr = (res && res.address) || (await window.anet.getAddress());
     if (!addr) throw new Error('No account returned by the extension.');
-    state.anetWallet.address = String(addr).toUpperCase();
-    state.anetWallet.viaExtension = true;
-    updateAnetWalletUI();
-    renderSwapTokenSelectors();
-    refreshAnetBalance();
-    toast('ANET Wallet extension connected', 'success');
-    if (!connectAnetExtension._bound) {
-      connectAnetExtension._bound = true;
-      window.anet.on('accountsChanged', (accts) => {
-        const a = accts && accts[0];
-        if (!a) { state.anetWallet.viaExtension = false; state.anetWallet.address = ''; state.anetWallet.balance = null; state.anetWallet.assets = {}; }
-        else { state.anetWallet.address = String(a).toUpperCase(); refreshAnetBalance(); }
-        updateAnetWalletUI();
-      });
+    const address = String(addr).toUpperCase();
+    if (state.anetWallet.viaAuth && address === normSym(state.anetWallet.address)) {
+      state.anetAuth.extensionMatch = true;
+      if (_anetWalletMode === 'auth') renderAnetWalletModal();
+      toast('ANET Wallet extension connected. It will sign for your A Network wallet.', 'success');
+    } else {
+      state.anetWallet = { address, sessionToken: '', balance: null, assets: {}, account: null, viaExtension: true, viaAuth: false };
+      updateAnetWalletUI();
+      renderSwapTokenSelectors();
+      refreshAnetBalance();
+      toast('ANET Wallet extension connected', 'success');
     }
+    bindAnetExtensionEvents();
   } catch (e) {
     toast(e.message || 'Extension connect failed', 'error');
   }
+}
+
+function bindAnetExtensionEvents() {
+  if (bindAnetExtensionEvents._bound || !hasAnetExtension()) return;
+  bindAnetExtensionEvents._bound = true;
+  window.anet.on('accountsChanged', (accts) => {
+    const a = accts && accts[0];
+    if (state.anetWallet.viaAuth) { refreshAuthSignerMatch(); return; }
+    if (!state.anetWallet.viaExtension) return;
+    if (!a) { state.anetWallet.viaExtension = false; state.anetWallet.address = ''; state.anetWallet.balance = null; state.anetWallet.assets = {}; state.anetWallet.account = null; }
+    else { state.anetWallet.address = String(a).toUpperCase(); refreshAnetBalance(); }
+    updateAnetWalletUI();
+  });
 }
 
 // Detect the extension on load, reveal its button, and hydrate if pre-authorized.
@@ -653,7 +718,9 @@ function setupAnetExtension() {
     if (!hasAnetExtension()) return;
     const btn = document.getElementById('anet-ext-btn');
     if (btn) btn.style.display = '';
+    bindAnetExtensionEvents();
     window.anet.getAddress().then((addr) => {
+      if (state.anetWallet.viaAuth) { refreshAuthSignerMatch(); return; }
       if (addr && !state.anetWallet.address) {
         state.anetWallet.address = String(addr).toUpperCase();
         state.anetWallet.viaExtension = true;
@@ -665,6 +732,241 @@ function setupAnetExtension() {
   };
   if (hasAnetExtension()) wire();
   else window.addEventListener('anet#initialized', wire, { once: true });
+}
+
+/* ── Continue with A Network (ANET Auth) ────────
+   OAuth 2.0 + PKCE sign-in (assets/js/anet-auth.js). The account's wallet
+   address comes from /oauth/userinfo. Before the first transaction the wallet
+   proves ownership of a server challenge; afterwards every action is signed by
+   the ANET Wallet extension (when it holds the same wallet) or approved in the
+   A Network app. The access token never signs or authorizes anything. */
+const DEX_ACTION_LABELS = {
+  dex_swap: 'Swap on the A Network DEX',
+  dex_wrap: 'Wrap ANET into L1 wANET',
+  dex_unwrap: 'Unwrap L1 wANET into ANET',
+  dex_create_pool: 'Create a liquidity pool',
+  dex_add_liquidity: 'Add liquidity',
+  dex_remove_liquidity: 'Remove liquidity',
+  anrc20_create: 'Create an ANRC-20 token',
+  anrc20_mint: 'Mint ANRC-20 tokens',
+  anrc20_transfer: 'Send ANRC-20 tokens',
+  bridge_burn: 'Export ANET to BNB Chain (burn on L1)',
+};
+
+function anetAuthRedirectUri() { return `${window.location.origin}/dex.html`; }
+
+async function continueWithAnetwork() {
+  if (!window.AnetAuth) { toast('A Network sign-in is unavailable. Refresh the page.', 'error'); return; }
+  if (window.AnetAuth.session()) { await loadAnetAuthAccount({ announce: true }); return; }
+  try {
+    await window.AnetAuth.beginLogin({ clientId: ANET_AUTH_CLIENT_ID, redirectUri: anetAuthRedirectUri(), scope: 'openid profile wallet' });
+  } catch (e) {
+    toast(e.message || 'Could not start A Network sign-in.', 'error');
+  }
+}
+
+// Completes the OAuth redirect (if any) and restores a live session.
+// Resolves true when this page load finished a sign-in.
+async function initAnetAuth() {
+  if (!window.AnetAuth) return false;
+  window.AnetAuth.configure({ clientId: ANET_AUTH_CLIENT_ID });
+  let justSignedIn = false;
+  try {
+    justSignedIn = !!(await window.AnetAuth.handleRedirect());
+  } catch (e) {
+    toast(e.message || 'A Network sign-in failed.', 'error', 7000);
+  }
+  if (window.AnetAuth.session()) await loadAnetAuthAccount({ announce: justSignedIn });
+  return justSignedIn;
+}
+
+function readWalletProof() {
+  try { return JSON.parse(sessionStorage.getItem(WALLET_PROOF_KEY) || 'null'); } catch (_) { return null; }
+}
+
+function walletProofMatches(session, wallet) {
+  const p = readWalletProof();
+  return !!(p && session && p.sub === session.sub && p.wallet === wallet && p.expiresAt === session.expiresAt);
+}
+
+function rememberWalletProof(wallet) {
+  const s = window.AnetAuth && window.AnetAuth.session();
+  if (!s) return;
+  try { sessionStorage.setItem(WALLET_PROOF_KEY, JSON.stringify({ sub: s.sub, wallet, expiresAt: s.expiresAt })); } catch (_) {}
+}
+
+async function loadAnetAuthAccount({ announce = false } = {}) {
+  let info;
+  try {
+    info = await window.AnetAuth.api('/oauth/userinfo');
+  } catch (e) {
+    if (!window.AnetAuth.session()) resetAnetAuthState();
+    toast(e.message || 'Could not load your A Network account.', 'error', 6000);
+    return;
+  }
+  const session = window.AnetAuth.session();
+  const wallet = normSym(info && info.wallet_address);
+  const validWallet = /^ANET[0-9A-F]{36}$/.test(wallet) ? wallet : '';
+  state.anetAuth = {
+    signedIn: true,
+    sub: String((info && info.sub) || (session && session.sub) || ''),
+    name: String((info && (info.name || info.preferred_username || info.email)) || ''),
+    wallet: validWallet,
+    // The server marks the access token wallet_verified after a wallet proof.
+    proven: !!validWallet && (info.wallet_verified === true || walletProofMatches(session, validWallet)),
+    extensionMatch: false,
+    request: null,
+  };
+  if (validWallet) {
+    state.anetWallet = { address: validWallet, sessionToken: '', balance: null, assets: {}, account: null, viaExtension: false, viaAuth: true };
+  } else if (state.anetWallet.viaAuth) {
+    state.anetWallet = { address: '', sessionToken: '', balance: null, assets: {}, account: null, viaExtension: false, viaAuth: false };
+  }
+  updateAnetWalletUI();
+  renderSwapTokenSelectors();
+  if (announce) {
+    toast('Signed in with A Network', 'success');
+    openAnetWalletModal('auth');
+  }
+  await Promise.all([refreshAnetBalance(), refreshAuthSignerMatch()]);
+  if (_anetWalletMode === 'auth') renderAnetWalletModal();
+}
+
+function resetAnetAuthState() {
+  try { sessionStorage.removeItem(WALLET_PROOF_KEY); } catch (_) {}
+  state.anetAuth = { signedIn: false, sub: '', name: '', wallet: '', proven: false, extensionMatch: false, request: null };
+  if (state.anetWallet.viaAuth) {
+    state.anetWallet = { address: '', sessionToken: '', balance: null, assets: {}, account: null, viaExtension: false, viaAuth: false };
+  }
+  updateAnetWalletUI();
+  renderSwapTokenSelectors();
+  if (_anetWalletMode === 'auth' || _anetWalletMode === 'app-pending') {
+    _anetWalletMode = 'connect';
+    renderAnetWalletModal();
+  }
+}
+
+async function signOutAnetAuth() {
+  if (window.AnetAuth) await window.AnetAuth.logout();
+  resetAnetAuthState();
+  toast('Signed out of A Network', 'info');
+}
+
+// The extension signs for the account only when it holds the same wallet.
+async function extensionMatchesWallet(wallet) {
+  if (!hasAnetExtension() || !wallet) return false;
+  try {
+    const addr = await window.anet.getAddress();
+    return !!addr && normSym(addr) === normSym(wallet);
+  } catch (_) {
+    return false;
+  }
+}
+
+async function refreshAuthSignerMatch() {
+  const match = await extensionMatchesWallet(state.anetAuth.wallet);
+  if (match !== state.anetAuth.extensionMatch) {
+    state.anetAuth.extensionMatch = match;
+    if (_anetWalletMode === 'auth') renderAnetWalletModal();
+  }
+  return match;
+}
+
+// Creates an app signing request, shows "approve in the app" (with a deep link
+// on mobile) and resolves with the signed result once the user approves.
+async function requestAppSignatureWithPrompt(body) {
+  try {
+    return await window.AnetAuth.requestAppSignature(body, {
+      onCreated: (created) => {
+        state.anetAuth.request = { created: created || {}, summary: body.summary };
+        openAnetWalletModal('app-pending');
+      },
+    });
+  } finally {
+    state.anetAuth.request = null;
+    if (_anetWalletMode === 'app-pending') closeAnetWalletModal();
+  }
+}
+
+async function verifyAnetAuthWallet() {
+  const wallet = state.anetAuth.wallet;
+  if (!wallet || !window.AnetAuth) return;
+  const btn = document.getElementById('anet-auth-verify-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Waiting for your wallet…'; }
+  try {
+    const res = await window.AnetAuth.api('/oauth/wallet-challenge');
+    const challenge = res && res.challenge;
+    if (!challenge) throw new Error('Could not get a wallet challenge. Please try again.');
+    if (await refreshAuthSignerMatch()) {
+      const auth = await window.anet.signAction('anet_auth_wallet_proof', { route: 'anet_auth_wallet_proof', challenge, client_id: ANET_AUTH_CLIENT_ID });
+      await window.AnetAuth.api('/oauth/wallet-proof', { body: { auth } });
+    } else {
+      // The app signs the server-held challenge; the server marks the proof
+      // verified when the request is approved.
+      await requestAppSignatureWithPrompt({ kind: 'wallet_proof', summary: 'Prove you own this wallet' });
+    }
+    state.anetAuth.proven = true;
+    rememberWalletProof(wallet);
+    toast('Wallet ownership verified', 'success');
+    // userinfo now reports the token's verified wallet.
+    await loadAnetAuthAccount();
+    openAnetWalletModal('auth');
+  } catch (e) {
+    toast(e.message || 'Wallet verification failed', 'error', 6000);
+    if (!window.AnetAuth.session()) resetAnetAuthState();
+    else if (_anetWalletMode === 'auth') renderAnetWalletModal();
+  }
+}
+
+function describeAnetAction(actionType, payload) {
+  const p = payload || {};
+  const sym = normSym(p.token_symbol || p.symbol);
+  let text = DEX_ACTION_LABELS[actionType] || `Sign ${actionType}`;
+  try {
+    if (actionType === 'dex_swap') {
+      text = p.anet_to_token
+        ? `Swap ${anetPlain(p.amount_in)} ANET for ${sym}`
+        : `Swap ${formatTokenUnits(p.amount_in, tokenDecimals(sym))} ${sym} for ANET`;
+    } else if (actionType === 'dex_wrap') {
+      text = `Wrap ${anetPlain(p.amount_ants)} ANET into L1 wANET`;
+    } else if (actionType === 'dex_add_liquidity' || actionType === 'dex_create_pool') {
+      text = `${DEX_ACTION_LABELS[actionType]}: ${anetPlain(p.anet_amount_ants)} ANET + ${formatTokenUnits(p.token_amount_units, tokenDecimals(sym))} ${sym}`;
+    } else if (actionType === 'bridge_burn') {
+      text = `Export ${anetPlain(p.amount_ants)} ANET to BNB Chain (${p.bsc_recipient})`;
+    } else if (actionType === 'anrc20_transfer' || actionType === 'anrc20_mint') {
+      text = `${DEX_ACTION_LABELS[actionType]}: ${formatTokenUnits(p.amount, tokenDecimals(sym))} ${sym} to ${p.to}`;
+    } else if (sym) {
+      text = `${text} (${sym})`;
+    }
+  } catch (_) { /* keep the generic label */ }
+  // Sign-request summaries are limited to 200 characters; keep the fee visible.
+  const fee = p.network_fee_ants != null ? ` · Network fee: ${networkFeeAmountText(p.network_fee_ants)}` : '';
+  const room = 200 - fee.length;
+  if (text.length > room) text = `${text.slice(0, room - 1)}…`;
+  return text + fee;
+}
+
+async function signWithAnetAuth(actionType, payload) {
+  const wallet = requireAnetSigner();
+  if (await extensionMatchesWallet(wallet)) return window.anet.signAction(actionType, payload);
+  if (!window.AnetAuth || !window.AnetAuth.session()) {
+    resetAnetAuthState();
+    throw new Error('Your A Network sign-in expired. Continue with A Network again to sign.');
+  }
+  const result = await requestAppSignatureWithPrompt({
+    kind: 'action',
+    action_type: actionType,
+    payload,
+    summary: describeAnetAction(actionType, payload),
+  });
+  const auth = (result && result.auth) || result;
+  if (!auth || normSym(auth.wallet) !== normSym(wallet)) {
+    throw new Error('The A Network app signed with a different wallet. Nothing was submitted.');
+  }
+  if (window.AnetWallet && window.AnetWallet.canonicalJson(auth.payload) !== window.AnetWallet.canonicalJson(payload)) {
+    throw new Error('The app signed a different request. Nothing was submitted.');
+  }
+  return auth;
 }
 
 async function executeSwap({ trader, tokenSymbol, amountIn, anetToToken, minAmountOut }) {
@@ -1064,9 +1366,9 @@ async function dexWrap(amountAnts) {
 async function recordChainActivity(action, status, detail) {
   try {
     if (!anetSignerReady()) return;
-    // Skip best-effort activity logging for extension signers to avoid an extra
-    // approval popup on every trade.
-    if (state.anetWallet.viaExtension) return;
+    // Skip best-effort activity logging for extension and A Network app
+    // signers to avoid an extra approval on every trade.
+    if (state.anetWallet.viaExtension || state.anetWallet.viaAuth) return;
     const wallet = state.anetWallet.address;
     const payload = {
       route: 'app_activity',
@@ -1107,9 +1409,51 @@ async function getPoolBySymbol(symbol) {
   return apiFetch(`/dex/pools/${encodeURIComponent(symbol)}`);
 }
 
-/* ── EVM Wallet (MetaMask) ──────────────────── */
+/* ── EVM Wallet (MetaMask) ──────────────────────
+   MetaMask holds BEP-20 wANET on BNB Smart Chain (Trade / Bridge tabs). It
+   cannot hold native ANET, which lives in the A Network app or the ANET Wallet
+   extension. */
+function evmUserDisconnected() {
+  try { return localStorage.getItem(EVM_DISCONNECTED_KEY) === '1'; } catch (_) { return false; }
+}
+
+function setEvmUserDisconnected(disconnected) {
+  try {
+    if (disconnected) localStorage.setItem(EVM_DISCONNECTED_KEY, '1');
+    else localStorage.removeItem(EVM_DISCONNECTED_KEY);
+  } catch (_) {}
+}
+
+function isMobileBrowser() {
+  if (window.AnetAuth) return window.AnetAuth.isMobile();
+  return /Android|iPhone|iPad|iPod/i.test(String(navigator.userAgent || ''));
+}
+
+// Opens this page inside MetaMask Mobile's in-app browser.
+function metaMaskDappUrl(loc = window.location) {
+  return `https://metamask.app.link/dapp/${loc.host}${loc.pathname}`;
+}
+
+// Mobile browsers have no injected provider: offer MetaMask (wANET on BNB
+// Smart Chain) next to the A Network app (native ANET). True when shown.
+function offerMetaMaskMobile() {
+  if (window.ethereum || !isMobileBrowser()) return false;
+  openAnetWalletModal('evm-mobile');
+  return true;
+}
+
+// Records a user-approved EVM connection (header button or Trade tab).
+async function markEvmConnected(address, chainId) {
+  setEvmUserDisconnected(false);
+  state.evmWallet.address = String(address || '');
+  if (chainId != null) state.evmWallet.chainId = chainId;
+  await refreshEvmBalance();
+  updateEvmWalletUI();
+}
+
 async function connectEvmWallet() {
   if (hydrateEvmWalletFromAppConnection()) {
+    setEvmUserDisconnected(false);
     toast('Wallet connected from app session.', 'success', 2400);
     return;
   }
@@ -1119,20 +1463,34 @@ async function connectEvmWallet() {
     return;
   }
   if (!window.ethereum) {
+    if (offerMetaMaskMobile()) return;
     toast('No browser wallet detected. Opening Wallet App...', 'info', 2800);
     openWalletApp('connect');
     return;
   }
   try {
     const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-    state.evmWallet.address = accounts[0];
     const chainIdHex = await window.ethereum.request({ method: 'eth_chainId' });
-    state.evmWallet.chainId = parseInt(chainIdHex, 16);
-    await refreshEvmBalance();
-    updateEvmWalletUI();
+    await markEvmConnected(accounts[0], parseInt(chainIdHex, 16));
     toast('EVM wallet connected', 'success');
   } catch (e) {
     toast(e.message || 'Failed to connect wallet', 'error');
+  }
+}
+
+// Forgets the external wallet on this site and asks it to revoke the site's
+// account permission (wallets without wallet_revokePermissions ignore it).
+async function disconnectEvmWallet() {
+  setEvmUserDisconnected(true);
+  try { localStorage.removeItem(APP_WALLET_CONNECTION_KEY); } catch (_) {}
+  state.evmWallet.address = '';
+  state.evmWallet.chainId = null;
+  state.evmWallet.balance = null;
+  updateEvmWalletUI();
+  window.dispatchEvent(new CustomEvent('anet:evm-disconnected'));
+  toast('External wallet disconnected', 'info');
+  if (window.ethereum && typeof window.ethereum.request === 'function') {
+    try { await window.ethereum.request({ method: 'wallet_revokePermissions', params: [{ eth_accounts: {} }] }); } catch (_) {}
   }
 }
 
@@ -1149,6 +1507,8 @@ async function refreshEvmBalance() {
 }
 
 function updateEvmWalletUI() {
+  const disconnectBtn = document.getElementById('evm-disconnect-btn');
+  if (disconnectBtn) disconnectBtn.style.display = state.evmWallet.address ? '' : 'none';
   const btn = document.getElementById('evm-wallet-btn');
   if (!btn) return;
   const { address, chainId, balance } = state.evmWallet;
@@ -1194,14 +1554,22 @@ async function switchEvmChain(chainId) {
   }
 }
 
-/* ── Native ANET L1 Wallet ──────────────────────────────────────────────────
-   Non-custodial, MetaMask-style: the private key is derived from the user's
-   seed phrase (or imported raw key), encrypted with a password (AES-256-GCM via
-   anet-wallet.js) and stored only in THIS browser. It is unlocked into memory
-   to sign L1 actions and auto-locks on inactivity. The key is never sent to any
-   server — only the resulting signature + public address are. */
-let _anetWalletMode = 'auto';   // 'unlock' | 'import' | 'manage' | 'reveal' | 'create'
-let _anetNewWalletKeyHex = '';  // transient: freshly generated key, shown once for backup
+/* ── ANET wallet connect modal ──────────────────────────────────────────────
+   Connect with "Continue with A Network" (ANET Auth) or the ANET Wallet
+   extension. The DEX never asks for a recovery phrase or private key. A wallet
+   saved in this browser by an earlier version (encrypted keystore, see
+   anet-wallet.js) is kept: it can still be unlocked with its password, backed
+   up or removed, but no keystore is ever created from a pasted secret. */
+let _anetWalletMode = 'connect'; // 'connect' | 'auth' | 'app-pending' | 'notice' | 'unlock' | 'manage' | 'reveal' | 'evm-mobile'
+
+function defaultAnetWalletModalMode() {
+  const W = window.AnetWallet;
+  if (state.anetWallet.viaAuth) return 'auth';
+  if (state.anetWallet.viaExtension) return 'connect';
+  if (W && W.isUnlocked()) return 'manage';
+  if (state.anetAuth.signedIn) return 'auth';
+  return 'connect';
+}
 
 function openAnetWalletModal(mode) {
   if (INVESTOR_WEB_VIEW_ONLY) {
@@ -1209,10 +1577,7 @@ function openAnetWalletModal(mode) {
     openWalletApp('connect');
     return;
   }
-  if (!window.AnetWallet) { toast('Wallet module is still loading. Try again in a moment.', 'info'); return; }
-  _anetWalletMode = mode || (window.AnetWallet.isUnlocked()
-    ? 'manage'
-    : (window.AnetWallet.hasVault() ? 'unlock' : 'import'));
+  _anetWalletMode = mode || defaultAnetWalletModalMode();
   renderAnetWalletModal();
   const overlay = document.getElementById('anet-wallet-modal');
   if (overlay) overlay.classList.add('open');
@@ -1252,14 +1617,110 @@ function renderAnetWalletModal() {
   const body = document.getElementById('anet-wallet-modal-body');
   const titleEl = document.getElementById('anet-modal-title');
   if (!body) return;
+  const setTitle = (text) => { if (titleEl) titleEl.textContent = text; };
   const W = window.AnetWallet;
-  const hasVault = W && W.hasVault();
-  const unlocked = W && W.isUnlocked();
+  const hasVault = !!(W && W.hasVault());
+  const unlocked = !!(W && W.isUnlocked());
 
-  // ── Connected / manage view ──────────────────────────────────────────────
+  // ── External wallet on a mobile browser without an injected provider ─────
+  if (_anetWalletMode === 'evm-mobile') {
+    setTitle('CONNECT EVM WALLET');
+    body.innerHTML = `
+      <div class="info-box">
+        No browser wallet was found in this mobile browser. MetaMask is for
+        <strong>wANET (BEP-20) on BNB Smart Chain</strong>; it cannot hold native ANET.
+      </div>
+      <a class="btn btn-primary btn-full" href="${escapeHtml(metaMaskDappUrl())}" rel="noopener">Open in MetaMask</a>
+      <div class="info-box">Native ANET lives in the A Network app (or the ANET Wallet extension on desktop).</div>
+      <button class="btn btn-outline btn-full" type="button" onclick="closeAnetWalletModal();openWalletApp('connect')">Open the A Network app</button>`;
+    return;
+  }
+
+  // ── Waiting for approval in the A Network app ─────────────────────────────
+  if (_anetWalletMode === 'app-pending') {
+    const req = state.anetAuth.request || {};
+    const created = req.created || {};
+    const deepLink = /^anetwork:\/\//i.test(String(created.deep_link || ''))
+      ? String(created.deep_link)
+      : `anetwork://sign?request=${encodeURIComponent(created.id || '')}`;
+    const expires = Date.parse(created.expires_at);
+    const mobile = isMobileBrowser();
+    setTitle('APPROVE IN THE A NETWORK APP');
+    body.innerHTML = `
+      <div class="info-box"><strong>${escapeHtml(req.summary || 'Signature request')}</strong></div>
+      <div class="info-box">
+        Open the A Network app${mobile ? '' : ' on your phone'} and approve this request. Nothing is signed or
+        submitted until you approve it there; you can also reject it in the app.${Number.isFinite(expires) ? ` It expires at ${escapeHtml(new Date(expires).toLocaleTimeString())}.` : ''}
+      </div>
+      ${mobile ? `<a class="btn btn-primary btn-full" href="${escapeHtml(deepLink)}">Open the A Network app</a>` : ''}
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);"><span class="spinner"></span> Waiting for approval…</div>
+      <button class="btn btn-ghost btn-full" type="button" onclick="closeAnetWalletModal()">Hide</button>`;
+    return;
+  }
+
+  // ── One-time notice for a wallet saved by an earlier version ──────────────
+  if (_anetWalletMode === 'notice') {
+    setTitle('WALLET IMPORT REMOVED');
+    body.innerHTML = `
+      <div class="warn-box">
+        Seed phrase and private-key import has been removed from the DEX. Connect with the
+        <strong>ANET Wallet extension</strong> or the <strong>A Network app</strong> instead.
+        Never paste a recovery phrase or private key into a website.
+      </div>
+      ${hasVault ? `<div class="info-box">
+        Your wallet saved in this browser (<strong style="word-break:break-all;">${escapeHtml(W.vaultAddress())}</strong>) has not been deleted.
+        You can still unlock it here with its password, or move it into the ANET Wallet extension
+        (unlock it, then use Show private key).
+      </div>` : ''}
+      <button class="btn btn-primary btn-full" type="button" onclick="continueWithAnetwork()">Continue with A Network</button>
+      ${hasVault ? `<button class="btn btn-outline btn-full" type="button" onclick="switchAnetWalletMode('unlock')">Unlock saved wallet</button>` : ''}
+      <button class="btn btn-ghost btn-full" type="button" onclick="closeAnetWalletModal()">Got it</button>`;
+    return;
+  }
+
+  // ── Signed in with A Network ──────────────────────────────────────────────
+  if (_anetWalletMode === 'auth' && state.anetAuth.signedIn) {
+    setTitle('A NETWORK ACCOUNT');
+    const a = state.anetAuth;
+    const wallet = a.wallet;
+    const active = state.anetWallet.viaAuth;
+    const acct = (active && state.anetWallet.account) || {};
+    const sessions = Number(acct.sessions || 0);
+    const bal = active && state.anetWallet.balance != null ? fmt(parseFloat(ants2anet(state.anetWallet.balance)), 8) + ' ANET' : '—';
+    const fee = networkFeeText();
+    const walletHtml = wallet
+      ? `<strong style="font-size:13px;word-break:break-all;">${escapeHtml(wallet)}</strong>
+        <div style="margin-top:8px;font-size:12px;">Balance: <strong>${bal}</strong> · Sessions: <strong>${fmt(sessions, 0)}</strong></div>
+        <div style="margin-top:4px;font-size:12px;">${sessions >= 1000
+          ? '✓ Eligible: 1,000+ verified sessions.'
+          : `Swap and cashout unlock at <strong>1,000 verified sessions</strong> (${fmt(sessions, 0)} so far).`}</div>
+        <a href="${escapeHtml(CHAIN_API)}/explorer/accounts/${encodeURIComponent(wallet)}" target="_blank" rel="noopener" style="font-size:11.5px;">View on Explorer ↗</a>`
+      : 'This account has no ANET wallet yet. Create one in the A Network app, then continue with A Network again.';
+    const proofHtml = !wallet ? '' : a.proven
+      ? `<div class="success-box">✓ Wallet ownership verified. Transactions are signed by ${a.extensionMatch ? 'the ANET Wallet extension' : 'the A Network app'}.</div>`
+      : !(window.AnetAuth && window.AnetAuth.session())
+        ? `<div class="warn-box">Your A Network sign-in expired. Continue with A Network again to verify this wallet.</div>
+          <button class="btn btn-primary btn-full" type="button" onclick="continueWithAnetwork()">Continue with A Network</button>`
+        : `<button class="btn btn-primary btn-full" id="anet-auth-verify-btn" type="button" onclick="verifyAnetAuthWallet()">Verify wallet ownership</button>
+          <div class="info-box">Required once before your first transaction: ${a.extensionMatch ? 'your ANET Wallet extension' : 'the A Network app'} signs a one-time challenge.</div>`;
+    body.innerHTML = `
+      <div class="info-box">
+        <div style="font-size:11px;color:var(--muted-2);margin-bottom:4px;">Signed in${a.name ? ' as ' + escapeHtml(a.name) : ''} · account wallet</div>
+        ${walletHtml}
+      </div>
+      ${proofHtml}
+      ${wallet && hasAnetExtension() && !a.extensionMatch ? `<button class="btn btn-outline btn-full" type="button" onclick="useExtensionForAuthWallet()">Sign with the ANET Wallet extension</button>` : ''}
+      ${fee ? `<div class="info-box">${escapeHtml(fee)} per signed action.</div>` : ''}
+      <div class="info-box">Signing in identifies your account only and never authorizes a transaction. Every action is approved and signed by your wallet.</div>
+      <button class="btn btn-ghost btn-full" type="button" onclick="signOutAnetAuth()">Sign out</button>
+      ${rpcAdvancedHtml()}`;
+    return;
+  }
+
+  // ── Wallet saved by an earlier version: manage ────────────────────────────
   if (_anetWalletMode === 'manage' && unlocked) {
-    if (titleEl) titleEl.textContent = 'ANET WALLET';
-    const addr = state.anetWallet.address;
+    setTitle('SAVED BROWSER WALLET');
+    const addr = state.anetWallet.address || W.currentAddress();
     const bal = state.anetWallet.balance != null ? fmt(parseFloat(ants2anet(state.anetWallet.balance)), 8) + ' ANET' : '—';
     body.innerHTML = `
       <div class="info-box" style="word-break:break-all;">
@@ -1268,6 +1729,7 @@ function renderAnetWalletModal() {
         <div style="margin-top:8px;font-size:12px;">Balance: <strong>${bal}</strong></div>
         <a href="${escapeHtml(CHAIN_API)}/explorer/accounts/${encodeURIComponent(addr)}" target="_blank" rel="noopener" style="font-size:11.5px;">View on Explorer ↗</a>
       </div>
+      <div class="info-box">This wallet was saved in this browser by an earlier version of the DEX. To move it into the ANET Wallet extension, use Show private key and import it in the extension.</div>
       <button class="btn btn-primary btn-full" type="button" onclick="lockAnetWallet()" style="margin-top:12px;">Lock wallet</button>
       <div style="display:flex;gap:8px;margin-top:8px;">
         <button class="btn btn-outline btn-sm" type="button" onclick="switchAnetWalletMode('reveal')" style="flex:1;">Show private key</button>
@@ -1277,11 +1739,11 @@ function renderAnetWalletModal() {
     return;
   }
 
-  // ── Reveal private key view ───────────────────────────────────────────────
-  if (_anetWalletMode === 'reveal') {
-    if (titleEl) titleEl.textContent = 'SHOW PRIVATE KEY';
+  // ── Reveal private key (backup / move to the extension) ───────────────────
+  if (_anetWalletMode === 'reveal' && hasVault) {
+    setTitle('SHOW PRIVATE KEY');
     body.innerHTML = `
-      <div class="warn-box">Warning: Never share your private key. Anyone with it controls your funds. We only show it to you, locally.</div>
+      <div class="warn-box">Warning: Never share your private key. Anyone with it controls your funds. Import it only into the ANET Wallet extension or the A Network app, never into a website.</div>
       <div class="form-group">
         <label class="form-label" for="anet-reveal-pw">Password</label>
         <input class="form-input" id="anet-reveal-pw" type="password" autocomplete="off" placeholder="Your wallet password">
@@ -1292,46 +1754,12 @@ function renderAnetWalletModal() {
     return;
   }
 
-  // ── Create-new-wallet view: generates a fresh key entirely client-side,
-  // MetaMask "Create Wallet" style — no app install required. ───────────────
-  if (_anetWalletMode === 'create') {
-    if (titleEl) titleEl.textContent = 'CREATE NEW WALLET';
-    if (_anetNewWalletKeyHex) {
-      // Step 2: key already generated, encrypted and unlocked — one-time backup reminder.
-      body.innerHTML = `
-        <div class="warn-box">Warning: This is your private key. Save it somewhere safe now — it is shown only once and cannot be recovered if lost.</div>
-        <div class="info-box" style="word-break:break-all;font-family:monospace;font-size:12.5px;">${escapeHtml(_anetNewWalletKeyHex)}</div>
-        <button class="btn btn-outline btn-full" type="button" onclick="copyNewAnetWalletKey()" style="margin-top:10px;">Copy private key</button>
-        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);cursor:pointer;margin:12px 0;">
-          <input type="checkbox" id="anet-create-backup-check" onchange="document.getElementById('anet-create-done-btn').disabled = !this.checked;">
-          I've saved my private key somewhere safe
-        </label>
-        <button class="btn btn-primary btn-full" type="button" id="anet-create-done-btn" onclick="finishCreateNewAnetWallet()" disabled>Done</button>`;
-      return;
-    }
+  // ── Unlock a wallet saved by an earlier version ───────────────────────────
+  if (_anetWalletMode === 'unlock' && hasVault) {
+    setTitle('UNLOCK SAVED WALLET');
     body.innerHTML = `
       <div class="info-box">
-        Generates a brand-new ANET wallet directly in this browser — no app install needed. Your key stays local, encrypted with the password below (same model as MetaMask).
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="anet-create-password">Create a password</label>
-        <input class="form-input" id="anet-create-password" type="password" autocomplete="new-password" placeholder="At least 8 characters">
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="anet-create-password-confirm">Confirm password</label>
-        <input class="form-input" id="anet-create-password-confirm" type="password" autocomplete="new-password" placeholder="Re-enter password">
-      </div>
-      <button class="btn btn-primary btn-full" type="button" onclick="submitCreateNewAnetWallet()">Generate New Wallet</button>
-      <button class="btn btn-ghost btn-sm" type="button" onclick="switchAnetWalletMode('import')" style="margin-top:10px;">← Import an existing wallet instead</button>`;
-    return;
-  }
-
-  // ── Unlock view (a vault exists on this device) ───────────────────────────
-  if (_anetWalletMode === 'unlock' && hasVault) {
-    if (titleEl) titleEl.textContent = 'UNLOCK ANET WALLET';
-    body.innerHTML = `
-      <div class="info-box" style="word-break:break-all;">
-        Saved wallet on this device:<br><strong style="font-size:12.5px;">${escapeHtml(W.vaultAddress())}</strong>
+        Wallet saved in this browser by an earlier version:<br><strong style="font-size:12.5px;word-break:break-all;">${escapeHtml(W.vaultAddress())}</strong>
       </div>
       <div class="form-group" style="margin-top:12px;">
         <label class="form-label" for="anet-unlock-password">Password</label>
@@ -1340,87 +1768,61 @@ function renderAnetWalletModal() {
       </div>
       <button class="btn btn-primary btn-full" type="button" onclick="submitAnetUnlock()">Unlock</button>
       <div style="display:flex;gap:8px;margin-top:10px;">
-        <button class="btn btn-ghost btn-sm" type="button" onclick="switchAnetWalletMode('import')" style="flex:1;">Use a different wallet</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="switchAnetWalletMode('connect')" style="flex:1;">← Back</button>
         <button class="btn btn-ghost btn-sm" type="button" onclick="forgetAnetWallet()" style="flex:1;color:#c5221f;">Forget</button>
       </div>
       ${rpcAdvancedHtml()}`;
     return;
   }
 
-  // ── Import view (default) ─────────────────────────────────────────────────
-  if (titleEl) titleEl.textContent = 'CONNECT ANET WALLET';
+  // ── Connect (default) ─────────────────────────────────────────────────────
+  setTitle('CONNECT ANET WALLET');
+  const extConnected = !!(state.anetWallet.viaExtension && state.anetWallet.address);
   body.innerHTML = `
-    <div class="warn-box">
-      Your key stays in this browser. It is encrypted with your password and never sent to any server —
-      the same model as MetaMask. Only sign in on a device you trust.
+    ${extConnected ? `<div class="info-box">
+      Connected with the ANET Wallet extension:<br><strong style="font-size:12.5px;word-break:break-all;">${escapeHtml(state.anetWallet.address)}</strong><br>
+      <button class="btn btn-ghost btn-sm" type="button" onclick="disconnectAnetWallet()" style="margin-top:8px;">Disconnect</button>
+    </div>` : ''}
+    <button class="btn btn-primary btn-full" type="button" onclick="continueWithAnetwork()">Continue with A Network</button>
+    <div class="info-box">
+      Sign in with your A Network account. Your wallet address loads automatically, and every
+      transaction is still approved in the A Network app or the ANET Wallet extension.
     </div>
-    <div class="form-group">
-      <label class="form-label" for="anet-secret-input">Seed phrase or private key</label>
-      <textarea class="form-input" id="anet-secret-input" rows="3" spellcheck="false" autocomplete="off"
-        placeholder="Paste your A Network seed phrase, or a 64-character private key"
-        oninput="anetPreviewAddress()" style="resize:vertical;font-family:inherit;"></textarea>
-      <div id="anet-address-preview" style="font-size:11.5px;color:var(--muted-2);margin-top:6px;min-height:16px;"></div>
-    </div>
-    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);cursor:pointer;margin:4px 0 10px;">
-      <input type="checkbox" id="anet-persist-check" checked onchange="renderAnetPersistFields()">
-      Keep this wallet on this device (encrypted)
-    </label>
-    <div id="anet-password-fields">
-      <div class="form-group">
-        <label class="form-label" for="anet-password-input">Create a password</label>
-        <input class="form-input" id="anet-password-input" type="password" autocomplete="new-password" placeholder="At least 8 characters">
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="anet-password-confirm">Confirm password</label>
-        <input class="form-input" id="anet-password-confirm" type="password" autocomplete="new-password" placeholder="Re-enter password">
-      </div>
-    </div>
-    <button class="btn btn-primary btn-full" type="button" onclick="submitAnetImport()">Connect</button>
-    ${hasVault ? `<button class="btn btn-ghost btn-sm" type="button" onclick="switchAnetWalletMode('unlock')" style="margin-top:10px;">← Unlock saved wallet</button>` : ''}
-    <button class="btn btn-outline btn-full" type="button" onclick="switchAnetWalletMode('create')" style="margin-top:12px;">+ Create a brand-new wallet</button>
-    <div class="info-box" style="margin-top:10px;">
-      Already have a wallet in the
-      <a href="${WALLET_APP_FALLBACK_URL}" target="_blank" rel="noopener">A Network app</a>?
-      Reveal its seed phrase or private key there, then paste it above.
-    </div>
+    ${hasAnetExtension() && !extConnected ? `<button class="btn btn-outline btn-full" type="button" onclick="closeAnetWalletModal();connectAnetExtension()">Connect ANET Wallet extension</button>` : ''}
+    <button class="btn btn-ghost btn-full" type="button" onclick="openWalletApp('connect')">Open the A Network app</button>
+    ${hasVault && !unlocked ? `<div class="info-box">
+      Wallet saved in this browser by an earlier version:<br><strong style="font-size:12.5px;word-break:break-all;">${escapeHtml(W.vaultAddress())}</strong><br>
+      <button class="btn btn-ghost btn-sm" type="button" onclick="switchAnetWalletMode('unlock')" style="margin-top:8px;">Unlock saved wallet</button>
+    </div>` : ''}
+    <div class="warn-box">A Network never asks for your recovery phrase or private key on a website. Never paste them into any site.</div>
     ${rpcAdvancedHtml()}`;
 }
 
-function renderAnetPersistFields() {
-  const persist = document.getElementById('anet-persist-check')?.checked;
-  const fields = document.getElementById('anet-password-fields');
-  if (fields) fields.style.display = persist ? 'block' : 'none';
-}
-
-function anetPreviewAddress() {
-  const el = document.getElementById('anet-address-preview');
-  if (!el) return;
-  const secret = document.getElementById('anet-secret-input')?.value || '';
-  if (!secret.trim()) { el.textContent = ''; return; }
-  try {
-    const addr = window.AnetWallet.previewAddress(secret.trim());
-    el.innerHTML = `Wallet address: <strong style="color:var(--accent-2);">${escapeHtml(addr)}</strong>`;
-  } catch (e) {
-    el.textContent = e.message || 'Could not derive an address from that input.';
-  }
-}
-
-async function submitAnetImport() {
+// Shown once to browsers that still hold a wallet saved by an earlier version.
+function maybeShowLegacyVaultNotice() {
   const W = window.AnetWallet;
-  const secret = (document.getElementById('anet-secret-input')?.value || '').trim();
-  const persist = !!document.getElementById('anet-persist-check')?.checked;
-  const pw = document.getElementById('anet-password-input')?.value || '';
-  const pw2 = document.getElementById('anet-password-confirm')?.value || '';
-  if (!secret) { toast('Enter your seed phrase or private key', 'error'); return; }
-  if (persist) {
-    if (pw.length < 8) { toast('Password must be at least 8 characters', 'error'); return; }
-    if (pw !== pw2) { toast('Passwords do not match', 'error'); return; }
-  }
+  if (!W || !W.hasVault()) return;
   try {
-    const addr = await W.importSecret({ secret, password: pw, persist });
-    await afterAnetUnlock(addr, persist ? 'imported_saved' : 'imported_session');
+    if (localStorage.getItem(LEGACY_VAULT_NOTICE_KEY)) return;
+    localStorage.setItem(LEGACY_VAULT_NOTICE_KEY, String(Date.now()));
+  } catch (_) {
+    return;
+  }
+  openAnetWalletModal('notice');
+}
+
+async function useExtensionForAuthWallet() {
+  if (!hasAnetExtension()) return;
+  try {
+    const res = await window.anet.connect();
+    const addr = normSym((res && res.address) || (await window.anet.getAddress()));
+    bindAnetExtensionEvents();
+    if (!(await refreshAuthSignerMatch())) {
+      toast(`The extension holds a different wallet (${shortAddr(addr)}). The A Network app will sign for ${shortAddr(state.anetAuth.wallet)}.`, 'info', 7000);
+    }
+    renderAnetWalletModal();
   } catch (e) {
-    toast(e.message || 'Could not connect wallet', 'error');
+    toast(e.message || 'Extension connect failed', 'error');
   }
 }
 
@@ -1432,41 +1834,6 @@ async function submitAnetUnlock() {
     await afterAnetUnlock(addr, 'unlocked');
   } catch (e) {
     toast(e.message || 'Unlock failed', 'error');  }
-}
-
-// Generates a brand-new ANET wallet entirely client-side (MetaMask "Create
-// Wallet" style) — no mobile app install required. Reuses importSecret's
-// existing encrypt/unlock pipeline with a freshly-generated 32-byte key.
-async function submitCreateNewAnetWallet() {
-  const W = window.AnetWallet;
-  const pw = document.getElementById('anet-create-password')?.value || '';
-  const pw2 = document.getElementById('anet-create-password-confirm')?.value || '';
-  if (pw.length < 8) { toast('Password must be at least 8 characters', 'error'); return; }
-  if (pw !== pw2) { toast('Passwords do not match', 'error'); return; }
-  try {
-    const bytes = new Uint8Array(32);
-    crypto.getRandomValues(bytes);
-    const hex = Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
-    await W.importSecret({ secret: hex, password: pw, persist: true });
-    _anetNewWalletKeyHex = hex;
-    renderAnetWalletModal(); // still mode 'create' — now shows the one-time backup screen
-  } catch (e) {
-    toast(e.message || 'Could not create a new wallet', 'error');
-  }
-}
-
-function copyNewAnetWalletKey() {
-  if (!_anetNewWalletKeyHex) return;
-  navigator.clipboard?.writeText(_anetNewWalletKeyHex).then(
-    () => toast('Private key copied', 'success', 2500),
-    () => toast('Could not copy — select and copy manually', 'error')
-  );
-}
-
-async function finishCreateNewAnetWallet() {
-  const addr = window.AnetWallet.currentAddress();
-  _anetNewWalletKeyHex = '';
-  await afterAnetUnlock(addr, 'created');
 }
 
 async function revealAnetPrivateKey() {
@@ -1485,10 +1852,7 @@ async function revealAnetPrivateKey() {
 }
 
 async function afterAnetUnlock(addr, how) {
-  state.anetWallet.address = addr;
-  state.anetWallet.sessionToken = 'native';  // sentinel: native signing path is active
-  state.anetWallet.balance = null;
-  state.anetWallet.assets = {};
+  state.anetWallet = { address: addr, sessionToken: 'native', balance: null, assets: {}, account: null, viaExtension: false, viaAuth: false };
   updateAnetWalletUI();
   closeAnetWalletModal();
   toast('ANET wallet connected: ' + shortAddr(addr), 'success');
@@ -1498,25 +1862,34 @@ async function afterAnetUnlock(addr, how) {
 
 function lockAnetWallet() {
   if (window.AnetWallet) window.AnetWallet.lock();
-  state.anetWallet.address = '';
-  state.anetWallet.sessionToken = '';
-  state.anetWallet.balance = null;
-  state.anetWallet.assets = {};
-  state.anetWallet.account = null;
+  state.anetWallet = { address: '', sessionToken: '', balance: null, assets: {}, account: null, viaExtension: false, viaAuth: false };
   updateAnetWalletUI();
   closeAnetWalletModal();
   toast('Wallet locked', 'info');
 }
 
-// disconnect == lock (keystore stays saved for next unlock)
-function disconnectAnetWallet() { lockAnetWallet(); }
+// Sign out (ANET Auth), disconnect the extension, or lock the saved wallet.
+function disconnectAnetWallet() {
+  if (state.anetWallet.viaAuth) { signOutAnetAuth(); return; }
+  if (state.anetWallet.viaExtension) {
+    if (hasAnetExtension()) window.anet.disconnect().catch(() => {});
+    state.anetWallet = { address: '', sessionToken: '', balance: null, assets: {}, account: null, viaExtension: false, viaAuth: false };
+    updateAnetWalletUI();
+    closeAnetWalletModal();
+    toast('ANET Wallet extension disconnected', 'info');
+    return;
+  }
+  lockAnetWallet();
+}
 
 function forgetAnetWallet() {
-  if (!confirm('Remove this wallet from this browser?\n\nMake sure your seed phrase or private key is backed up — it cannot be recovered here.')) return;
+  if (!confirm('Remove this wallet from this browser?\n\nBack it up first (Show private key): it cannot be recovered here.')) return;
   if (window.AnetWallet) window.AnetWallet.forget();
-  state.anetWallet = { address: '', sessionToken: '', balance: null, assets: {}, account: null, viaExtension: false };
+  if (!state.anetWallet.viaAuth && !state.anetWallet.viaExtension) {
+    state.anetWallet = { address: '', sessionToken: '', balance: null, assets: {}, account: null, viaExtension: false, viaAuth: false };
+  }
   updateAnetWalletUI();
-  _anetWalletMode = 'import';
+  _anetWalletMode = 'connect';
   renderAnetWalletModal();
   toast('Wallet removed from this device', 'info');
 }
@@ -1532,19 +1905,22 @@ function setCustomRpc(url) {
   setTimeout(() => location.reload(), 700);
 }
 
+function walletViaLabel() {
+  if (state.anetWallet.viaAuth) return ' · A Network';
+  return state.anetWallet.viaExtension ? ' · Ext' : '';
+}
+
 function updateAnetWalletUI() {
   const btn = document.getElementById('anet-wallet-btn');
   if (btn) {
     const { address, balance } = state.anetWallet;
     if (!address) {
-      const label = (window.AnetWallet && window.AnetWallet.hasVault()) ? 'Unlock ANET Wallet' : 'Connect ANET Wallet';
-      btn.innerHTML = `<span class="dot"></span><span>${label}</span>`;
+      btn.innerHTML = '<span class="dot"></span><span>Connect ANET Wallet</span>';
       btn.className = 'wallet-btn';
     } else {
       const anet = balance != null ? ants2anet(balance) : '—';
       const balLabel = balance != null ? fmt(parseFloat(anet), 4) + ' ANET' : '';
-      const via = state.anetWallet.viaExtension ? ' · Ext' : '';
-      btn.innerHTML = `<span class="dot"></span><span class="addr">${shortAddr(address)}</span><span style="color:var(--muted-2);">${balLabel}${via}</span>`;
+      btn.innerHTML = `<span class="dot"></span><span class="addr">${shortAddr(address)}</span><span style="color:var(--muted-2);">${balLabel}${walletViaLabel()}</span>`;
       btn.className = 'wallet-btn connected';
     }
   }
@@ -1642,6 +2018,12 @@ async function getCashoutQuote() {
 
       if (recvEl)  recvEl.textContent = `${fmt(amtOut, 4)} ${stable}`;
       if (feeEl)   feeEl.textContent  = `${fmt(fee, 6)} ANET`;
+      const netFeeRow = document.getElementById('co-network-fee-row');
+      if (netFeeRow) {
+        netFeeRow.style.display = networkFeeActive() ? 'flex' : 'none';
+        const netFeeEl = document.getElementById('co-network-fee-amt');
+        if (netFeeEl && networkFeeActive()) netFeeEl.textContent = networkFeeAmountText(state.networkFee.fixed_fee_ants);
+      }
       if (impEl)   { impEl.textContent = `${impact}%`; impEl.style.color = parseFloat(impact) > 2 ? 'var(--warn)' : ''; }
       if (qBox)    qBox.style.display  = 'flex';
       if (swapBtn) {
@@ -1676,7 +2058,7 @@ async function doCashout() {
     return;
   }
   if (!anetSignerReady()) {
-    openAnetWalletModal();
+    ensureAnetSigner();
     return;
   }
   if (!state._cashoutQuote) { toast('Get a quote first', 'error'); return; }
@@ -2426,6 +2808,7 @@ function renderQuote(q, isAnetToToken) {
   priceInfo.innerHTML = `
     <div class="price-row"><span>You receive</span><span class="val">${fmt(amtOut, 6)} ${outSym}</span></div>
     <div class="price-row"><span>Swap fee</span><span class="val">${fmt(fee, 6)} ${feeSym}</span></div>
+    ${networkFeeRowHtml()}
     <div class="price-row ${parseFloat(impact) > 2 ? 'warn' : ''}"><span>Price impact</span><span class="val">${impact}%</span></div>
     <div class="price-row"><span>Min received (1% slip.)</span><span class="val">${fmt(minOut, 6)} ${outSym}</span></div>
   `;
@@ -3742,7 +4125,7 @@ async function openL1MarketRefresh() {
     anet = Number(acct.ants_balance || 0) / ANTS_PER_ANET;
   } catch (_) {}
   const pool = state.pools.find(p => normSym(p.token_symbol) === l1MarketPair);
-  const via = state.anetWallet.viaExtension ? ' · Ext' : '';
+  const via = walletViaLabel();
   const pairName = l1MarketPair === 'WANET' ? 'wANET' : l1MarketPair;
   statusEl.innerHTML =
     `Wallet <strong>${shortAddr(state.anetWallet.address)}${via}</strong> · ` +
@@ -4244,11 +4627,29 @@ async function loadNetworkStats() {
   } catch (_) {}
 }
 
+/* ── Network fee (fixed native fee, protocol amendment v4.9) ── */
+async function refreshNetworkFee() {
+  if (!window.AnetAuth) return;
+  try { state.networkFee = await window.AnetAuth.networkFee(); } catch (_) {}
+  renderNetworkFeeNotes();
+}
+
+function renderNetworkFeeNotes() {
+  const text = networkFeeText();
+  document.querySelectorAll('[data-network-fee-note]').forEach((el) => {
+    el.textContent = text ? `${text} per signed action.` : '';
+    el.style.display = text ? '' : 'none';
+  });
+}
+
 /* ── MetaMask event hooks ───────────────────── */
 function initEvmEventListeners() {
-  if (!window.ethereum) return;
+  if (!window.ethereum || typeof window.ethereum.on !== 'function') return;
   window.ethereum.on('accountsChanged', accts => {
-    state.evmWallet.address = accts[0] || '';
+    const next = (accts && accts[0]) || '';
+    // After "Disconnect", ignore the wallet until the user connects again.
+    if (next && evmUserDisconnected()) return;
+    state.evmWallet.address = next;
     state.evmWallet.balance = null;
     refreshEvmBalance();
     updateEvmWalletUI();
@@ -4258,6 +4659,24 @@ function initEvmEventListeners() {
     refreshEvmBalance();
     updateEvmWalletUI();
   });
+}
+
+// Restores an already-authorized wallet session without prompting.
+async function restoreEvmSession() {
+  if (!window.ethereum || evmUserDisconnected()) return;
+  let address = window.ethereum.selectedAddress || '';
+  if (!address) {
+    try {
+      const accts = await window.ethereum.request({ method: 'eth_accounts' });
+      address = (accts && accts[0]) || '';
+    } catch (_) {}
+  }
+  if (!address) return;
+  state.evmWallet.address = address;
+  const chainHex = await window.ethereum.request({ method: 'eth_chainId' }).catch(() => '0x38');
+  state.evmWallet.chainId = parseInt(chainHex, 16);
+  await refreshEvmBalance();
+  updateEvmWalletUI();
 }
 
 /* ── Native wallet bootstrap ────────────────── */
@@ -4270,23 +4689,22 @@ async function loadChainId() {
 
 function initNativeWallet() {
   if (!window.AnetWallet) {
-    console.warn('[dex] AnetWallet unavailable — native L1 trading disabled.');
+    console.warn('[dex] AnetWallet unavailable — saved browser wallets cannot be unlocked.');
     return;
   }
-  // Reflect any saved (still-locked) wallet in the header button.
   updateAnetWalletUI();
-  // Keep the UI in sync when the wallet auto-locks or unlocks.
+  // Keep the UI in sync when a saved browser wallet auto-locks or unlocks.
   window.AnetWallet.onLock(() => {
-    state.anetWallet.address = '';
-    state.anetWallet.sessionToken = '';
-    state.anetWallet.balance = null;
-    state.anetWallet.assets = {};
+    if (state.anetWallet.viaAuth || state.anetWallet.viaExtension) return;
+    state.anetWallet = { address: '', sessionToken: '', balance: null, assets: {}, account: null, viaExtension: false, viaAuth: false };
     updateAnetWalletUI();
   });
   window.AnetWallet.onUnlock((addr) => {
     state.anetWallet.address = addr;
     state.anetWallet.sessionToken = 'native';
     state.anetWallet.assets = {};
+    state.anetWallet.viaExtension = false;
+    state.anetWallet.viaAuth = false;
     updateAnetWalletUI();
   });
   // Count user interaction as activity for the inactivity auto-lock timer.
@@ -4302,16 +4720,12 @@ async function init() {
   initNativeWallet();
   setupAnetExtension();
   loadChainId();
-  hydrateEvmWalletFromAppConnection();
+  refreshNetworkFee();
+  initAnetAuth().then((justSignedIn) => { if (!justSignedIn) maybeShowLegacyVaultNotice(); });
+  if (!evmUserDisconnected()) hydrateEvmWalletFromAppConnection();
 
-  // Check if MetaMask already connected
-  if (window.ethereum?.selectedAddress) {
-    state.evmWallet.address = window.ethereum.selectedAddress;
-    const chainHex = await window.ethereum.request({ method: 'eth_chainId' }).catch(() => '0x38');
-    state.evmWallet.chainId = parseInt(chainHex, 16);
-    await refreshEvmBalance();
-    updateEvmWalletUI();
-  }
+  // Restore an already-connected MetaMask session (unless the user disconnected).
+  await restoreEvmSession();
   initEvmEventListeners();
 
   // Load token metadata before pool rendering so reserves use the right decimals.
@@ -4347,6 +4761,7 @@ async function init() {
   setInterval(refreshPools, 30_000);
   setInterval(loadNetworkStats, 15_000);
   setInterval(refreshMarketActivity, 12_000);
+  setInterval(refreshNetworkFee, 60_000);
 }
 
 document.addEventListener('DOMContentLoaded', init);

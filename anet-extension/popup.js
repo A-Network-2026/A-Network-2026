@@ -13,6 +13,7 @@ const DEFAULT_ASSET_DECIMALS = 8;
 let CHAIN_ID = 'anet-private-mainnet-1';
 let backupKeyHex = '';
 let tokenMetaCache = null;
+let FEE_INFO = null; // GET /network/fee; null → legacy rules
 
 const $ = (id) => document.getElementById(id);
 const W = () => window.AnetWallet;
@@ -268,7 +269,7 @@ function initDashboard() {
   $('send-back').addEventListener('click', openDashboard);
   $('send-max').addEventListener('click', () => {
     const avail = parseFloat($('send-avail').dataset.anet || '0');
-    const fee = (W().MIN_FEE_ANTS || 1000) / ANTS_PER_ANET;
+    const fee = AnetNetworkFee.transferFeeAnts(FEE_INFO) / ANTS_PER_ANET;
     $('send-amount').value = Math.max(0, avail - fee).toFixed(8);
   });
   $('send-btn').addEventListener('click', doSend);
@@ -285,11 +286,12 @@ async function doSend() {
   $('send-info').textContent = '';
   try {
     const target = await resolveRecipient($('send-to').value);
-    const fee = W().MIN_FEE_ANTS || 1000;
+    FEE_INFO = await AnetNetworkFee.load();
+    const fee = AnetNetworkFee.transferFeeAnts(FEE_INFO);
     const summary = [
       target.name ? `To: ${target.name}\nResolves to: ${target.to}` : `To: ${target.to}`,
       `Amount: ${(amountAnts / ANTS_PER_ANET).toFixed(8)} ANET (${amountAnts} ANTS)`,
-      `Network fee: ${fee} ANTS`,
+      `Network fee: ${AnetNetworkFee.describe(fee)}`,
       `Network: A Network Layer 1 (${CHAIN_ID})`,
     ].join('\n');
     if (!confirm(`Send this transfer?\n\n${summary}`)) { $('send-info').textContent = 'Cancelled.'; return; }
@@ -299,7 +301,7 @@ async function doSend() {
     btn.textContent = 'Signing…';
     $('send-info').textContent = 'Signing transfer locally…';
     const nonce = await nextNonce(W().currentAddress());
-    const signed = W().signTransfer({ to: target.to, amountAnts, nonce, chainId: CHAIN_ID });
+    const signed = W().signTransfer({ to: target.to, amountAnts, nonce, feeAnts: fee, chainId: CHAIN_ID });
     $('send-info').textContent = 'Broadcasting to A Network L1…';
     const res = await fetch(`${API_BASE}/transactions`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(signed),
@@ -357,6 +359,7 @@ async function openSites() {
 document.addEventListener('DOMContentLoaded', () => {
   initOnboarding(); initUnlock(); initDashboard();
   refreshChainId();
+  AnetNetworkFee.load().then((info) => { FEE_INFO = info; });
   // keep the mirrored address in sync if a vault already exists
   if (W() && W().hasVault()) chrome.storage.local.set({ walletAddress: W().vaultAddress() });
   route();

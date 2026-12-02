@@ -50,6 +50,8 @@
   };
 
   const S = () => (typeof state !== 'undefined' && state) ? state : null; // dex.js top-level const (not on window)
+  // Fixed network fee (dex.js keeps the /network/fee info); 0 before activation.
+  const netFeeAnts = () => (typeof networkFeeActive === 'function' && networkFeeActive()) ? (Number(S().networkFee.fixed_fee_ants) || 0) : 0;
   const logo = (sym, opts) => (window.AnetTerminal && typeof window.AnetTerminal.logoHtml === 'function') ? window.AnetTerminal.logoHtml(sym, opts) : '';
   const api = () => (typeof CHAIN_API === 'string' ? CHAIN_API : 'https://explorer.a-network.net');
   const fmtAnet = (ants, dp = 4) => {
@@ -75,19 +77,21 @@
   }
 
   /**
-   * Eligibility + limits from the L1 account view.
+   * Eligibility + limits from the L1 account view. `networkFeeAnts` reserves the
+   * fixed network fee once it is active (0 before activation).
    * Returns { eligible, reasons[], maxAnts, lockedAnts, sessions, vestedBps }.
    */
-  function exportLimits(acct) {
+  function exportLimits(acct, networkFeeAnts = 0) {
     const balance = Number(acct?.ants_balance || 0);
     const sessions = Number(acct?.sessions || 0);
     const locked = Number(acct?.swap_locked_ants || 0);
     const vestedBps = acct?.swap_vested_bps == null ? null : Number(acct.swap_vested_bps);
+    const fees = FEE_ANTS + (Number(networkFeeAnts) || 0);
     const reasons = [];
     if (sessions < MIN_SESSIONS) reasons.push(`Eligible miner wallet required: ${MIN_SESSIONS.toLocaleString()} on-chain sessions (wallet has ${sessions.toLocaleString()}).`);
-    const spendable = Math.max(0, balance - FEE_ANTS - locked);
+    const spendable = Math.max(0, balance - fees - locked);
     const maxAnts = Math.min(spendable, PER_TX_CAP_ANET * ANTS);
-    if (balance <= FEE_ANTS) reasons.push('No exportable balance.');
+    if (balance <= fees) reasons.push('No exportable balance.');
     return { eligible: reasons.length === 0 && maxAnts > 0, reasons, maxAnts, lockedAnts: locked, sessions, vestedBps, balance };
   }
 
@@ -172,7 +176,7 @@
     if (!sender) { notify('Connect your ANET wallet first.', 'error'); return; }
     const amountAnts = anetToAnts($('br-amount')?.value || '');
     const recipient = ($('br-recipient')?.value || '').trim();
-    const limits = br.account ? exportLimits(br.account) : null;
+    const limits = br.account ? exportLimits(br.account, netFeeAnts()) : null;
     const err = validateBurn({ amountAnts, recipient, limits });
     if (err) { notify(err, 'error', 5000); return; }
 
@@ -315,7 +319,7 @@
 
     $('br-amount').addEventListener('input', renderSummary);
     $('br-recipient').addEventListener('input', renderSummary);
-    $('br-max').addEventListener('click', () => { const l = br.account ? exportLimits(br.account) : null; if (l && l.maxAnts > 0) { $('br-amount').value = plainAnet(l.maxAnts); renderSummary(); } });
+    $('br-max').addEventListener('click', () => { const l = br.account ? exportLimits(br.account, netFeeAnts()) : null; if (l && l.maxAnts > 0) { $('br-amount').value = plainAnet(l.maxAnts); renderSummary(); } });
     $('br-use-evm').addEventListener('click', () => {
       const a = S()?.evmWallet?.address;
       if (a) { $('br-recipient').value = a; renderSummary(); }
@@ -377,7 +381,7 @@
     fromEl.innerHTML = `<span class="tm-mono">${esc(short(addr))}</span>`;
     const r = $('br-recipient'); if (r && !r.value && S()?.evmWallet?.address) r.value = S().evmWallet.address;
     if (!br.account) { eligEl.innerHTML = '<span class="tm-muted">Loading account…</span>'; maxNote.textContent = '—'; renderSummary(); return; }
-    const l = exportLimits(br.account);
+    const l = exportLimits(br.account, netFeeAnts());
     eligEl.innerHTML = `
       <div class="br-elig-row ${l.sessions >= MIN_SESSIONS ? 'ok' : 'no'}">${l.sessions >= MIN_SESSIONS ? '✓' : '✕'} Sessions ${l.sessions.toLocaleString()} / ${MIN_SESSIONS.toLocaleString()}</div>
       <div class="br-elig-row ${l.lockedAnts > 0 ? 'warn' : 'ok'}">${l.lockedAnts > 0 ? '◔' : '✓'} Vesting${l.vestedBps != null ? ` ${(l.vestedBps / 100).toFixed(0)}% unlocked` : ''}${l.lockedAnts > 0 ? ` · ${fmtAnet(l.lockedAnts, 4)} ANET locked` : ''}</div>
@@ -391,12 +395,14 @@
     const addr = S()?.anetWallet?.address;
     const amountAnts = anetToAnts($('br-amount')?.value || '');
     const recipient = ($('br-recipient')?.value || '').trim();
-    const limits = br.account ? exportLimits(br.account) : null;
+    const limits = br.account ? exportLimits(br.account, netFeeAnts()) : null;
     const err = amountAnts > 0 ? validateBurn({ amountAnts, recipient, limits }) : null;
     if (amountAnts > 0) {
+      const netFee = netFeeAnts();
       box.style.display = 'flex';
       box.innerHTML = `
         <div class="price-row"><span>You burn on L1</span><span class="val">${fmtAnet(amountAnts, 8)} ANET + ${fmtAnet(FEE_ANTS, 5)} fee</span></div>
+        ${netFee ? `<div class="price-row"><span>Network fee</span><span class="val">${plainAnet(netFee)} ANET (${netFee.toLocaleString('en-US')} ANTS)</span></div>` : ''}
         <div class="price-row"><span>Released on BNB Chain</span><span class="val">${fmtAnet(amountAnts, 8)} wANET${'<span class="tm-muted"> (less any relayer fee)</span>'}</span></div>
         <div class="price-row"><span>Recipient</span><span class="val tm-mono">${isBsc(recipient) ? esc(short(recipient)) : '—'}</span></div>
         <div class="price-row"><span>Release deadline</span><span class="val">${RELEASE_DEADLINE_H} hours</span></div>
