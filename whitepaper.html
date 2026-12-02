@@ -9,9 +9,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-itunes-app" content="app-id=6770665448">
 
-  <title>A-Network Whitepaper v4.9 | Fixed Network Fee and Native NFT Identity</title>
+  <title>A-Network Whitepaper v5.0 | One A Network Account and Verifiable Claims</title>
 
-  <meta name="description" content="The official A-Network v4.9 whitepaper documents protocol amendment v4.9: a fixed 25,000 ANTS (0.00025 ANET) network fee from block 44,650 and native, non-transferable NFT Identity records, with ANET Auth and profile badges, alongside .ant names, the ANRC-20 standard, follower nodes, and the one-way bridge, vesting and liquidity rules of earlier versions." />
+  <meta name="description" content="The official A-Network v5.0 whitepaper: one A Network account for every A Network website, precise custody statements, how to check each central claim from public data, and the Layer 1 seal of each published version." />
 
   <meta name="theme-color" content="#ffffff" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; manifest-src 'self'; object-src 'none'; base-uri 'self'" />
@@ -33,7 +33,7 @@
 
 
   <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261203c" />
-  <link rel="stylesheet" href="assets/css/whitepaper.css?v=20261203" />
+  <link rel="stylesheet" href="assets/css/whitepaper.css?v=20261203d" />
 
   <style>@media print { #anet-site-ai, .back-top { display: none !important; } }</style>
 </head>
@@ -114,6 +114,8 @@
     <a class="nav-item" href="#v42-changelog">v4.2 Unlock Tiers &amp; Attestation</a>
     <a class="nav-item" href="reserves.html">Proof of Reserves (live)</a>
     <a class="nav-item" href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download the app</a>
+    <a class="nav-item" href="#v50-changelog">v5.0 One Account &amp; Verifiable Claims</a>
+    <a class="nav-item" href="#v50-seal">v5.0 Layer 1 Seal (check)</a>
     <a class="nav-item" href="#v49-changelog">v4.9 Network Fee &amp; NFT Identity</a>
     <a class="nav-item" href="#v48-changelog">v4.8 .ant Names</a>
     <a class="nav-item" href="#v47-changelog">v4.7 ANRC-20 &amp; Open Network</a>
@@ -373,12 +375,12 @@
         </div>
       </div>
 
-      <div class="hero-badge">Technical Paper v4.9 (Fixed Network Fee and Native NFT Identity)</div>
+      <div class="hero-badge">Technical Paper v5.0 (One A Network Account and Verifiable Claims)</div>
       <h1>A-Network<br/>Technical Whitepaper</h1>
       <p class="hero-sub">A-Network operates a native Layer 1 settlement ledger and a separate EVM market. Version 3.9 defines the controls required before public Layer 1 liquidity can be described as real: every pool contribution must debit a named wallet, the paired reserve asset must be registered and externally verifiable, bootstrap or administrator-created balances cannot be presented as liquidity, and the mobile interface must fail closed when any audit gate is missing. The designated EVM reserve treasury is <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code>. A Bitcoin reserve may support a separately identified ANET/BTC market only after a Bitcoin treasury address and proof transaction are published. Bitcoin reserves, EVM reserves, and native Layer 1 balances are never merged in accounting or represented as interchangeable custody. Layer 1 currently uses fixed protocol operations and has no general-purpose smart-contract virtual machine; any future VM requires a separately specified consensus upgrade, public test environment, independent audit, and explicit activation decision.</p>
       <div class="hero-meta">
-        <div class="hero-meta-item"><strong>Version</strong>: 4.9 (Fixed Network Fee and Native NFT Identity)</div>
-        <div class="hero-meta-item"><strong>Published</strong>: December 2, 2026</div>
+        <div class="hero-meta-item"><strong>Version</strong>: 5.0 (One A Network Account and Verifiable Claims)</div>
+        <div class="hero-meta-item"><strong>Published</strong>: December 3, 2026</div>
         <div class="hero-meta-item"><strong>Layer 1 Economy</strong>: Closed-loop &middot; Utility-driven &middot; ANTS-denominated</div>
         <div class="hero-meta-item"><strong>EVM Reserve Treasury</strong>: <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code></div>
         <div class="hero-meta-item"><strong>Solana Treasury</strong>: <code>7j33RFPkNvaKsPuz2qJ5SzwiwXA4iL12ujqM4g2tRLEz</code></div>
@@ -388,6 +390,84 @@
         <div class="hero-meta-item"><strong>Liquidity Rule</strong>: Wallet-funded &middot; reserve-backed &middot; independently auditable &middot; never bootstrap</div>
       </div>
     </div>
+
+    <section class="wp-section" id="v50-changelog">
+      <div class="section-label">v5.0 Changelog &middot; December 3, 2026</div>
+      <h2>Version 5.0: One A Network Account, Precise Custody and Verifiable Claims</h2>
+      <p>Version 5.0 documents single sign-on for A Network websites, states exactly what A Network can and cannot do with user keys, and lists how each central claim of this paper can be checked from public data. Statements are tied to block heights and public endpoints so that anyone can check them after publication. Where an earlier version overstated something, this version corrects it (part F).</p>
+
+      <h3>A. One A Network account for every A Network website</h3>
+      <p>Websites that need an account (the Member Portal, the DEX and NFT Identity) sign in through one A Network account at <code>https://api.a-network.net</code>, using the OAuth&nbsp;2.0 authorization code flow with PKCE (S256). Read-only pages, including the Explorer, need no sign-in. Only existing A Network accounts can sign in, with one of these methods:</p>
+      <ul>
+        <li><strong>Approval in the A Network app.</strong> The sign-in page shows a QR code (on a phone, an <em>Open the A Network app</em> button) and a two-digit number. In the app (<em>Website sign-in</em>) the user taps the same number out of three and enters the wallet PIN. A wrong number cancels the request. A request expires after 5 minutes and can be completed once, only by the browser that created it.</li>
+        <li><strong>Email and password</strong> of the A Network account.</li>
+        <li><strong>A linked EVM wallet</strong> (MetaMask, OKX Wallet, Trust Wallet and others). The server writes an EIP-4361 (Sign-In with Ethereum) message for <code>api.a-network.net</code> with a single-use nonce kept in the database, and the wallet signs it. Nothing is sent or approved on any chain.</li>
+        <li><strong>A linked Pi account</strong> through Pi Sign-in, which works in any browser. The sign-in service supports it; it is shown once Pi Sign-in is enabled for A Network.</li>
+      </ul>
+      <p>An EVM wallet or Pi account signs in only to the account it was linked to. Adding or removing a sign-in method requires an email-and-password sign-in from the last 15 minutes and, for a wallet, its own signature, and the account email is told about every new method. A sign-in approved in the app cannot add methods, so someone who tricks a user into approving a sign-in cannot attach their own wallet to that account.</p>
+      <p>Each sign-in starts a browser session that lasts 7 days: an HttpOnly cookie on <code>api.a-network.net</code> whose value is stored only as a SHA-256 hash. Website access tokens last 30 minutes, are stored hashed and belong to the session that issued them. The Member Portal and the app (<em>Website sign-in</em>) list every signed-in browser with the sites it used, and either can sign any of them out; signing a session out revokes all of its tokens at once. The former Member Portal sign-in (<code>/auth/portal/*</code>), which gave websites app-level tokens and created an account for any EVM wallet that signed a message, is retired and answers <code>410 Gone</code>.</p>
+
+      <h3>B. Custody, stated precisely</h3>
+      <ul>
+        <li><strong>Website sign-in never uses keys.</strong> No sign-in method asks for, receives or uses a seed phrase or private key. Approval in the app uses the app session and the wallet PIN.</li>
+        <li><strong>The A Network app wallet is a hosted wallet with an encrypted server backup.</strong> When the app creates a wallet, A Network&apos;s server generates the recovery phrase, shows it to the user once and keeps two encrypted copies: one under a server key, used to restore the wallet and to recognise its addresses, and one under a key derived from the wallet PIN. After the user enters the wallet PIN in the app, A Network can sign the account-wallet actions the user approves there (Version 4.9, part G). A Network can therefore technically sign for app wallets. Users who need exclusive control can move their funds to a wallet whose key only they hold, such as the ANET Wallet extension.</li>
+        <li><strong>The ANET Wallet browser extension is self-custodial.</strong> Its keys are created or imported in the browser, encrypted on the device and never sent to A Network.</li>
+        <li><strong>Planned, not implemented:</strong> optional self-custody for app wallets, in which the key is created on the device and the server copies are deleted after the user confirms a backup.</li>
+      </ul>
+
+      <h3>C. How to check the central claims</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Claim</th><th>How anyone can check it</th></tr></thead>
+        <tbody>
+          <tr><td>Native Layer&nbsp;1 ANET has no founder allocation</td><td>The signed genesis is public: <code>https://explorer.a-network.net/genesis/genesis.json</code> (SHA-256 <code>f8719ae352bdc77b40390580ef2149f271f823635da2a928c766e639fd13d27a</code> at <code>/genesis/genesis.sha256</code>, signature at <code>/genesis/genesis.sig</code>). Its 81,763 allocations total 29,583.50941987&nbsp;ANET; every one is backed by recorded mining sessions (2,446,072 in total), and the largest is 5.15446279&nbsp;ANET (0.02%). After genesis, native ANET is created only by the mining schedule, with the hard cap of 21,000,000&nbsp;ANET stated in the same file.</td></tr>
+          <tr><td>The BNB Chain token is a separate asset</td><td>wANET (BEP-20, contract <code>0x791055A7d52AA392eaE8De04250497f33807E46A</code>, ownership renounced) has the founder allocation disclosed in the decentralization table at the top of this paper. It is not native Layer&nbsp;1 ANET.</td></tr>
+          <tr><td>Fixed network fee of 25,000&nbsp;ANTS from block 44,650</td><td><code>GET https://explorer.a-network.net/network/fee</code> reports the fee, the activation height and whether it is active.</td></tr>
+          <tr><td>NFT Identities are Layer&nbsp;1 records</td><td><code>GET https://explorer.a-network.net/identity/nft/id/{identity_id}</code> returns the record and the block that sealed it. <code>https://a-network.net/nft.html</code> lists only identities sealed on Layer&nbsp;1.</td></tr>
+          <tr><td>NFT Identity and badge payments</td><td>They go to the published Pi receiving wallet <code>GCXTRFKVR6M4YCALE2IZABF6BUT22IXECK2GKTOMVCC2C5IIXTXEH5N5</code>, visible on the Pi Block Explorer (<code>blockexplorer.minepi.com/mainnet/accounts/&lt;wallet&gt;</code>).</td></tr>
+          <tr><td>Treasury reserves</td><td><code>https://a-network.net/reserves.html</code> reads balances and history directly from BNB Chain, Ethereum and Solana nodes.</td></tr>
+          <tr><td>This paper is the published text</td><td>Its SHA-256 digest is recorded on Layer&nbsp;1 (part E).</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>D. NFT Identity and badge payments</h3>
+      <p>NFT Identity (a one-time 20&nbsp;PI) and the profile badges (Blue 5&nbsp;PI and Gold 10&nbsp;PI per 30 days; Gold requires Blue; both become permanent after 1,000 verified sessions) are paid by a direct PI transfer from any Pi wallet or exchange to the receiving wallet above. Each order shows its own exact amount (for example 20.004821&nbsp;PI), so a transfer is matched to its order by amount and a memo is optional. The payment must be confirmed on the Pi blockchain before the identity can be created, and identities are recorded on Layer&nbsp;1 from block 44,650. Payments are enabled since December 2, 2026.</p>
+
+      <h3 id="v50-seal">E. How this paper is sealed on Layer&nbsp;1</h3>
+      <p>Each published version of this paper is sealed by recording the SHA-256 digest of the exact bytes served at <code>https://a-network.net/whitepaper.html</code> in a <code>ProtocolUpdate</code> event on A Network Layer&nbsp;1, with the attributes <code>version</code>, <code>title</code> and <code>document_sha256</code>. A document cannot contain its own digest, so the record (version, digest and block height) is published next to it in <code>https://a-network.net/whitepaper-seal.json</code>. The panel below recomputes the digest of this page in your browser and compares it with the event in that block. To check by hand:</p>
+      <pre class="wp-code">curl -s https://a-network.net/whitepaper.html | shasum -a 256
+curl -s https://a-network.net/whitepaper-seal.json
+curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
+      <div class="panel panel-accent" id="wp-seal" aria-live="polite">
+        <h4>Layer&nbsp;1 seal</h4>
+        <p style="margin-bottom: 0">Turn on JavaScript to check this page against Layer&nbsp;1 here, or use the commands above.</p>
+      </div>
+      <p>The seal is recorded by A Network&apos;s block producer using the operator&apos;s admin key. It proves that this exact text was published by A Network at that block; it does not prove that every statement is correct. That is what part C is for.</p>
+
+      <h3>Status at publication</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Component</th><th>Status on December 3, 2026</th></tr></thead>
+        <tbody>
+          <tr><td>One A Network account for the Member Portal, the DEX and NFT Identity: email-and-password and linked EVM sign-in, signed-in browser list and sign-out</td><td>Live</td></tr>
+          <tr><td>Approval in the A Network app (<em>Website sign-in</em>: QR scanner, number matching, signed-in websites)</td><td>Live on the sign-in service; needs mobile app 1.0.131 (build 196), which is in TestFlight with its App Store and Google Play release pending review</td></tr>
+          <tr><td>Pi Sign-in</td><td>Supported by the sign-in service; not yet enabled</td></tr>
+          <tr><td>Fixed network fee of 25,000&nbsp;ANTS</td><td>Activates at block height 44,650 (<code>GET /network/fee</code>)</td></tr>
+          <tr><td>NFT Identity and badge payments</td><td>Enabled since December 2, 2026</td></tr>
+          <tr><td>Explorer (<code>explorer.a-network.net</code>)</td><td>Read-only; no sign-in needed</td></tr>
+          <tr><td>Layer&nbsp;1 block production</td><td>Single producer (unchanged)</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>F. Corrections of record</h3>
+      <ul>
+        <li>Earlier versions said that seed phrases and private keys are never transmitted to A Network&apos;s servers and that A Network does not store private keys (Version 2.3 control PI-7 and the Web3 phase and bridge sections). For the A Network app wallet this was not accurate; part B states the facts, and those sentences are corrected in this version.</li>
+        <li>Version 4.9 said NFT Identity payments would stay disabled until A Network completed legal review. Payments were enabled on December 2, 2026. The review items of Section&nbsp;15 apply unchanged.</li>
+        <li>Version 4.2 described sealing each published version, and no version had been sealed by Version 4.9. Version 5.0 is sealed as described in part E.</li>
+      </ul>
+    </section>
 
     <section class="wp-section" id="v49-changelog">
       <div class="section-label">v4.9 Changelog &middot; December 2, 2026</div>
@@ -1709,7 +1789,7 @@
         <li><strong>PI-4 (Idempotent Settlement):</strong> Duplicate payout execution for the same request identifier is forbidden across retries, restarts, and worker cycles.</li>
         <li><strong>PI-5 (Dual Audit Evidence):</strong> Successful payout must produce both settlement-chain evidence (tx hash) and ANET activity evidence (<code>payout_sent</code> event).</li>
         <li><strong>PI-6 (Deterministic Queue State):</strong> Payout records transition only through valid states (<code>pending -&gt; paid/failed/duplicate</code>) and remain replay-safe after crashes.</li>
-        <li><strong>PI-7 (Key Isolation):</strong> Production execution uses signed-only flow; seed phrase and private key material are never transmitted through public API requests.</li>
+        <li><strong>PI-7 (Key Isolation):</strong> Production execution uses a signed-only flow: requests that execute an action carry its signature, never a key. How app wallet keys are kept is stated in <a href="#v50-changelog">Version 5.0</a>, part B.</li>
         <li><strong>PI-8 (Risk Envelope):</strong> Hourly caps, per-user daily limits, reserve-ratio checks, and retry limits are mandatory controls, not optional runtime features.</li>
       </ul>
 
@@ -3584,7 +3664,7 @@ claimableANET = max(claimableANET, <span class="value">0</span>);
 
       <p>Users can also save a separate migration wallet address for future Web4 Layer 1 migration. This allows migration planning ahead of chain launch while preserving mining continuity and future identity portability.</p>
 
-      <p>Users connect a Web3 wallet address only as a destination for controlled distributions or migration routing. A Network does not store private keys and does not ask for seed phrases to define wallet ownership. In the current release, wallet continuity is protected by layered controls: an optional wallet PIN, encrypted server-side seed continuity storage for in-app wallet recovery, email OTP verification before seed reveal, and backward-compatible local fallback support for older users whose legacy seed was never migrated to encrypted storage.</p>
+      <p>Users connect a Web3 wallet address only as a destination for controlled distributions or migration routing. Connecting an external Web3 wallet never gives A Network its keys, and A Network does not ask for seed phrases to define wallet ownership. In the current release, wallet continuity is protected by layered controls: an optional wallet PIN, encrypted server-side seed continuity storage for in-app wallet recovery, email OTP verification before seed reveal, and backward-compatible local fallback support for older users whose legacy seed was never migrated to encrypted storage.</p>
 
 
 
@@ -3674,7 +3754,7 @@ claimableANET = max(claimableANET, <span class="value">0</span>);
 
           <li><strong>Enter amount:</strong> App shows live BSC balance and estimated ANET received after 1% fee</li>
 
-          <li><strong>Confirm:</strong> PIN session gate; transaction signed locally with BIP44 m/44&prime;/60&prime;/0&prime;/0/0 derived key, never transmitted</li>
+          <li><strong>Confirm:</strong> PIN session gate; the transaction is signed in the app with the BIP44 m/44&prime;/60&prime;/0&prime;/0/0 key, and only the signed transaction is sent</li>
 
           <li><strong>Broadcast:</strong> Signed TX sent to BSC via <code>bsc-dataseed1.binance.org</code></li>
 
@@ -3690,7 +3770,7 @@ claimableANET = max(claimableANET, <span class="value">0</span>);
 
       <div class="panel" style="border-left: 3px solid var(--accent-2);  background: #f8f9fa">
 
-        <strong>No MetaMask required.</strong> The entire bridge runs natively inside the A-Network wallet app. Private keys are derived in-app from the user&rsquo;s seed phrase (BIP39/BIP32) and are never transmitted to any server.
+        <strong>No MetaMask required.</strong> The entire bridge runs natively inside the A-Network wallet app. Keys are derived in the app from the wallet&rsquo;s recovery phrase (BIP39/BIP32) and transactions are signed in the app; the app wallet&rsquo;s recovery phrase also has an encrypted server backup (<a href="#v50-changelog">Version 5.0</a>, part B).
 
       </div>
 
@@ -4558,7 +4638,7 @@ ORDER BY updated_at DESC   <span class="comment">// most recently active first</
         <div class="notice-icon">Note</div>
         <div class="notice-body">
           <strong>Version 4.9: ANET Auth (&ldquo;Continue with A Network&rdquo;)</strong>
-          A Network web apps sign users in with ANET Auth: the OAuth&nbsp;2.0 authorization code flow with PKCE (S256), with OpenID discovery at <code>https://api.a-network.net/.well-known/openid-configuration</code>. The clients are the native DEX (<code>https://a-network.net/dex.html</code>) and the NFT Identity portal (<code>https://a-network.net/identity/</code>); the scopes are <code>openid</code>, <code>profile</code>, <code>wallet</code> and <code>nft</code>. Users sign in with their existing A Network app email and password. Access tokens last 30 minutes and are stored hashed. Ownership of the account wallet is proven with a wallet signature, and every signature is approved by the user in the A Network app (or in the ANET Wallet browser extension when the extension holds the account wallet), so the DEX no longer asks for seed phrases. Status: live (<a href="#v49-changelog">Version 4.9</a>, part G).
+          A Network web apps sign users in with ANET Auth: the OAuth&nbsp;2.0 authorization code flow with PKCE (S256), with OpenID discovery at <code>https://api.a-network.net/.well-known/openid-configuration</code>. The clients are the native DEX (<code>https://a-network.net/dex.html</code>) and the NFT Identity portal (<code>https://a-network.net/identity/</code>); the scopes are <code>openid</code>, <code>profile</code>, <code>wallet</code> and <code>nft</code>. Users sign in with their existing A Network app email and password. Access tokens last 30 minutes and are stored hashed. Ownership of the account wallet is proven with a wallet signature, and every signature is approved by the user in the A Network app (or in the ANET Wallet browser extension when the extension holds the account wallet), so the DEX no longer asks for seed phrases. Status: live (<a href="#v49-changelog">Version 4.9</a>, part G). Version 5.0 adds one sign-in for all A Network websites, approval in the app, linked EVM and Pi sign-in, and signed-in browser management (<a href="#v50-changelog">Version 5.0</a>, part A).
         </div>
       </div>
 
@@ -4991,7 +5071,8 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
 </script>
 
 <script src="assets/js/site-ai.js" defer></script>
-<script src="assets/js/anet-ui.js?v=20261203a"></script>
+<script src="assets/js/anet-ui.js?v=20261203d"></script>
+<script src="assets/js/whitepaper-seal.js?v=20261203d" defer></script>
 
 
 

@@ -1,0 +1,5 @@
+{
+  "document": "https://a-network.net/whitepaper.html",
+  "how_to_verify": "SHA-256 of the exact bytes of the document must equal document_sha256, and the ProtocolUpdate event with that digest must be in block_height on A Network Layer 1 (https://explorer.a-network.net/blocks/height/<block_height>).",
+  "versions": []
+}

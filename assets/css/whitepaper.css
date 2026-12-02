@@ -185,3 +185,16 @@ canvas { display: none; }
   .appbar, .sidebar, .back-top, #anet-site-ai { display: none !important; }
   .layout { display: block; }
 }
+
+/* Version 5.0: verification commands */
+.wp-code {
+  margin: 12px 0 16px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font: 13px/1.6 ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+  background: #f8f9fb;
+  border: 1px solid #e3e7ee;
+  border-radius: 12px;
+}
+#wp-seal p { overflow-wrap: anywhere; }
