@@ -14,8 +14,7 @@
   <meta name="description" content="The official A-Network v4.9 whitepaper documents protocol amendment v4.9: a fixed 25,000 ANTS (0.00025 ANET) network fee from block 44,650 and native, non-transferable NFT Identity records, with ANET Auth and profile badges, alongside .ant names, the ANRC-20 standard, follower nodes, and the one-way bridge, vesting and liquidity rules of earlier versions." />
 
   <meta name="theme-color" content="#ffffff" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'" />
-  <meta http-equiv="X-Frame-Options" content="DENY" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; manifest-src 'self'; object-src 'none'; base-uri 'self'" />
   <meta name="referrer" content="no-referrer" />
 
   <meta property="og:title" content="A-Network Whitepaper v4.9" />
@@ -28,554 +27,35 @@
 
   <link rel="icon" type="image/png" href="logo.png" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
 
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
 
 
-  <style>
-
-    :root {
-      --bg: #ffffff;
-      --bg-2: #f8f9fa;
-      --panel: #ffffff;
-      --panel-strong: #f8f9fa;
-      --line: #dadce0;
-      --line-strong: #bdc1c6;
-      --text: #202124;
-      --muted: #5f6368;
-      --accent: #1967d2;
-      --accent-2: #188038;
-      --accent-3: #b06000;
-      --accent-4: #1967d2;
-      --danger: #c5221f;
-      --shadow: none;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: Roboto, Arial, sans-serif;
-      color: var(--text);
-      line-height: 1.78;
-      overflow-x: hidden;
-    }
-
-    canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.55; pointer-events: none; }
-
-
-
-    /* â”€â”€ LAYOUT â”€â”€ */
-
-    .layout { display: flex; position: relative; z-index: 1; min-height: 100vh; }
-
-
-
-    /* â”€â”€ SIDEBAR â”€â”€ */
-
-    .sidebar {
-      position: sticky;
-      top: 0;
-      width: 280px;
-      min-width: 280px;
-      height: 100vh;
-      overflow-y: auto;
-      background: var(--panel-strong);
-      border-right: 1px solid var(--line);
-      padding: 28px 0;
-      flex-shrink: 0;
-    }
-
-    .sidebar::-webkit-scrollbar { width: 4px; }
-
-    .sidebar::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
-
-    .sidebar-logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 0 24px 22px;
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 18px;
-    }
-
-    .sidebar-logo span { font-family: Roboto, Arial, sans-serif; font-size: 15px; font-weight: 700; color: var(--accent); }
-
-    .sidebar-logo sub { font-size: 9px; color: var(--muted); font-family: Roboto, Arial, sans-serif; display: block; margin-top: 2px; }
-
-    .nav-section { padding: 0 16px 4px; font-size: 10px; font-weight: 700; color: var(--muted); margin-top: 14px; }
-
-    .nav-item { display: block; padding: 7px 24px; font-size: 13px; color: #1967d2; text-decoration: none; border-left: 3px solid transparent; transition: all .2s; line-height: 1.4; }
-
-    .nav-item:hover { color: var(--accent); border-left-color: var(--accent); background: #e8f0fe; }
-
-    .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: #e8f0fe; }
-
-    .nav-item.sub { padding-left: 36px; font-size: 12px; color: #1967d2; }
-
-    .nav-item.sub:hover { color: var(--accent-2); border-left-color: var(--accent-2); }
-
-
-
-    /* â”€â”€ MAIN â”€â”€ */
-
-    .main { flex: 1; min-width: 0; width: 100%; padding: 0 48px 80px; max-width: 960px; margin: 0 auto; }
-
-    @media (max-width: 1000px) { .main { padding: 0 22px 60px; } }
-
-
-
-    /* â”€â”€ HEADER HERO â”€â”€ */
-
-    .hero {
-      padding: 64px 0 48px;
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 56px;
-      border: 0;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #e8f0fe;
-      border: 1px solid #dadce0;
-      border-radius: 4px;
-      padding: 5px 14px;
-      font-size: 12px;
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 22px;
-    }
-
-    .hero h1 {
-      font-family: Roboto, Arial, sans-serif;
-      font-size: clamp(1.75rem, 3.6vw, 2.5rem);
-      font-weight: 400;
-      line-height: 1.15;
-      color: #202124;
-      margin-bottom: 18px;
-    }
-
-    .hero-sub { font-size: 21px; color: var(--muted); max-width: 680px; line-height: 1.68; margin-bottom: 28px; }
-
-    .hero-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 20px; }
-
-    .hero-meta-item { font-size: 13px; color: var(--muted); min-width: 0; }
-
-    .hero-meta-item strong { color: var(--text); }
-
-
-
-    /* â”€â”€ SECTION â”€â”€ */
-
-    .wp-section { margin-bottom: 72px; scroll-margin-top: 24px; width: 100%; max-width: 100%; min-width: 0; }
-
-    .section-label {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--accent-2);
-      margin-bottom: 10px;
-    }
-
-    .wp-section h2 {
-      font-family: Roboto, Arial, sans-serif;
-      font-size: clamp(30px, 3vw, 38px);
-      font-weight: 400;
-      color: #202124;
-      margin-bottom: 18px;
-      line-height: 1.25;
-    }
-
-    .wp-section h3 {
-      font-size: 24px;
-      font-weight: 500;
-      color: var(--accent);
-      margin: 36px 0 14px;
-    }
-
-    .wp-section h4 {
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--accent-2);
-      margin: 22px 0 8px;
-    }
-
-    .wp-section p { color: var(--muted); margin-bottom: 16px; font-size: 18px; line-height: 1.86; }
-
-    .wp-section p strong { color: var(--text); }
-
-    .wp-section ul, .wp-section ol { color: var(--muted); padding-left: 22px; margin-bottom: 16px; font-size: 18px; }
-
-    .wp-section li { margin-bottom: 8px; line-height: 1.86; }
-
-    .wp-section li strong { color: var(--text); }
-
-
-
-    /* â”€â”€ PANEL â”€â”€ */
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 36px 44px;
-      margin-bottom: 24px;
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-    }
-
-    .panel-accent { border-color: #dadce0; background: #e8f0fe; }
-
-    .panel-green  { border-color: #dadce0; background: #e6f4ea; }
-
-    .panel-amber  { border-color: #dadce0; background: #fef7e0; }
-
-    .panel-purple { border-color: #dadce0; background: #e8f0fe; }
-
-    .panel-red    { border-color: #dadce0; background: #fce8e6; }
-
-
-
-    /* â”€â”€ FORMULA BOX â”€â”€ */
-
-    .formula-box {
-      background: #ffffff;
-      border: 1px solid var(--line-strong);
-      border-radius: 8px;
-      padding: 22px 28px;
-      margin: 20px 0;
-      font-family: Roboto Mono, ui-monospace, Menlo, Consolas, monospace;
-      font-size: 14px;
-      color: var(--accent-2);
-      overflow-x: auto;
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .formula-box .comment { color: #1967d2; }
-
-    .formula-box .keyword { color: var(--accent); }
-
-    .formula-box .value { color: var(--accent-3); }
-
-    .formula-box .fn { color: #1967d2; }
-
-
-
-    /* â”€â”€ TABLE â”€â”€ */
-
-    .table-scroll {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: auto;
-      overflow-y: hidden;
-      -webkit-overflow-scrolling: touch;
-      border-radius: 8px;
-    }
-
-    .wp-table { width: 100%; min-width: 640px; border-collapse: collapse; margin: 20px 0; font-size: 14px; display: table; white-space: normal; }
-
-    .wp-table.table-wide { min-width: 900px; }
-
-    .wp-table th { background: #e8f0fe; color: var(--accent); font-weight: 700; padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line-strong); font-size: 12px; }
-
-    .wp-table td { padding: 11px 16px; border-bottom: 1px solid var(--line); color: var(--muted); vertical-align: top; line-height: 1.55; }
-
-    .wp-table tr:hover td { background: #e8f0fe; }
-
-    .wp-table td strong { color: var(--text); }
-
-    .wp-table td .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
-
-    .tag-active { background: #e6f4ea; color: var(--accent-2); }
-
-    .tag-future { background: #e8f0fe; color: var(--accent); }
-
-    .tag-max    { background: #fef7e0; color: var(--accent-3); }
-
-
-
-    /* â”€â”€ HIGHLIGHT CARDS ROW â”€â”€ */
-
-    .card-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 16px; margin: 24px 0; }
-
-    .stat-card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 20px 18px;
-      text-align: center;
-    }
-
-    .stat-card .sc-val { font-family: Roboto, Arial, sans-serif; font-size: 22px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
-
-    .stat-card .sc-label { font-size: 12px; color: var(--muted); font-weight: 500; }
-
-
-
-    /* â”€â”€ COMPARISON TABLE â”€â”€ */
-
-    .compare-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 24px 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-
-    .cg-header { background: #e8f0fe; padding: 12px 14px; font-size: 12px; font-weight: 700; color: var(--accent); }
-
-    .cg-cell { padding: 12px 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); min-width: 0; word-break: break-word; }
-
-    .cg-cell strong { color: var(--text); }
-
-    .cg-cell.hi { background: #e6f4ea; }
-
-    @media (max-width: 700px) {
-
-      .compare-grid { grid-template-columns: 1fr; border: none; gap: 12px; overflow: visible; }
-
-      .cg-header { display: none; }
-
-      .cg-cell {
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: #e8f0fe;
-        padding: 14px 16px;
-      }
-
-      .cg-cell:nth-child(4n + 1) {
-        background: #e8f0fe;
-        color: var(--accent);
-        font-weight: 700;
-      }
-
-      .cg-cell.hi { background: #e6f4ea; }
-
-    }
-
-
-
-    /* â”€â”€ ROADMAP â”€â”€ */
-
-    .roadmap { position: relative; padding-left: 32px; }
-
-    .roadmap::before { content: ''; position: absolute; left: 10px; top: 6px; bottom: 6px; width: 2px; }
-
-    .rm-item { position: relative; margin-bottom: 36px; }
-
-    .rm-dot {
-      position: absolute;
-      left: -26px;
-      top: 6px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--accent);
-      border: 3px solid var(--bg);
-    }
-
-    .rm-dot.done { background: var(--accent-2); }
-
-    .rm-dot.future { background: var(--accent-4); }
-
-    .rm-phase { font-size: 11px; font-weight: 700; color: var(--accent-3); margin-bottom: 4px; }
-
-    .rm-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
-
-    .rm-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
-
-    .rm-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-
-    .rm-tag { font-size: 11px; padding: 3px 10px; border-radius: 6px; font-weight: 600; background: #e8f0fe; color: var(--accent); border: 1px solid #dadce0; }
-
-
-
-    /* â”€â”€ NOTICE â”€â”€ */
-
-    .notice { display: flex; gap: 14px; padding: 18px 22px; border-radius: 8px; margin: 24px 0; font-size: 14px; align-items: flex-start; }
-
-    .notice-icon {
-      flex-shrink: 0;
-      min-width: 44px;
-      padding-top: 2px;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .notice-body { color: var(--muted); }
-
-    .notice-body strong { color: var(--text); display: block; margin-bottom: 4px; }
-
-    .notice.warn { background: #fef7e0; border: 1px solid #dadce0; }
-
-    .notice.info { background: #e8f0fe; border: 1px solid #dadce0; }
-
-    .notice.success { background: #e6f4ea; border: 1px solid #dadce0; }
-
-
-
-    /* â”€â”€ FOOTER â”€â”€ */
-
-    .wp-footer { border-top: 1px solid var(--line); padding-top: 40px; margin-top: 60px; color: var(--muted); font-size: 13px; }
-
-    .wp-footer a { color: var(--accent); text-decoration: none; }
-
-
-
-    /* â”€â”€ MOBILE â”€â”€ */
-
-    @media (max-width: 860px) {
-
-      .sidebar { display: none; }
-
-      .layout { display: block; }
-
-      .main { padding: 0 26px 66px; }
-
-      .hero { padding: 40px 0 32px; border: 0; }
-
-      .card-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-      .roadmap { padding-left: 24px; }
-
-      .rm-dot { left: -18px; }
-
-      .wp-table { margin: 16px 0; }
-
-    }
-
-    @media (max-width: 500px) {
-
-      .panel { padding: 18px 18px; }
-
-      .formula-box { padding: 16px 18px; font-size: 12px; }
-
-      .hero-sub { font-size: 15px; }
-
-      .hero-meta { grid-template-columns: 1fr; gap: 10px; }
-
-      .card-row { grid-template-columns: 1fr; }
-
-      .notice { flex-direction: column; gap: 8px; padding: 16px; }
-
-      .notice-icon { font-size: 18px; }
-
-      .roadmap { padding-left: 18px; }
-
-      .rm-dot { left: -14px; width: 12px; height: 12px; }
-
-      .rm-title { font-size: 15px; }
-
-      .rm-tags { gap: 8px; }
-
-      .back-top { width: 36px; height: 36px; right: 16px; bottom: 16px; font-size: 16px; }
-
-      .table-scroll { margin: 0 -4px; }
-
-      .wp-table { min-width: 620px; font-size: 13px; }
-
-      .wp-table.table-wide { min-width: 860px; }
-
-    }
-
-
-
-    /* â”€â”€ DIVIDER â”€â”€ */
-
-    .divider { height: 1px; background: var(--line); margin: 40px 0; }
-
-
-
-    /* â”€â”€ DATA TABLE (used by Decentralization Tracker, Roadmap, Asset Model) â”€â”€ */
-
-    .table-wrap {
-      margin: 14px 0;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: transparent;
-    }
-
-    .data-table {
-      width: 100%;
-      min-width: 640px;
-      border-collapse: collapse;
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: var(--text);
-    }
-
-    .data-table thead th {
-      background: #e8f0fe;
-      color: var(--accent);
-      font-size: 11.5px;
-      font-weight: 700;
-      text-align: left;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--line);
-      white-space: nowrap;
-    }
-
-    .data-table tbody td {
-      padding: 14px 16px;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      vertical-align: top;
-      word-break: break-word;
-    }
-
-    .data-table tbody tr:hover td { background: #e8f0fe; }
-
-    .data-table tbody td strong { color: var(--text); }
-
-    .data-table tbody td code { font-size: 11.5px; }
-
-
-
-    /* On mobile: keep horizontal scroll but make scroll hint obvious */
-
-    @media (max-width: 700px) {
-
-      .table-wrap {
-        position: relative;
-      }
-
-      .data-table { font-size: 12.5px; min-width: 560px; }
-
-      .data-table thead th { padding: 10px 12px; font-size: 10.5px; }
-
-      .data-table tbody td { padding: 11px 12px; }
-
-    }
-
-
-
-    /* â”€â”€ INLINE CODE â”€â”€ */
-
-    code { font-family: Roboto Mono, ui-monospace, Menlo, Consolas, monospace; font-size: 12px; background: #e8f0fe; color: var(--accent); padding: 2px 6px; border-radius: 4px; word-break: break-all; overflow-wrap: anywhere; }
-
-
-
-    /* â”€â”€ SCROLL TO TOP â”€â”€ */
-
-    .back-top { position: fixed; bottom: 28px; right: 28px; z-index: 99; background: var(--accent); color: #ffffff; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; text-decoration: none; opacity: 0.85; transition: opacity .2s; }
-
-    .back-top:hover {  }
-
-  </style>
+  <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261203c" />
+  <link rel="stylesheet" href="assets/css/whitepaper.css?v=20261203" />
 
   <style>@media print { #anet-site-ai, .back-top { display: none !important; } }</style>
 </head>
 
 <body>
+
+  <a class="skip" href="#main-content">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="dex.html">DEX</a>
+        <a href="identity/">NFT Identity</a>
+        <a href="domains.html">Names</a>
+        <a href="scan.html">Explorer</a>
+      </nav>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
 
 
 
@@ -773,7 +253,7 @@
 
   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 
-  <main class="main">
+  <main class="main" id="main-content">
 
 
 
@@ -918,6 +398,7 @@
       </div>
 
       <h3>Status at publication</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Component</th><th>Status on December 2, 2026</th></tr></thead>
         <tbody>
@@ -936,8 +417,10 @@
           <tr><td>Multi-validator block production</td><td>Not implemented (single producer, unchanged)</td></tr>
         </tbody>
       </table>
+      </div>
 
       <h3>A. Fixed network fee</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Item</th><th>Rule from block height 44,650</th></tr></thead>
         <tbody>
@@ -953,6 +436,7 @@
           <tr><td>Exempt (no fee)</td><td>Mining sessions and session activation; authentication and wallet connection; read-only requests; NFT Identity issuance and badges; system and protocol events; rejected or failed actions. The specification also lists app telemetry, wallet migration, validator heartbeats and TPoW proofs</td></tr>
         </tbody>
       </table>
+      </div>
       <p>Charging is atomic. The producer debits the fee under its state lock before the operation runs and restores it if the operation fails, so a rejected or failed action pays nothing. The fee must be covered by the payer&apos;s spendable balance (balance minus queued transfers). The fee stays inside Layer&nbsp;1, so the swap-out vesting check of Version 4.3 is computed exactly as before, on the swap-out amount only. A fee moves existing ANET to the block&apos;s miners and the fee reserve; it never creates ANET.</p>
 
       <h3>B. Consensus rules enforced by every node</h3>
@@ -978,6 +462,7 @@
       </ul>
 
       <h3>D. Native NFT Identity records</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Item</th><th>Rule</th></tr></thead>
         <tbody>
@@ -990,9 +475,11 @@
           <tr><td>Reads</td><td><code>GET /identity/nft/id/:id</code> and <code>GET /identity/nft/owner/:wallet</code>, on the producer and on every follower (served from the follower&apos;s own verified records)</td></tr>
         </tbody>
       </table>
+      </div>
       <p>Every node re-verifies each record: the claim signature on this chain, the exact payload, the id derivation and uniqueness (one record per wallet and per id). Records below the activation height are rejected. The producer pages through the whole issuance queue. A claim it cannot accept is reported as <code>rejected</code> by <code>GET /identity/nft/id/:id</code>, so the backend moves that payment to support review instead of leaving it waiting.</p>
 
       <h3>E. NFT Identity service: payment and policies</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Item</th><th>Terms</th></tr></thead>
         <tbody>
@@ -1005,6 +492,7 @@
           <tr><td>Status</td><td>Payments disabled: checkout returns <code>payments_disabled</code> until A Network completes legal review. No NFT Identity has been issued. In-app (mobile) purchase is not offered</td></tr>
         </tbody>
       </table>
+      </div>
       <p>The three acceptance checkboxes of the portal read:</p>
       <ol>
         <li>&ldquo;I have read and agree to the NFT Identity Terms and Conditions and Payment Policy. I understand that the one-time 20 PI payment is non-refundable after successful NFT issuance, except where applicable law or the published policy requires otherwise.&rdquo;</li>
@@ -1020,6 +508,7 @@
       <p>Policies, versions dated December 2, 2026: <a href="nft-identity-terms.html">NFT Identity Terms and Conditions</a>, <a href="nft-payment-policy.html">NFT Payment and Non-Refundable Policy</a>, <a href="badge-policy.html">Digital Identity and Profile Badge Policy</a>, and the updated <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Service</a>.</p>
 
       <h3>F. Profile badges</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Badge</th><th>Condition</th></tr></thead>
         <tbody>
@@ -1027,6 +516,7 @@
           <tr><td>Gold</td><td>NFT Identity issued and at least 1,000 verified mining sessions</td></tr>
         </tbody>
       </table>
+      </div>
       <p>The upgrade from Blue to Gold is automatic and free. The badge value always comes from the A Network backend; apps and pages display it. A badge is not KYC, not a legal identity and not an endorsement, and it gives no economic or governance advantage.</p>
 
       <h3>G. ANET Auth (&ldquo;Continue with A Network&rdquo;)</h3>
@@ -1059,12 +549,14 @@
 
       <h3>J. Security review</h3>
       <p>An internal security review of this release found no critical or high issues. One medium issue was fixed before deployment:</p>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Severity</th><th>Issue</th><th>Fix</th></tr></thead>
         <tbody>
           <tr><td>Medium</td><td>The NFT Identity issuance queue could stall</td><td>The producer pages through the whole queue, and a claim it cannot accept is reported as <code>rejected</code>, so the backend moves that payment to support review</td></tr>
         </tbody>
       </table>
+      </div>
 
       <h3>K. Public APIs and integration requirements</h3>
       <ul>
@@ -1084,6 +576,7 @@
       </ul>
 
       <h3>M. Deployment and network activation status</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Item</th><th>Status on December 2, 2026</th></tr></thead>
         <tbody>
@@ -1096,6 +589,7 @@
           <tr><td>Clients</td><td>Website live; extension 1.2.0 and app 1.0.128 (build 193) rolling out, pending store review and publication</td></tr>
         </tbody>
       </table>
+      </div>
 
       <h3>Corrections of record</h3>
       <ol>
@@ -1116,6 +610,7 @@
       </div>
 
       <h3>Status at publication</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Component</th><th>Status on November 16, 2026</th></tr></thead>
         <tbody>
@@ -1130,6 +625,7 @@
           <tr><td>Multi-validator block production</td><td>Not implemented (single producer, unchanged)</td></tr>
         </tbody>
       </table>
+      </div>
 
       <h3>A. Overview and purpose</h3>
       <p>A <code>.ant</code> name gives a Layer&nbsp;1 wallet a readable identity, for example <code>digitalgold.ant</code>. The name resolves to a native ANET address for payments, can be named as a wallet's primary identity, and can be transferred or traded. Ownership exists only in sealed blocks: no database, API or administrator can assign, move or revoke a name.</p>
@@ -1147,6 +643,7 @@
       </figure>
 
       <h3>C. Naming and normalization rules</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Rule</th><th>Value</th></tr></thead>
         <tbody>
@@ -1159,6 +656,7 @@
           <tr><td>Uniqueness</td><td>One owner per name across the whole namespace</td></tr>
         </tbody>
       </table>
+      </div>
       <p>The 1&ndash;62 character limit and the character set are the rules the earlier off-chain colony domains used; the hyphen and ASCII-only rules were added for safety.</p>
 
       <h3>D. Registration</h3>
@@ -1207,6 +705,7 @@
 
       <h3>N. Eligibility and activation rules</h3>
       <p>The participant lifecycle of Version 2.3 is preserved and enforced on Layer&nbsp;1 for registering, buying, bidding and receiving a transfer:</p>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Lifecycle step</th><th>Layer 1 rule</th></tr></thead>
         <tbody>
@@ -1216,6 +715,7 @@
           <tr><td>4&ndash;5. Identity and marketplace access</td><td>Only wallets meeting 1&ndash;3 can acquire a name; operator bootstrap seats are excluded, as for ANRC-20</td></tr>
         </tbody>
       </table>
+      </div>
       <p>Owners can always transfer, update and list their names. Ordinary P2P transfers keep their existing rules. On November 16, 2026 no organic wallet had reached 1,000 sessions, so registration on mainnet opens as miners reach the threshold.</p>
 
       <h3>O. Blockchain settlement</h3>
@@ -1262,6 +762,7 @@
       </ul>
 
       <h3>U. Deployment and network activation status</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Item</th><th>Status on November 16, 2026</th></tr></thead>
         <tbody>
@@ -1273,6 +774,7 @@
           <tr><td>Follower operators</td><td>Upgrade to 0.3.0 to verify <code>.ant</code> rules. Older followers keep accepting blocks without checking them. No validator coordination is needed: the producer is the only block producer</td></tr>
         </tbody>
       </table>
+      </div>
 
       <h3>Corrections of record</h3>
       <ol>
@@ -1292,6 +794,7 @@
       <p>Version 4.7 documents the ANRC-20 native token standard as implemented, follower-node software that lets any computer independently verify and replicate Layer&nbsp;1, and the supply checks every such node performs. It changes no supply figure, issuance schedule, halving rule, eligibility threshold, vesting schedule, liquidity disclosure or bridge policy. The one-way bridge invariant of Version 4.4, the vesting schedule of Version 4.3 and the creator gate of Version 4.5 remain in force without modification.</p>
 
       <h3>Status at publication</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Component</th><th>Status on November 13, 2026</th></tr></thead>
         <tbody>
@@ -1306,6 +809,7 @@
           <tr><td>Web4 open-network services</td><td>Planned; not deployed</td></tr>
         </tbody>
       </table>
+      </div>
 
       <h3>A. ANRC-20 native token standard</h3>
       <p>ANRC-20 is a fixed-function token module in the Layer&nbsp;1 node, consistent with &sect;&nbsp;SC. It is not a smart-contract standard: there is no virtual machine, no user-deployed code, and no EVM or TRON compatibility.</p>
@@ -1336,6 +840,7 @@
         <li><strong>Computers cannot create ANET.</strong> Follower software has no block-production or credit path. Every follower rejects a block that pushes native ANET above the cap or that, after the issuance checkpoint, increases native ANET by more than its sealed activation credits. Native ANET is counted as account balances plus DEX pool reserves plus WANET. Exports and clawbacks are added back before the comparison, so a mint cannot hide behind a burn. Credits must go to eligible wallets and may not exceed 4,882,812 ANTS per session.</li>
         <li><strong>Issuance checkpoint.</strong> Block position 4,777 (hash <code>26d0863f&hellip;5ae7</code>, June 28, 2026) closes the legacy era. Native ANET that entered Layer&nbsp;1 before it, without an activation receipt, is itemized below. All ~34,800 later blocks pass the strict rule.</li>
       </ul>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Block position</th><th>Origin</th><th>ANET</th></tr></thead>
         <tbody>
@@ -1345,8 +850,10 @@
           <tr><td colspan="2"><strong>Total native ANET on Layer&nbsp;1 (accounts 239.59021715 + pool reserves 11.30 + WANET 1.00)</strong></td><td><strong>251.89021715</strong></td></tr>
         </tbody>
       </table>
+      </div>
 
       <h3>D. Computer node infrastructure</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Node</th><th>Operated by</th><th>Role</th></tr></thead>
         <tbody>
@@ -1356,6 +863,7 @@
           <tr><td>Validator seat</td><td>Wallets with &ge; 1,000 sessions (top 2,100)</td><td>Receives a share of transaction fees; does not sign or vote on blocks</td></tr>
         </tbody>
       </table>
+      </div>
       <ul>
         <li><strong>Synchronization.</strong> A follower downloads blocks in pages of 256 from one or more peers (the producer or other followers). For each block it checks the hash, the commitment roots, the link to the previous block, every transaction signature and the ledger rules of parts A and C. It then stores the block in an embedded database. On restart it re-verifies the local store and resumes. Corrupted data is dropped and re-downloaded.</li>
         <li><strong>Peers.</strong> Each node classifies its peers as in sync, behind, ahead, divergent, incompatible, unreachable or rejected, and syncs from the furthest-ahead peer whose data verifies. Peers are discovered through <code>/network/seeds</code>.</li>
@@ -1391,15 +899,18 @@
       </ul>
 
       <h3>H. Decentralization status</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Independent today</th><th>Centralized or partially decentralized</th></tr></thead>
         <tbody>
           <tr><td>Chain verification and replication by any computer; wallet key custody and signing; the ownerless BEP-20 token contract</td><td>Block production (one operator node); transaction ordering; the Web2 activation feed and mining backend; the public RPC; the 2-of-3 bridge signer set; validator seats (fee share only)</td></tr>
         </tbody>
       </table>
+      </div>
       <p>Followers make the producer auditable, not replaceable. A multi-node test environment is not evidence of a decentralized production network. Multi-producer consensus remains unimplemented and deferred by the feature freeze.</p>
 
       <h3>I. Production verification</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Check</th><th>Result</th></tr></thead>
         <tbody>
@@ -1413,9 +924,11 @@
           <tr><td>Dependency audit</td><td><code>cargo audit</code> 0 vulnerabilities; SDK <code>npm audit</code> 0</td></tr>
         </tbody>
       </table>
+      </div>
       <p><strong>Known limitations.</strong> Followers verify that activation credits are sealed, eligible and within the per-session maximum. They cannot verify the underlying Web2 session records. Followers trust the operator for transaction ordering and liveness. Each deployment of the disk-backed producer has caused about six to seven minutes of RPC downtime.</p>
 
       <h3>J. Roadmap</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Completed</th><th>Pending</th><th>Planned (not started)</th></tr></thead>
         <tbody>
@@ -1426,6 +939,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <h3>Corrections of record</h3>
       <ul>
@@ -1457,6 +971,7 @@
       </ul>
 
       <h3>Interface fee: the only revenue of the trading surface</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Network</th><th>Venue</th><th>Rate</th><th>Recipient</th><th>Collection</th></tr></thead>
         <tbody>
@@ -1465,6 +980,7 @@
           <tr><td>Solana</td><td>Jupiter</td><td>0.87% of the output amount</td><td>Solana treasury <code>7j33RFPkNvaKsPuz2qJ5SzwiwXA4iL12ujqM4g2tRLEz</code></td><td>Inside the swap transaction (Jupiter platform fee into the treasury&apos;s token account); waived and disclosed when that account does not yet exist</td></tr>
         </tbody>
       </table>
+      </div>
       <ul>
         <li><strong>Rate on Solana.</strong> The Jupiter aggregator accepts fees only in whole basis points. The interface therefore charges 87 basis points (0.87%) on Solana so that the disclosed 0.875% is never exceeded.</li>
         <li><strong>Atomic collection (BNB Chain, Ethereum).</strong> <code>contracts/src/AnetFeeRouter.sol</code> forwards the fee to the treasury and the remainder to the public router in a single transaction, and the router pays the swap output directly to the user. If the swap reverts, the whole transaction reverts and no fee is taken. The contract has no owner, no pause, no parameter setters and no withdrawal function. Its router, treasury and fee are immutable; its permissionless <code>sweep()</code> can only pay the treasury. At load the page reads <code>feeNumerator()</code> and <code>treasury()</code> from the deployed contract and refuses to route through it if either value differs from the figures published here. Atomic collection is active on a network once the deployment address is published in <code>assets/js/dex-onchain.js</code> and shown in the fees and custody panel.</li>
@@ -5238,6 +4754,7 @@ ORDER BY updated_at DESC   <span class="comment">// most recently active first</
       </div>
 
       <h3>Roadmap status after Version 4.9 (December 2, 2026)</h3>
+      <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Item</th><th>Status</th></tr></thead>
         <tbody>
@@ -5250,6 +4767,7 @@ ORDER BY updated_at DESC   <span class="comment">// most recently active first</
           <tr><td>PI/ANET integration for NFT Identity (2027)</td><td>Planned, not live. Existing holders will not pay another identity creation fee for it</td></tr>
         </tbody>
       </table>
+      </div>
     </section>
 
 
@@ -5472,6 +4990,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
 </script>
 
 <script src="assets/js/site-ai.js" defer></script>
+<script src="assets/js/anet-ui.js?v=20261203a"></script>
 
 
 
