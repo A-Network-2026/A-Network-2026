@@ -1,14 +1,16 @@
-/* AnetScan — shared explorer JS (mainnet + nft) */
+/* AnetScan — the A Network mainnet explorer (scan.html): network figures, latest blocks and
+ * transactions, validators and search, read live from the chain node. Everything that comes
+ * from the node or from the search box is escaped before it reaches innerHTML. */
 (function () {
   "use strict";
 
-  // ── Data sources ────────────────────────────────────────────────────
-  // Mainnet explorer reads the anet-chain JSON RPC DIRECTLY at
+  // ── Data source ─────────────────────────────────────────────────────
+  // The explorer reads the anet-chain JSON RPC DIRECTLY at
   // explorer.a-network.net. This is the actual chain node, so there is
-  // no proxy hop and the data is real and live.
-  // NFT explorer reads the pi-backend NFT routes when reachable.
+  // no proxy hop and the data is real and live. NODE_UI is the node's own
+  // HTML explorer (block and account pages).
   const CHAIN_NODE = "https://explorer.a-network.net";
-  const NFT_API_BASES = ["https://api.a-network.net", "https://rmp-site.onrender.com", "https://pi-backend.onrender.com"];
+  const NODE_UI = CHAIN_NODE + "/explorer";
   const API_TIMEOUT_MS = 6000;
 
   async function fetchJson(url, timeoutMs = API_TIMEOUT_MS) {
@@ -28,17 +30,7 @@
     } catch (e) { clearTimeout(t); throw e; }
   }
 
-  async function fetchNftWithFallback(path) {
-    let lastErr = null;
-    for (const base of NFT_API_BASES) {
-      try { return await fetchJson(base + path); }
-      catch (e) { lastErr = e; }
-    }
-    throw lastErr || new Error("nft api unavailable");
-  }
-
   function $(sel) { return document.querySelector(sel); }
-  function $$(sel) { return Array.from(document.querySelectorAll(sel)); }
 
   function fmt(n, decimals = 0) {
     if (n === null || n === undefined || Number.isNaN(Number(n))) return "—";
@@ -67,10 +59,11 @@
   function timeAgo(ts) {
     if (!ts) return "—";
     const s = Math.max(0, Math.floor((Date.now() - Number(ts) * 1000) / 1000));
-    if (s < 60) return s + " secs ago";
-    if (s < 3600) return Math.floor(s / 60) + " mins ago";
-    if (s < 86400) return Math.floor(s / 3600) + " hrs ago";
-    return Math.floor(s / 86400) + " days ago";
+    const ago = (n, unit) => n + " " + unit + (n === 1 ? "" : "s") + " ago";
+    if (s < 60) return ago(s, "sec");
+    if (s < 3600) return ago(Math.floor(s / 60), "min");
+    if (s < 86400) return ago(Math.floor(s / 3600), "hr");
+    return ago(Math.floor(s / 86400), "day");
   }
 
   function shortHash(h, head = 6, tail = 4) {
@@ -78,6 +71,13 @@
     const s = String(h);
     if (s.length <= head + tail + 3) return s;
     return s.slice(0, head) + "…" + s.slice(-tail);
+  }
+
+  // Average time between blocks, in seconds or minutes.
+  function blockTime(sec) {
+    const s = Number(sec) || 0;
+    if (s >= 120) return (s / 60).toFixed(1) + " min";
+    return (s >= 10 ? Math.round(s) : s.toFixed(1)) + " s";
   }
 
   // Real gas label for the closed-loop economy. Gas is paid in ANET, settled in
@@ -88,6 +88,13 @@
       return fmt(stats.gasAnts, 2) + " ANTS";
     }
     return "~0 ANTS";
+  }
+
+  // Escape network and user text before it goes into innerHTML.
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
   }
 
   /* ── Demo / fallback data ─────────────────────────── */
@@ -103,26 +110,29 @@
       marketCapAnts: null,
       circulatingAnts: null,
       votingPowerAnet: null,
-      txChart14d: Array.from({ length: 14 }, (_, i) => 0)
+      txChart14d: Array.from({ length: 14 }, () => 0)
     };
   }
 
+  // Area chart in the SVG's own viewBox units (the SVG stretches to its box);
+  // the line keeps a 2px stroke however wide the chart is drawn.
   function drawChart(svg, points) {
     if (!svg || !points || !points.length) return;
-    const w = svg.clientWidth || 320;
-    const h = svg.clientHeight || 110;
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    const w = (vb && vb.width) || 320;
+    const h = (vb && vb.height) || 110;
     const max = Math.max(...points, 1);
     const min = Math.min(...points, 0);
     const range = max - min || 1;
     const step = w / Math.max(points.length - 1, 1);
     const path = points.map((p, i) => {
       const x = i * step;
-      const y = h - 10 - ((p - min) / range) * (h - 20);
+      const y = h - 8 - ((p - min) / range) * (h - 20);
       return (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
     }).join(" ");
     svg.innerHTML =
-      `<path d="${path}" fill="none" stroke="#188038" stroke-width="1.6"/>` +
-      `<path d="${path} L ${w},${h} L 0,${h} Z" fill="#e6f4ea" stroke="none"/>`;
+      `<path class="chart-area" d="${path} L ${w},${h} L 0,${h} Z"/>` +
+      `<path class="chart-line" d="${path}" vector-effect="non-scaling-stroke"/>`;
   }
 
   /* ── Derive chain stats from a Block[] window ─────── */
@@ -237,12 +247,14 @@
     const out = [];
     for (const b of reversed) {
       const ts = b.epoch_end ? Math.floor(Date.parse(b.epoch_end) / 1000) : 0;
+      const height = Number(b.block_height || 0);
       const txs = Array.isArray(b.transactions) ? b.transactions : [];
       for (let i = txs.length - 1; i >= 0; i--) {
         const t = txs[i] || {};
         out.push({
           hash: String(t.tx_hash || t.hash || t.id || (`blk${b.block_height || 0}-${i}`)),
           timestamp: ts,
+          height,
           from: String(t.from || t.sender || t.source || ""),
           to: String(t.to || t.recipient || t.destination || ""),
           valueAnts: t.amount_ants != null ? Number(t.amount_ants)
@@ -258,6 +270,7 @@
         out.push({
           hash: `blk${b.block_height || 0}`,
           timestamp: ts,
+          height,
           from: "block event",
           to: b.block_event,
           valueAnts: null,
@@ -269,17 +282,160 @@
     return out.slice(0, limit);
   }
 
+  /* ── Rows and tables rendered into scan.html ──────── */
+  const ICON = {
+    block: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7.6 4.2v9.2L12 20.8l-7.6-4.2V7.4L12 3.2z"/><path d="M4.6 7.5L12 11.7l7.4-4.2M12 11.7v9"/></svg>',
+    tx: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg>',
+    event: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 13.5h6.2L10.5 21 19 10.5h-6.2L13 3z"/></svg>'
+  };
+
+  function blockLink(height) {
+    const h = Number(height) || 0;
+    return `<a class="hit" href="${NODE_UI}/blocks/${h}" target="_blank" rel="noopener">#${esc(fmt(h))}</a>`;
+  }
+
+  function emptyRow(msg) {
+    return `<li class="empty">${esc(msg)}</li>`;
+  }
+
+  function blockRow(b) {
+    const by = b.validator
+      ? `By <span title="${esc(b.validator)}">${esc(shortHash(b.validator, 10, 4))}</span>`
+      : "No validator";
+    const fees = b.reward ? ` · ${esc(fmt(b.reward))} ANTS fees` : "";
+    return `<li>
+      <span class="tile" aria-hidden="true">${ICON.block}</span>
+      <div class="row-main">
+        <span class="row-title">${blockLink(b.height)}<span class="ago">${esc(timeAgo(b.timestamp))}</span></span>
+        <span class="row-sub">${by}${fees}</span>
+        ${b.event ? `<span class="row-sub event" title="${esc(b.event)}">${esc(b.event)}</span>` : ""}
+      </div>
+      <span class="tag plain">${esc(fmt(b.txCount || 0))} txn${b.txCount === 1 ? "" : "s"}</span>
+    </li>`;
+  }
+
+  function txRow(t) {
+    if (t.isEvent) {
+      return `<li>
+        <span class="tile event" aria-hidden="true">${ICON.event}</span>
+        <div class="row-main">
+          <span class="row-title">${blockLink(t.height)}<span class="ago">${esc(timeAgo(t.timestamp))}</span></span>
+          <span class="row-sub event main" title="${esc(t.to)}">${esc(t.to)}</span>
+        </div>
+        <span class="tag warn">Event</span>
+      </li>`;
+    }
+    return `<li>
+      <span class="tile" aria-hidden="true">${ICON.tx}</span>
+      <div class="row-main">
+        <span class="row-title"><span class="mono" title="${esc(t.hash)}">${esc(shortHash(t.hash, 8, 6))}</span><span class="ago">${esc(timeAgo(t.timestamp))}</span></span>
+        <span class="row-sub">From <span title="${esc(t.from)}">${esc(shortHash(t.from, 10, 4))}</span> → <span title="${esc(t.to)}">${esc(shortHash(t.to, 10, 4))}</span></span>
+      </div>
+      <span class="row-value">${t.valueAnts != null ? esc(fmt(t.valueAnts)) : "0"} ANTS</span>
+    </li>`;
+  }
+
+  function accountLink(addr, head, tail) {
+    const a = String(addr || "");
+    return `<a class="hit mono" href="${NODE_UI}/accounts/${esc(encodeURIComponent(a))}" title="${esc(a)}" target="_blank" rel="noopener">${esc(shortHash(a, head, tail))}</a>`;
+  }
+
+  // The on-chain validator directory (GET /validators).
+  function validatorTable(dir) {
+    const retired = dir.bootstrap_retired === true;
+    const summary = `<ul class="chips val-summary" aria-label="Validator set">
+      <li class="plain">${esc(fmt(dir.total_eligible))} eligible</li>
+      <li class="${Number(dir.online_count) > 0 ? "good" : "plain"}">${esc(fmt(dir.online_count))} online</li>
+      ${retired
+        ? `<li class="good">Bootstrap retired · fully organic</li>`
+        : `<li class="warn">${esc(fmt(dir.bootstrap_count))} bootstrap</li>`}
+      <li class="plain">${esc(fmt(dir.organic_count))} organic</li>
+      <li class="plain">Cap ${esc(fmt(dir.max_validators))}</li>
+    </ul>`;
+    const rows = dir.validators.slice(0, 12).map((v) => {
+      const power = (Number(v.voting_power_bps || 0) / 100).toFixed(2);
+      const status = v.online ? "Online" : (v.last_seen_at ? "Offline" : "No heartbeat");
+      const seen = v.last_seen_at ? timeAgo(Math.floor(Date.parse(v.last_seen_at) / 1000)) : "";
+      return `<tr>
+        <td class="rank">${esc(fmt(v.rank))}</td>
+        <td>${accountLink(v.address, 12, 6)}</td>
+        <td><span class="status ${v.online ? "on" : (v.last_seen_at ? "off" : "")}">${status}</span>${seen ? `<span class="ago">${esc(seen)}</span>` : ""}</td>
+        <td class="r">${esc(fmt(v.sessions))}</td>
+        <td class="r">${esc(power)}%</td>
+        <td><span class="tag ${v.is_bootstrap ? "warn" : "plain"}">${v.is_bootstrap ? "Bootstrap" : "Organic"}</span></td>
+        <td>${v.eligible ? '<span class="tag good">Eligible</span>' : '<span class="tag plain">Not eligible</span>'}</td>
+      </tr>`;
+    }).join("");
+    return summary + `<div class="table-scroll"><table class="data-table val-table">
+      <thead><tr><th scope="col">#</th><th scope="col">Validator</th><th scope="col">Status</th><th scope="col" class="r">Sessions</th><th scope="col" class="r">Voting power</th><th scope="col">Origin</th><th scope="col">Eligibility</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+  }
+
+  // Fallback: a best-effort signer list derived from the block window.
+  function signerTable(blocksRaw) {
+    const validators = new Map();
+    for (const b of blocksRaw) {
+      const ts = b && b.epoch_end ? Math.floor(Date.parse(b.epoch_end) / 1000) : 0;
+      if (Array.isArray(b.miners)) {
+        for (const m of b.miners) {
+          const key = String(m);
+          const prev = validators.get(key) || { blocks: 0, lastSeen: 0 };
+          prev.blocks += 1;
+          if (ts > prev.lastSeen) prev.lastSeen = ts;
+          validators.set(key, prev);
+        }
+      }
+    }
+    const sorted = Array.from(validators.entries())
+      .sort((a, b) => b[1].blocks - a[1].blocks)
+      .slice(0, 8);
+    if (!sorted.length) return `<p class="empty-note">Validator set warming up.</p>`;
+    const rows = sorted.map(([addr, v], i) => `<tr>
+        <td class="rank">${i + 1}</td>
+        <td>${accountLink(addr, 12, 6)}</td>
+        <td>${esc(timeAgo(v.lastSeen))}</td>
+        <td class="r">${esc(fmt(v.blocks))}</td>
+        <td><span class="tag good">Active</span></td>
+      </tr>`).join("");
+    return `<p class="table-note">Block signers in the latest blocks.</p><div class="table-scroll"><table class="data-table val-table">
+      <thead><tr><th scope="col">#</th><th scope="col">Validator</th><th scope="col">Last signed</th><th scope="col" class="r">Blocks signed</th><th scope="col">Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+  }
+
+  // A figure: the value, then an optional muted line under it.
+  function setStat(sel, main, sub, subClass) {
+    const el = $(sel);
+    if (!el) return;
+    el.textContent = main;
+    if (sub) {
+      const s = document.createElement("span");
+      s.className = "sub" + (subClass ? " " + subClass : "");
+      s.textContent = sub;
+      el.appendChild(s);
+    }
+  }
+
+  function fill(sel, html) {
+    const el = $(sel);
+    if (!el) return;
+    el.innerHTML = html;
+    el.removeAttribute("aria-busy");
+  }
+
   /* ── Mainnet renderer (scan.html) ──────────────────── */
   async function renderMainnet() {
     if (!document.body.classList.contains("page-scan")) return;
     let stats = demoStats();
     let blocksRaw = [];
+    let reachable = true;
     try {
       // ONE call to the chain node covers all three tiles. The chain returns
       // the latest window of blocks oldest-first.
       blocksRaw = await fetchJson(CHAIN_NODE + "/blocks?limit=64");
       if (!Array.isArray(blocksRaw)) blocksRaw = [];
-    } catch (_) { blocksRaw = []; }
+    } catch (_) { blocksRaw = []; reachable = false; }
 
     // Rich, read-only validator directory (sessions, voting power, online
     // status, bootstrap-vs-organic). Optional — falls back to block-derived
@@ -293,147 +449,62 @@
     if (blocksRaw.length) stats = Object.assign(stats, deriveChainStats(blocksRaw));
     const blocks = mapBlocks(blocksRaw, 6);
     const txs = mapTransactions(blocksRaw, 6);
+    const offline = "Could not reach the A Network chain node. Retrying…";
+
+    const netEl = $("#scanNet");
+    if (netEl) {
+      netEl.className = reachable ? "good live" : "bad";
+      netEl.textContent = reachable ? "Mainnet" : "Node unreachable";
+    }
+
+    const hasPrice = Boolean(stats.price && stats.price.value != null);
+    const change = hasPrice && stats.price.change24h != null ? Number(stats.price.change24h) : null;
+    const changeText = change != null ? (change >= 0 ? "+" : "") + change.toFixed(2) + "% (24h)" : "";
 
     const priceEl = $("#anetPrice");
-    if (priceEl) priceEl.innerHTML = stats.price && stats.price.value != null
-      ? `<strong>${fmtUsd(stats.price.value)}</strong>` +
-        (stats.price.change24h != null
-          ? ` <span class="${stats.price.change24h >= 0 ? "up" : "down"}">(${stats.price.change24h >= 0 ? "+" : ""}${Number(stats.price.change24h).toFixed(2)}%)</span>`
-          : "")
-      : "<strong>—</strong>";
-
+    if (priceEl) {
+      priceEl.textContent = hasPrice ? fmtUsd(stats.price.value) : "—";
+      const chip = priceEl.closest("li");
+      if (chip) chip.hidden = !hasPrice;
+    }
+    // Without an answer from the node there is no fee to show.
+    const gas = reachable ? gasLabel(stats) : "—";
     const gasEl = $("#anetGas");
-    if (gasEl) gasEl.innerHTML = `<strong>${gasLabel(stats)}</strong>`;
+    if (gasEl) gasEl.textContent = gas;
 
-    const setText = (sel, val) => { const el = $(sel); if (el) el.innerHTML = val; };
-    setText("#statPrice", stats.price && stats.price.value != null
-      ? fmtUsd(stats.price.value) + (stats.price.change24h != null
-          ? ` <span class="${stats.price.change24h >= 0 ? "up" : "down"}">(${stats.price.change24h >= 0 ? "+" : ""}${Number(stats.price.change24h).toFixed(2)}%)</span>`
-          : "")
-      : "—");
-    setText("#statTxs", stats.transactions24h != null
-      ? fmt(stats.transactions24h) + (stats.tps ? ` <span class="sub">(${Number(stats.tps).toFixed(1)} TPS)</span>` : "")
-      : "—");
-    setText("#statGas", gasLabel(stats) + ' <span class="sub">(&lt; $0.00001)</span>');
-    setText("#statMcap", stats.marketCapAnts != null
-      ? fmt(stats.marketCapAnts) + ' <span class="sub">ANTS</span>'
-      : "—");
-    setText("#statBlock", stats.latestBlock && stats.latestBlock.height
-      ? fmt(stats.latestBlock.height) + ` <span class="sub">(${stats.latestBlock.timeSec || 0.5}s)</span>`
-      : "—");
-    setText("#statVoting", validatorDir
-      ? fmt(validatorDir.total_eligible) + ` <span class="sub">validators${validatorDir.online_count ? ` · ${fmt(validatorDir.online_count)} online` : ""}</span>`
-      : (stats.votingPowerAnet != null
-          ? fmt(stats.votingPowerAnet) + ' <span class="sub">validators</span>'
-          : "—"));
-
-    drawChart($("#txChart"), stats.txChart14d);
-
-    const blocksEl = $("#latestBlocks");
-    if (blocksEl) {
-      blocksEl.innerHTML = blocks.length
-        ? blocks.map((b) => `
-          <div class="row">
-            <div class="ico-sm">▣</div>
-            <div class="meta">
-              <div class="top"><a class="num" href="${CHAIN_NODE}/explorer/blocks/${b.height}" target="_blank" rel="noopener">${fmt(b.height)}</a><span class="ago">${timeAgo(b.timestamp)}</span></div>
-              <div class="bot">Validated By <span title="${b.validator || ''}">${shortHash(b.validator, 10, 6) || "—"}</span> · ${b.txCount || 0} txns${b.event ? ` · <span style="color:var(--accent-3)">${b.event}</span>` : ""}</div>
-            </div>
-            <span class="val-pill">${b.reward != null ? fmt(b.reward) + " ANTS" : "0 ANTS"}</span>
-          </div>`).join("")
-        : emptyRows("Chain reachable but no blocks yet. Validators booting.", 6);
+    setStat("#statPrice", hasPrice ? fmtUsd(stats.price.value) : "—", changeText, change != null && change < 0 ? "down" : "up");
+    setStat("#statTxs", stats.transactions24h != null ? fmt(stats.transactions24h) : "—",
+      stats.tps ? Number(stats.tps).toFixed(1) + " TPS" : "");
+    setStat("#statGas", gas, reachable ? "per transaction" : "");
+    setStat("#statMcap", stats.marketCapAnts != null ? fmt(stats.marketCapAnts) : "—",
+      stats.marketCapAnts != null ? "ANTS" : "");
+    const height = stats.latestBlock && stats.latestBlock.height;
+    setStat("#statBlock", height ? fmt(height) : "—",
+      height ? "every ~" + blockTime(stats.latestBlock.timeSec || 0.5) : "");
+    if (validatorDir) {
+      setStat("#statVoting", fmt(validatorDir.total_eligible), fmt(validatorDir.online_count || 0) + " online");
+    } else {
+      setStat("#statVoting", stats.votingPowerAnet != null ? fmt(stats.votingPowerAnet) : "—",
+        stats.votingPowerAnet != null ? "in the latest blocks" : "");
     }
 
-    const txsEl = $("#latestTxs");
-    if (txsEl) {
-      txsEl.innerHTML = txs.length
-        ? txs.map((t) => `
-          <div class="row">
-            <div class="ico-sm">${t.isEvent ? "★" : "≡"}</div>
-            <div class="meta">
-              <div class="top"><span class="num">${shortHash(t.hash)}</span><span class="ago">${timeAgo(t.timestamp)}</span></div>
-              <div class="bot">${t.isEvent
-                ? `<span style="color:var(--accent-3)">${t.to}</span>`
-                : `From <span title="${t.from || ''}">${shortHash(t.from)}</span> · To <span title="${t.to || ''}">${shortHash(t.to)}</span>`}</div>
-            </div>
-            <span class="val-pill">${t.valueAnts != null ? fmt(t.valueAnts) + " ANTS" : (t.isEvent ? "event" : "0 ANTS")}</span>
-          </div>`).join("")
-        : emptyRows("No transactions in the recent block window.", 6);
-    }
+    const chart = $("#txChart");
+    if (reachable) drawChart(chart, stats.txChart14d);
+    else if (chart) chart.innerHTML = "";
+
+    fill("#latestBlocks", blocks.length
+      ? blocks.map(blockRow).join("")
+      : emptyRow(reachable ? "No blocks yet. Validators are booting." : offline));
+
+    fill("#latestTxs", txs.length
+      ? txs.map(txRow).join("")
+      : emptyRow(reachable ? "No transactions in the recent block window." : offline));
 
     // ── Validators panel (id="validators" anchor) ──
-    const valsEl = $("#latestValidators");
-    if (valsEl) {
-      if (validatorDir && validatorDir.validators.length) {
-        // Real, on-chain eligible validator set with live status.
-        const retired = validatorDir.bootstrap_retired === true;
-        const sunsetPill = retired
-          ? `<span class="val-pill" style="color:var(--accent-2,#188038)">bootstrap retired · fully organic</span>`
-          : `<span class="val-pill">${fmt(validatorDir.bootstrap_count)} bootstrap</span>`;
-        const summary = `
-          <div class="val-summary" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;">
-            <span class="val-pill">${fmt(validatorDir.total_eligible)} eligible</span>
-            <span class="val-pill">${fmt(validatorDir.online_count)} online</span>
-            ${sunsetPill}
-            <span class="val-pill">${fmt(validatorDir.organic_count)} organic</span>
-            <span class="val-pill">cap ${fmt(validatorDir.max_validators)}</span>
-          </div>`;
-        const rows = validatorDir.validators.slice(0, 12).map((v) => {
-          const power = (Number(v.voting_power_bps || 0) / 100).toFixed(2);
-          const tag = v.is_bootstrap
-            ? `<span style="color:var(--accent-3)">bootstrap</span>`
-            : `<span style="color:var(--muted)">organic</span>`;
-          const dot = v.online ? "#188038" : "#c5221f";
-          const statusLabel = v.online
-            ? "online"
-            : (v.last_seen_at ? "offline" : "no heartbeat");
-          const seen = v.last_seen_at
-            ? timeAgo(Math.floor(Date.parse(v.last_seen_at) / 1000))
-            : "—";
-          return `
-          <div class="row">
-            <div class="ico-sm">#${v.rank}</div>
-            <div class="meta">
-              <div class="top">
-                <span class="num" title="${v.address}">${shortHash(v.address, 12, 8)}</span>
-                <span class="ago"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${dot};margin-right:5px;"></span>${statusLabel} · ${seen}</span>
-              </div>
-              <div class="bot">${tag} · ${fmt(v.sessions)} sessions · ${power}% voting power</div>
-            </div>
-            <span class="val-pill">${v.eligible ? "eligible" : "—"}</span>
-          </div>`;
-        }).join("");
-        valsEl.innerHTML = summary + rows;
-      } else {
-        // Fallback: derive a best-effort signer list from the block window.
-        const validators = new Map();
-        for (const b of blocksRaw) {
-          const ts = b && b.epoch_end ? Math.floor(Date.parse(b.epoch_end) / 1000) : 0;
-          if (Array.isArray(b.miners)) {
-            for (const m of b.miners) {
-              const key = String(m);
-              const prev = validators.get(key) || { blocks: 0, lastSeen: 0 };
-              prev.blocks += 1;
-              if (ts > prev.lastSeen) prev.lastSeen = ts;
-              validators.set(key, prev);
-            }
-          }
-        }
-        const sorted = Array.from(validators.entries())
-          .sort((a, b) => b[1].blocks - a[1].blocks)
-          .slice(0, 8);
-        valsEl.innerHTML = sorted.length
-          ? sorted.map(([addr, v], i) => `
-            <div class="row">
-              <div class="ico-sm">#${i + 1}</div>
-              <div class="meta">
-                <div class="top"><span class="num" title="${addr}">${shortHash(addr, 12, 8)}</span><span class="ago">${timeAgo(v.lastSeen)}</span></div>
-                <div class="bot">${v.blocks} block${v.blocks === 1 ? "" : "s"} signed in last window</div>
-              </div>
-              <span class="val-pill">active</span>
-            </div>`).join("")
-          : emptyRows("Validator set warming up.", 4);
-      }
+    if (validatorDir && validatorDir.validators.length) {
+      fill("#latestValidators", validatorTable(validatorDir));
+    } else {
+      fill("#latestValidators", reachable ? signerTable(blocksRaw) : `<p class="empty-note">${esc(offline)}</p>`);
     }
 
     // ── Tokens panel: ANTS circulating supply ──
@@ -445,90 +516,7 @@
     }
   }
 
-  /* ── NFT renderer (nft.html) ──────────────────────── */
-  async function renderNftScan() {
-    if (!document.body.classList.contains("page-nft-scan")) return;
-    let stats = {
-      floorAnts: null,
-      volume24hAnts: null,
-      collections: null,
-      totalNfts: null,
-      activeListings: null,
-      totalHolders: null,
-      mintChart14d: Array.from({ length: 14 }, (_, i) => 0)
-    };
-    let mints = [];
-    let sales = [];
-    const [statsRes, mintsRes, salesRes] = await Promise.allSettled([
-      fetchNftWithFallback("/api/nft/stats"),
-      fetchNftWithFallback("/api/nft/latest-mints?limit=6"),
-      fetchNftWithFallback("/api/nft/latest-sales?limit=6")
-    ]);
-    if (statsRes.status === "fulfilled" && statsRes.value) stats = Object.assign(stats, statsRes.value);
-    if (mintsRes.status === "fulfilled" && Array.isArray(mintsRes.value)) mints = mintsRes.value;
-    if (salesRes.status === "fulfilled" && Array.isArray(salesRes.value)) sales = salesRes.value;
-
-    const setText = (sel, val) => { const el = $(sel); if (el) el.innerHTML = val; };
-    setText("#nftStatFloor", stats.floorAnts != null ? fmt(stats.floorAnts) + ' <span class="sub">ANTS</span>' : "—");
-    setText("#nftStatVolume", stats.volume24hAnts != null ? fmt(stats.volume24hAnts) + ' <span class="sub">ANTS / 24h</span>' : "—");
-    setText("#nftStatCollections", stats.collections != null ? fmt(stats.collections) : "—");
-    setText("#nftStatSupply", stats.totalNfts != null ? fmt(stats.totalNfts) + ' <span class="sub">NFTs</span>' : "—");
-    setText("#nftStatListings", stats.activeListings != null ? fmt(stats.activeListings) + ' <span class="sub">live</span>' : "—");
-    setText("#nftStatHolders", stats.totalHolders != null ? fmt(stats.totalHolders) + ' <span class="sub">wallets</span>' : "—");
-
-    drawChart($("#nftChart"), stats.mintChart14d);
-
-    const mintsEl = $("#latestMints");
-    if (mintsEl) {
-      mintsEl.innerHTML = mints.length
-        ? mints.map((m) => `
-          <div class="row">
-            <div class="ico-sm">◈</div>
-            <div class="meta">
-              <div class="top"><a class="num" href="#/nft/${m.tokenId}">#${m.tokenId}</a><span class="ago">${timeAgo(m.timestamp)}</span></div>
-              <div class="bot">${m.collection || "Public Proof"} · minted by <a href="#/addr/${m.minter}">${shortHash(m.minter)}</a></div>
-            </div>
-            <span class="val-pill">${m.priceAnts != null ? fmt(m.priceAnts) + " ANTS" : "Free"}</span>
-          </div>`).join("")
-        : emptyRows("No mints yet. First cashouts mint Profile NFTs.", 6);
-    }
-
-    const salesEl = $("#latestSales");
-    if (salesEl) {
-      salesEl.innerHTML = sales.length
-        ? sales.map((s) => `
-          <div class="row">
-            <div class="ico-sm">⇄</div>
-            <div class="meta">
-              <div class="top"><a class="num" href="#/nft/${s.tokenId}">#${s.tokenId}</a><span class="ago">${timeAgo(s.timestamp)}</span></div>
-              <div class="bot">${shortHash(s.seller)} → ${shortHash(s.buyer)}</div>
-            </div>
-            <span class="val-pill">${s.priceAnts != null ? fmt(s.priceAnts) + " ANTS" : "—"}</span>
-          </div>`).join("")
-        : emptyRows("No marketplace sales yet.", 6);
-    }
-  }
-
-  function emptyRows(msg, count) {
-    let out = "";
-    for (let i = 0; i < count; i++) {
-      out += `<div class="row">
-        <div class="ico-sm">·</div>
-        <div class="meta"><div class="top"><span class="skeleton" style="width:80px;">···</span></div><div class="bot">${i === 0 ? msg : '<span class="skeleton" style="width:60%;">···</span>'}</div></div>
-        <span class="val-pill skeleton">···</span>
-      </div>`;
-    }
-    return out;
-  }
-
-  /* ── Search handler ────────────────────────────────── */
-
-  // Escape user-controlled text before putting it in innerHTML.
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
-  }
+  /* ── Search ────────────────────────────────────────── */
 
   function isoToUnix(iso) {
     const ms = Date.parse(iso);
@@ -547,39 +535,40 @@
   }
 
   function searchError(msg) {
-    return `<p class="lbl" style="color:var(--muted);padding:8px 0;">${esc(msg)}</p>`;
+    return `<p class="msg">${esc(msg)}</p>`;
+  }
+
+  // Label/value rows; every value must already be escaped HTML.
+  function kvList(rows) {
+    return `<ul class="list kv">${rows.filter(Boolean).map(([label, value]) =>
+      `<li><span class="row-label">${label}</span><span class="row-value">${value}</span></li>`).join("")}</ul>`;
+  }
+
+  function actionLink(href, label, external) {
+    return `<p class="result-actions"><a class="btn btn-alt btn-sm" href="${esc(href)}"${external ? ' target="_blank" rel="noopener"' : ""}>${esc(label)}</a></p>`;
   }
 
   function renderAccountResult(acc) {
-    const addr = esc(acc.address);
-    const validator = acc.is_validator
-      ? `<span class="val-pill" style="color:var(--accent-2,#188038)">validator</span>`
-      : `<span class="val-pill">not a validator</span>`;
     const statusLabel = acc.status === "ACTIVATED"
       ? "Activated on-chain"
       : acc.status === "NOT_ACTIVATED"
         ? "Mining · not yet activated"
         : "Account";
     const sessions = Number(acc.sessions || 0);
-    const eligible = acc.is_eligible
-      ? `<span class="val-pill" style="color:var(--accent-2,#188038)">eligible</span>`
-      : `<span class="val-pill">${fmt(Math.max(0, 1000 - sessions))} sessions to eligibility</span>`;
-    return `
-      <div class="row">
-        <div class="ico-sm">A</div>
-        <div class="meta">
-          <div class="top"><span class="num" title="${addr}">${addr}</span></div>
-          <div class="bot">${esc(statusLabel)}</div>
-        </div>
-        ${validator}
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-        <span class="val-pill">${esc(acc.anet_balance)} ANET</span>
-        <span class="val-pill">${fmt(acc.ants_balance)} ANTS</span>
-        <span class="val-pill">${fmt(sessions)} sessions</span>
-        <span class="val-pill">${fmt(acc.referrals)} referrals</span>
-        ${eligible}
-      </div>`;
+    return kvList([
+      ["Address", `<code>${esc(acc.address)}</code>`],
+      ["Status", esc(statusLabel)],
+      ["Balance", `${esc(acc.anet_balance)} ANET`],
+      ["ANTS", esc(fmt(acc.ants_balance))],
+      ["Sessions", esc(fmt(sessions))],
+      ["Referrals", esc(fmt(acc.referrals))],
+      ["Validator", acc.is_validator ? '<span class="tag good">Validator</span>' : "Not a validator"],
+      ["Eligibility", acc.is_eligible
+        ? '<span class="tag good">Eligible</span>'
+        : `${esc(fmt(Math.max(0, 1000 - sessions)))} sessions to eligibility`]
+    ]) + (acc.status === "ACTIVATED"
+      ? actionLink(`${NODE_UI}/accounts/${encodeURIComponent(acc.address)}`, "Open on the chain node ↗", true)
+      : "");
   }
 
   function renderBlockResult(b) {
@@ -589,43 +578,44 @@
     const miners = Array.isArray(b.miners) ? b.miners.length : 0;
     const rows = txs.slice(0, 12).map((t) => {
       const hash = String(t.tx_hash || t.hash || "—");
-      return `
-        <div class="row">
-          <div class="meta">
-            <div class="top"><span class="num" title="${esc(hash)}">${esc(shortHash(hash, 14, 8))}</span></div>
-            <div class="bot">${esc(shortHash(t.from, 10, 6))} → ${esc(shortHash(t.to, 10, 6))}</div>
-          </div>
-          <span class="val-pill">${t.amount_ants != null ? fmt(t.amount_ants) + " ANTS" : "—"}</span>
-        </div>`;
+      return `<li>
+        <span class="tile" aria-hidden="true">${ICON.tx}</span>
+        <div class="row-main">
+          <span class="row-title"><span class="mono" title="${esc(hash)}">${esc(shortHash(hash, 10, 6))}</span></span>
+          <span class="row-sub">${esc(shortHash(t.from, 10, 4))} → ${esc(shortHash(t.to, 10, 4))}</span>
+        </div>
+        <span class="row-value">${t.amount_ants != null ? esc(fmt(t.amount_ants)) + " ANTS" : "—"}</span>
+      </li>`;
     }).join("");
-    return `
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-        <span class="val-pill">block #${fmt(height)}</span>
-        <span class="val-pill">${timeAgo(ts)}</span>
-        <span class="val-pill">${txs.length} txns</span>
-        <span class="val-pill">${miners} validators</span>
-        <span class="val-pill">${fmt(b.total_fees_ants || 0)} ANTS fees</span>
-      </div>
-      <div class="bot" style="word-break:break-all;margin-bottom:10px;">hash: ${esc(b.hash || "—")}</div>
-      ${rows || searchError("This block carried no individual transactions.")}`;
+    const event = typeof b.block_event === "string" && b.block_event ? b.block_event : "";
+    return kvList([
+      ["Height", `#${esc(fmt(height))}`],
+      ["Time", esc(timeAgo(ts))],
+      ["Transactions", esc(fmt(txs.length))],
+      ["Validators", esc(fmt(miners))],
+      ["Fees", `${esc(fmt(b.total_fees_ants || 0))} ANTS`],
+      event ? ["Event", esc(event)] : null,
+      ["Hash", `<code>${esc(b.hash || "—")}</code>`]
+    ]) + (rows
+      ? `<h3 class="section-label">Transactions</h3><ul class="list feed">${rows}</ul>`
+      : searchError("This block carried no individual transactions.")) +
+      actionLink(`${NODE_UI}/blocks/${height}`, "Open on the chain node ↗", true);
   }
 
   function renderTxResult(t, blockHeight) {
     const hash = String(t.tx_hash || t.hash || "—");
-    return `
-      <div class="bot" style="word-break:break-all;margin-bottom:10px;">hash: ${esc(hash)}</div>
-      <div class="row">
-        <div class="meta">
-          <div class="top"><span class="num">${esc(shortHash(t.from, 14, 8))} → ${esc(shortHash(t.to, 14, 8))}</span></div>
-          <div class="bot">in block #${fmt(blockHeight)} · ${esc(t.tx_type || "transfer")}</div>
-        </div>
-        <span class="val-pill">${t.amount_ants != null ? fmt(t.amount_ants) + " ANTS" : "—"}</span>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-        <span class="val-pill">fee ${fmt(t.fee_ants || 0)} ANTS</span>
-        <span class="val-pill">nonce ${esc(t.nonce != null ? t.nonce : "—")}</span>
-        ${t.memo ? `<span class="val-pill">memo: ${esc(t.memo)}</span>` : ""}
-      </div>`;
+    const height = Number(blockHeight) || 0;
+    return kvList([
+      ["Hash", `<code>${esc(hash)}</code>`],
+      ["From", `<code>${esc(t.from || "—")}</code>`],
+      ["To", `<code>${esc(t.to || "—")}</code>`],
+      ["Amount", t.amount_ants != null ? `${esc(fmt(t.amount_ants))} ANTS` : "—"],
+      ["Fee", `${esc(fmt(t.fee_ants || 0))} ANTS`],
+      ["Block", `#${esc(fmt(height))}`],
+      ["Type", esc(t.tx_type || "transfer")],
+      ["Nonce", esc(t.nonce != null ? t.nonce : "—")],
+      t.memo ? ["Memo", esc(t.memo)] : null
+    ]) + actionLink(`${NODE_UI}/blocks/${height}`, "Open the block on the chain node ↗", true);
   }
 
   async function lookupAccount(addr) {
@@ -706,7 +696,7 @@
     if (kind === "address" || kind === "validator") {
       const acc = await lookupAccount(upper);
       return acc
-        ? showSearchPanel("Account " + shortHash(upper, 10, 6), renderAccountResult(acc))
+        ? showSearchPanel("Account", renderAccountResult(acc))
         : showSearchPanel("Not found", searchError(`No account found for “${raw}”.`));
     }
     if (kind === "block") {
@@ -721,9 +711,12 @@
         ? showSearchPanel("Transaction", renderTxResult(hit.tx, hit.height))
         : showSearchPanel("Not found", searchError(`No transaction found for “${raw}” in the recent block window.`));
     }
-    if (kind === "token" || kind === "nft") {
-      return showSearchPanel("Not yet on-chain", searchError(
-        "Token & NFT lookup ships with the Token Factory (Phase 4). For NFTs, use the NFT explorer."));
+    if (kind === "nft") {
+      return showSearchPanel("NFT Identities", searchError("NFT Identities have their own gallery, searchable by name, ID or wallet.") +
+        actionLink("nft.html?q=" + encodeURIComponent(raw.slice(0, 64)), "Search NFT Identities", false));
+    }
+    if (kind === "token") {
+      return showSearchPanel("Tokens", searchError("Token lookup is not available on AnetScan yet."));
     }
 
     // "All filters" — auto-detect by shape.
@@ -734,7 +727,7 @@
     }
     if (isAddress) {
       const acc = await lookupAccount(upper);
-      if (acc) return showSearchPanel("Account " + shortHash(upper, 10, 6), renderAccountResult(acc));
+      if (acc) return showSearchPanel("Account", renderAccountResult(acc));
       return showSearchPanel("Not found", searchError(`No account found for “${raw}”.`));
     }
     if (isHash) {
@@ -748,9 +741,17 @@
 
     // Last resort: try it as an account address.
     const acc = await lookupAccount(upper);
-    if (acc) return showSearchPanel("Account " + shortHash(upper, 10, 6), renderAccountResult(acc));
+    if (acc) return showSearchPanel("Account", renderAccountResult(acc));
     return showSearchPanel("Not found", searchError(
       `“${raw}” doesn't look like a block height, address, or transaction hash.`));
+  }
+
+  function search(q, kind) {
+    runSearch(q, kind).catch((err) => {
+      showSearchPanel("Search error", searchError(
+        "Something went wrong reaching the chain node. Please try again."));
+      if (window.console) console.warn("search failed", err);
+    });
   }
 
   function bindSearch() {
@@ -761,24 +762,27 @@
       const q = String($("#scanQuery").value || "").trim();
       const kind = String($("#scanFilter") && $("#scanFilter").value || "all");
       if (!q) return;
-      runSearch(q, kind).catch((err) => {
-        showSearchPanel("Search error", searchError(
-          "Something went wrong reaching the chain node. Please try again."));
-        if (window.console) console.warn("search failed", err);
-      });
+      search(q, kind);
     });
     const closeBtn = $("#scanResultsClose");
     if (closeBtn) closeBtn.addEventListener("click", () => {
       const panel = $("#scanResults");
       if (panel) panel.hidden = true;
+      const input = $("#scanQuery");
+      if (input) input.focus();
     });
+    // scan.html?q=… (e.g. the mint transaction link in the member portal) runs that search.
+    const initial = String(new URLSearchParams(window.location.search).get("q") || "").trim().slice(0, 128);
+    if (initial) {
+      $("#scanQuery").value = initial;
+      search(initial, "all");
+    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     bindSearch();
     renderMainnet();
-    renderNftScan();
     // Auto-refresh every 15s so the explorer feels live without burning CPU.
-    setInterval(() => { renderMainnet(); renderNftScan(); }, 15000);
+    setInterval(renderMainnet, 15000);
   });
 })();

@@ -37,6 +37,13 @@
     if (kind === "success") el.classList.add("success");
   }
 
+  // Escape API and session text before it goes into innerHTML.
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
   function shortAddr(a, head = 6, tail = 4) {
     if (!a) return "—";
     const s = String(a);
@@ -448,12 +455,13 @@
   function paintProfile(me) {
     const statusEl = $("#dashProfileStatus");
     const profile = (me && me.profile) || {};
+    statusEl.classList.remove("good", "warn", "bad");
     if (me && me._stub) {
       statusEl.textContent = "Pending backend";
       statusEl.classList.add("warn");
     } else if (profile.status === "ACTIVATED" || profile.activated) {
       statusEl.textContent = "Activated";
-      statusEl.classList.remove("warn", "bad");
+      statusEl.classList.add("good");
     } else {
       statusEl.textContent = profile.status || "—";
     }
@@ -462,19 +470,36 @@
     $("#dashMintedAt").textContent = fmtTs(profile.mintedAt || profile.activatedAt);
     const tx = $("#dashMintTx");
     if (profile.mintTx) {
-      tx.textContent = profile.mintTx.slice(0, 18) + "…";
-      tx.href = "scan.html#/tx/" + profile.mintTx;
+      const mintTx = String(profile.mintTx);
+      tx.textContent = mintTx.slice(0, 18) + "…";
+      tx.href = "scan.html?q=" + encodeURIComponent(mintTx);
     } else {
       tx.textContent = "—";
       tx.removeAttribute("href");
     }
   }
 
+  const ICON_DEVICE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>';
+  const ICON_ACTIVITY = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h3.5l2.5-6 4 12 2.5-6H20"/></svg>';
+
+  // One dashboard row: an icon tile, a title, muted lines under it and an optional action.
+  function dashRow(tile, title, subs, action) {
+    return '<li class="dash-row">' +
+      '<span class="tile" aria-hidden="true">' + tile + '</span>' +
+      '<div class="row-main"><span class="row-title">' + esc(title) + '</span>' +
+      subs.filter(Boolean).map((t) => '<span class="row-sub">' + esc(t) + '</span>').join("") +
+      '</div>' + (action || "") +
+    '</li>';
+  }
+  function emptyRow(msg) {
+    return '<li class="dash-empty">' + esc(msg) + '</li>';
+  }
+
   function paintWallets(me) {
     const host = $("#dashWallets");
     const wallets = (me && me.wallets) || [];
     if (!wallets.length) {
-      host.innerHTML = '<div class="dash-empty">No linked wallets yet. Use “+ Link an EVM wallet” to attach your BSC address.</div>';
+      host.innerHTML = emptyRow("No linked wallets yet. Use “Link EVM wallet” to attach your BSC address.");
       return;
     }
     host.innerHTML = wallets.map((w) => {
@@ -490,11 +515,7 @@
                   : w.type === "pi" ? "Pi Network identity"
                   : w.type === "email" ? "Email account"
                   : (w.type || "Linked identity");
-      const sub = (w.address || "—") + (w.linkedAt ? " · linked " + fmtTs(w.linkedAt) : "");
-      return '<div class="dash-row">' +
-        '<div class="ico">' + ico + '</div>' +
-        '<div class="body"><p class="title">' + title + '</p><p class="sub">' + sub + '</p></div>' +
-      '</div>';
+      return dashRow(ico, title, [w.address || "—", w.linkedAt ? "Linked " + fmtTs(w.linkedAt) : ""]);
     }).join("");
   }
 
@@ -504,19 +525,16 @@
     const devices = (me && me.devices) || [];
     count.textContent = devices.length ? String(devices.length) + " bound" : (me && me._stub ? "—" : "0");
     if (!devices.length) {
-      host.innerHTML = me && me._stub
-        ? '<div class="dash-empty">Device list will appear here once the portal backend ships.</div>'
-        : '<div class="dash-empty">No devices bound yet. Open the A Network mobile app on a phone to bind your first device.</div>';
+      host.innerHTML = emptyRow(me && me._stub
+        ? "Device list will appear here once the portal backend ships."
+        : "No devices bound yet. Open the A Network mobile app on a phone to bind your first device.");
       return;
     }
     host.innerHTML = devices.map((d) => {
       const title = (d.platform || "Device") + (d.model ? " · " + d.model : "");
-      const sub = "last seen " + fmtTs(d.lastSeen || d.last_seen) + (d.ipCountry ? " · " + d.ipCountry : "");
-      return '<div class="dash-row">' +
-        '<div class="ico">▣</div>' +
-        '<div class="body"><p class="title">' + title + '</p><p class="sub">' + sub + '</p></div>' +
-        '<div class="actions"><button type="button" class="btn-ghost" data-revoke="' + encodeURIComponent(d.id || "") + '">Revoke</button></div>' +
-      '</div>';
+      const sub = "Last seen " + fmtTs(d.lastSeen || d.last_seen) + (d.ipCountry ? " · " + d.ipCountry : "");
+      const revoke = '<button type="button" class="btn btn-alt btn-sm" data-revoke="' + esc(encodeURIComponent(d.id || "")) + '">Revoke</button>';
+      return dashRow(ICON_DEVICE, title, [sub], revoke);
     }).join("");
   }
 
@@ -524,18 +542,15 @@
     const host = $("#dashActivity");
     const acts = (me && me.activity) || [];
     if (!acts.length) {
-      host.innerHTML = me && me._stub
-        ? '<div class="dash-empty">Activity feed will appear here once the portal backend ships.</div>'
-        : '<div class="dash-empty">No recent activity for this profile.</div>';
+      host.innerHTML = emptyRow(me && me._stub
+        ? "Activity feed will appear here once the portal backend ships."
+        : "No recent activity for this profile.");
       return;
     }
     host.innerHTML = acts.slice(0, 12).map((a) => {
       const title = a.title || a.type || "Activity";
-      const sub = (a.detail || "") + (a.timestamp ? " · " + fmtTs(a.timestamp) : "");
-      return '<div class="dash-row">' +
-        '<div class="ico">≡</div>' +
-        '<div class="body"><p class="title">' + title + '</p><p class="sub">' + sub + '</p></div>' +
-      '</div>';
+      const sub = [a.detail || "", a.timestamp ? fmtTs(a.timestamp) : ""].filter(Boolean).join(" · ");
+      return dashRow(ICON_ACTIVITY, title, [sub]);
     }).join("");
   }
 
