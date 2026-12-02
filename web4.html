@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -7,8 +7,7 @@
   <title>A Network Web4 | Live Mainnet + ANTS Ecosystem</title>
   <meta name="description" content="Explore A Network's live Layer 1 mainnet and the broader Web4 architecture: ANTS-first accounting, 2-second settlement windows, event-driven transfer blocks, Web2-to-Layer1 synchronization, and the long-range ANTS Ecosystem roadmap.">
   <meta name="theme-color" content="#ffffff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-ancestors 'none'; object-src 'none'; base-uri 'self'">
-  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; manifest-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network">
@@ -20,390 +19,581 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/web4.css" />
+  <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261203c">
+  <link rel="stylesheet" href="assets/css/web4.css?v=20261203c">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <div class="shell">
-    <header>
-      <a class="brand" href="index.html">
-        <img class="brand-mark" src="logo.png" alt="A Network logo" onerror="this.style.display='none';document.getElementById('brandFallback').style.display='grid';">
-        <div class="brand-fallback" id="brandFallback">A</div>
-        <div>
-          <h1>A NETWORK</h1>
-          <p>Web4 | ANTS Ecosystem Vision</p>
-        </div>
-      </a>
-      <nav>
-        <a href="index.html">Ant Ecosystem</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#colony">Colony Model</a>
-        <a href="#ants">Ant Types</a>
-        <a href="ants-program.html">ANTS Program</a>
-        <a href="#nodes">ANET Node</a>
-        <a href="whitepaper.html">Whitepaper</a>
-        <a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download App</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="dex.html">DEX</a>
+        <a href="identity/">NFT Identity</a>
+        <a href="domains.html">Names</a>
+        <a href="scan.html">Explorer</a>
       </nav>
-    </header>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
 
-    <section class="hero" id="top">
-      <div class="hero-copy">
-        <div class="eyebrow">Live Layer 1 Mainnet | Web4 Roadmap</div>
-        <h2>
-          Building an <span class="accent-a">ANT habitat</span> for a
-          <span class="accent-b">fully decentralized</span>
-          <span class="accent-c">A Network future</span>.
-        </h2>
-        <p>
-          A Network Web4 now has two realities at once: a live Layer 1 mainnet already running 2-second settlement windows and event-driven transfer blocks, and a broader ANTS Ecosystem roadmap that extends beyond the current chain. The habitat model remains the long-range direction: user activity, node coordination, value accounting, migration logic, and on-chain settlement operating like a living colony rather than one centralized keeper.
-        </p>
-        <div class="hero-actions">
-          <a class="btn" href="#architecture">Explore Architecture</a>
-          <a class="btn-secondary" href="ants-program.html">ANTS Program</a>
-          <a class="btn-secondary" href="whitepaper.html">Read Whitepaper</a>
-          <a class="btn-secondary" href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download App</a>
-        </div>
-        <div class="hero-note">
-          Current A Network already uses ANTS-first accounting in the app economy and now runs a live Layer 1 mainnet with Web2 genesis activation, periodic balance synchronization, and 2-second settlement windows. The chain emits a block only when transfers or newly synchronized Web2 supply need to be settled. The broader ANT Blockchain and ANET Node mesh described here remain the next-stage Web4 direction. Protocol rule remains strict: public Web3 market access is open through BSC DEX, while execute settlement paths are wallet-gated and policy-checked inside authenticated A Network flows.
-        </div>
+  <main id="main" class="page web4">
+    <section class="page-hero w4-hero" id="top" aria-labelledby="w4-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/><path d="M3.5 12.5l8.5 4.5 8.5-4.5M3.5 16.5l8.5 4.5 8.5-4.5"/></svg>
       </div>
+      <h1 id="w4-title">A Network Web4</h1>
+      <p class="lead">Building an ANT habitat for a fully decentralized A Network future. <button type="button" class="tip-btn" aria-label="About A Network Web4" aria-expanded="false" aria-controls="tip-about"></button></p>
+      <ul class="chips" aria-label="Status">
+        <li class="good live">Live Layer 1 Mainnet</li>
+        <li>2-second settlement windows</li>
+        <li>Web4 roadmap</li>
+      </ul>
+      <div class="hero-cta">
+        <a class="btn" href="#architecture">Explore the architecture</a>
+        <a class="btn btn-alt" href="ants-program.html">ANTS Program</a>
+        <a class="btn btn-alt" href="whitepaper.html">Read the whitepaper</a>
+      </div>
+      <p class="hero-rule">Open market access, wallet-gated settlement <button type="button" class="tip-btn" aria-label="About the live chain and the protocol rule" aria-expanded="false" aria-controls="tip-rule"></button></p>
+    </section>
 
-      <div class="hero-grid">
-        <div class="metric">
-          <h3>Core Asset</h3>
-          <div class="metric-value">ANTS</div>
-          <p>The smallest productive unit in the A Network economy, tracked first before ANET representation.</p>
-        </div>
-        <div class="metric">
-          <h3>Settlement Asset</h3>
-          <div class="metric-value">ANET</div>
-          <p>The ecosystem token layer intended for broader settlement, migration, and long-range network utility.</p>
-        </div>
-        <div class="metric">
-          <h3>Live Chain</h3>
-          <div class="metric-value">ANET Layer 1 Mainnet</div>
-          <p>A live settlement chain with 2-second windows that produces blocks only when real transfer or synchronized-supply activity exists.</p>
-        </div>
-        <div class="metric">
-          <h3>Current Validator Surface</h3>
-          <div class="metric-value">Dynamic Validator Set</div>
-          <p>Eligible validator wallets are synchronized from real Web2 mining participation instead of a fixed human-curated list.</p>
-        </div>
-        <div class="mini-map">
-          <div class="mini-cell">
-            <strong>Web2 Activity Layer</strong>
-            <span>Mining sessions, account state, engagement logic, app-native productivity, and ANTS accumulation.</span>
-          </div>
-          <div class="mini-cell">
-            <strong>Web3 Ownership Layer</strong>
-            <span>Wallet identity, token settlement, asset control, migration destinations, and transparent contract state.</span>
-          </div>
-          <div class="mini-cell">
-            <strong>Web4 Coordination Layer</strong>
-            <span>ANT habitat routing, ANET Node consensus, colony intelligence, cross-layer synchronization, and future autonomous governance.</span>
-          </div>
-        </div>
+    <section class="sec" id="glance" aria-labelledby="glance-title">
+      <div class="sec-head">
+        <h2 id="glance-title">At a glance</h2>
+        <button type="button" class="tip-btn" aria-label="About the assets, the chain and the validators" aria-expanded="false" aria-controls="tip-glance"></button>
+      </div>
+      <div class="card">
+        <dl class="kpis">
+          <div class="kpi"><dt>Core asset</dt><dd>ANTS</dd></div>
+          <div class="kpi"><dt>Settlement asset</dt><dd>ANET</dd></div>
+          <div class="kpi"><dt>Live chain</dt><dd>ANET Layer 1 Mainnet</dd></div>
+          <div class="kpi"><dt>Current validator surface</dt><dd>Dynamic Validator Set</dd></div>
+        </dl>
+      </div>
+      <div class="grid grid-3 layers">
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.2h3"/></svg></span>
+          <h3>Web2 activity layer</h3>
+          <p class="fact-sub">Mining sessions, account state, engagement logic, app-native productivity, and ANTS accumulation.</p>
+        </article>
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg></span>
+          <h3>Web3 ownership layer</h3>
+          <p class="fact-sub">Wallet identity, token settlement, asset control, migration destinations, and transparent contract state.</p>
+        </article>
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="7" height="7" rx="1.6"/><rect x="14" y="13.5" width="7" height="7" rx="1.6"/><path d="M10 7h3.5a3 3 0 0 1 3 3v3.5M14 17h-3.5a3 3 0 0 1-3-3v-3.5"/></svg></span>
+          <h3>Web4 coordination layer</h3>
+          <p class="fact-sub">ANT habitat routing, ANET Node consensus, colony intelligence, cross-layer synchronization, and future autonomous governance.</p>
+        </article>
       </div>
     </section>
 
-    <section class="section" id="architecture">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-label">What It Really Is</div>
-            <h2>The ANTS Ecosystem Is a Habitat Model, Not Just a Token Story</h2>
-            <p class="section-copy">
-              Ant colonies are powerful because they do not depend on one hero process. They survive through coordination, division of work, redundancy, adaptation, and constant feedback from the environment. That is the deeper logic behind the ANTS Ecosystem.
-            </p>
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <article class="power-card">
-            <h3>Distributed Labor</h3>
-            <p class="card-copy"><strong>ANTS</strong> represent granular work units. In today&rsquo;s app, they are accumulated through Ant Work session logic. In the future habitat, they can also become the measurable unit of routing, node assistance, data relay, and ecosystem productivity.</p>
-          </article>
-          <article class="power-card">
-            <h3>Distributed Memory</h3>
-            <p class="card-copy">The colony becomes stronger when identity, migration mapping, state checkpoints, and network proofs are not owned by one server. The future ANT Blockchain is intended to carry this distributed memory layer.</p>
-          </article>
-          <article class="power-card">
-            <h3>Distributed Survival</h3>
-            <p class="card-copy">A fragile system dies if one node, one company, or one region fails. A real habitat survives because <strong>ANET Nodes</strong> keep the colony routable, visible, and recoverable from many directions at once.</p>
-          </article>
-        </div>
-
-        <div class="quote-box">
-          In simple terms: the ANTS Ecosystem is A Network&rsquo;s blueprint for turning isolated user activity into a coordinated, decentralized living system where work, ownership, and future network intelligence reinforce each other.
-        </div>
+    <section class="sec" id="architecture" aria-labelledby="architecture-title">
+      <p class="sec-kicker">What it really is</p>
+      <div class="sec-head">
+        <h2 id="architecture-title">The ANTS Ecosystem is a habitat model, not just a token story</h2>
+        <button type="button" class="tip-btn" aria-label="About the habitat model" aria-expanded="false" aria-controls="tip-architecture"></button>
+      </div>
+      <div class="grid grid-3">
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="12" cy="17" r="2.2"/><path d="M8 8.2l2.8 6.6M16 8.2l-2.8 6.6M8.2 7h7.6"/></svg></span>
+          <h3>Distributed labor</h3>
+          <button type="button" class="tip-btn" aria-label="About distributed labor" aria-expanded="false" aria-controls="tip-labor"></button>
+          <p class="fact-sub">ANTS as granular work units</p>
+        </article>
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg></span>
+          <h3>Distributed memory</h3>
+          <button type="button" class="tip-btn" aria-label="About distributed memory" aria-expanded="false" aria-controls="tip-memory"></button>
+          <p class="fact-sub">State not owned by one server</p>
+        </article>
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.4-7.5 9.5-4.3-1.1-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></span>
+          <h3>Distributed survival</h3>
+          <button type="button" class="tip-btn" aria-label="About distributed survival" aria-expanded="false" aria-controls="tip-survival"></button>
+          <p class="fact-sub">ANET Nodes keep the colony recoverable</p>
+        </article>
       </div>
     </section>
 
-    <section class="section" id="colony">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-label">Habitat Logic</div>
-            <h2>Why the Ant Colony Metaphor Is So Powerful</h2>
-            <p class="section-copy">
-              The ant habitat is not branding decoration. It is the actual systems design metaphor for how A Network can scale into Web4.
-            </p>
-          </div>
-        </div>
-
-        <div class="road-list">
-          <div class="road-card">
-            <div class="road-kicker">1. Coordination Without Central Dependence</div>
-            <strong>Ants do not need a central announcer for every motion.</strong>
-            <p class="card-copy">That mirrors the future of ANET Nodes: local decision-making, distributed verification, and shared rules instead of one central machine deciding every state transition.</p>
-          </div>
-          <div class="road-card">
-            <div class="road-kicker">2. Small Units Create Large Systems</div>
-            <strong>One ant looks small. A colony can reshape terrain.</strong>
-            <p class="card-copy">One ANTS unit looks minor. But at ecosystem scale, ANTS-first accounting lets the network measure real accumulated activity before conversion, migration, or broader utility allocation.</p>
-          </div>
-          <div class="road-card">
-            <div class="road-kicker">3. Habitat Intelligence Emerges Over Time</div>
-            <strong>Colonies become powerful because signals compound.</strong>
-            <p class="card-copy">The same applies to Web4. Identity trails, participation history, session output, migration readiness, and node coordination can eventually form an intelligent network surface without creating a custodial system.</p>
-          </div>
-          <div class="road-card">
-            <div class="road-kicker">4. Strong Systems Are Redundant</div>
-            <strong>Redundancy is not waste. It is resilience.</strong>
-            <p class="card-copy">A fully decentralized future needs multiple nodes, replicated proofs, distributed routes, and recoverable state. That is why ANET Nodes matter more than a single backend ever could.</p>
-          </div>
-        </div>
+    <section class="sec" id="colony" aria-labelledby="colony-title">
+      <p class="sec-kicker">Habitat logic</p>
+      <div class="sec-head">
+        <h2 id="colony-title">Why the ant colony metaphor is so powerful</h2>
+        <button type="button" class="tip-btn" aria-label="About the colony metaphor" aria-expanded="false" aria-controls="tip-colony"></button>
+      </div>
+      <div class="card">
+        <ol class="list steps">
+          <li>
+            <span class="step-num" aria-hidden="true">1</span>
+            <div class="row-main"><h3 class="row-title">Coordination without central dependence</h3><span class="row-sub">Ants do not need a central announcer for every motion.</span></div>
+            <button type="button" class="tip-btn" aria-label="About coordination without central dependence" aria-expanded="false" aria-controls="tip-colony-1"></button>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">2</span>
+            <div class="row-main"><h3 class="row-title">Small units create large systems</h3><span class="row-sub">One ant looks small. A colony can reshape terrain.</span></div>
+            <button type="button" class="tip-btn" aria-label="About small units creating large systems" aria-expanded="false" aria-controls="tip-colony-2"></button>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">3</span>
+            <div class="row-main"><h3 class="row-title">Habitat intelligence emerges over time</h3><span class="row-sub">Colonies become powerful because signals compound.</span></div>
+            <button type="button" class="tip-btn" aria-label="About habitat intelligence" aria-expanded="false" aria-controls="tip-colony-3"></button>
+          </li>
+          <li>
+            <span class="step-num" aria-hidden="true">4</span>
+            <div class="row-main"><h3 class="row-title">Strong systems are redundant</h3><span class="row-sub">Redundancy is not waste. It is resilience.</span></div>
+            <button type="button" class="tip-btn" aria-label="About redundancy" aria-expanded="false" aria-controls="tip-colony-4"></button>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <section class="section" id="ants">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-label">Ant Roles</div>
-            <h2>Different Ants, Different Network Functions</h2>
-            <p class="section-copy">
-              Real ant societies work because different ants specialize. In the ANTS Ecosystem, this gives a useful mental model for future roles across the network.
-            </p>
+    <section class="sec" id="ants" aria-labelledby="ants-title">
+      <p class="sec-kicker">Ant roles</p>
+      <div class="sec-head">
+        <h2 id="ants-title">Different ants, different network functions</h2>
+        <button type="button" class="tip-btn" aria-label="About the ant roles" aria-expanded="false" aria-controls="tip-ants"></button>
+      </div>
+      <ul class="roles">
+        <li class="role"><h3>Worker Ants</h3><span class="role-sub">Everyday participants</span><button type="button" class="tip-btn" aria-label="About Worker Ants" aria-expanded="false" aria-controls="tip-worker"></button></li>
+        <li class="role"><h3>Soldier Ants</h3><span class="role-sub">Security and validation</span><button type="button" class="tip-btn" aria-label="About Soldier Ants" aria-expanded="false" aria-controls="tip-soldier"></button></li>
+        <li class="role"><h3>Scout Ants</h3><span class="role-sub">Route discovery and expansion</span><button type="button" class="tip-btn" aria-label="About Scout Ants" aria-expanded="false" aria-controls="tip-scout"></button></li>
+        <li class="role"><h3>Builder Ants</h3><span class="role-sub">Protocol and app builders</span><button type="button" class="tip-btn" aria-label="About Builder Ants" aria-expanded="false" aria-controls="tip-builder"></button></li>
+        <li class="role"><h3>Farmer Ants</h3><span class="role-sub">Long-term yield and utility</span><button type="button" class="tip-btn" aria-label="About Farmer Ants" aria-expanded="false" aria-controls="tip-farmer"></button></li>
+        <li class="role"><h3>Nurse Ants</h3><span class="role-sub">Onboarding and continuity</span><button type="button" class="tip-btn" aria-label="About Nurse Ants" aria-expanded="false" aria-controls="tip-nurse"></button></li>
+        <li class="role"><h3>Queen Ant</h3><span class="role-sub">Durable protocol continuity</span><button type="button" class="tip-btn" aria-label="About the Queen Ant" aria-expanded="false" aria-controls="tip-queen"></button></li>
+        <li class="role"><h3>Swarm Ants</h3><span class="role-sub">Fast collective coordination</span><button type="button" class="tip-btn" aria-label="About Swarm Ants" aria-expanded="false" aria-controls="tip-swarm"></button></li>
+      </ul>
+    </section>
+
+    <section class="sec" id="nodes" aria-labelledby="nodes-title">
+      <p class="sec-kicker">Infrastructure core</p>
+      <div class="sec-head">
+        <h2 id="nodes-title">What ANET Nodes would do in a fully decentralized future</h2>
+        <button type="button" class="tip-btn" aria-label="About ANET Nodes" aria-expanded="false" aria-controls="tip-nodes"></button>
+      </div>
+      <div class="grid grid-3">
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg></span>
+          <h3>State relay</h3>
+          <button type="button" class="tip-btn" aria-label="About state relay" aria-expanded="false" aria-controls="tip-relay"></button>
+          <p class="fact-sub">Relay proof-bearing state, never custody wallets</p>
+        </article>
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9a4 4 0 0 1 4-4h10"/><path d="M15.5 1.5L19 5l-3.5 3.5"/><circle cx="5" cy="19.5" r="1.5"/></svg></span>
+          <h3>Migration coordination</h3>
+          <button type="button" class="tip-btn" aria-label="About migration coordination" aria-expanded="false" aria-controls="tip-migration"></button>
+          <p class="fact-sub">Map mined ANTS history to future ANET claims</p>
+        </article>
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M10.9 6.9L6.1 16M13.1 6.9L17.9 16M7.2 18h9.6"/></svg></span>
+          <h3>Consensus surface</h3>
+          <button type="button" class="tip-btn" aria-label="About the consensus surface" aria-expanded="false" aria-controls="tip-consensus"></button>
+          <p class="fact-sub">Valid checkpoints, routes and proofs</p>
+        </article>
+      </div>
+      <div class="grid grid-2 stacks">
+        <article class="card">
+          <div class="card-head">
+            <div class="stack-head"><p class="stack-label">Current reality</p><h3>App + Backend + Live Mainnet</h3></div>
+            <button type="button" class="tip-btn" aria-label="About the current reality" aria-expanded="false" aria-controls="tip-current"></button>
           </div>
-        </div>
-
-        <div class="grid-4">
-          <article class="ant-card">
-            <h3>Worker Ants</h3>
-            <p class="card-copy"><strong>Role in nature:</strong> carrying, building, cleaning, feeding the colony.</p>
-            <p class="card-copy"><strong>Role in Web4:</strong> everyday participants whose sessions, activity, routing, and economic behavior keep the ecosystem alive.</p>
-          </article>
-          <article class="ant-card">
-            <h3>Soldier Ants</h3>
-            <p class="card-copy"><strong>Role in nature:</strong> defense and perimeter control.</p>
-            <p class="card-copy"><strong>Role in Web4:</strong> security-oriented node operators, validation layers, anti-spam control, and protective network behavior.</p>
-          </article>
-          <article class="ant-card">
-            <h3>Scout Ants</h3>
-            <p class="card-copy"><strong>Role in nature:</strong> exploration and discovery of routes or food sources.</p>
-            <p class="card-copy"><strong>Role in Web4:</strong> route discovery, network reachability, cross-chain intelligence, and ecosystem expansion into new environments.</p>
-          </article>
-          <article class="ant-card">
-            <h3>Builder Ants</h3>
-            <p class="card-copy"><strong>Role in nature:</strong> tunnel creation and habitat architecture.</p>
-            <p class="card-copy"><strong>Role in Web4:</strong> protocol builders, app developers, infrastructure contributors, and habitat-layer architects.</p>
-          </article>
-        </div>
-
-        <div class="grid-4" style="margin-top: 14px">
-          <article class="ant-card">
-            <h3>Farmer Ants</h3>
-            <p class="card-copy"><strong>Role in nature:</strong> cultivating fungus, maintaining productive systems.</p>
-            <p class="card-copy"><strong>Role in Web4:</strong> long-term yield, app ecosystems, service markets, and utility layers that produce recurring value.</p>
-          </article>
-          <article class="ant-card">
-            <h3>Nurse Ants</h3>
-            <p class="card-copy"><strong>Role in nature:</strong> caring for brood and ensuring colony continuity.</p>
-            <p class="card-copy"><strong>Role in Web4:</strong> onboarding, user education, tooling, UX safety, and continuity systems that make the network sustainable.</p>
-          </article>
-          <article class="ant-card">
-            <h3>Queen Ant</h3>
-            <p class="card-copy"><strong>Role in nature:</strong> continuity, long-term survival, reproductive center.</p>
-            <p class="card-copy"><strong>Role in Web4:</strong> not a single ruler, but the idea of durable protocol continuity. In a decentralized habitat, the protocol itself must replace the need for a human queen.</p>
-          </article>
-          <article class="ant-card">
-            <h3>Swarm Ants</h3>
-            <p class="card-copy"><strong>Role in nature:</strong> collective movement under pressure.</p>
-            <p class="card-copy"><strong>Role in Web4:</strong> the network&rsquo;s ability to coordinate quickly during migration windows, upgrades, node events, or ecosystem-wide shifts.</p>
-          </article>
-        </div>
+          <ul class="chips chips-start" aria-label="Current reality">
+            <li class="good">ANTS-first accounting</li>
+            <li>Ant Work sessions</li>
+            <li>Migration wallet mapping</li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div class="stack-head"><p class="stack-label">Future direction</p><h3>Expanded Habitat Layer</h3></div>
+            <button type="button" class="tip-btn" aria-label="About the future direction" aria-expanded="false" aria-controls="tip-future"></button>
+          </div>
+          <ul class="chips chips-start" aria-label="Future direction">
+            <li>Distributed nodes</li>
+            <li>Proof routing</li>
+            <li>Decentralized habitat memory</li>
+          </ul>
+        </article>
       </div>
     </section>
 
-    <section class="section" id="nodes">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-label">Infrastructure Core</div>
-            <h2>What ANET Nodes Would Do in a Fully Decentralized Future</h2>
-            <p class="section-copy">
-              ANET Nodes are the habitat keepers of the future network. They are not meant to custody user keys. They are meant to coordinate, relay, verify, and preserve decentralized operability.
-            </p>
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <article class="node-card">
-            <h3>State Relay</h3>
-            <p class="card-copy">Nodes can relay proof-bearing ecosystem state between the app layer, the live Layer 1 mainnet, and future settlement destinations without taking ownership of user wallets.</p>
-          </article>
-          <article class="node-card">
-            <h3>Migration Coordination</h3>
-            <p class="card-copy">Nodes can witness and coordinate the mapping from mined ANTS history into future ANET rewards or Web4 migration claims, while still keeping user wallets non-custodial.</p>
-          </article>
-          <article class="node-card">
-            <h3>Consensus Surface</h3>
-            <p class="card-copy">As the ecosystem matures, ANET Nodes become the mesh that determines valid checkpoints, valid routes, valid proofs, and the durability of the habitat itself.</p>
-          </article>
-        </div>
-
-        <div class="stack-grid" style="margin-top: 14px">
-          <article class="stack-card">
-            <h3>Current Reality</h3>
-            <div class="stack-title">App + Backend + Live Mainnet</div>
-            <p class="stack-copy">Today A Network uses an app-first model with 6-hour session logic, ANTS-first accounting, wallet mapping, genesis activation, periodic Web2-to-Layer1 sync, and a live mainnet transfer surface. This is the colony in its first public infrastructure phase.</p>
-            <div class="legend">
-              <span>ANTS-first accounting</span>
-              <span>Ant Work sessions</span>
-              <span>migration wallet mapping</span>
-            </div>
-          </article>
-          <article class="stack-card">
-            <h3>Future Direction</h3>
-            <div class="stack-title">Expanded Habitat Layer</div>
-            <p class="stack-copy">The next Web4 layer expands beyond the current mainnet into a fuller node-based habitat where coordination, proofs, routing, migration logic, and service markets become decentralized network functions.</p>
-            <div class="legend">
-              <span>distributed nodes</span>
-              <span>proof routing</span>
-              <span>decentralized habitat memory</span>
-            </div>
-          </article>
-        </div>
+    <section class="sec" id="chain" aria-labelledby="chain-title">
+      <p class="sec-kicker">Chain design</p>
+      <div class="sec-head">
+        <h2 id="chain-title">What the ANT Blockchain represents</h2>
+        <button type="button" class="tip-btn" aria-label="About the ANT Blockchain" aria-expanded="false" aria-controls="tip-chain"></button>
+      </div>
+      <div class="grid grid-3">
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.2c.6-1.5 1.8-2.3 3.2-2.3s2.6.8 3.2 2.3M14.5 10h3.5M14.5 13.5h3.5"/></svg></span>
+          <h3>Identity anchoring</h3>
+          <button type="button" class="tip-btn" aria-label="About identity anchoring" aria-expanded="false" aria-controls="tip-identity"></button>
+          <p class="fact-sub">Anchor addresses and proofs; wallets stay local</p>
+        </article>
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14l2 2 4-4"/></svg></span>
+          <h3>Habitat proofs</h3>
+          <button type="button" class="tip-btn" aria-label="About habitat proofs" aria-expanded="false" aria-controls="tip-proofs"></button>
+          <p class="fact-sub">Durable records instead of one database</p>
+        </article>
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><path d="M7.5 7.5L12 3l4.5 4.5M7.5 16.5L12 21l4.5-4.5"/></svg></span>
+          <h3>Autonomous expansion</h3>
+          <button type="button" class="tip-btn" aria-label="About autonomous expansion" aria-expanded="false" aria-controls="tip-expansion"></button>
+          <p class="fact-sub">Service layers, AI routing and governance</p>
+        </article>
       </div>
     </section>
 
-    <section class="section" id="chain">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-label">Chain Design</div>
-            <h2>What the ANT Blockchain Represents</h2>
-            <p class="section-copy">
-              The live ANET Layer 1 mainnet is not just a place to hold balances. In the broader A Network vision, it becomes the habitat ledger for how work, migration, settlement, and coordination are organized at scale.
-            </p>
-          </div>
-        </div>
-
-        <div class="timeline-grid">
-          <article class="timeline-card">
-            <h3>Identity Anchoring</h3>
-            <p>User-controlled wallets remain local and non-custodial, but the network can still anchor addresses, proofs, and migration references on a decentralized chain.</p>
-          </article>
-          <article class="timeline-card">
-            <h3>Habitat Proofs</h3>
-            <p>Network history, participation proofs, and migration state can live as durable records instead of depending on one database forever.</p>
-          </article>
-          <article class="timeline-card">
-            <h3>Autonomous Expansion</h3>
-            <p>Once the chain and nodes exist together, the colony can expand into service layers, AI routing, protocol governance, and multi-app ecosystem coordination.</p>
-          </article>
-        </div>
+    <section class="sec" id="power" aria-labelledby="power-title">
+      <p class="sec-kicker">Why it matters</p>
+      <div class="sec-head">
+        <h2 id="power-title">Why the ANTS Ecosystem can become so powerful</h2>
+      </div>
+      <div class="card">
+        <ul class="list reasons">
+          <li>
+            <div class="row-main"><h3 class="row-title">Because it starts small but compounds</h3><span class="row-sub">Small measurable units allow disciplined growth</span></div>
+            <button type="button" class="tip-btn" aria-label="Why starting small matters" aria-expanded="false" aria-controls="tip-small"></button>
+          </li>
+          <li>
+            <div class="row-main"><h3 class="row-title">Because it separates work from custody</h3><span class="row-sub">The user keeps custody of the wallet</span></div>
+            <button type="button" class="tip-btn" aria-label="Why separating work from custody matters" aria-expanded="false" aria-controls="tip-custody"></button>
+          </li>
+          <li>
+            <div class="row-main"><h3 class="row-title">Because it makes Web4 concrete</h3><span class="row-sub">Coordination across identity, work and settlement</span></div>
+            <button type="button" class="tip-btn" aria-label="Why Web4 becomes concrete" aria-expanded="false" aria-controls="tip-concrete"></button>
+          </li>
+        </ul>
       </div>
     </section>
 
-    <section class="section" id="power">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-label">Why It Matters</div>
-            <h2>Why the ANTS Ecosystem Can Become So Powerful</h2>
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <article class="myth-card">
-            <h3>Because It Starts Small but Compounds</h3>
-            <p class="card-copy">ANTS are small units. That is exactly why they are useful. Small measurable units allow disciplined accounting, disciplined growth, and disciplined migration into larger network value later.</p>
-          </article>
-          <article class="myth-card">
-            <h3>Because It Separates Work From Custody</h3>
-            <p class="card-copy">The user keeps custody of the wallet. The network only coordinates public state, mapping, and proofs. That separation is essential for a serious decentralized system.</p>
-          </article>
-          <article class="myth-card">
-            <h3>Because It Makes Web4 Concrete</h3>
-            <p class="card-copy">Web4 here is not vague hype. It means coordination: how identity, work, routing, migration, settlement, and intelligence connect across layers into one habitat.</p>
-          </article>
-        </div>
+    <section class="sec" id="roadmap" aria-labelledby="roadmap-title">
+      <p class="sec-kicker">Colony evolution</p>
+      <div class="sec-head">
+        <h2 id="roadmap-title">From today&rsquo;s app economy to tomorrow&rsquo;s decentralized habitat</h2>
+        <button type="button" class="tip-btn" aria-label="About the colony evolution" aria-expanded="false" aria-controls="tip-roadmap"></button>
+      </div>
+      <div class="card">
+        <ol class="road">
+          <li class="is-active">
+            <div class="road-text"><span class="road-label">Phase 1</span><span class="road-title">Active today</span></div>
+            <button type="button" class="tip-btn" aria-label="About phase 1" aria-expanded="false" aria-controls="tip-phase-1"></button>
+          </li>
+          <li class="is-active">
+            <div class="road-text"><span class="road-label">Phase 2</span><span class="road-title">Live Layer 1 Mainnet</span></div>
+            <button type="button" class="tip-btn" aria-label="About phase 2" aria-expanded="false" aria-controls="tip-phase-2"></button>
+          </li>
+          <li>
+            <div class="road-text"><span class="road-label">Phase 3</span><span class="road-title">Web4 Habitat Layer</span></div>
+            <button type="button" class="tip-btn" aria-label="About phase 3" aria-expanded="false" aria-controls="tip-phase-3"></button>
+          </li>
+          <li>
+            <div class="road-text"><span class="road-label">Phase 4</span><span class="road-title">Autonomous Colony Expansion</span></div>
+            <button type="button" class="tip-btn" aria-label="About phase 4" aria-expanded="false" aria-controls="tip-phase-4"></button>
+          </li>
+        </ol>
       </div>
     </section>
+  </main>
 
-    <section class="section" id="roadmap">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <div class="section-label">Colony Evolution</div>
-            <h2>From Today&rsquo;s App Economy to Tomorrow&rsquo;s Decentralized Habitat</h2>
-            <p class="section-copy">
-              This is the logic line from the project you already built, through the live mainnet running today, into the broader Web4 future this page describes.
-            </p>
-          </div>
-        </div>
+  <footer class="site-footer">
+    <nav aria-label="More from A Network">
+      <a href="index.html">Home</a>
+      <a href="ants-program.html">ANTS Program</a>
+      <a href="web5.html">Web5</a>
+      <a href="whitepaper.html">Whitepaper</a>
+      <a href="nft.html">NFT Identities</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+    </nav>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p>A Network Web4 page. Built around the live Layer 1 mainnet plus the wider ANTS Ecosystem vision: non-custodial ownership, distributed coordination, synchronized settlement, ANT Blockchain habitat memory, and future ANET Node infrastructure.</p>
+  </footer>
 
-        <div class="road-list">
-          <div class="road-card">
-            <div class="road-kicker">Phase 1 | Active Today</div>
-            <strong>Web2 Ant Work, ANTS-first accounting, session logic, and migration address preparation.</strong>
-            <p class="card-copy">The app already trains the economic discipline of the colony: activity, session completion, measured units, and future migration readiness.</p>
-          </div>
-          <div class="road-card">
-            <div class="road-kicker">Phase 2 | Live Layer 1 Mainnet</div>
-            <strong>Genesis activation, periodic Web2 synchronization, dynamic validator participation, and fast transfer blocks.</strong>
-            <p class="card-copy">This phase turns the migration story into running infrastructure: wallet-to-wallet transfer settlement on a live Layer 1 mainnet while Web2 mining remains on 6-hour sessions.</p>
-          </div>
-          <div class="road-card">
-            <div class="road-kicker">Phase 3 | Web4 Habitat Layer</div>
-            <strong>Broader ANT Blockchain checkpoints, ANET Node participation, and decentralized habitat coordination.</strong>
-            <p class="card-copy">The colony graduates from the current settlement mainnet into wider network-state coordination across nodes, shared rules, and richer service surfaces.</p>
-          </div>
-          <div class="road-card">
-            <div class="road-kicker">Phase 4 | Autonomous Colony Expansion</div>
-            <strong>AI-assisted routing, service economies, protocol evolution, and multi-domain ecosystem growth.</strong>
-            <p class="card-copy">This is where the habitat becomes a wider digital organism: not just a token network, but an adaptive decentralized environment.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      <div class="section-actions" style="justify-content: center;  margin-bottom: 14px">
-        <a class="chip-link" href="index.html">Ant Ecosystem</a>
-        <a class="chip-link" href="ants-program.html">ANTS Program</a>
-        <a class="chip-link" href="whitepaper.html">Whitepaper</a>
-        <a class="chip-link" href="privacy.html">Privacy</a>
-        <a class="chip-link" href="terms.html">Terms</a>
-      </div>
-      <div class="app-badges center" data-app-badges>
-        <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
-        <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
-      </div>
-      <p>
-        A Network Web4 page. Built around the live Layer 1 mainnet plus the wider ANTS Ecosystem vision: non-custodial ownership, distributed coordination, synchronized settlement, ANT Blockchain habitat memory, and future ANET Node infrastructure.
-      </p>
-    </footer>
+  <!-- (i) popovers (assets/js/anet-ui.js) -->
+  <div id="tip-about" class="tip" role="dialog" aria-labelledby="tip-about-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-about-title">A Network Web4</h3>
+    <p>A Network Web4 now has two realities at once: a live Layer 1 mainnet already running 2-second settlement windows and event-driven transfer blocks, and a broader ANTS Ecosystem roadmap that extends beyond the current chain.</p>
+    <p>The habitat model remains the long-range direction: user activity, node coordination, value accounting, migration logic, and on-chain settlement operating like a living colony rather than one centralized keeper.</p>
   </div>
 
-  <script src="assets/js/web4.js" defer></script>
+  <div id="tip-rule" class="tip" role="dialog" aria-labelledby="tip-rule-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-rule-title">Live today, next-stage direction</h3>
+    <p>Current A Network already uses ANTS-first accounting in the app economy and now runs a live Layer 1 mainnet with Web2 genesis activation, periodic balance synchronization, and 2-second settlement windows. The chain emits a block only when transfers or newly synchronized Web2 supply need to be settled.</p>
+    <p>The broader ANT Blockchain and ANET Node mesh described here remain the next-stage Web4 direction. Protocol rule remains strict: public Web3 market access is open through BSC DEX, while execute settlement paths are wallet-gated and policy-checked inside authenticated A Network flows.</p>
+  </div>
+
+  <div id="tip-glance" class="tip" role="dialog" aria-labelledby="tip-glance-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-glance-title">At a glance</h3>
+    <ul>
+      <li><strong>Core asset: ANTS.</strong> The smallest productive unit in the A Network economy, tracked first before ANET representation.</li>
+      <li><strong>Settlement asset: ANET.</strong> The ecosystem token layer intended for broader settlement, migration, and long-range network utility.</li>
+      <li><strong>Live chain: ANET Layer 1 Mainnet.</strong> A live settlement chain with 2-second windows that produces blocks only when real transfer or synchronized-supply activity exists.</li>
+      <li><strong>Current validator surface: Dynamic Validator Set.</strong> Eligible validator wallets are synchronized from real Web2 mining participation instead of a fixed human-curated list.</li>
+    </ul>
+  </div>
+
+  <div id="tip-architecture" class="tip" role="dialog" aria-labelledby="tip-architecture-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-architecture-title">A habitat model, not just a token story</h3>
+    <p>Ant colonies are powerful because they do not depend on one hero process. They survive through coordination, division of work, redundancy, adaptation, and constant feedback from the environment. That is the deeper logic behind the ANTS Ecosystem.</p>
+    <p>In simple terms: the ANTS Ecosystem is A Network&rsquo;s blueprint for turning isolated user activity into a coordinated, decentralized living system where work, ownership, and future network intelligence reinforce each other.</p>
+  </div>
+
+  <div id="tip-labor" class="tip" role="dialog" aria-labelledby="tip-labor-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-labor-title">Distributed labor</h3>
+    <p><strong>ANTS</strong> represent granular work units. In today&rsquo;s app, they are accumulated through Ant Work session logic. In the future habitat, they can also become the measurable unit of routing, node assistance, data relay, and ecosystem productivity.</p>
+  </div>
+
+  <div id="tip-memory" class="tip" role="dialog" aria-labelledby="tip-memory-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-memory-title">Distributed memory</h3>
+    <p>The colony becomes stronger when identity, migration mapping, state checkpoints, and network proofs are not owned by one server. The future ANT Blockchain is intended to carry this distributed memory layer.</p>
+  </div>
+
+  <div id="tip-survival" class="tip" role="dialog" aria-labelledby="tip-survival-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-survival-title">Distributed survival</h3>
+    <p>A fragile system dies if one node, one company, or one region fails. A real habitat survives because <strong>ANET Nodes</strong> keep the colony routable, visible, and recoverable from many directions at once.</p>
+  </div>
+
+  <div id="tip-colony" class="tip" role="dialog" aria-labelledby="tip-colony-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-colony-title">Habitat logic</h3>
+    <p>The ant habitat is not branding decoration. It is the actual systems design metaphor for how A Network can scale into Web4.</p>
+  </div>
+
+  <div id="tip-colony-1" class="tip" role="dialog" aria-labelledby="tip-colony-1-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-colony-1-title">1. Coordination without central dependence</h3>
+    <p><strong>Ants do not need a central announcer for every motion.</strong> That mirrors the future of ANET Nodes: local decision-making, distributed verification, and shared rules instead of one central machine deciding every state transition.</p>
+  </div>
+
+  <div id="tip-colony-2" class="tip" role="dialog" aria-labelledby="tip-colony-2-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-colony-2-title">2. Small units create large systems</h3>
+    <p><strong>One ant looks small. A colony can reshape terrain.</strong> One ANTS unit looks minor. But at ecosystem scale, ANTS-first accounting lets the network measure real accumulated activity before conversion, migration, or broader utility allocation.</p>
+  </div>
+
+  <div id="tip-colony-3" class="tip" role="dialog" aria-labelledby="tip-colony-3-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-colony-3-title">3. Habitat intelligence emerges over time</h3>
+    <p><strong>Colonies become powerful because signals compound.</strong> The same applies to Web4. Identity trails, participation history, session output, migration readiness, and node coordination can eventually form an intelligent network surface without creating a custodial system.</p>
+  </div>
+
+  <div id="tip-colony-4" class="tip" role="dialog" aria-labelledby="tip-colony-4-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-colony-4-title">4. Strong systems are redundant</h3>
+    <p><strong>Redundancy is not waste. It is resilience.</strong> A fully decentralized future needs multiple nodes, replicated proofs, distributed routes, and recoverable state. That is why ANET Nodes matter more than a single backend ever could.</p>
+  </div>
+
+  <div id="tip-ants" class="tip" role="dialog" aria-labelledby="tip-ants-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-ants-title">Ant roles</h3>
+    <p>Real ant societies work because different ants specialize. In the ANTS Ecosystem, this gives a useful mental model for future roles across the network.</p>
+  </div>
+
+  <div id="tip-worker" class="tip" role="dialog" aria-labelledby="tip-worker-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-worker-title">Worker Ants</h3>
+    <ul>
+      <li><strong>Role in nature:</strong> carrying, building, cleaning, feeding the colony.</li>
+      <li><strong>Role in Web4:</strong> everyday participants whose sessions, activity, routing, and economic behavior keep the ecosystem alive.</li>
+    </ul>
+  </div>
+
+  <div id="tip-soldier" class="tip" role="dialog" aria-labelledby="tip-soldier-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-soldier-title">Soldier Ants</h3>
+    <ul>
+      <li><strong>Role in nature:</strong> defense and perimeter control.</li>
+      <li><strong>Role in Web4:</strong> security-oriented node operators, validation layers, anti-spam control, and protective network behavior.</li>
+    </ul>
+  </div>
+
+  <div id="tip-scout" class="tip" role="dialog" aria-labelledby="tip-scout-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-scout-title">Scout Ants</h3>
+    <ul>
+      <li><strong>Role in nature:</strong> exploration and discovery of routes or food sources.</li>
+      <li><strong>Role in Web4:</strong> route discovery, network reachability, cross-chain intelligence, and ecosystem expansion into new environments.</li>
+    </ul>
+  </div>
+
+  <div id="tip-builder" class="tip" role="dialog" aria-labelledby="tip-builder-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-builder-title">Builder Ants</h3>
+    <ul>
+      <li><strong>Role in nature:</strong> tunnel creation and habitat architecture.</li>
+      <li><strong>Role in Web4:</strong> protocol builders, app developers, infrastructure contributors, and habitat-layer architects.</li>
+    </ul>
+  </div>
+
+  <div id="tip-farmer" class="tip" role="dialog" aria-labelledby="tip-farmer-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-farmer-title">Farmer Ants</h3>
+    <ul>
+      <li><strong>Role in nature:</strong> cultivating fungus, maintaining productive systems.</li>
+      <li><strong>Role in Web4:</strong> long-term yield, app ecosystems, service markets, and utility layers that produce recurring value.</li>
+    </ul>
+  </div>
+
+  <div id="tip-nurse" class="tip" role="dialog" aria-labelledby="tip-nurse-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-nurse-title">Nurse Ants</h3>
+    <ul>
+      <li><strong>Role in nature:</strong> caring for brood and ensuring colony continuity.</li>
+      <li><strong>Role in Web4:</strong> onboarding, user education, tooling, UX safety, and continuity systems that make the network sustainable.</li>
+    </ul>
+  </div>
+
+  <div id="tip-queen" class="tip" role="dialog" aria-labelledby="tip-queen-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-queen-title">Queen Ant</h3>
+    <ul>
+      <li><strong>Role in nature:</strong> continuity, long-term survival, reproductive center.</li>
+      <li><strong>Role in Web4:</strong> not a single ruler, but the idea of durable protocol continuity. In a decentralized habitat, the protocol itself must replace the need for a human queen.</li>
+    </ul>
+  </div>
+
+  <div id="tip-swarm" class="tip" role="dialog" aria-labelledby="tip-swarm-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-swarm-title">Swarm Ants</h3>
+    <ul>
+      <li><strong>Role in nature:</strong> collective movement under pressure.</li>
+      <li><strong>Role in Web4:</strong> the network&rsquo;s ability to coordinate quickly during migration windows, upgrades, node events, or ecosystem-wide shifts.</li>
+    </ul>
+  </div>
+
+  <div id="tip-nodes" class="tip" role="dialog" aria-labelledby="tip-nodes-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-nodes-title">ANET Nodes</h3>
+    <p>ANET Nodes are the habitat keepers of the future network. They are not meant to custody user keys. They are meant to coordinate, relay, verify, and preserve decentralized operability.</p>
+  </div>
+
+  <div id="tip-relay" class="tip" role="dialog" aria-labelledby="tip-relay-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-relay-title">State relay</h3>
+    <p>Nodes can relay proof-bearing ecosystem state between the app layer, the live Layer 1 mainnet, and future settlement destinations without taking ownership of user wallets.</p>
+  </div>
+
+  <div id="tip-migration" class="tip" role="dialog" aria-labelledby="tip-migration-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-migration-title">Migration coordination</h3>
+    <p>Nodes can witness and coordinate the mapping from mined ANTS history into future ANET rewards or Web4 migration claims, while still keeping user wallets non-custodial.</p>
+  </div>
+
+  <div id="tip-consensus" class="tip" role="dialog" aria-labelledby="tip-consensus-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-consensus-title">Consensus surface</h3>
+    <p>As the ecosystem matures, ANET Nodes become the mesh that determines valid checkpoints, valid routes, valid proofs, and the durability of the habitat itself.</p>
+  </div>
+
+  <div id="tip-current" class="tip" role="dialog" aria-labelledby="tip-current-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-current-title">Current reality: App + Backend + Live Mainnet</h3>
+    <p>Today A Network uses an app-first model with 6-hour session logic, ANTS-first accounting, wallet mapping, genesis activation, periodic Web2-to-Layer1 sync, and a live mainnet transfer surface. This is the colony in its first public infrastructure phase.</p>
+  </div>
+
+  <div id="tip-future" class="tip" role="dialog" aria-labelledby="tip-future-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-future-title">Future direction: Expanded Habitat Layer</h3>
+    <p>The next Web4 layer expands beyond the current mainnet into a fuller node-based habitat where coordination, proofs, routing, migration logic, and service markets become decentralized network functions.</p>
+  </div>
+
+  <div id="tip-chain" class="tip" role="dialog" aria-labelledby="tip-chain-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-chain-title">The ANT Blockchain</h3>
+    <p>The live ANET Layer 1 mainnet is not just a place to hold balances. In the broader A Network vision, it becomes the habitat ledger for how work, migration, settlement, and coordination are organized at scale.</p>
+  </div>
+
+  <div id="tip-identity" class="tip" role="dialog" aria-labelledby="tip-identity-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-identity-title">Identity anchoring</h3>
+    <p>User-controlled wallets remain local and non-custodial, but the network can still anchor addresses, proofs, and migration references on a decentralized chain.</p>
+  </div>
+
+  <div id="tip-proofs" class="tip" role="dialog" aria-labelledby="tip-proofs-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-proofs-title">Habitat proofs</h3>
+    <p>Network history, participation proofs, and migration state can live as durable records instead of depending on one database forever.</p>
+  </div>
+
+  <div id="tip-expansion" class="tip" role="dialog" aria-labelledby="tip-expansion-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-expansion-title">Autonomous expansion</h3>
+    <p>Once the chain and nodes exist together, the colony can expand into service layers, AI routing, protocol governance, and multi-app ecosystem coordination.</p>
+  </div>
+
+  <div id="tip-small" class="tip" role="dialog" aria-labelledby="tip-small-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-small-title">Because it starts small but compounds</h3>
+    <p>ANTS are small units. That is exactly why they are useful. Small measurable units allow disciplined accounting, disciplined growth, and disciplined migration into larger network value later.</p>
+  </div>
+
+  <div id="tip-custody" class="tip" role="dialog" aria-labelledby="tip-custody-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-custody-title">Because it separates work from custody</h3>
+    <p>The user keeps custody of the wallet. The network only coordinates public state, mapping, and proofs. That separation is essential for a serious decentralized system.</p>
+  </div>
+
+  <div id="tip-concrete" class="tip" role="dialog" aria-labelledby="tip-concrete-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-concrete-title">Because it makes Web4 concrete</h3>
+    <p>Web4 here is not vague hype. It means coordination: how identity, work, routing, migration, settlement, and intelligence connect across layers into one habitat.</p>
+  </div>
+
+  <div id="tip-roadmap" class="tip" role="dialog" aria-labelledby="tip-roadmap-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-roadmap-title">Colony evolution</h3>
+    <p>This is the logic line from the project you already built, through the live mainnet running today, into the broader Web4 future this page describes.</p>
+  </div>
+
+  <div id="tip-phase-1" class="tip" role="dialog" aria-labelledby="tip-phase-1-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-phase-1-title">Phase 1 · Active today</h3>
+    <p><strong>Web2 Ant Work, ANTS-first accounting, session logic, and migration address preparation.</strong></p>
+    <p>The app already trains the economic discipline of the colony: activity, session completion, measured units, and future migration readiness.</p>
+  </div>
+
+  <div id="tip-phase-2" class="tip" role="dialog" aria-labelledby="tip-phase-2-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-phase-2-title">Phase 2 · Live Layer 1 Mainnet</h3>
+    <p><strong>Genesis activation, periodic Web2 synchronization, dynamic validator participation, and fast transfer blocks.</strong></p>
+    <p>This phase turns the migration story into running infrastructure: wallet-to-wallet transfer settlement on a live Layer 1 mainnet while Web2 mining remains on 6-hour sessions.</p>
+  </div>
+
+  <div id="tip-phase-3" class="tip" role="dialog" aria-labelledby="tip-phase-3-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-phase-3-title">Phase 3 · Web4 Habitat Layer</h3>
+    <p><strong>Broader ANT Blockchain checkpoints, ANET Node participation, and decentralized habitat coordination.</strong></p>
+    <p>The colony graduates from the current settlement mainnet into wider network-state coordination across nodes, shared rules, and richer service surfaces.</p>
+  </div>
+
+  <div id="tip-phase-4" class="tip" role="dialog" aria-labelledby="tip-phase-4-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-phase-4-title">Phase 4 · Autonomous Colony Expansion</h3>
+    <p><strong>AI-assisted routing, service economies, protocol evolution, and multi-domain ecosystem growth.</strong></p>
+    <p>This is where the habitat becomes a wider digital organism: not just a token network, but an adaptive decentralized environment.</p>
+  </div>
+
   <script src="assets/js/site-ai.js" defer></script>
   <script src="assets/js/app-download.js?v=20261104-app" defer></script>
+  <script src="assets/js/anet-ui.js?v=20261203a"></script>
 </body>
 </html>
-

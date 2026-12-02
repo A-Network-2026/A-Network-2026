@@ -1,472 +1,156 @@
-﻿    :root {
-      --bg: #ffffff;
-      --bg-2: #f8f9fa;
-      --panel: #ffffff;
-      --panel-strong: #f8f9fa;
-      --line: #dadce0;
-      --line-strong: #bdc1c6;
-      --text: #202124;
-      --muted: #5f6368;
-      --accent: #1967d2;
-      --accent-2: #188038;
-      --accent-3: #b06000;
-      --accent-4: #1967d2;
-      --shadow: none;
-    }
+/* A Network Web4 (web4.html), on top of assets/css/anet-ui.css: tokens, app bar, hero, cards, buttons,
+   (i) popovers, list rows and footer come from there. This file lays out the sections: key facts, fact
+   cards, the numbered colony logic, the ant role tiles and the colony evolution timeline.
+   Mobile-first: 600px, tablet 720px+, desktop 1060px+. */
 
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+/* Zero specificity, so any class below sets its own spacing */
+:where(.web4) :where(h2, h3, p, ul, ol, dl, dd) { margin: 0; }
 
-    body {
-      margin: 0;
-      font-family: Roboto, Arial, sans-serif;
-      color: var(--text);
-      line-height: 1.65;
-      overflow-x: hidden;
-    }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 
-    canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      opacity: 0.85;
-      pointer-events: none;
-    }
+/* ── Hero ── */
+.w4-hero { padding-bottom: 0; }
+.w4-hero .blob { width: 64px; height: 64px; margin-bottom: 14px; }
+.w4-hero .lead { max-width: 34em; text-wrap: balance; }
+.hero-cta { display: grid; gap: 10px; max-width: 400px; margin: 22px auto 0; }
+.hero-cta > .btn { min-width: 0; padding: 0 18px; }
+.hero-rule { margin-top: 12px; font-size: 13px; color: var(--muted); }
 
-    .shell {
-      position: relative;
-      z-index: 1;
-      width: min(1220px, calc(100% - 28px));
-      margin: 0 auto;
-      padding-bottom: 56px;
-    }
+/* ── Sections ── */
+.sec { margin-top: 36px; scroll-margin-top: 72px; }
+.sec-kicker { margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--blue-2); }
+/* The (i) follows the last word of the heading, also when it wraps */
+.sec-head { margin-bottom: 12px; font-size: 22px; line-height: 1.25; text-wrap: balance; }
+.sec-head h2 { display: inline; font-size: inherit; font-weight: 750; letter-spacing: -0.02em; }
+.sec-head .tip-btn { margin-left: 0; }
+.grid { display: grid; gap: 12px; }
+.sec > .grid:not(:first-child), .sec > .card + .grid { margin-top: 12px; }
+.web4 .card h3 { font-size: 17px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
+.card-head h3 { min-width: 0; }
+.list .tip-btn { margin: -10px -10px -10px 0; }
+.row-title { font-size: 15px; line-height: 1.35; font-weight: 600; color: var(--text); }
+.web4 .card h3.row-title { font-size: 15px; font-weight: 600; letter-spacing: 0; }
+.chips-start { justify-content: flex-start; margin-top: 0; }
 
-    header,
-    section,
-    footer {
-      position: relative;
-      z-index: 1;
-    }
+/* ── Key facts: two tiles per row on phones, four from 720px ── */
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.kpi { min-width: 0; padding: 12px 14px; background: var(--soft-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.kpi dt { font-size: 13px; line-height: 1.35; color: var(--label); }
+.kpi dd { margin-top: 4px; font-size: 16px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
 
-    header {
-      margin-top: 18px;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      background: #f8f9fa;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-    }
+/* ── Fact cards: icon, title and (i), then one short line ── */
+.fact {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-areas: "icon title tip" "icon sub sub";
+  align-items: center;
+  align-content: start;
+  column-gap: 14px;
+}
+.fact > .tile { grid-area: icon; align-self: start; }
+.web4 .fact > h3 { grid-area: title; font-size: 16px; }
+.fact > .tip-btn { grid-area: tip; margin: -10px -10px -10px 0; }
+.fact-sub { grid-area: sub; margin-top: 4px; font-size: 14px; color: var(--muted); }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      text-decoration: none;
-      color: var(--text);
-    }
+/* ── Colony logic: numbered rows ── */
+.steps { margin: 0; padding: 0; list-style: none; }
+.steps > li { align-items: flex-start; }
+.steps .row-main { gap: 3px; }
+.step-num {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--blue-2);
+  background: var(--blue-soft);
+  border-radius: 50%;
+}
+.steps .tip-btn { margin-top: -6px; }
 
-    .brand-mark,
-    .brand-fallback {
-      width: 52px;
-      height: 52px;
-      border-radius: 8px;
-      border: 1px solid var(--line-strong);
-    }
+/* ── Ant roles: small tiles ── */
+.roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.role {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px 38px 14px 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+.web4 .role h3 { font-size: 15px; line-height: 1.3; font-weight: 700; }
+.role-sub { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.role .tip-btn { position: absolute; top: 4px; right: 2px; margin: 0; }
 
-    .brand-mark { object-fit: cover; display: block; }
-    .brand-fallback {
-      display: none;
-      place-items: center;
-      font-family: Roboto, Arial, sans-serif;
-      font-weight: 700;
-      color: var(--accent);
-    }
+/* ── ANET Nodes: current reality and future direction ── */
+.stack-head { display: grid; gap: 2px; min-width: 0; }
+.stack-label { font-size: 13px; font-weight: 600; color: var(--label); }
 
-    .brand h1 {
-      margin: 0;
-      font-family: Roboto, Arial, sans-serif;
-      font-size: clamp(1rem, 2vw, 1.2rem);
-      font-weight: 400;
-    }
+/* ── Colony evolution timeline ── */
+.road { margin: 0; padding: 0; list-style: none; }
+.road li { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 0 0 18px 34px; }
+.road li::before { content: ""; position: absolute; top: 3px; left: 4px; width: 16px; height: 16px; background: #fff; border: 2px solid var(--line-2); border-radius: 50%; }
+.road li::after { content: ""; position: absolute; top: 23px; bottom: 1px; left: 11px; width: 2px; background: var(--line-2); border-radius: 2px; }
+.road li:last-child { padding-bottom: 0; }
+.road li:last-child::after { display: none; }
+.road li.is-active::before { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+.road li.is-active:has(+ li.is-active)::after { background: var(--green); opacity: 0.4; }
+.road-text { display: grid; gap: 1px; min-width: 0; }
+.road-label { font-size: 12.5px; font-weight: 600; color: var(--label); }
+.road li.is-active .road-label { color: var(--green); }
+.road-title { font-size: 15px; font-weight: 650; }
+.road .tip-btn { margin: -8px -10px 0 0; }
 
-    .brand p {
-      margin: 2px 0 0;
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
+/* ── Popovers ── */
+.tip ul + p, .tip p + ul { margin-top: 10px; }
 
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 14px;
-    }
+@media (min-width: 600px) {
+  .hero-cta { display: flex; flex-wrap: wrap; justify-content: center; max-width: 760px; }
+  .hero-cta > .btn { flex: 0 0 auto; padding: 0 24px; }
+  .roles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 
-    nav a {
-      color: var(--accent-2);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.95rem;
-    }
+/* ── Tablet ── */
+@media (min-width: 720px) {
+  .sec { margin-top: 48px; }
+  .sec-head { margin-bottom: 14px; font-size: 26px; }
+  .grid { gap: 16px; }
+  .sec > .grid:not(:first-child), .sec > .card + .grid { margin-top: 16px; }
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
-    .hero {
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 24px;
-      align-items: stretch;
-      padding: 42px 0 26px;
-      border: 0;
-    }
+  .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .kpi { padding: 14px 16px; }
+  .kpi dd { font-size: 17px; }
 
-    .hero-copy,
-    .hero-grid,
-    .section-card,
-    .node-card,
-    .ant-card,
-    .power-card,
-    .road-card,
-    .stack-card,
-    .myth-card,
-    .timeline-card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-    }
+  .fact { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "icon tip" "title title" "sub sub"; align-items: start; }
+  .fact > .tile { margin-bottom: 14px; }
+  .fact > .tip-btn { margin: -6px -10px 0 0; }
 
-    .hero-copy {
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      border: 0;
-    }
+  .roles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .role { padding: 16px 40px 16px 16px; }
 
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      color: #5f6368;
-      font-size: 0.82rem;
-      font-weight: 500;
-      width: fit-content;
-    }
+  /* Colony evolution: a horizontal stepper */
+  .road { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .road li { padding: 30px 12px 0 0; }
+  .road li::before { top: 2px; left: 0; }
+  .road li::after { top: 9px; bottom: auto; left: 24px; right: 6px; width: auto; height: 2px; }
+  .road li:last-child::after { display: none; }
+}
 
-    .hero h2,
-    .section-head h2 {
-      margin: 0;
-      font-family: Roboto, Arial, sans-serif;
-      line-height: 1.04;
-      font-weight: 400;
-    }
-
-    .hero h2 {
-      font-size: clamp(1.75rem, 3.6vw, 2.5rem);
-      font-weight: 400;
-    }
-
-    .hero h2 .accent-a { color: var(--accent); }
-    .hero h2 .accent-b { color: var(--accent-2); font-weight: 400; }
-    .hero h2 .accent-c { color: var(--accent-4); font-weight: 400; }
-
-    .hero p,
-    .section-copy,
-    .card-copy,
-    .timeline-card p,
-    .hero-note,
-    .stack-copy {
-      color: var(--muted);
-      font-size: 1rem;
-    }
-
-    .hero-actions,
-    .card-links,
-    .section-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .btn,
-    .btn-secondary,
-    .chip-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 48px;
-      padding: 12px 20px;
-      border-radius: 4px;
-      text-decoration: none;
-      font-weight: 500;
-      font-size: 0.96rem;
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-    }
-
-    .btn {
-      color: #ffffff;
-      background: #1a73e8;
-    }
-
-    .btn-secondary,
-    .chip-link {
-      color: var(--text);
-      background: transparent;
-      border: 1px solid var(--line);
-    }
-
-    .btn:hover,
-    .btn-secondary:hover,
-    .chip-link:hover {
-      border-color: var(--line-strong);
-    }
-
-    .hero-note {
-      padding: 14px 16px;
-      border-radius: 8px;
-      background: #fef7e0;
-      border: 1px solid #dadce0;
-      color: #b06000;
-      font-weight: 600;
-    }
-
-    .hero-grid {
-      padding: 18px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      align-content: start;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .metric,
-    .mini-map,
-    .core-panel {
-      background: transparent;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 16px;
-    }
-
-    .metric h3,
-    .mini-map h3,
-    .core-panel h3,
-    .section-label,
-    .node-card h3,
-    .ant-card h3,
-    .power-card h3,
-    .stack-card h3,
-    .myth-card h3,
-    .timeline-card h3 {
-      margin: 0 0 10px;
-      color: var(--accent-2);
-      font-size: 0.86rem;
-      font-weight: 500;
-    }
-
-    .metric-value {
-      font-family: Roboto, Arial, sans-serif;
-      font-size: clamp(1.15rem, 2vw, 1.5rem);
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    .metric p,
-    .mini-map p,
-    .core-panel p { margin: 0; color: var(--muted); font-size: 0.92rem; }
-
-    .mini-map {
-      grid-column: span 2;
-      min-height: 240px;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .mini-cell {
-      border: 1px solid #dadce0;
-      border-radius: 8px;
-      padding: 14px;
-      background: #f8f9fa;
-    }
-
-    .mini-cell strong {
-      display: block;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    .mini-cell span { color: var(--muted); font-size: 0.92rem; }
-
-    .section {
-      padding: 22px 0;
-    }
-
-    .section-card {
-      padding: 24px;
-    }
-
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 14px;
-      align-items: end;
-      margin-bottom: 20px;
-    }
-
-    .section-head h2 {
-      font-size: clamp(1.55rem, 3vw, 2.3rem);
-      font-weight: 400;
-    }
-
-    .section-label {
-      display: inline-block;
-      color: var(--accent);
-      font-weight: 500;
-      margin-bottom: 8px;
-    }
-
-    .grid-3,
-    .grid-4,
-    .stack-grid,
-    .timeline-grid {
-      display: grid;
-      gap: 14px;
-    }
-
-    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .stack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .timeline-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-
-    .node-card,
-    .ant-card,
-    .power-card,
-    .road-card,
-    .stack-card,
-    .myth-card,
-    .timeline-card {
-      padding: 18px;
-    }
-
-    .node-card strong,
-    .ant-card strong,
-    .power-card strong,
-    .road-card strong,
-    .stack-card strong,
-    .myth-card strong,
-    .timeline-card strong {
-      color: var(--text);
-    }
-
-    .road-list {
-      display: grid;
-      gap: 12px;
-    }
-
-    .road-card {
-      border-left: 3px solid var(--accent);
-    }
-
-    .road-kicker {
-      font-size: 0.82rem;
-      color: var(--accent-3);
-      font-weight: 500;
-      margin-bottom: 8px;
-    }
-
-    .quote-box {
-      padding: 22px;
-      border-radius: 8px;
-      border: 1px solid #dadce0;
-      background: #fef7e0;
-      font-size: 1.05rem;
-      color: #b06000;
-      font-weight: 600;
-    }
-
-    .stack-card {
-      min-height: 220px;
-    }
-
-    .stack-title {
-      font-family: Roboto, Arial, sans-serif;
-      font-size: 1.15rem;
-      color: var(--text);
-      margin-bottom: 8px;
-    }
-
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .legend span {
-      padding: 6px 10px;
-      border-radius: 4px;
-      border: 1px solid var(--line);
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.86rem;
-    }
-
-    footer {
-      padding: 26px 0 0;
-      text-align: center;
-      color: var(--muted);
-    }
-
-    footer a {
-      color: var(--accent-2);
-      text-decoration: none;
-    }
-
-    @media (max-width: 1040px) {
-      .hero,
-      .grid-3,
-      .grid-4,
-      .stack-grid,
-      .timeline-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .mini-map {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 720px) {
-      header {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      nav {
-        justify-content: flex-start;
-      }
-
-      .hero-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .mini-map {
-        grid-column: span 1;
-      }
-
-      .shell {
-        width: min(1220px, calc(100% - 18px));
-      }
-    }
-  
-
+/* ── Desktop ── */
+@media (min-width: 1060px) {
+  .sec { margin-top: 56px; }
+  .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+  .steps > li:nth-child(2) { border-top: 0; }
+  .reasons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; }
+  .reasons > li { align-items: flex-start; border-top: 0; }
+}

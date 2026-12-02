@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -17,140 +17,83 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/ants-program.css?v=20260509-23" />
+  <link rel="preconnect" href="https://explorer.a-network.net" crossorigin>
+  <link rel="preconnect" href="https://api.a-network.net" crossorigin>
+  <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261203c">
+  <link rel="stylesheet" href="assets/css/ants-program.css?v=20261203c">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4393604935823547" crossorigin="anonymous"></script>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <a class="brand" href="index.html">
-        <img src="logo.png" alt="A Network logo">
-        <div>
-          <h1>A NETWORK</h1>
-          <p>ANTS Program | Mining Gateway And Colony Model</p>
-        </div>
-      </a>
-      <nav>
-        <a href="index.html">Home</a>
-        <a href="#colony-progress">Colony Progress</a>
-        <a href="#monthly-snapshot">Monthly Snapshot</a>
-        <a href="#language">Language</a>
-        <a href="#roles">Ant Roles</a>
-        <a href="#layers">4 Layers</a>
-        <a href="web4.html">Web4</a>
-        <a href="whitepaper.html">Whitepaper</a>
-        <a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download App</a>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="dex.html">DEX</a>
+        <a href="identity/">NFT Identity</a>
+        <a href="domains.html">Names</a>
+        <a href="scan.html">Explorer</a>
       </nav>
-    </header>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
 
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow">ANTS Program | Mining Gateway And Colony Access</div>
-        <h2>Enter the network through the <span style="color: var(--accent)">ANTS Program</span> as a miner inside a colony group.</h2>
-        <p>
-          The ANTS Program is the participation gateway for people who want to help build A Network. Investors, developers, operators, and community contributors do not enter as passive observers. They enter as miners, join a colony group, build a participation record through validated sessions, and then coordinate their role through ant-language identities such as Worker Ants, Builder Ants, Scouts, Soldiers, Farmers, Nurses, Queen Ant, and Swarm Ants.
-        </p>
-        <p>
-          Public investor market access remains available through standard BSC DEX swaps with compatible EVM wallets, while in-app settlement and cashout stay policy-gated under authenticated wallet execution.
-        </p>
-        <div class="hero-actions">
-          <a class="btn" href="#roles">View Ant Roles</a>
-          <a class="btn-secondary" href="web4.html">Open Web4</a>
-          <a class="btn-secondary" href="web5.html">Open Web5 Live View</a>
-        </div>
-        <div class="chip-row">
-          <a class="chip-link" href="index.html">Main Site</a>
-          <a class="chip-link" href="whitepaper.html">Whitepaper</a>
-          <a class="chip-link" href="privacy.html">Privacy</a>
-          <a class="chip-link" href="terms.html">Terms</a>
-        </div>
+  <main id="main" class="page ants">
+    <section class="page-hero ap-hero" id="top" aria-labelledby="ap-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.3" r="2.1"/><ellipse cx="12" cy="11.2" rx="1.8" ry="2"/><ellipse cx="12" cy="17.2" rx="2.7" ry="3.5"/><path d="M10.9 4.5L9.2 2.4M13.1 4.5l1.7-2.1M10.3 10.4L6.6 8.7M10.2 11.5H6.2M10.4 12.6l-3.3 2.3M13.7 10.4l3.7-1.7M13.8 11.5h4M13.6 12.6l3.3 2.3"/></svg>
       </div>
-
-      <div class="hero-side">
-        <div class="stack-card">
-          <h3>Why ANTS Program</h3>
-          <p>
-            The ANTS Program is the gateway layer for serious contributors. It is where miners organize into colony groups, where developers prove commitment through participation, and where investors who want to support the ecosystem are expected to participate in the same mining culture instead of standing outside it.
-          </p>
-          <div class="legend">
-            <span>miners first</span>
-            <span>colony-group access</span>
-            <span>community-first</span>
-            <span>not guaranteed returns</span>
-          </div>
-        </div>
-        <div class="stack-card">
-          <h3>ANET-Chain Transparency</h3>
-          <p>
-            Members can inspect public blockchain activity through ANET-Chain. That chain view supports transparency, transfer visibility, and settlement observation, while the ANTS Program remains the human entry layer where miners, developers, and aligned backers organize through colony groups before broader Web4 settlement flows.
-          </p>
-        </div>
+      <h1 id="ap-title">ANTS Program</h1>
+      <p class="lead">Enter the network as a miner inside a colony group. <button type="button" class="tip-btn" aria-label="About the ANTS Program" aria-expanded="false" aria-controls="tip-about"></button></p>
+      <ul class="chips" aria-label="Program principles">
+        <li class="good">Miners first</li>
+        <li>Colony-group access</li>
+        <li>Community-first</li>
+        <li class="warn">Not guaranteed returns</li>
+      </ul>
+      <div class="hero-cta">
+        <a class="btn" href="#roles">View ant roles</a>
+        <a class="btn btn-alt" href="web4.html">Open Web4</a>
+        <a class="btn btn-alt" href="web5.html">Open Web5 live view</a>
       </div>
     </section>
 
-    <section class="section" id="colony-progress">
-      <div class="section-card colony-progress-card">
-        <div class="section-head">
-          <div>
-            <h2>Colony Progress Tracker</h2>
-            <p class="section-copy">Live colony and mining activity from ANET chain stats. Pick a colony room from chain data and track its member momentum with baseline protection.</p>
-          </div>
-          <div class="progress-chip-wrap">
-            <span class="progress-chip" id="cp-status">Loading...</span>
-          </div>
-        </div>
+    <section class="sec" aria-label="Why the ANTS Program">
+      <div class="grid grid-2">
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.8c1.6.7 2.7 2.4 3 4.7"/></svg></span>
+          <h2>Why ANTS Program</h2>
+          <button type="button" class="tip-btn" aria-label="Why the ANTS Program" aria-expanded="false" aria-controls="tip-why"></button>
+          <p class="fact-sub">The gateway layer for serious contributors</p>
+        </article>
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></span>
+          <h2>ANET-Chain transparency</h2>
+          <button type="button" class="tip-btn" aria-label="About ANET-Chain transparency" aria-expanded="false" aria-controls="tip-transparency"></button>
+          <p class="fact-sub">Public chain activity, transfers and settlement in view</p>
+        </article>
+      </div>
+    </section>
 
-        <div class="cp-controls">
-          <label class="cp-select-label" for="cp-colony-select">Colony Focus</label>
-          <select id="cp-colony-select" class="cp-select" aria-label="Select colony room">
-            <option value="all">All Colony Network</option>
-          </select>
-        </div>
+    <section class="sec" id="colony-progress" aria-labelledby="cp-title">
+      <div class="sec-head">
+        <h2 id="cp-title">Colony progress tracker</h2>
+        <button type="button" class="tip-btn" aria-label="About the colony progress tracker" aria-expanded="false" aria-controls="tip-cp"></button>
+      </div>
 
-        <div class="cp-leader" aria-label="Top mining colony snapshot">
-          <p class="cp-leader-title">Top Mining Colony Snapshot</p>
-          <div class="cp-leader-grid">
-            <p><span>Top Active Colony</span><strong id="cp-top-colony">-</strong></p>
-            <p><span>Top Ant Code</span><strong id="cp-top-ant-code">-</strong></p>
-            <p><span>Mining Strength</span><strong id="cp-top-score">-</strong></p>
-            <p><span>Ranking Basis</span><strong id="cp-top-basis">active_chat_ants (mining-based)</strong></p>
+      <div class="card colony-progress-card">
+        <div class="cp-top">
+          <div class="cp-controls">
+            <label class="cp-select-label" for="cp-colony-select">Colony focus</label>
+            <select id="cp-colony-select" class="cp-select" aria-label="Select colony room">
+              <option value="all">All Colony Network</option>
+            </select>
           </div>
-        </div>
-
-        <div class="cp-reward" aria-label="Room reward candidate details">
-          <p class="cp-reward-title">Room Reward Target (Mining-Based)</p>
-          <div class="cp-reward-grid">
-            <p><span>Selected Colony Rooms</span><strong id="cp-selected-rooms">-</strong></p>
-            <p><span>Reward Owner (Ant Code)</span><strong id="cp-reward-owner">-</strong></p>
-            <p><span>Member Mining Activity</span><strong id="cp-reward-members">-</strong></p>
-            <p><span>Reward Basis</span><strong id="cp-reward-basis">active_chat_ants + room_count</strong></p>
-          </div>
-          <p class="cp-why-top" id="cp-why-top">Waiting for mining data...</p>
-          <div class="cp-reward-actions">
-            <a class="cp-open-room-btn is-disabled" id="cp-open-room" href="#" aria-disabled="true">Open Top Room</a>
-          </div>
-          <div class="cp-room-list" id="cp-room-list" aria-label="Top room owner candidates"></div>
-        </div>
-
-        <div class="cp-transparency" aria-label="Transparency and data provenance">
-          <p class="cp-transparency-title">Transparency Panel</p>
-          <div class="cp-transparency-grid">
-            <p><span>Source</span><strong id="cp-source-endpoint">https://explorer.a-network.net/stats/investor</strong></p>
-            <p><span>Mode</span><strong id="cp-data-mode">loading</strong></p>
-            <p><span>Last Updated</span><strong id="cp-last-updated">-</strong></p>
-            <p><span>Anti-Spam Rule</span><strong id="cp-metric-rule">Colony mode prefers mining-strength proxy, not message count.</strong></p>
-          </div>
-          <details class="cp-raw-details">
-            <summary>Show raw metric snapshot</summary>
-            <pre id="cp-raw-preview" class="cp-raw-preview">{}</pre>
-            <div class="cp-copy-row">
-              <button type="button" class="cp-copy-btn" id="cp-copy-snapshot">Copy Snapshot</button>
-              <span class="cp-copy-status" id="cp-copy-status" aria-live="polite"></span>
-            </div>
-          </details>
+          <p class="progress-chip-wrap"><span class="progress-chip" id="cp-status">Loading...</span></p>
         </div>
 
         <div class="cp-kpis">
@@ -176,167 +119,194 @@
           </article>
         </div>
 
-        <div class="cp-progress-track" aria-label="Colony member progress toward 1000">
-          <div class="cp-progress-fill" id="cp-progress-fill" style="width: 0%"></div>
+        <div class="cp-progress-track" aria-hidden="true">
+          <div class="cp-progress-fill" id="cp-progress-fill"></div>
         </div>
         <p class="cp-progress-caption" id="cp-progress-caption">Progress to 1,000-member colony milestone: 0%</p>
+      </div>
 
-        <div class="cp-chart-wrap">
-          <div class="cp-chart-head">
-            <div>
-              <p>Live Member Trend</p>
-              <small>TradingView-style live view with timeframe controls.</small>
-            </div>
-            <small>Green candles: up | Red candles: down</small>
+      <div class="grid grid-2 cp-panels">
+        <section class="card cp-leader" aria-labelledby="cp-leader-title">
+          <h3 class="cp-leader-title card-title" id="cp-leader-title">Top mining colony snapshot</h3>
+          <div class="cp-leader-grid kv-grid">
+            <p><span>Top active colony</span><strong id="cp-top-colony">-</strong></p>
+            <p><span>Top ant code</span><strong id="cp-top-ant-code">-</strong></p>
+            <p><span>Mining strength</span><strong id="cp-top-score">-</strong></p>
+            <p><span>Ranking basis</span><strong id="cp-top-basis">active_chat_ants (mining-based)</strong></p>
           </div>
-          <div class="cp-live-toolbar">
-            <div class="cp-live-timeframes" id="cp-live-timeframes" aria-label="Live member trend timeframe options">
-              <button type="button" data-timeframe="1m" class="is-active">1m</button>
-              <button type="button" data-timeframe="5m">5m</button>
-              <button type="button" data-timeframe="15m">15m</button>
-              <button type="button" data-timeframe="1h">1h</button>
-              <button type="button" data-timeframe="1d">1d</button>
-              <button type="button" data-timeframe="1w">1w</button>
-              <button type="button" data-timeframe="1M">1M</button>
-              <button type="button" data-timeframe="1Y">1Y</button>
-            </div>
-            <small class="cp-live-hint">Real member history, aggregated by selected timeframe.</small>
+        </section>
+
+        <section class="card cp-reward" aria-labelledby="cp-reward-title">
+          <div class="card-head">
+            <h3 class="cp-reward-title" id="cp-reward-title">Room reward target (mining-based)</h3>
+            <button type="button" class="tip-btn" aria-label="Why this owner is the reward target" aria-expanded="false" aria-controls="tip-why-top"></button>
           </div>
-          <div class="cp-bars" id="cp-bars" aria-label="Colony progress bars"></div>
-          <div class="cp-axis" id="cp-axis" aria-hidden="true">
-            <span id="cp-axis-start">-</span>
-            <span id="cp-axis-mid">-</span>
-            <span id="cp-axis-end">-</span>
+          <div class="cp-reward-grid kv-grid">
+            <p><span>Selected colony rooms</span><strong id="cp-selected-rooms">-</strong></p>
+            <p><span>Reward owner (ant code)</span><strong id="cp-reward-owner">-</strong></p>
+            <p><span>Member mining activity</span><strong id="cp-reward-members">-</strong></p>
+            <p><span>Reward basis</span><strong id="cp-reward-basis">active_chat_ants + room_count</strong></p>
+          </div>
+          <div class="cp-reward-actions">
+            <a class="btn btn-alt btn-sm cp-open-room-btn is-disabled" id="cp-open-room" href="#" aria-disabled="true">Open top room</a>
+          </div>
+        </section>
+      </div>
+
+      <section class="card cp-rooms" aria-labelledby="cp-rooms-title">
+        <h3 class="card-title" id="cp-rooms-title">Top room owner candidates</h3>
+        <div class="cp-room-list" id="cp-room-list" aria-label="Top room owner candidates"></div>
+      </section>
+
+      <section class="card cp-transparency" aria-labelledby="cp-transparency-title">
+        <h3 class="cp-transparency-title card-title" id="cp-transparency-title">Transparency panel</h3>
+        <div class="cp-transparency-grid kv-grid">
+          <p><span>Source</span><strong id="cp-source-endpoint">https://explorer.a-network.net/stats/investor</strong></p>
+          <p><span>Mode</span><strong id="cp-data-mode">loading</strong></p>
+          <p><span>Last updated</span><strong id="cp-last-updated">-</strong></p>
+          <p><span>Anti-spam rule</span><strong id="cp-metric-rule">Colony mode prefers mining-strength proxy, not message count.</strong></p>
+        </div>
+        <details class="cp-raw-details">
+          <summary>Show raw metric snapshot</summary>
+          <pre id="cp-raw-preview" class="cp-raw-preview">{}</pre>
+          <div class="cp-copy-row">
+            <button type="button" class="btn btn-alt btn-sm cp-copy-btn" id="cp-copy-snapshot">Copy snapshot</button>
+            <span class="cp-copy-status" id="cp-copy-status" aria-live="polite"></span>
+          </div>
+        </details>
+      </section>
+
+      <section class="card cp-chart-wrap" aria-labelledby="cp-live-title">
+        <div class="cp-chart-head">
+          <div class="cp-chart-title">
+            <h3 id="cp-live-title">Live member trend</h3>
+            <button type="button" class="tip-btn" aria-label="About the live member trend" aria-expanded="false" aria-controls="tip-live"></button>
+          </div>
+          <p class="cp-keys" aria-hidden="true"><span class="up">Up</span><span class="down">Down</span></p>
+        </div>
+        <div class="cp-live-toolbar">
+          <div class="cp-live-timeframes seg" id="cp-live-timeframes" role="group" aria-label="Live member trend timeframe options">
+            <button type="button" data-timeframe="1m" class="is-active">1m</button>
+            <button type="button" data-timeframe="5m">5m</button>
+            <button type="button" data-timeframe="15m">15m</button>
+            <button type="button" data-timeframe="1h">1h</button>
+            <button type="button" data-timeframe="1d">1d</button>
+            <button type="button" data-timeframe="1w">1w</button>
+            <button type="button" data-timeframe="1M">1M</button>
+            <button type="button" data-timeframe="1Y">1Y</button>
           </div>
         </div>
+        <div class="cp-bars" id="cp-bars" aria-label="Colony progress bars"></div>
+        <div class="cp-axis" id="cp-axis" aria-hidden="true">
+          <span id="cp-axis-start">-</span>
+          <span id="cp-axis-mid">-</span>
+          <span id="cp-axis-end">-</span>
+        </div>
+      </section>
 
-        <div class="cp-chart-wrap cp-tpow-wrap">
-          <div class="cp-chart-head">
-            <div>
-              <p>Proof of Time (TPoW) Mining Activity</p>
-              <small>Owner: <strong id="cp-tpow-owner">-</strong> | Last 6 hours</small>
-              <small>Use timeframe buttons, mouse wheel to zoom, and drag to pan.</small>
-            </div>
-            <label class="cp-select-label" for="cp-tpow-owner-search" style="margin: 0">Search Owner:</label>
-            <input id="cp-tpow-owner-search" class="cp-owner-search" type="text" placeholder="Type owner code..." aria-label="Search owner for TPoW chart">
-            <label class="cp-select-label" for="cp-tpow-owner-select" style="margin: 0">Select Owner:</label>
+      <section class="card cp-chart-wrap cp-tpow-wrap" aria-labelledby="cp-tpow-title">
+        <div class="cp-chart-head">
+          <div class="cp-chart-title">
+            <h3 id="cp-tpow-title">Proof of Time (TPoW) mining activity</h3>
+            <button type="button" class="tip-btn" aria-label="About the TPoW mining chart" aria-expanded="false" aria-controls="tip-tpow"></button>
+          </div>
+          <p class="cp-chart-sub">Owner: <strong id="cp-tpow-owner">-</strong> · Last 6 hours</p>
+        </div>
+        <div class="cp-owner-row">
+          <div class="cp-field">
+            <label class="cp-select-label" for="cp-tpow-owner-search">Search owner</label>
+            <input id="cp-tpow-owner-search" class="cp-owner-search" type="text" placeholder="Type owner code..." aria-label="Search owner for TPoW chart" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <div class="cp-field">
+            <label class="cp-select-label" for="cp-tpow-owner-select">Select owner</label>
             <select id="cp-tpow-owner-select" class="cp-select" aria-label="Select owner for TPoW mining chart">
               <option value="">Top Mining Owner</option>
             </select>
           </div>
-          <div class="cp-tpow-toolbar">
-            <div class="cp-tpow-timeframes" id="cp-tpow-timeframes" aria-label="TPoW timeframe options">
-              <button type="button" data-bucket="1">1m</button>
-              <button type="button" data-bucket="5" class="is-active">5m</button>
-              <button type="button" data-bucket="15">15m</button>
-              <button type="button" data-bucket="60">1h</button>
-            </div>
-            <small class="cp-tpow-hint">Green candles: uptrend | Red candles: downtrend</small>
-          </div>
-          <div class="cp-tpow-bars" id="cp-tpow-bars" aria-label="Proof of Time mining candlesticks"></div>
-          <div class="cp-tpow-timeline" id="cp-tpow-timeline" aria-hidden="true">
-            <span id="cp-tpow-time-start">6h ago</span>
-            <span id="cp-tpow-time-mid">3h ago</span>
-            <span id="cp-tpow-time-end">now</span>
-          </div>
-          <div class="cp-tpow-stats">
-            <p><span class="cp-tpow-stat-label">Mining Minutes:</span><strong id="cp-tpow-mining-mins">0</strong><span class="cp-tpow-stat-label"> / 360</span></p>
-            <p><span class="cp-tpow-stat-label">Activity Rate:</span><strong id="cp-tpow-activity-rate">0%</strong></p>
-            <p><span class="cp-tpow-stat-label">Idle Minutes:</span><strong id="cp-tpow-idle-mins">360</strong></p>
-            <p><span class="cp-tpow-stat-label">Last Activity:</span><strong id="cp-tpow-last-activity">-</strong></p>
-          </div>
         </div>
-      </div>
+        <div class="cp-tpow-toolbar">
+          <div class="cp-tpow-timeframes seg" id="cp-tpow-timeframes" role="group" aria-label="TPoW timeframe options">
+            <button type="button" data-bucket="1">1m</button>
+            <button type="button" data-bucket="5" class="is-active">5m</button>
+            <button type="button" data-bucket="15">15m</button>
+            <button type="button" data-bucket="60">1h</button>
+          </div>
+          <p class="cp-keys" aria-hidden="true"><span class="up">Uptrend</span><span class="down">Downtrend</span></p>
+        </div>
+        <div class="cp-tpow-bars" id="cp-tpow-bars" aria-label="Proof of Time mining candlesticks"></div>
+        <div class="cp-tpow-timeline" id="cp-tpow-timeline" aria-hidden="true">
+          <span id="cp-tpow-time-start">6h ago</span>
+          <span id="cp-tpow-time-mid">3h ago</span>
+          <span id="cp-tpow-time-end">now</span>
+        </div>
+        <div class="cp-tpow-stats">
+          <p><span class="cp-tpow-stat-label">Mining minutes</span><span class="cp-tpow-value"><strong id="cp-tpow-mining-mins">0</strong> / 360</span></p>
+          <p><span class="cp-tpow-stat-label">Activity rate</span><span class="cp-tpow-value"><strong id="cp-tpow-activity-rate">0%</strong></span></p>
+          <p><span class="cp-tpow-stat-label">Idle minutes</span><span class="cp-tpow-value"><strong id="cp-tpow-idle-mins">360</strong></span></p>
+          <p><span class="cp-tpow-stat-label">Last activity</span><span class="cp-tpow-value"><strong id="cp-tpow-last-activity">-</strong></span></p>
+        </div>
+      </section>
     </section>
 
-    <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-         MONTHLY COLONY SNAPSHOT · resets on 1st of every month
-         Per-owner / referral-code line graph (last 30 daily points)
-         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
-    <style>
-      #monthly-snapshot .cm-head{ display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-      #monthly-snapshot .cm-period{ font-family: Roboto, Arial, sans-serif; font-size: 1.05rem; color: var(--accent-2); }
-      #monthly-snapshot .cm-reset{ font-size: .82rem; color: #5f6368; }
-      #monthly-snapshot .cm-reset strong{ color: var(--accent-3); }
-      #monthly-snapshot .cm-controls{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0 16px; }
-      #monthly-snapshot .cm-controls select,#monthly-snapshot .cm-controls input{ background: transparent; border: 1px solid #dadce0; color: #202124; border-radius: 8px; padding: 8px 12px; font-size: .9rem; min-width: 160px; }
-      #monthly-snapshot .cm-controls button{ background: #e6f4ea; border: 1px solid #dadce0; color: var(--accent); border-radius: 8px; padding: 8px 14px; font-size: .85rem; cursor: pointer; transition: all .15s; }
-      #monthly-snapshot .cm-controls button:hover{ background: #e6f4ea; }
-      #monthly-snapshot .cm-controls button.is-active{ background: var(--accent); color: #202124; font-weight: 500; }
-      #monthly-snapshot .cm-chart-wrap{ position: relative; background: #f8f9fa; border: 1px solid #dadce0; border-radius: 8px; padding: 16px; margin-bottom: 18px; }
-      #monthly-snapshot .cm-chart-wrap svg{ display: block; width: 100%; height: auto; }
-      #monthly-snapshot .cm-legend{ display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; font-size: .82rem; color: #5f6368; }
-      #monthly-snapshot .cm-legend .cm-swatch{ display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
-      #monthly-snapshot .cm-empty{ color: #5f6368; font-style: italic; text-align: center; padding: 36px 8px; }
-      #monthly-snapshot .cm-board{ width: 100%; border-collapse: collapse; font-size: .88rem; }
-      #monthly-snapshot .cm-board th,#monthly-snapshot .cm-board td{ text-align: left; padding: 9px 10px; border-bottom: 1px solid #dadce0; }
-      #monthly-snapshot .cm-board th{ font-family: Roboto, Arial, sans-serif; font-size: .72rem; color: #5f6368; }
-      #monthly-snapshot .cm-board tr.cm-rank-1 td{ color: #b06000; }
-      #monthly-snapshot .cm-board tr.cm-rank-2 td{ color: #5f6368; }
-      #monthly-snapshot .cm-board tr.cm-rank-3 td{ color: #b06000; }
-      #monthly-snapshot .cm-board td.cm-num{ font-family: Roboto, Arial, sans-serif; font-variant-numeric: tabular-nums; }
-      #monthly-snapshot .cm-board-wrap{ overflow-x: auto; -webkit-overflow-scrolling: touch; background: #f8f9fa; border: 1px solid #dadce0; border-radius: 8px; }
-      @media (max-width:700px){#monthly-snapshot .cm-board-wrap{  }}
-      #monthly-snapshot .cm-tooltip{ position: absolute; pointer-events: none; background: #ffffff; border: 1px solid #dadce0; border-radius: 8px; padding: 8px 11px; font-size: .78rem; color: #202124; transform: translate(-50%,-110%); white-space: nowrap; opacity: 0; transition: opacity .12s; }
-      #monthly-snapshot .cm-tooltip.is-on{ opacity: 1; }
-      #monthly-snapshot .cm-meta{ display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 10px; margin-bottom: 14px; }
-      #monthly-snapshot .cm-meta div{ background: transparent; border: 1px solid #dadce0; border-radius: 8px; padding: 10px 12px; }
-      #monthly-snapshot .cm-meta div small{ display: block; font-size: .7rem; color: #5f6368; margin-bottom: 4px; }
-      #monthly-snapshot .cm-meta div strong{ font-family: Roboto, Arial, sans-serif; font-size: 1.15rem; color: #202124; }
-    </style>
-    <section class="section" id="monthly-snapshot">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <h2>Monthly Active Colony Snapshot</h2>
-            <p class="section-copy">Per-month, per-colony activity. Canonical daily snapshots are written by a GitHub Action at ~00:30 UTC and committed to <code>data/colony-monthly-YYYY-MM.json</code>, so every visitor sees the same chart. The current month resets automatically on the 1st at 00:00 UTC; the previous month becomes a read-only archive. Source: public colony leaderboard endpoint.</p>
-          </div>
-          <div class="progress-chip-wrap">
-            <span class="progress-chip" id="cm-status">Loading...</span>
-          </div>
-        </div>
-
+    <!-- Monthly colony snapshot: resets on the 1st of every month (assets/js/colony-monthly.js) -->
+    <section class="sec" id="monthly-snapshot" aria-labelledby="cm-title">
+      <div class="sec-head">
+        <h2 id="cm-title">Monthly active colony snapshot</h2>
+        <button type="button" class="tip-btn" aria-label="About the monthly snapshot" aria-expanded="false" aria-controls="tip-cm"></button>
+      </div>
+      <div class="card cm-card">
         <div class="cm-head">
-          <div class="cm-period" id="cm-period-label">—</div>
-          <div class="cm-reset">Next reset in <strong id="cm-reset-countdown">—</strong> (UTC)</div>
+          <div>
+            <div class="cm-period" id="cm-period-label">—</div>
+            <div class="cm-reset">Next reset in <strong id="cm-reset-countdown">—</strong> (UTC)</div>
+          </div>
+          <p class="progress-chip-wrap"><span class="progress-chip" id="cm-status">Loading...</span></p>
         </div>
 
         <div class="cm-meta">
-          <div><small>Tracked Owners</small><strong id="cm-owner-count">—</strong></div>
-          <div><small>Tracked Colonies</small><strong id="cm-colony-count">—</strong></div>
-          <div><small>Snapshots This Month</small><strong id="cm-sample-count">—</strong></div>
-          <div><small>Peak Active (Top Colony)</small><strong id="cm-peak-mining">—</strong></div>
+          <div><small>Tracked owners</small><strong id="cm-owner-count">—</strong></div>
+          <div><small>Tracked colonies</small><strong id="cm-colony-count">—</strong></div>
+          <div><small>Snapshots this month</small><strong id="cm-sample-count">—</strong></div>
+          <div><small>Peak active (top colony)</small><strong id="cm-peak-mining">—</strong></div>
         </div>
 
         <div class="cm-controls">
-          <label for="cm-view-select" style="font-size: .82rem;  color: #5f6368">View:</label>
-          <select id="cm-view-select" aria-label="Choose snapshot period">
-            <option value="current">Current Month (live)</option>
-          </select>
-          <label for="cm-metric-select" style="font-size: .82rem;  color: #5f6368;  margin-left: 8px">Metric:</label>
-          <select id="cm-metric-select" aria-label="Choose metric">
-            <option value="mining">Active Members (mining)</option>
-            <option value="members">Total Members</option>
-            <option value="rooms">Verified Members</option>
-          </select>
-          <label for="cm-topn-select" style="font-size: .82rem;  color: #5f6368;  margin-left: 8px">Show top:</label>
-          <select id="cm-topn-select" aria-label="How many owners to plot">
-            <option value="5">5 owners</option>
-            <option value="10" selected>10 owners</option>
-            <option value="20">20 owners</option>
-          </select>
-          <button type="button" id="cm-refresh-btn">Refresh Now</button>
+          <div class="cp-field">
+            <label for="cm-view-select">View</label>
+            <select id="cm-view-select" aria-label="Choose snapshot period">
+              <option value="current">Current Month (live)</option>
+            </select>
+          </div>
+          <div class="cp-field">
+            <label for="cm-metric-select">Metric</label>
+            <select id="cm-metric-select" aria-label="Choose metric">
+              <option value="mining">Active Members (mining)</option>
+              <option value="members">Total Members</option>
+              <option value="rooms">Verified Members</option>
+            </select>
+          </div>
+          <div class="cp-field">
+            <label for="cm-topn-select">Show top</label>
+            <select id="cm-topn-select" aria-label="How many owners to plot">
+              <option value="5">5 owners</option>
+              <option value="10" selected>10 owners</option>
+              <option value="20">20 owners</option>
+            </select>
+          </div>
+          <button type="button" id="cm-refresh-btn" class="btn btn-alt btn-sm">Refresh now</button>
         </div>
 
         <div class="cm-chart-wrap" id="cm-chart-wrap" aria-label="Monthly per-owner line graph">
-          <svg id="cm-chart" viewBox="0 0 800 360" preserveAspectRatio="none" role="img" aria-label="Daily mining strength per colony owner for the current month"></svg>
+          <div class="cm-chart-scroll">
+            <svg id="cm-chart" viewBox="0 0 800 360" preserveAspectRatio="none" role="img" aria-label="Daily mining strength per colony owner for the current month"></svg>
+          </div>
           <div class="cm-tooltip" id="cm-tooltip" role="tooltip"></div>
           <div class="cm-legend" id="cm-legend"></div>
           <div class="cm-empty" id="cm-empty" hidden>No snapshots yet for this month. Data accumulates as the page is visited each day.</div>
         </div>
 
-        <div class="cm-board-wrap">
-          <table class="cm-board" aria-label="Monthly owner leaderboard">
+        <div class="cm-board-wrap table-scroll">
+          <table class="cm-board data-table" aria-label="Monthly owner leaderboard">
             <thead>
               <tr>
                 <th>#</th>
@@ -355,104 +325,278 @@
       </div>
     </section>
 
-    <section class="section" id="language">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <h2>Language Rules</h2>
-            <p class="section-copy">The terminology matters because the project now enforces separate operating layers.</p>
-          </div>
-        </div>
-        <div class="rules-grid">
-          <article class="rule-card">
-            <h3>Use ANTS Program</h3>
-            <p>Use the ANTS Program as the mining-first gateway for colony visibility, social structure, contributor onboarding, and future community participation.</p>
-          </article>
-          <article class="rule-card">
-            <h3>Contributors Must Mine</h3>
-            <p>Investors, developers, and other contributors are expected to participate as miners. The culture of the network starts with validated mining activity rather than passive membership.</p>
-          </article>
-          <article class="rule-card">
-            <h3>Colony Group Required</h3>
-            <p>Participation should be organized through a colony group. Colony identity coordinates roles, accountability, contribution culture, and future governance pathways without becoming a guaranteed payout promise.</p>
-          </article>
-        </div>
+    <section class="sec" id="language" aria-labelledby="language-title">
+      <div class="sec-head">
+        <h2 id="language-title">Language rules</h2>
+        <button type="button" class="tip-btn" aria-label="About the language rules" aria-expanded="false" aria-controls="tip-language"></button>
+      </div>
+      <div class="grid grid-3">
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h12M12 6l6 6-6 6"/><path d="M20 4v16"/></svg></span>
+          <h3>Use ANTS Program</h3>
+          <button type="button" class="tip-btn" aria-label="About using the ANTS Program" aria-expanded="false" aria-controls="tip-rule-gateway"></button>
+          <p class="fact-sub">The mining-first gateway</p>
+        </article>
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.2h3M12 7v5l2.5 1.5"/></svg></span>
+          <h3>Contributors must mine</h3>
+          <button type="button" class="tip-btn" aria-label="Why contributors must mine" aria-expanded="false" aria-controls="tip-rule-mine"></button>
+          <p class="fact-sub">Validated mining, not passive membership</p>
+        </article>
+        <article class="card fact">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="2.4"/><circle cx="5.5" cy="17" r="2.4"/><circle cx="18.5" cy="17" r="2.4"/><path d="M10.6 8.1L7 14.9M13.4 8.1l3.6 6.8M8 17h8"/></svg></span>
+          <h3>Colony group required</h3>
+          <button type="button" class="tip-btn" aria-label="Why a colony group is required" aria-expanded="false" aria-controls="tip-rule-colony"></button>
+          <p class="fact-sub">Participation organized through a colony group</p>
+        </article>
       </div>
     </section>
 
-    <section class="section" id="roles">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <h2>Ant Roles</h2>
-            <p class="section-copy">These roles describe how miners organize inside colony groups. They signal contribution focus, operational responsibility, and community function rather than fixed payouts or passive status.</p>
-          </div>
-        </div>
-        <div class="roles-grid">
-          <article class="role-card"><h3>Worker Ants</h3><p>Core miners who prove consistency through repeated session participation inside their colony.</p></article>
-          <article class="role-card"><h3>Builder Ants</h3><p>Developers, designers, and infrastructure contributors who also participate as miners while building the network.</p></article>
-          <article class="role-card"><h3>Scout Ants</h3><p>Discovery-focused miners who expand routes, partnerships, awareness, and ecosystem reach for their colony group.</p></article>
-          <article class="role-card"><h3>Soldier Ants</h3><p>Security-minded miners and defenders focused on resilience, moderation, and protection of the colony.</p></article>
-          <article class="role-card"><h3>Farmer Ants</h3><p>Long-horizon contributors who cultivate sustainable growth, retention, and disciplined participation.</p></article>
-          <article class="role-card"><h3>Nurse Ants</h3><p>Support-focused miners who handle onboarding, education, care, and continuity for new colony members.</p></article>
-          <article class="role-card"><h3>Queen Ant</h3><p>A symbolic colony anchor for continuity and coordination, not a passive owner class or centralized controller.</p></article>
-          <article class="role-card"><h3>Swarm Ants</h3><p>Coordinated miner groups activated during launches, migrations, expansions, and major community operations.</p></article>
-        </div>
+    <section class="sec" id="roles" aria-labelledby="roles-title">
+      <div class="sec-head">
+        <h2 id="roles-title">Ant roles</h2>
+        <button type="button" class="tip-btn" aria-label="About the ant roles" aria-expanded="false" aria-controls="tip-roles"></button>
       </div>
+      <ul class="roles">
+        <li class="role"><h3>Worker Ants</h3><span class="role-sub">Core miners</span><button type="button" class="tip-btn" aria-label="About Worker Ants" aria-expanded="false" aria-controls="tip-worker"></button></li>
+        <li class="role"><h3>Builder Ants</h3><span class="role-sub">Developers and builders who mine</span><button type="button" class="tip-btn" aria-label="About Builder Ants" aria-expanded="false" aria-controls="tip-builder"></button></li>
+        <li class="role"><h3>Scout Ants</h3><span class="role-sub">Routes, partnerships and reach</span><button type="button" class="tip-btn" aria-label="About Scout Ants" aria-expanded="false" aria-controls="tip-scout"></button></li>
+        <li class="role"><h3>Soldier Ants</h3><span class="role-sub">Resilience and moderation</span><button type="button" class="tip-btn" aria-label="About Soldier Ants" aria-expanded="false" aria-controls="tip-soldier"></button></li>
+        <li class="role"><h3>Farmer Ants</h3><span class="role-sub">Sustainable growth</span><button type="button" class="tip-btn" aria-label="About Farmer Ants" aria-expanded="false" aria-controls="tip-farmer"></button></li>
+        <li class="role"><h3>Nurse Ants</h3><span class="role-sub">Onboarding and care</span><button type="button" class="tip-btn" aria-label="About Nurse Ants" aria-expanded="false" aria-controls="tip-nurse"></button></li>
+        <li class="role"><h3>Queen Ant</h3><span class="role-sub">Symbolic colony anchor</span><button type="button" class="tip-btn" aria-label="About the Queen Ant" aria-expanded="false" aria-controls="tip-queen"></button></li>
+        <li class="role"><h3>Swarm Ants</h3><span class="role-sub">Coordinated miner groups</span><button type="button" class="tip-btn" aria-label="About Swarm Ants" aria-expanded="false" aria-controls="tip-swarm"></button></li>
+      </ul>
     </section>
 
-    <section class="section" id="layers">
-      <div class="section-card">
-        <div class="section-head">
-          <div>
-            <h2>The 4 Operating Layers</h2>
-            <p class="section-copy">The ANTS Program should reinforce this model, not blur it.</p>
-          </div>
-        </div>
-        <div class="stack-grid">
-          <article class="stack-card">
-            <h3>Web2 Economy</h3>
-            <p>Ant Work sessions, ANTS accounting, anti-abuse checks, and app-native source-of-truth balances for participation history.</p>
-          </article>
-          <article class="stack-card">
-            <h3>Web3 Visibility</h3>
-            <p>Public BNB Chain visibility, contract transparency, wallet references, and broader ecosystem discovery without changing Web2 accounting.</p>
-          </article>
-          <article class="stack-card">
-            <h3>Web4 Settlement</h3>
-            <p>ANET-Chain settlement, transfer visibility, and long-range migration logic for Web4 without altering Web2 ANTS accounting rules.</p>
-          </article>
-          <article class="stack-card">
-            <h3>Web5 Community</h3>
-            <p>Colony coordination, ANTS Program identity, group structure, CP tracking, and future ANET Core participation. This layer is where miners organize themselves socially and strategically without replacing Web2 accounting, Web3 visibility, or Web4 settlement.</p>
-          </article>
-          <article class="stack-card">
-            <h3>Current Rule</h3>
-            <p>The ANTS Program is the gateway for contributors who want to enter the network culture. To participate meaningfully, members should mine, belong to a colony group, and build their standing through real contribution history while keeping Colony Points (CP), ranks, and snapshots separate from guaranteed returns or passive entitlement.</p>
-          </article>
-        </div>
+    <section class="sec" id="layers" aria-labelledby="layers-title">
+      <div class="sec-head">
+        <h2 id="layers-title">The 4 operating layers</h2>
+        <button type="button" class="tip-btn" aria-label="About the operating layers" aria-expanded="false" aria-controls="tip-layers"></button>
       </div>
+      <div class="card">
+        <ul class="list layer-list">
+          <li>
+            <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.2h3"/></svg></span>
+            <div class="row-main"><h3 class="row-title">Web2 economy</h3><span class="row-sub">Ant Work sessions and ANTS accounting</span></div>
+            <button type="button" class="tip-btn" aria-label="About the Web2 economy" aria-expanded="false" aria-controls="tip-layer-web2"></button>
+          </li>
+          <li>
+            <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg></span>
+            <div class="row-main"><h3 class="row-title">Web3 visibility</h3><span class="row-sub">Public BNB Chain visibility</span></div>
+            <button type="button" class="tip-btn" aria-label="About Web3 visibility" aria-expanded="false" aria-controls="tip-layer-web3"></button>
+          </li>
+          <li>
+            <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="7" height="7" rx="1.6"/><rect x="14" y="13.5" width="7" height="7" rx="1.6"/><path d="M10 7h3.5a3 3 0 0 1 3 3v3.5M14 17h-3.5a3 3 0 0 1-3-3v-3.5"/></svg></span>
+            <div class="row-main"><h3 class="row-title">Web4 settlement</h3><span class="row-sub">ANET-Chain settlement and migration</span></div>
+            <button type="button" class="tip-btn" aria-label="About Web4 settlement" aria-expanded="false" aria-controls="tip-layer-web4"></button>
+          </li>
+          <li>
+            <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.8c1.6.7 2.7 2.4 3 4.7"/></svg></span>
+            <div class="row-main"><h3 class="row-title">Web5 community</h3><span class="row-sub">Colony coordination and ANTS Program identity</span></div>
+            <button type="button" class="tip-btn" aria-label="About the Web5 community" aria-expanded="false" aria-controls="tip-layer-web5"></button>
+          </li>
+        </ul>
+      </div>
+      <p class="notice info rule-notice"><span><strong>Current rule</strong> Mine, belong to a colony group and build standing through real contribution.</span> <button type="button" class="tip-btn" aria-label="About the current rule" aria-expanded="false" aria-controls="tip-current-rule"></button></p>
     </section>
+  </main>
 
-    <footer>
-      <div class="footer-links">
-        <a class="chip-link" href="index.html">Home</a>
-        <a class="chip-link" href="web4.html">Web4</a>
-        <a class="chip-link" href="whitepaper.html">Whitepaper</a>
-        <a class="chip-link" href="privacy.html">Privacy</a>
-        <a class="chip-link" href="terms.html">Terms</a>
-      </div>
-      <div class="app-badges center" data-app-badges>
-        <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
-        <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
-      </div>
-      <p>ANTS Program page for A Network. The program acts as the gateway for miners, developers, investors, and contributors who want to participate through colony groups rather than passive status. A Network does not guarantee financial returns. All values, metrics, access paths, and any controlled distributions depend on participation, system rules, and network conditions.</p>
-    </footer>
+  <footer class="site-footer">
+    <nav aria-label="More from A Network">
+      <a href="index.html">Home</a>
+      <a href="web4.html">Web4</a>
+      <a href="web5.html">Web5</a>
+      <a href="whitepaper.html">Whitepaper</a>
+      <a href="nft.html">NFT Identities</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+    </nav>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p>ANTS Program page for A Network. The program acts as the gateway for miners, developers, investors, and contributors who want to participate through colony groups rather than passive status. A Network does not guarantee financial returns. All values, metrics, access paths, and any controlled distributions depend on participation, system rules, and network conditions.</p>
+  </footer>
+
+  <!-- (i) popovers (assets/js/anet-ui.js) -->
+  <div id="tip-about" class="tip" role="dialog" aria-labelledby="tip-about-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-about-title">About the ANTS Program</h3>
+    <p>The ANTS Program is the participation gateway for people who want to help build A Network. Investors, developers, operators, and community contributors do not enter as passive observers. They enter as miners, join a colony group, build a participation record through validated sessions, and then coordinate their role through ant-language identities such as Worker Ants, Builder Ants, Scouts, Soldiers, Farmers, Nurses, Queen Ant, and Swarm Ants.</p>
+    <p>Public investor market access remains available through standard BSC DEX swaps with compatible EVM wallets, while in-app settlement and cashout stay policy-gated under authenticated wallet execution.</p>
   </div>
+
+  <div id="tip-why" class="tip" role="dialog" aria-labelledby="tip-why-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-why-title">Why ANTS Program</h3>
+    <p>The ANTS Program is the gateway layer for serious contributors. It is where miners organize into colony groups, where developers prove commitment through participation, and where investors who want to support the ecosystem are expected to participate in the same mining culture instead of standing outside it.</p>
+  </div>
+
+  <div id="tip-transparency" class="tip" role="dialog" aria-labelledby="tip-transparency-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-transparency-title">ANET-Chain transparency</h3>
+    <p>Members can inspect public blockchain activity through ANET-Chain. That chain view supports transparency, transfer visibility, and settlement observation, while the ANTS Program remains the human entry layer where miners, developers, and aligned backers organize through colony groups before broader Web4 settlement flows.</p>
+  </div>
+
+  <div id="tip-cp" class="tip" role="dialog" aria-labelledby="tip-cp-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-cp-title">Colony progress tracker</h3>
+    <p>Live colony and mining activity from ANET chain stats. Pick a colony room from chain data and track its member momentum with baseline protection.</p>
+  </div>
+
+  <div id="tip-why-top" class="tip" role="dialog" aria-labelledby="tip-why-top-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-why-top-title">Why this owner is the reward target</h3>
+    <p class="cp-why-top" id="cp-why-top">Waiting for mining data...</p>
+  </div>
+
+  <div id="tip-live" class="tip" role="dialog" aria-labelledby="tip-live-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-live-title">Live member trend</h3>
+    <ul>
+      <li>TradingView-style live view with timeframe controls.</li>
+      <li>Real member history, aggregated by selected timeframe.</li>
+      <li>Green candles: up | Red candles: down.</li>
+    </ul>
+  </div>
+
+  <div id="tip-tpow" class="tip" role="dialog" aria-labelledby="tip-tpow-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-tpow-title">Proof of Time (TPoW) mining activity</h3>
+    <ul>
+      <li>Mining activity of the selected owner over the last 6 hours.</li>
+      <li>Use timeframe buttons, mouse wheel to zoom, and drag to pan.</li>
+      <li>Green candles: uptrend | Red candles: downtrend.</li>
+    </ul>
+  </div>
+
+  <div id="tip-cm" class="tip" role="dialog" aria-labelledby="tip-cm-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-cm-title">Monthly active colony snapshot</h3>
+    <p>Per-month, per-colony activity. Canonical daily snapshots are written by a GitHub Action at ~00:30 UTC and committed to <code>data/colony-monthly-YYYY-MM.json</code>, so every visitor sees the same chart.</p>
+    <p>The current month resets automatically on the 1st at 00:00 UTC; the previous month becomes a read-only archive. Source: public colony leaderboard endpoint.</p>
+  </div>
+
+  <div id="tip-language" class="tip" role="dialog" aria-labelledby="tip-language-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-language-title">Language rules</h3>
+    <p>The terminology matters because the project now enforces separate operating layers.</p>
+  </div>
+
+  <div id="tip-rule-gateway" class="tip" role="dialog" aria-labelledby="tip-rule-gateway-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-rule-gateway-title">Use ANTS Program</h3>
+    <p>Use the ANTS Program as the mining-first gateway for colony visibility, social structure, contributor onboarding, and future community participation.</p>
+  </div>
+
+  <div id="tip-rule-mine" class="tip" role="dialog" aria-labelledby="tip-rule-mine-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-rule-mine-title">Contributors must mine</h3>
+    <p>Investors, developers, and other contributors are expected to participate as miners. The culture of the network starts with validated mining activity rather than passive membership.</p>
+  </div>
+
+  <div id="tip-rule-colony" class="tip" role="dialog" aria-labelledby="tip-rule-colony-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-rule-colony-title">Colony group required</h3>
+    <p>Participation should be organized through a colony group. Colony identity coordinates roles, accountability, contribution culture, and future governance pathways without becoming a guaranteed payout promise.</p>
+  </div>
+
+  <div id="tip-roles" class="tip" role="dialog" aria-labelledby="tip-roles-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-roles-title">Ant roles</h3>
+    <p>These roles describe how miners organize inside colony groups. They signal contribution focus, operational responsibility, and community function rather than fixed payouts or passive status.</p>
+  </div>
+
+  <div id="tip-worker" class="tip" role="dialog" aria-labelledby="tip-worker-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-worker-title">Worker Ants</h3>
+    <p>Core miners who prove consistency through repeated session participation inside their colony.</p>
+  </div>
+
+  <div id="tip-builder" class="tip" role="dialog" aria-labelledby="tip-builder-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-builder-title">Builder Ants</h3>
+    <p>Developers, designers, and infrastructure contributors who also participate as miners while building the network.</p>
+  </div>
+
+  <div id="tip-scout" class="tip" role="dialog" aria-labelledby="tip-scout-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-scout-title">Scout Ants</h3>
+    <p>Discovery-focused miners who expand routes, partnerships, awareness, and ecosystem reach for their colony group.</p>
+  </div>
+
+  <div id="tip-soldier" class="tip" role="dialog" aria-labelledby="tip-soldier-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-soldier-title">Soldier Ants</h3>
+    <p>Security-minded miners and defenders focused on resilience, moderation, and protection of the colony.</p>
+  </div>
+
+  <div id="tip-farmer" class="tip" role="dialog" aria-labelledby="tip-farmer-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-farmer-title">Farmer Ants</h3>
+    <p>Long-horizon contributors who cultivate sustainable growth, retention, and disciplined participation.</p>
+  </div>
+
+  <div id="tip-nurse" class="tip" role="dialog" aria-labelledby="tip-nurse-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-nurse-title">Nurse Ants</h3>
+    <p>Support-focused miners who handle onboarding, education, care, and continuity for new colony members.</p>
+  </div>
+
+  <div id="tip-queen" class="tip" role="dialog" aria-labelledby="tip-queen-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-queen-title">Queen Ant</h3>
+    <p>A symbolic colony anchor for continuity and coordination, not a passive owner class or centralized controller.</p>
+  </div>
+
+  <div id="tip-swarm" class="tip" role="dialog" aria-labelledby="tip-swarm-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-swarm-title">Swarm Ants</h3>
+    <p>Coordinated miner groups activated during launches, migrations, expansions, and major community operations.</p>
+  </div>
+
+  <div id="tip-layers" class="tip" role="dialog" aria-labelledby="tip-layers-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-layers-title">The 4 operating layers</h3>
+    <p>The ANTS Program should reinforce this model, not blur it.</p>
+  </div>
+
+  <div id="tip-layer-web2" class="tip" role="dialog" aria-labelledby="tip-layer-web2-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-layer-web2-title">Web2 economy</h3>
+    <p>Ant Work sessions, ANTS accounting, anti-abuse checks, and app-native source-of-truth balances for participation history.</p>
+  </div>
+
+  <div id="tip-layer-web3" class="tip" role="dialog" aria-labelledby="tip-layer-web3-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-layer-web3-title">Web3 visibility</h3>
+    <p>Public BNB Chain visibility, contract transparency, wallet references, and broader ecosystem discovery without changing Web2 accounting.</p>
+  </div>
+
+  <div id="tip-layer-web4" class="tip" role="dialog" aria-labelledby="tip-layer-web4-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-layer-web4-title">Web4 settlement</h3>
+    <p>ANET-Chain settlement, transfer visibility, and long-range migration logic for Web4 without altering Web2 ANTS accounting rules.</p>
+  </div>
+
+  <div id="tip-layer-web5" class="tip" role="dialog" aria-labelledby="tip-layer-web5-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-layer-web5-title">Web5 community</h3>
+    <p>Colony coordination, ANTS Program identity, group structure, CP tracking, and future ANET Core participation. This layer is where miners organize themselves socially and strategically without replacing Web2 accounting, Web3 visibility, or Web4 settlement.</p>
+  </div>
+
+  <div id="tip-current-rule" class="tip" role="dialog" aria-labelledby="tip-current-rule-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-current-rule-title">Current rule</h3>
+    <p>The ANTS Program is the gateway for contributors who want to enter the network culture. To participate meaningfully, members should mine, belong to a colony group, and build their standing through real contribution history while keeping Colony Points (CP), ranks, and snapshots separate from guaranteed returns or passive entitlement.</p>
+  </div>
+
   <script src="assets/js/site-ai.js" defer></script>
-  <script src="assets/js/ants-program.js?v=20260509-23" defer></script>
+  <script src="assets/js/ants-program.js?v=20261203c" defer></script>
   <script src="assets/js/colony-monthly.js?v=20260603-1" defer></script>
   <script src="assets/js/app-download.js?v=20261104-app" defer></script>
+  <script src="assets/js/anet-ui.js?v=20261203a"></script>
 </body>
 </html>
-

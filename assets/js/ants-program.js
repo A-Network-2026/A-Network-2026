@@ -89,6 +89,7 @@
     liveTimeframeKey: LIVE_DEFAULT_TIMEFRAME,
     liveViewStart: 0,
     liveViewCount: 0,
+    liveFollow: true,
     liveDrag: null,
     tpowBucketMinutes: TPOW_BUCKET_MINUTES,
     tpowViewStart: 0,
@@ -164,6 +165,11 @@
   function displayLabel(value, fallback = '-') {
     const text = String(value || '').trim();
     return text || fallback;
+  }
+
+  // Network strings that end up in innerHTML (colony names, owner codes, room status)
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
   function legacyCopy(text) {
@@ -337,6 +343,7 @@
     state.liveTimeframeKey = timeframe;
     state.liveViewStart = 0;
     state.liveViewCount = 0;
+    state.liveFollow = true;
     setActiveLiveTimeframeButton();
     renderBars(readHistory());
   }
@@ -639,6 +646,7 @@
 
     state.liveViewCount = nextCount;
     state.liveViewStart = Math.max(0, Math.min(total - nextCount, nextStart));
+    state.liveFollow = false;
     const history = readHistory();
     renderBars(history);
   }
@@ -673,6 +681,7 @@
     if (nextStart === state.liveViewStart) return;
 
     state.liveViewStart = nextStart;
+    state.liveFollow = false;
     const history = readHistory();
     renderBars(history);
   }
@@ -714,7 +723,7 @@
       : all;
 
     const previous = refs.tpowOwnerSelect.value || state.tpowSelectedOwner;
-    const html = filtered.map((owner) => `<option value="${owner}">${owner}</option>`).join('');
+    const html = filtered.map((owner) => `<option value="${escapeHtml(owner)}">${escapeHtml(owner)}</option>`).join('');
     refs.tpowOwnerSelect.innerHTML = html || '<option value="">No matching owner</option>';
 
     if (previous && filtered.includes(previous)) {
@@ -734,6 +743,15 @@
     const seriesPack = getTPoWCandleSeries(ownerCode, state.tpowBucketMinutes);
     const minuteCandles = seriesPack.minuteCandles;
     const candles = seriesPack.candles;
+    if (!state.tpowViewCount) {
+      // Default view: the latest candles that fit the chart width at the minimum candle step (phones)
+      const fitWidth = Math.max(240, refs.tpowBars.getBoundingClientRect().width || window.innerWidth * 0.9);
+      const fit = Math.floor((fitWidth - 76) / 6.4);
+      if (fit < candles.length) {
+        state.tpowViewCount = Math.max(TPOW_MIN_VISIBLE_CANDLES, fit);
+        state.tpowViewStart = candles.length - state.tpowViewCount;
+      }
+    }
     clampTPoWView(candles.length);
     const visibleStart = state.tpowViewStart;
     const visibleCount = state.tpowViewCount;
@@ -751,7 +769,7 @@
     }
 
     const containerRect = refs.tpowBars.getBoundingClientRect();
-    const viewportWidth = Math.max(320, containerRect.width || window.innerWidth * 0.9);
+    const viewportWidth = Math.max(240, containerRect.width || window.innerWidth * 0.9);
     const height = 360;
     const rightAxisWidth = 48;
     const leftPad = 14;
@@ -804,7 +822,7 @@
       return `<text class="cp-tpow-axis-text" x="${(chartWidth - 6).toFixed(2)}" y="${(y + 3).toFixed(2)}" text-anchor="end">${label}</text>`;
     }).join('');
 
-    const title = `Proof of Time (TPoW) for ${ownerCode}. ${state.tpowBucketMinutes}-minute candles over 6 hours. Green = bullish, red = bearish.`;
+    const title = escapeHtml(`Proof of Time (TPoW) for ${ownerCode}. ${state.tpowBucketMinutes}-minute candles over 6 hours. Green = bullish, red = bearish.`);
     refs.tpowBars.innerHTML = `<svg class="cp-tpow-svg" width="${chartWidth}" height="${height}" viewBox="0 0 ${chartWidth} ${height}" role="img" aria-label="${title}"><title>${title}</title>${gridLines}${candleSvgs}${rightAxisLabels}</svg><div id="cp-tpow-cross-v" class="cp-tpow-cross-v is-hidden"></div><div id="cp-tpow-cross-h" class="cp-tpow-cross-h is-hidden"></div><div id="cp-tpow-tooltip" class="cp-tpow-tooltip is-hidden"></div>`;
 
     const first = visibleCandles[0];
@@ -873,9 +891,9 @@
       refs.tpowOwnerSelect.value = previous;
     }
     
-    // Auto-select first owner
-    if (sortedOwners.length && !refs.tpowOwnerSelect.value) {
-      refs.tpowOwnerSelect.selectedIndex = 0;
+    // Auto-select first owner (applyTPoWOwnerFilter has already set a value, so check what is drawn)
+    if (sortedOwners.length && !state.tpowSelectedOwner) {
+      if (!refs.tpowOwnerSelect.value) refs.tpowOwnerSelect.selectedIndex = 0;
       onChangeTPoWOwner();
     }
   }
@@ -1021,6 +1039,12 @@
     const total = fullOhlc.length;
     let viewStart = Math.max(0, state.liveViewStart || 0);
     let viewCount = state.liveViewCount || Math.min(LIVE_MAX_VISIBLE_CANDLES, total);
+    if (state.liveFollow) {
+      // Until the user zooms or pans: the latest candles that fit the chart width (phones included)
+      const fitWidth = Math.max(240, refs.bars?.getBoundingClientRect().width || window.innerWidth * 0.9);
+      viewCount = Math.min(LIVE_MAX_VISIBLE_CANDLES, Math.max(16, Math.floor((fitWidth - 86) / 8)), total);
+      viewStart = total - viewCount;
+    }
     if (viewCount === 0 || viewCount > total) viewCount = total;
     viewStart = Math.max(0, Math.min(total - viewCount, viewStart));
     state.liveViewStart = viewStart;
@@ -1040,7 +1064,7 @@
     const range = Math.max(1, maxValue - minValue);
 
     const containerRect = refs.bars?.getBoundingClientRect();
-    const width = Math.max(320, containerRect?.width || window.innerWidth * 0.9);
+    const width = Math.max(240, containerRect?.width || window.innerWidth * 0.9);
     const height = 320;
     const rightAxisWidth = 58;
     const leftPad = 14;
@@ -1161,7 +1185,7 @@
     ensureSelectedKeyExists(options);
     const html = [
       `<option value="${ALL_COLONIES_KEY}">All Colony Network</option>`,
-      ...options.map((item) => `<option value="${item.key}">${item.label}</option>`),
+      ...options.map((item) => `<option value="${escapeHtml(item.key)}">${escapeHtml(item.label)}</option>`),
     ].join('');
 
     refs.colonySelect.innerHTML = html;
@@ -1292,7 +1316,7 @@
     refs.roomList.innerHTML = rows.slice(0, 6)
       .map((item, idx) => {
         const selectedClass = idx === 0 ? ' is-selected' : '';
-        return `<article class="cp-room-item${selectedClass}"><p class="cp-room-name">#${idx + 1} ${displayLabel(item.ownerCode, 'Unknown owner')}</p><p class="cp-room-meta">Miner status: ${displayLabel(item.statusText, 'Unknown')}</p><p class="cp-room-meta">Active members: ${formatNumber(safeInt(item.ants, 0))}</p><p class="cp-room-meta">Messages 30d: ${formatNumber(safeInt(item.msgs30d, 0))}</p></article>`;
+        return `<article class="cp-room-item${selectedClass}"><p class="cp-room-name">#${idx + 1} ${escapeHtml(displayLabel(item.ownerCode, 'Unknown owner'))}</p><p class="cp-room-meta">Miner status: ${escapeHtml(displayLabel(item.statusText, 'Unknown'))}</p><p class="cp-room-meta">Active members: ${formatNumber(safeInt(item.ants, 0))}</p><p class="cp-room-meta">Messages 30d: ${formatNumber(safeInt(item.msgs30d, 0))}</p></article>`;
       })
       .join('');
   }
