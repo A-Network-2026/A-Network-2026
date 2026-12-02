@@ -23,7 +23,7 @@
   const PAYMENT_MEMO = 'A Network NFT Identity';
   const CLAIM_ACTION = 'nft_identity_claim';
   const CLAIM_SUMMARY = 'Claim your A Network NFT Identity';
-  const THEMES = ['aurora', 'midnight', 'ember', 'forest', 'ocean'];
+  const THEMES = ['sapphire', 'emerald', 'ruby', 'pearl'];
   const FRAMES = ['classic', 'hex', 'circle'];
   const POLICY_VERSIONS = { terms: 'nft-terms-2026-12-02', payment: 'nft-payment-2026-12-02', privacy: 'privacy-2026-12-02', badge: 'badge-2026-12-02' };
   const CLOSED_MESSAGE = 'Checkout is not open yet — no payment can be made.';
@@ -421,7 +421,7 @@
     pollTimer: 0, verifySeq: 0, toastTimer: 0,
   };
   const AGREEMENT_IDS = ['nid-accept-terms', 'nid-accept-privacy', 'nid-accept-nft'];
-  const THEME_LABELS = { aurora: 'Aurora', midnight: 'Midnight', ember: 'Ember', forest: 'Forest', ocean: 'Ocean' };
+  const THEME_LABELS = { sapphire: 'Sapphire', emerald: 'Emerald', ruby: 'Ruby', pearl: 'Pearl' };
   const FRAME_LABELS = { classic: 'Classic', hex: 'Hexagon', circle: 'Circle' };
 
   function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }

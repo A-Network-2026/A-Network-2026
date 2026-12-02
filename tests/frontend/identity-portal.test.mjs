@@ -53,9 +53,9 @@ test('buildCheckoutBody sends the design, acceptance and policy versions, and re
   const versions = { terms: 'nft-terms-2026-12-02', payment: 'nft-payment-2026-12-02', privacy: 'privacy-2026-12-02', badge: 'badge-2026-12-02' };
   const accept = { terms: true, privacy: true, nft_ack: true };
   const claimAuth = { wallet: OWNER };
-  const input = { displayName: '  Ada   Lovelace ', theme: 'ember', frame: 'hex', accept, config: { policy_versions: versions }, locale: 'en-US', claimAuth };
+  const input = { displayName: '  Ada   Lovelace ', theme: 'ruby', frame: 'hex', accept, config: { policy_versions: versions }, locale: 'en-US', claimAuth };
   assert.deepEqual(plain(P.buildCheckoutBody(input)), {
-    display_name: 'Ada Lovelace', theme: 'ember', frame: 'hex', accept, policy_versions: versions, locale: 'en-US', claim_auth: claimAuth,
+    display_name: 'Ada Lovelace', theme: 'ruby', frame: 'hex', accept, policy_versions: versions, locale: 'en-US', claim_auth: claimAuth,
   });
   assert.deepEqual(plain(P.buildCheckoutBody({ ...input, config: null }).policy_versions), versions, 'falls back to the published versions');
   assert.throws(() => P.buildCheckoutBody({ ...input, accept: { ...accept, privacy: false } }), /three boxes/);
@@ -132,8 +132,8 @@ test('checkClaimAuth accepts a claim signed by the account wallet on mainnet for
 
 test('previewFrom renders the SVG only as a data URL and checkPreview refuses hashes or metadata that do not match', async () => {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>Zo\u00eb</text></svg>';
-  const design = { display_name: 'Zo\u00eb', theme: 'ocean', frame: 'circle' };
-  const metadata = { standard: 'anet-nft-identity-v1', identity_id: ID, owner: OWNER, name: design.display_name, theme: 'ocean', frame: 'circle' };
+  const design = { display_name: 'Zo\u00eb', theme: 'pearl', frame: 'circle' };
+  const metadata = { standard: 'anet-nft-identity-v1', identity_id: ID, owner: OWNER, name: design.display_name, theme: 'pearl', frame: 'circle' };
   const preview = P.previewFrom({ identity_id: ID, svg, metadata, metadata_hash: sha256(sorted(metadata)), artwork_hash: sha256(svg), verified_sessions: 12 });
   assert.equal(preview.imageSrc, 'data:image/svg+xml;base64,' + Buffer.from(svg, 'utf8').toString('base64'));
   assert.equal(preview.claimReady, true);
@@ -142,7 +142,7 @@ test('previewFrom renders the SVG only as a data URL and checkPreview refuses ha
   await P.checkPreview(preview, expected);
   await assert.rejects(P.checkPreview({ ...preview, artworkHash: sha256(svg + ' ') }, expected), /artwork/);
   await assert.rejects(P.checkPreview({ ...preview, metadataHash: MH }, expected), /metadata does not match its hash/);
-  await assert.rejects(P.checkPreview(preview, { ...expected, design: { ...design, theme: 'ember' } }), /theme/);
+  await assert.rejects(P.checkPreview(preview, { ...expected, design: { ...design, theme: 'ruby' } }), /theme/);
   assert.throws(() => P.previewFrom({ svg: '<script>alert(1)</script>' }), /SVG/);
 });
 
@@ -181,7 +181,7 @@ test('lookupQuery and verifyRecord trust only a sealed record that answers the q
 });
 
 test('a sealed identity revoked by support (metadata 410) is not shown as authentic; 404 or errors keep the on-chain result', async () => {
-  const metadata = { standard: 'anet-nft-identity-v1', identity_id: ID, owner: OWNER, name: 'Ada', theme: 'ocean', frame: 'circle' };
+  const metadata = { standard: 'anet-nft-identity-v1', identity_id: ID, owner: OWNER, name: 'Ada', theme: 'pearl', frame: 'circle' };
   const body = sorted(metadata);
   const record = await P.verifyRecord({ identity_id: ID, owner: OWNER, metadata_hash: sha256(body), artwork_hash: AH, status: 'sealed', block_height: 4321 }, P.lookupQuery(ID));
 

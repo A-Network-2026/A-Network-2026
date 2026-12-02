@@ -104,7 +104,7 @@
             <p id="nid-progress-hint" class="hint"></p>
           </div>
           <div id="nid-identity" class="identity" hidden>
-            <img id="nid-art" class="art" alt="" width="240" height="320">
+            <img id="nid-art" class="art" alt="" width="240" height="240">
             <div>
               <p>Badge: <span id="nid-badge" class="nid-badge"></span></p>
               <dl class="record">
@@ -142,11 +142,10 @@
                 <p id="nid-name-error" class="msg" aria-live="polite"></p>
                 <label for="nid-theme">Theme</label>
                 <select id="nid-theme">
-                  <option value="aurora">Aurora</option>
-                  <option value="midnight">Midnight</option>
-                  <option value="ember">Ember</option>
-                  <option value="forest">Forest</option>
-                  <option value="ocean">Ocean</option>
+                  <option value="sapphire">Sapphire</option>
+                  <option value="emerald">Emerald</option>
+                  <option value="ruby">Ruby</option>
+                  <option value="pearl">Pearl</option>
                 </select>
                 <label for="nid-frame">Frame</label>
                 <select id="nid-frame">
@@ -156,7 +155,7 @@
                 </select>
               </div>
               <figure class="preview">
-                <img id="nid-preview-img" alt="" width="240" height="320" hidden>
+                <img id="nid-preview-img" alt="" width="240" height="240" hidden>
                 <p id="nid-preview-empty" class="hint">Enter a display name to see a live preview.</p>
                 <figcaption>
                   Badge when issued: <span id="nid-preview-badge" class="nid-badge blue">Blue badge</span>
@@ -259,7 +258,7 @@
         <div id="nid-verify-result" hidden>
           <p id="nid-verdict" class="verdict"></p>
           <div class="identity">
-            <img id="nid-verify-art" class="art" alt="" width="240" height="320" hidden>
+            <img id="nid-verify-art" class="art" alt="" width="240" height="240" hidden>
             <dl id="nid-verify-record" class="record"></dl>
           </div>
         </div>
@@ -298,6 +297,6 @@
   <div id="nid-status" class="status" role="status" aria-live="polite"></div>
 
   <script src="../assets/js/anet-auth.js?v=20261202"></script>
-  <script src="../assets/js/identity-portal.js?v=20261202"></script>
+  <script src="../assets/js/identity-portal.js?v=20261202b"></script>
 </body>
 </html>
