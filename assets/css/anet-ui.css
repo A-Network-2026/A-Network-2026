@@ -363,7 +363,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .chev { flex: 0 0 auto; color: var(--faint); }
 
 /* ── Tables: scroll inside their card on narrow screens ── */
-.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.table-scroll { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .data-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .data-table th {
   padding: 10px 14px;
