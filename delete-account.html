@@ -21,18 +21,29 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="assets/css/delete-account.css" />
+  <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261203b">
+  <link rel="stylesheet" href="assets/css/anet-doc.css?v=20261203">
 </head>
 <body>
-  <div class="wrap">
-    <div class="nav">
-      <a href="index.html">Home</a>
-      <a href="support.html">Support</a>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="terms.html">Terms of Service</a>
-      <a href="delete-account.html">Delete Account</a>
-      <a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download App</a>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="dex.html">DEX</a>
+        <a href="identity/">NFT Identity</a>
+        <a href="domains.html">Names</a>
+        <a href="scan.html">Explorer</a>
+      </nav>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
+  </header>
+
+  <main id="main" class="page doc">
 
     <section class="hero">
       <p class="muted">Last updated: April 12, 2026</p>
@@ -95,7 +106,24 @@
       <h2>6. Contact</h2>
       <p>For account deletion and privacy requests, contact <a href="mailto:info@a-network.net">info@a-network.net</a>.</p>
     </section>
-  </div>
+  </main>
+
+  <footer class="site-footer">
+    <nav aria-label="More from A Network">
+      <a href="index.html">Home</a>
+      <a href="nft.html">NFT Identities</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="nft-identity-terms.html">NFT Identity Terms</a>
+      <a href="nft-payment-policy.html">Payment Policy</a>
+      <a href="badge-policy.html">Badge Policy</a>
+      <a href="delete-account.html">Delete Account</a>
+      <a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download the app</a>
+    </nav>
+    <p>© 2026 A Network.</p>
+  </footer>
   <script src="assets/js/app-download.js?v=20261104-app" defer></script>
+  <script src="assets/js/anet-ui.js?v=20261203a"></script>
 </body>
 </html>

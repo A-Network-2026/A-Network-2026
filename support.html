@@ -21,110 +21,29 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <style>
-    :root {
-      --bg: #ffffff;
-      --panel: #ffffff;
-      --text: #202124;
-      --muted: #5f6368;
-      --line: #dadce0;
-      --accent: #1967d2;
-      --ok: #137333;
-      --warn: #b06000;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Roboto, Arial, sans-serif;
-      color: var(--text);
-      line-height: 1.6;
-    }
-
-    .wrap {
-      width: min(920px, calc(100% - 32px));
-      margin: 0 auto;
-      padding: 32px 0 60px;
-    }
-
-    .nav {
-      display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-
-    .nav a, a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .hero, .card {
-      background: #e8f0fe;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-    }
-
-    .hero {
-      padding: 28px;
-      margin-bottom: 18px;
-      border: 0;
-    }
-
-    .card {
-      padding: 22px;
-      margin-bottom: 14px;
-    }
-
-    h1, h2 { margin: 0 0 12px; font-weight: 400; }
-    h1 { font-size: clamp(1.75rem, 3.6vw, 2.5rem); font-weight: 400; }
-    h2 { font-size: 1.2rem; color: var(--accent); font-weight: 400; }
-    p, li { color: var(--text); }
-    ul { margin: 10px 0 0 18px; padding: 0; }
-    .muted { color: var(--muted); }
-
-    .contact-box {
-      display: grid;
-      gap: 12px;
-      margin-top: 18px;
-    }
-
-    .contact-link {
-      display: inline-flex;
-      width: fit-content;
-      min-height: 48px;
-      align-items: center;
-      justify-content: center;
-      padding: 12px 18px;
-      border-radius: 4px;
-      background: #1a73e8;
-      color: #ffffff;
-      font-weight: 700;
-    }
-
-    .notice {
-      margin-top: 16px;
-      padding: 14px 16px;
-      border-radius: 8px;
-      border: 1px solid #dadce0;
-      background: #fef7e0;
-      color: #b06000;
-      font-weight: 600;
-    }
-  </style>
+  <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261203b">
+  <link rel="stylesheet" href="assets/css/anet-doc.css?v=20261203">
 </head>
 <body>
-  <div class="wrap">
-    <div class="nav">
-      <a href="index.html">Home</a>
-      <a href="support.html">Support</a>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="terms.html">Terms of Service</a>
-      <a href="delete-account.html">Delete Account</a>
-      <a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download App</a>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="dex.html">DEX</a>
+        <a href="identity/">NFT Identity</a>
+        <a href="domains.html">Names</a>
+        <a href="scan.html">Explorer</a>
+      </nav>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
+  </header>
+
+  <main id="main" class="page doc">
 
     <section class="hero">
       <p class="muted">Last updated: June 17, 2026</p>
@@ -172,7 +91,24 @@
         <li><a href="whitepaper.html">Whitepaper</a></li>
       </ul>
     </section>
-  </div>
+  </main>
+
+  <footer class="site-footer">
+    <nav aria-label="More from A Network">
+      <a href="index.html">Home</a>
+      <a href="nft.html">NFT Identities</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="nft-identity-terms.html">NFT Identity Terms</a>
+      <a href="nft-payment-policy.html">Payment Policy</a>
+      <a href="badge-policy.html">Badge Policy</a>
+      <a href="delete-account.html">Delete Account</a>
+      <a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download the app</a>
+    </nav>
+    <p>© 2026 A Network.</p>
+  </footer>
   <script src="assets/js/app-download.js?v=20261104-app" defer></script>
+  <script src="assets/js/anet-ui.js?v=20261203a"></script>
 </body>
 </html>

@@ -3,61 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>A Network | Redirecting</title>
+  <title>Page not found | A Network</title>
   <meta name="robots" content="noindex">
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #ffffff;
-      color: #202124;
-      font-family: Roboto, Arial, sans-serif;
-      padding: 16px;
-    }
-    .card {
-      box-sizing: border-box;
-      max-width: 560px;
-      width: 100%;
-      border: 1px solid #dadce0;
-      border-radius: 8px;
-      background: #ffffff;
-      padding: 24px;
-    }
-    a { color: #1967d2; }
-  </style>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="stylesheet" href="/assets/css/anet-ui.css?v=20261203b">
 </head>
 <body>
-  <div class="card">
-    <h1 style="margin-top: 0">Redirecting...</h1>
-    <p id="msg">Checking requested URL.</p>
-    <p><a id="fallback" href="/profile.html">Open profile page</a></p>
-  </div>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="/index.html"><img src="/logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="/dex.html">DEX</a>
+        <a href="/identity/">NFT Identity</a>
+        <a href="/domains.html">Names</a>
+        <a href="/scan.html">Explorer</a>
+      </nav>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <section class="page-hero" aria-labelledby="nf-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      </div>
+      <h1 id="nf-title">Page not found</h1>
+      <p class="lead" id="msg">This page doesn't exist or has moved.</p>
+      <ul class="chips">
+        <li><a id="fallback" href="/index.html">Go to the home page</a></li>
+        <li><a href="/nft.html">NFT Identities</a></li>
+        <li><a href="/support.html">Support</a></li>
+      </ul>
+    </section>
+  </main>
 
   <script>
     (function () {
-      var path = window.location.pathname || '/';
-      var msg = document.getElementById('msg');
-      var fallback = document.getElementById('fallback');
-
-      var parts = path.split('/').filter(Boolean);
+      var parts = (window.location.pathname || '/').split('/').filter(Boolean);
       var wallet = '';
       if (parts.length >= 2 && parts[0].toLowerCase() === 'profile') {
         wallet = decodeURIComponent(parts[1] || '').replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase();
       }
-
       if (wallet && wallet.length >= 20) {
         var target = '/profile.html?wallet=' + encodeURIComponent(wallet);
-        msg.textContent = 'Redirecting to public profile...';
-        fallback.href = target;
+        document.getElementById('msg').textContent = 'Opening the public profile…';
+        document.getElementById('fallback').href = target;
+        document.getElementById('fallback').textContent = 'Open the public profile';
         window.location.replace(target);
-        return;
       }
-
-      msg.textContent = 'Page not found. Use the profile page with a valid wallet address.';
-      fallback.href = '/profile.html';
     })();
   </script>
+  <script src="/assets/js/anet-ui.js?v=20261203a"></script>
 </body>
 </html>
