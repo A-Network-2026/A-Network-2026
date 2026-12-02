@@ -14,56 +14,31 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/pi-testnet.css">
+  <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261203c">
+  <link rel="stylesheet" href="assets/css/pi-testnet.css?v=20261203">
 </head>
 <body>
-  <div class="aurora" aria-hidden="true"></div>
-  <div class="grid-noise" aria-hidden="true"></div>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <a class="btn btn-alt btn-sm" href="index.html">Main site</a>
+    </div>
+  </header>
 
-  <main class="app-shell">
-    <header class="app-header">
-      <a class="brand" href="index.html">
-        <img src="logo.png" alt="A Network logo">
-        <div>
-          <h1>A Network</h1>
-          <p>Testnet</p>
-        </div>
-      </a>
-      <a class="ghost" href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download App</a>
-      <a class="ghost" href="index.html">Back to Main Site</a>
-    </header>
-
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow">Pi Browser Ready</div>
-        <h2>Pi DEX Sandbox Surface</h2>
-        <p>
-          This page initializes the Pi SDK in sandbox mode, authenticates the current Pi user,
-          charges a one-time 1 Pi lifetime DEX access fee, and then lets that user test quote and
-          execute integration routes through your backend.
-        </p>
-        <div class="status-pill" id="sdkStatus">SDK: Initializing...</div>
+  <main id="main" class="page pt-page">
+    <section class="page-hero" aria-labelledby="pt-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6M10 3.5v5.2L5.2 17a2.4 2.4 0 0 0 2.1 3.5h9.4a2.4 2.4 0 0 0 2.1-3.5L14 8.7V3.5"/><path d="M7.5 14h9"/></svg>
       </div>
-      <div class="hero-card">
-        <h3>App Checklist Bridge</h3>
-        <ul>
-          <li>App setup completed</li>
-          <li>Wallet connected</li>
-          <li>Production URL configured</li>
-          <li class="active">Lifetime DEX unlock + swap flow</li>
-        </ul>
-      </div>
+      <h1 id="pt-title">Pi DEX sandbox</h1>
+      <p class="lead">Pi SDK integration test surface (sandbox mode). <button type="button" class="tip-btn" aria-label="About this sandbox" aria-expanded="false" aria-controls="tip-sandbox"></button></p>
+      <ul class="chips" aria-label="Status">
+        <li class="plain">Pi Browser ready</li>
+        <li id="sdkStatus" class="status-pill">SDK: Initializing...</li>
+      </ul>
     </section>
 
-    <section class="panel">
-      <h3>Protocol Notice</h3>
-      <p class="muted">This page is for sandbox integration testing only. Production settlement is signed and wallet-authorized in authenticated app flows. Seed phrase and private key material must never be transported through public web requests in production.</p>
-    </section>
-
-    <section class="panel">
+    <section class="card pt-panel">
       <h3>Process A Transaction On The App</h3>
       <p class="muted">
         This is the minimal Pi SDK sandbox payment example for
@@ -72,22 +47,22 @@
         backend <strong>/approve</strong> and <strong>/complete</strong> endpoints.
       </p>
       <div class="row">
-        <button id="payWithPiBtn" class="primary">Pay with Pi</button>
+        <button id="payWithPiBtn" class="btn">Pay with Pi</button>
       </div>
       <pre id="payWithPiResult" class="log">Click "Pay with Pi" to run a sandbox user-to-app transaction.</pre>
     </section>
 
-    <section class="panel">
+    <section class="card pt-panel">
       <h3>1) Authenticate Pi User</h3>
       <p class="muted">Run this inside Pi Browser sandbox mode for full Pi context.</p>
       <div class="row">
-        <button id="authBtn" class="primary">Connect With Pi</button>
-        <button id="disconnectBtn" class="ghost">Clear Session</button>
+        <button id="authBtn" class="btn">Connect With Pi</button>
+        <button id="disconnectBtn" class="btn btn-alt">Clear Session</button>
       </div>
       <pre id="authResult" class="log">No Pi user connected yet.</pre>
     </section>
 
-    <section class="panel">
+    <section class="card pt-panel">
       <h3>2) Pay Lifetime DEX Access Fee (1 Pi Once)</h3>
       <p class="muted">Creates a Pi-only user-to-app payment and sends approval/completion callbacks to your backend before lifetime DEX access is unlocked.</p>
 
@@ -108,14 +83,14 @@
           Backend Base URL
           <input id="backendBaseUrl" type="url" value="https://pi-backend-q2ye.onrender.com" placeholder="https://your-domain.com" required>
         </label>
-        <button type="submit" class="primary">Pay 1 Pi Once For Lifetime DEX Access</button>
+        <button type="submit" class="btn btn-block">Pay 1 Pi once for lifetime DEX access</button>
       </form>
 
       <pre id="paymentResult" class="log">Payment not started.</pre>
       <pre id="dexAccessResult" class="log">Lifetime DEX access: locked (1 Pi payment required).</pre>
     </section>
 
-    <section class="panel">
+    <section class="card pt-panel">
       <h3>3) Quote And Execute Integration Test</h3>
       <p class="muted">After the one-time lifetime unlock is paid, this sandbox surface can request quote and execute test routes through your backend. In production, execute paths must remain wallet-authorized and policy-gated.</p>
 
@@ -144,9 +119,9 @@
           </select>
         </label>
         <div class="row action-row">
-          <button id="bootstrapBtn" type="button" class="ghost">Bootstrap 2k ANTS Pool</button>
-          <button id="quoteBtn" type="button" class="ghost">Get Quote</button>
-          <button type="submit" class="primary">Execute Swap</button>
+          <button id="bootstrapBtn" type="button" class="btn btn-alt btn-sm">Bootstrap 2k ANTS Pool</button>
+          <button id="quoteBtn" type="button" class="btn btn-alt btn-sm">Get Quote</button>
+          <button type="submit" class="btn btn-sm">Execute swap</button>
         </div>
       </form>
 
@@ -155,7 +130,7 @@
       <pre id="dexExecuteResult" class="log">Swap not executed.</pre>
     </section>
 
-    <section class="panel">
+    <section class="card pt-panel">
       <h3>Backend Endpoints Required</h3>
       <p class="muted">Create these endpoints on your server so Pi can finalize the unlock payment and then bridge quote and execute requests into your test node routes:</p>
       <ul class="endpoints">
@@ -171,8 +146,18 @@
     </section>
   </main>
 
+  <div id="tip-sandbox" class="tip" role="dialog" aria-labelledby="tip-sandbox-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-sandbox-title">About this sandbox</h3>
+    <ul>
+      <li>Initializes the Pi SDK in sandbox mode, authenticates the current Pi user, charges a one-time 1 Pi lifetime DEX access fee, then lets that user test quote and execute integration routes through the backend.</li>
+      <li>For sandbox integration testing only. Production settlement is signed and wallet-authorized in the signed-in app; seed phrases and private keys are never sent through public web requests in production.</li>
+    </ul>
+  </div>
+
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <script src="assets/js/pi-testnet.js" defer></script>
+  <script src="assets/js/anet-ui.js?v=20261203a"></script>
   <script src="assets/js/app-download.js?v=20261104-app" defer></script>
 </body>
 </html>

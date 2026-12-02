@@ -5,29 +5,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>A Network | Pi Order Book</title>
   <meta name="description" content="Track your Pi-priced orders and deliveries in Pi Browser.">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="logo.png">
-  <link rel="stylesheet" href="assets/css/pi-orders.css">
+  <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261203c">
+  <link rel="stylesheet" href="assets/css/pi-orders.css?v=20261203">
   <script defer src="https://sdk.minepi.com/pi-sdk.js"></script>
   <script defer src="assets/js/pi-orders.js"></script>
 </head>
 <body>
-  <main>
-    <header><img src="logo.png" width="42" height="42" alt=""> A Network</header>
-    <h1>Pi Order Book</h1>
-    <p>Keep a private record of Pi-priced purchases, sales and deliveries on this device. Orders are manual records. This app never moves funds or verifies payments.</p>
-    <button id="connect">Connect with Pi</button>
-    <p id="status" role="status" aria-live="polite">Open in Pi Browser to connect your account.</p>
-    <section id="workspace" hidden aria-label="Order workspace">
-      <h2>Record an order</h2>
-      <form id="order">
-        <label>Order name <input name="title" required maxlength="100"></label>
-        <label>Direction <select name="direction"><option>Purchase</option><option>Sale</option></select></label>
-        <label>Agreed amount in Pi <input name="amount" inputmode="decimal" pattern="[0-9]{1,9}(\.[0-9]{1,7})?" required maxlength="17"></label>
-        <button>Add order</button>
-      </form>
-      <h2>Saved orders</h2>
-      <ul id="orders"></ul>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <section class="page-hero" aria-labelledby="po-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg>
+      </div>
+      <h1 id="po-title">Pi Order Book</h1>
+      <p class="lead">A private record of your Pi-priced purchases, sales and deliveries, kept on this device. <button type="button" class="tip-btn" aria-label="About the order book" aria-expanded="false" aria-controls="tip-orders"></button></p>
+      <p class="po-connect"><button id="connect" type="button" class="btn">Connect with Pi</button></p>
+      <p id="status" class="hint" role="status" aria-live="polite">Open in Pi Browser to connect your account.</p>
+    </section>
+
+    <section id="workspace" class="po-workspace" hidden aria-label="Order workspace">
+      <div class="card">
+        <h2>Record an order</h2>
+        <form id="order" class="po-form">
+          <label>Order name <input name="title" required maxlength="100"></label>
+          <label>Direction <select name="direction"><option>Purchase</option><option>Sale</option></select></label>
+          <label>Agreed amount in Pi <input name="amount" inputmode="decimal" pattern="[0-9]{1,9}(\.[0-9]{1,7})?" required maxlength="17"></label>
+          <button class="btn btn-block">Add order</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Saved orders</h2>
+        <ul id="orders" class="po-orders"></ul>
+      </div>
     </section>
   </main>
+
+  <div id="tip-orders" class="tip" role="dialog" aria-labelledby="tip-orders-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-orders-title">About the order book</h3>
+    <ul>
+      <li>Orders are manual records saved in this browser for your Pi account.</li>
+      <li>This page never moves funds and does not verify payments.</li>
+    </ul>
+  </div>
+
+  <script src="assets/js/anet-ui.js?v=20261203a"></script>
 </body>
 </html>
