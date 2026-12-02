@@ -30,7 +30,7 @@
     </div>
 
     <section class="hero">
-      <p class="muted">Version nft-terms-2026-12-02 · Effective December 2, 2026</p>
+      <p class="muted">Version nft-terms-2026-12-02b · Effective December 2, 2026</p>
       <h1>NFT Identity Terms and Conditions</h1>
       <p>These terms apply when you create, hold or use an A Network NFT Identity through the NFT Identity portal at <a href="identity/">a-network.net/identity/</a>. They add to the A Network <a href="terms.html">Terms of Service</a>. Where the two differ on NFT Identity, these terms apply.</p>
       <div class="notice">NFT Identity is optional. It is not KYC, not a legal identity and not an investment, and it has no financial returns.</div>
@@ -42,7 +42,7 @@
         <li>An optional digital identity for an existing A Network account.</li>
         <li>A native, non-transferable record on A Network Layer 1, linked to the wallet address of your A Network account. Each wallet can hold one NFT Identity.</li>
         <li>Its identity id starts with <code>ANID-</code> and is derived from your wallet address. The Layer 1 record contains your wallet address and fingerprints (hashes) of your identity's metadata and artwork.</li>
-        <li>It shows a profile badge (Blue or Gold) as described in the <a href="badge-policy.html">Digital Identity and Profile Badge Policy</a>.</li>
+        <li>It is required for the optional, paid profile badges (Blue and Gold) described in the <a href="badge-policy.html">Digital Identity and Profile Badge Policy</a>. NFT Identity on its own does not include a badge.</li>
         <li>Issuing it does not create ANET and does not charge an ANET network fee.</li>
       </ul>
     </section>
@@ -60,12 +60,11 @@
     <section class="card">
       <h2>3. Creation fee</h2>
       <ul>
-        <li>NFT Identity has a one-time creation fee of <strong>20 PI</strong>, paid on <strong>Pi Mainnet</strong> in Pi Browser through the official Pi SDK.</li>
-        <li>100% of the fee is paid to A Network's receiving wallet <code>GCXTRFKVR6M4YCALE2IZABF6BUT22IXECK2GKTOMVCC2C5IIXTXEH5N5</code>.</li>
-        <li>There is no subscription and no recurring charge. The Blue to Gold badge upgrade is free.</li>
-        <li>Pi Network transaction fees are paid by you, the payer.</li>
-        <li>Checkout opens only when A Network enables payments. Until then the portal shows “Checkout is not open yet — no payment can be made” and no payment can be made.</li>
-        <li>Refunds, exceptions and payment problems are covered by the <a href="nft-payment-policy.html">NFT Payment and Non-Refundable Policy</a>.</li>
+        <li>NFT Identity has a one-time creation fee of <strong>20 PI</strong>, paid on <strong>Pi Mainnet</strong> by sending PI from any Pi wallet or exchange to A Network's wallet <code>GCXTRFKVR6M4YCALE2IZABF6BUT22IXECK2GKTOMVCC2C5IIXTXEH5N5</code>, with your order's 10-digit memo. 100% of the fee goes to this wallet.</li>
+        <li>There is no recurring charge for NFT Identity. Profile badges are separate, optional purchases (section 6).</li>
+        <li>Exchange, withdrawal and network fees are paid by you, the sender. At least 20 PI must arrive in A Network's wallet.</li>
+        <li>Purchases are made on the website at <a href="identity/">a-network.net/identity/</a>. The A Network mobile apps only show your status.</li>
+        <li>Payments are final and non-refundable once confirmed, except if A Network cannot issue the NFT Identity you paid for (support then either issues it or refunds the amount received) or where the law requires otherwise. Amounts, missing or wrong memos and reviews are covered by the <a href="nft-payment-policy.html">NFT Payment and Non-Refundable Policy</a>.</li>
       </ul>
     </section>
 
@@ -74,13 +73,14 @@
       <ol>
         <li>Sign in with your A Network account.</li>
         <li>Choose a display name, a theme and a frame, and check the preview.</li>
-        <li>Your wallet signs a claim that the NFT Identity belongs to it, in the ANET Wallet extension or the A Network app. Signing is free and cannot move funds.</li>
-        <li>Accept these terms and the Payment Policy, acknowledge the <a href="privacy.html">Privacy Policy</a>, and confirm that you understand what NFT Identity is and is not.</li>
-        <li>Pay 20 PI in Pi Browser.</li>
-        <li>After Pi Network confirms the payment, your NFT Identity is queued and sealed on A Network Layer 1. The portal shows its status.</li>
+        <li>Approve (sign) the NFT claim with your A Network wallet: in the A Network app, or in the ANET Wallet browser extension when it holds your account wallet. This signature binds the NFT Identity to your wallet. Signing is free and cannot move funds.</li>
+        <li>Accept these terms and the Payment Policy, acknowledge the <a href="privacy.html">Privacy Policy</a>, and confirm that you understand what NFT Identity is and is not. Your order is then created with its own 10-digit memo.</li>
+        <li>Send 20 PI on Pi Mainnet to A Network's wallet from any Pi wallet or exchange (for example OKX). Scan the QR code or copy the address, and include the memo.</li>
+        <li>A Network confirms the payment automatically from public Pi Mainnet records. You can also press “Confirm payment” or enter your transaction hash, which is checked on Pi Mainnet.</li>
+        <li>After confirmation, your NFT Identity is sealed automatically as a native, non-transferable record on A Network Layer 1. The portal shows its status.</li>
       </ol>
-      <p>Issuance can take some time after payment. If your payment is confirmed and issuance is still processing, you do not need to pay again.</p>
-      <p>We only accept payments made through the portal's Pi checkout, verified with Pi Network. Screenshots, typed transaction hashes and transfers sent to the receiving wallet by hand are not accepted as proof of payment.</p>
+      <p>Layer 1 accepts NFT Identity records from block 44,650. Orders paid before then wait and are sealed automatically. If your payment is confirmed and sealing is still pending, you do not need to pay again.</p>
+      <p>A payment without the correct memo is not linked to your order automatically, and screenshots are not proof of payment; see the Payment Policy. Never share your seed phrase, private key, password, wallet PIN or one-time codes. A Network never asks for them.</p>
     </section>
 
     <section class="card">
@@ -96,9 +96,11 @@
     <section class="card">
       <h2>6. Badges</h2>
       <ul>
-        <li><strong>Blue:</strong> your NFT Identity has been issued.</li>
-        <li><strong>Gold:</strong> your NFT Identity has been issued and you have at least 1,000 verified mining sessions.</li>
-        <li>The Blue to Gold upgrade is automatic and free. See the <a href="badge-policy.html">Digital Identity and Profile Badge Policy</a>.</li>
+        <li>Profile badges are optional, paid 30-day subscriptions that do not renew automatically. They need an NFT Identity that is paid or issued.</li>
+        <li><strong>Blue (Premium):</strong> 5 PI per 30 days.</li>
+        <li><strong>Gold (Business):</strong> 10 PI per 30 days. It needs an active or permanent Blue badge. Anyone may buy Gold; it does not verify identity, a business or KYC.</li>
+        <li>Each payment adds 30 days. A badge that is active when your account reaches 1,000 verified mining sessions becomes permanent.</li>
+        <li>Details are in the <a href="badge-policy.html">Digital Identity and Profile Badge Policy</a>.</li>
       </ul>
     </section>
 
@@ -131,14 +133,14 @@
       <h2>10. Corrections and revocation</h2>
       <ul>
         <li>We may correct or revoke an NFT Identity in cases of fraud, duplicate identities, verified unauthorized payments, a display name that breaks these terms, or a legal requirement.</li>
-        <li>A revoked NFT Identity shows no badge. Layer 1 records cannot be deleted, so the original record stays publicly visible.</li>
+        <li>If an NFT Identity is revoked, its badges end, including permanent badges. Layer 1 records cannot be deleted, so the original record stays publicly visible.</li>
         <li>Corrections are recorded in an audit log. You can dispute a correction through <a href="support.html">Support</a>.</li>
       </ul>
     </section>
 
     <section class="card">
       <h2>11. Public blockchain records</h2>
-      <p>Your identity id, owner wallet address, metadata and artwork hashes, and the block that sealed the record are public and permanent on A Network Layer 1. Pi payments are public on the Pi blockchain. Deleting your account does not erase blockchain records. See the <a href="privacy.html">Privacy Policy</a>.</p>
+      <p>Your identity id, owner wallet address, metadata and artwork hashes, and the block that sealed the record are public and permanent on A Network Layer 1. Pi payments, including the sending address, amount and memo, are public on Pi Mainnet. Deleting your account does not erase blockchain records. See the <a href="privacy.html">Privacy Policy</a>.</p>
     </section>
 
     <section class="card">

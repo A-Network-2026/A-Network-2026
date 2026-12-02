@@ -2,287 +2,335 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>NFT Identity | A Network</title>
-  <meta name="description" content="Create your optional A Network NFT Identity: a native, non-transferable record on A Network Layer 1 with a Blue or Gold profile badge. One-time 20 PI creation fee on Pi Mainnet.">
+  <meta name="description" content="Create your optional A Network NFT Identity: a native, non-transferable record on A Network Layer 1. One-time 20 PI, paid by PI transfer from any wallet or exchange. Optional Premium (Blue) and Business (Gold) badges.">
   <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="light">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://sdk.minepi.com https://*.minepi.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.a-network.net https://explorer.a-network.net https://*.minepi.com; frame-src https://*.minepi.com; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.a-network.net https://explorer.a-network.net; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network">
   <meta property="og:title" content="A Network NFT Identity">
-  <meta property="og:description" content="An optional, non-transferable NFT Identity on A Network Layer 1 with a Blue or Gold profile badge. One-time 20 PI creation fee.">
+  <meta property="og:description" content="An optional, non-transferable NFT Identity on A Network Layer 1. One-time 20 PI. Optional Premium (Blue) and Business (Gold) profile badges.">
   <meta property="og:url" content="https://a-network.net/identity/">
   <meta property="og:image" content="https://a-network.net/logo.png">
   <link rel="canonical" href="https://a-network.net/identity/">
   <link rel="icon" type="image/png" href="../logo.png">
   <link rel="manifest" href="../site.webmanifest">
-  <link rel="stylesheet" href="../assets/css/identity.css?v=20261202">
+  <link rel="stylesheet" href="../assets/css/identity.css?v=20261202c">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="shell">
-    <header>
-      <a class="brand" href="../index.html">
-        <img src="../logo.png" alt="" width="40" height="40">
-        <span><strong>A NETWORK</strong><small>NFT Identity</small></span>
-      </a>
-      <nav aria-label="Main">
-        <a href="../index.html">Home</a>
-        <a href="../nft.html">NFT Explorer</a>
-        <a href="#verify">Verify</a>
-        <a href="#support">Support</a>
-      </nav>
-    </header>
+  <header class="topbar">
+    <a class="round" href="../index.html" aria-label="Back to A Network">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <a class="brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+    <button type="button" class="round" aria-label="Help and support" aria-expanded="false" aria-controls="tip-help">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.1-2.4 3.6"/><path d="M12 17.2h.01"/></svg>
+    </button>
+  </header>
 
-    <main id="main">
-      <h1>A Network NFT Identity</h1>
-      <p class="lead">An optional digital identity for your A Network account, recorded as a native, non-transferable record on A Network Layer 1 and shown with a Blue or Gold profile badge.</p>
-      <p id="nid-checkout-state" class="notice">Checkout is not open yet — no payment can be made.</p>
+  <main id="main" class="page">
+    <section class="hero" aria-labelledby="nid-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="44" height="44" fill="none"><path d="M8.5 16.2L12 7.6L15.5 16.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.7 13.6H14.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <h1 id="nid-title">NFT Identity</h1>
+      <p class="lead">Your optional identity on A Network Layer 1. <button type="button" class="tip-btn" aria-label="About NFT Identity" aria-expanded="false" aria-controls="tip-about"></button></p>
+      <ul class="chips" aria-label="Key facts">
+        <li>20 PI · one time</li>
+        <li>Pi Mainnet</li>
+        <li>Not KYC</li>
+      </ul>
+      <p id="nid-checkout-state" class="notice" hidden>Checkout is not open yet — no payment can be made.</p>
       <noscript><p class="notice">This page needs JavaScript to sign in and to verify identities.</p></noscript>
+    </section>
 
-      <section class="card" aria-labelledby="nid-facts-title">
-        <h2 id="nid-facts-title">At a glance</h2>
-        <dl class="facts">
-          <div><dt>Creation fee</dt><dd>20 PI, one time<small>No subscription and no recurring charges</small></dd></div>
-          <div><dt>Minimum mining sessions</dt><dd>None</dd></div>
-          <div><dt>Payment network</dt><dd>Pi Mainnet<small>Paid in Pi Browser with the official Pi SDK</small></dd></div>
-          <div><dt>Receiving wallet (Pi Mainnet)</dt><dd><code>GCXTRFKVR6M4YCALE2IZABF6BUT22IXECK2GKTOMVCC2C5IIXTXEH5N5</code><small>A Network’s wallet. 100% of each payment goes to it.</small></dd></div>
-          <div><dt>Record</dt><dd>Native and non-transferable<small>On A Network Layer 1, one per wallet</small></dd></div>
-          <div><dt>Badges</dt><dd>Blue or Gold<small>Gold at 1,000 verified mining sessions, free</small></dd></div>
-        </dl>
-        <p class="hint">Pay only through the checkout on this page in Pi Browser. Transfers sent to the wallet by hand are not linked to an account, and screenshots or transaction hashes are not accepted as proof of payment.</p>
-      </section>
-
-      <section class="card" aria-labelledby="nid-badges-title">
-        <h2 id="nid-badges-title">Profile badges</h2>
-        <div class="badge-row">
-          <div class="badge-card">
-            <span class="nid-badge blue">Blue badge</span>
-            <p>Your NFT Identity has been issued.</p>
-          </div>
-          <div class="badge-card">
-            <span class="nid-badge gold">Gold badge</span>
-            <p>Your NFT Identity has been issued and you have at least 1,000 verified mining sessions.</p>
-          </div>
-        </div>
-        <p>The upgrade from Blue to Gold happens automatically, for free, when you reach 1,000 verified mining sessions. Details are in the <a href="../badge-policy.html">Digital Identity and Profile Badge Policy</a>.</p>
-      </section>
-
-      <section class="card" aria-labelledby="nid-about-title">
-        <h2 id="nid-about-title">What NFT Identity is — and is not</h2>
-        <ul>
-          <li><strong>Optional.</strong> You do not need it to mine, to use your wallet or to use A Network.</li>
-          <li><strong>Separate from Genesis Unlock.</strong> It does not bypass the 1,000-session requirement and does not change vesting.</li>
-          <li><strong>Not KYC and not a legal identity.</strong> It does not replace Pi Network KYC.</li>
-          <li><strong>No financial returns.</strong> It is not an investment, and nothing about it is guaranteed to gain value.</li>
-          <li><strong>Planned for 2027.</strong> A PI/ANET integration is planned, not live. Existing holders will not pay another identity creation fee for it.</li>
-          <li><strong>Public on Layer 1.</strong> Your identity id, wallet address, design hashes and badge are public. Your email address and private account ids are never in the public metadata.</li>
-        </ul>
-      </section>
-
-      <section class="card" id="nid-account" aria-labelledby="nid-account-title">
-        <h2 id="nid-account-title" tabindex="-1">Your NFT Identity</h2>
-        <div id="nid-signed-out">
-          <p>Sign in with your existing A Network account, using the same email and password as the A Network app. Accounts cannot be created here; if you do not have one yet, create it in the A Network app first.</p>
-          <button type="button" id="nid-login" class="btn">Continue with A Network</button>
-          <p class="hint">You sign in on api.a-network.net and come back here. This page only receives a short-lived access token, which can never move your funds.</p>
-        </div>
-        <div id="nid-signed-in" hidden>
-          <dl class="record">
-            <dt>Account</dt><dd id="nid-user"></dd>
-            <dt>Wallet</dt><dd><code id="nid-wallet"></code></dd>
-          </dl>
-          <div id="nid-state" class="state" aria-live="polite">
-            <h3 id="nid-state-title">Loading your NFT Identity…</h3>
-            <p id="nid-state-msg"></p>
-          </div>
-          <div id="nid-progress-box" class="progress-box" hidden>
-            <label for="nid-progress">Verified mining sessions: <strong id="nid-sessions">0</strong> of 1,000 for Gold</label>
-            <progress id="nid-progress" max="1000" value="0">0%</progress>
-            <p id="nid-progress-hint" class="hint"></p>
-          </div>
-          <div id="nid-identity" class="identity" hidden>
-            <img id="nid-art" class="art" alt="" width="240" height="240">
-            <div>
-              <p>Badge: <span id="nid-badge" class="nid-badge"></span></p>
-              <dl class="record">
-                <dt>Identity id</dt><dd><code id="nid-identity-id"></code></dd>
-                <dt>Display name</dt><dd id="nid-identity-name"></dd>
-                <dt>Block height</dt><dd id="nid-identity-block"></dd>
-              </dl>
-              <div class="actions"><button type="button" id="nid-identity-verify" class="btn btn-alt">Verify on A Network Layer 1</button></div>
+    <div class="layout">
+      <div class="col-main">
+        <section class="card" id="nid-account" aria-labelledby="nid-account-title">
+          <div id="nid-signed-out">
+            <div class="card-head">
+              <h2 id="nid-account-title" tabindex="-1">Sign in</h2>
+              <button type="button" class="tip-btn" aria-label="About signing in" aria-expanded="false" aria-controls="tip-signin"></button>
             </div>
+            <p class="muted">Use your A Network app account.</p>
+            <button type="button" id="nid-login" class="btn btn-block signin">Continue with A Network</button>
           </div>
-          <div id="nid-awaiting" hidden>
-            <p id="nid-awaiting-msg"></p>
-            <button type="button" id="nid-resume-pay" class="btn" hidden>Pay 20 PI with Pi</button>
-            <p id="nid-resume-msg" class="msg" aria-live="polite"></p>
-          </div>
-          <p id="nid-reason" class="hint" hidden></p>
-          <div class="row actions">
-            <button type="button" id="nid-refresh" class="btn btn-alt">Refresh status</button>
-            <button type="button" id="nid-logout" class="btn btn-alt">Sign out</button>
-          </div>
-        </div>
-      </section>
 
-      <section class="card" id="nid-create" aria-labelledby="nid-create-title" hidden>
-        <h2 id="nid-create-title" tabindex="-1">Create your NFT Identity</h2>
-        <p id="nid-closed" class="notice">Checkout is not open yet — no payment can be made. You can still design and preview your identity.</p>
-        <ol class="steps">
-          <li class="step">
-            <h3>1. Design</h3>
-            <div class="design">
+          <div id="nid-signed-in" hidden>
+            <div class="profile">
+              <span class="avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="none"><path d="M8.5 16.2L12 7.6L15.5 16.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.7 13.6H14.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <img id="nid-avatar-img" alt="" width="56" height="56" hidden>
+              </span>
+              <div class="who">
+                <h2 class="who-name" id="nid-user-title" tabindex="-1"><span id="nid-user">Your account</span><img id="nid-user-badge" class="badge-icon" alt="" width="20" height="20" hidden></h2>
+                <p class="who-wallet"><code id="nid-wallet"></code></p>
+              </div>
+              <button type="button" id="nid-logout" class="btn btn-alt btn-sm">Sign out</button>
+            </div>
+
+            <div id="nid-state" class="state" aria-live="polite">
+              <div class="state-text">
+                <h3 id="nid-state-title">Loading your NFT Identity…</h3>
+                <p id="nid-state-msg"></p>
+                <p id="nid-reason" class="hint" hidden></p>
+              </div>
+              <div class="state-actions">
+                <a id="nid-state-support" class="btn btn-alt btn-sm" href="mailto:info@a-network.net?subject=NFT%20Identity%20support" hidden>Contact support</a>
+                <button type="button" id="nid-refresh" class="btn btn-alt btn-sm">Refresh</button>
+              </div>
+            </div>
+
+            <div id="nid-identity" class="identity" hidden>
+              <img id="nid-art" class="art" alt="" width="320" height="320" hidden>
               <div>
-                <label for="nid-name">Display name (1–32 characters)</label>
-                <input id="nid-name" type="text" maxlength="64" autocomplete="off" spellcheck="false" aria-describedby="nid-name-hint nid-name-error">
-                <p id="nid-name-hint" class="hint">Letters, digits, spaces, dots, underscores and hyphens. Shown publicly on your identity, so do not use your email address or other private information.</p>
-                <p id="nid-name-error" class="msg" aria-live="polite"></p>
-                <label for="nid-theme">Theme</label>
-                <select id="nid-theme">
-                  <option value="sapphire">Sapphire</option>
-                  <option value="emerald">Emerald</option>
-                  <option value="ruby">Ruby</option>
-                  <option value="pearl">Pearl</option>
-                </select>
-                <label for="nid-frame">Frame</label>
-                <select id="nid-frame">
-                  <option value="classic">Classic</option>
-                  <option value="hex">Hexagon</option>
-                  <option value="circle">Circle</option>
-                </select>
-              </div>
-              <figure class="preview">
-                <img id="nid-preview-img" alt="" width="240" height="240" hidden>
-                <p id="nid-preview-empty" class="hint">Enter a display name to see a live preview.</p>
-                <figcaption>
-                  Badge when issued: <span id="nid-preview-badge" class="nid-badge blue">Blue badge</span>
-                  <span id="nid-preview-note" class="hint"></span>
-                </figcaption>
-              </figure>
-            </div>
-            <p id="nid-preview-msg" class="msg" aria-live="polite"></p>
-          </li>
-
-          <li class="step">
-            <h3>2. Sign your claim</h3>
-            <p>Your wallet signs a claim that this NFT Identity belongs to it. Signing is free and cannot move funds. If the ANET Wallet extension in this browser holds your account wallet, it signs; otherwise you approve the request in the A Network app.</p>
-            <dl id="nid-claim-details" class="record" hidden>
-              <dt>Identity id</dt><dd><code id="nid-claim-id"></code></dd>
-              <dt>Owner wallet</dt><dd><code id="nid-claim-owner"></code></dd>
-              <dt>Metadata hash</dt><dd><code id="nid-claim-mh"></code></dd>
-              <dt>Artwork hash</dt><dd><code id="nid-claim-ah"></code></dd>
-            </dl>
-            <div class="actions"><button type="button" id="nid-sign" class="btn" disabled>Sign the claim</button></div>
-            <div id="nid-app-request" class="app-request" hidden>
-              <h4 id="nid-app-title" tabindex="-1">Approve in the A Network app</h4>
-              <ol>
-                <li>Open the A Network app on the phone where this account is signed in.</li>
-                <li>Review the request “Claim your A Network NFT Identity” and approve it.</li>
-                <li>Come back to this page. It continues by itself.</li>
-              </ol>
-              <p id="nid-app-expiry" class="hint"></p>
-              <div class="row">
-                <a id="nid-app-link" class="btn" href="#">Open the A Network app</a>
-                <button type="button" id="nid-app-cancel" class="btn btn-alt">Cancel</button>
+                <ul class="list">
+                  <li><span class="row-label">Identity id</span><code id="nid-identity-id" class="row-value"></code></li>
+                  <li><span class="row-label">Layer 1 block</span><span id="nid-identity-block" class="row-value num"></span></li>
+                </ul>
+                <div id="nid-identity-actions" class="row">
+                  <button type="button" id="nid-identity-verify" class="btn btn-alt btn-sm">Verify on Layer 1</button>
+                  <button type="button" id="nid-share" class="btn btn-alt btn-sm">Share</button>
+                </div>
               </div>
             </div>
-            <p id="nid-claim-msg" class="msg" aria-live="polite"></p>
-          </li>
-
-          <li class="step">
-            <h3>3. Review and accept</h3>
-            <div class="summary">
-              <strong>Payment summary</strong>
-              <ul>
-                <li><strong>Amount:</strong> 20 PI, one time. No subscription.</li>
-                <li><strong>Network:</strong> Pi Mainnet, paid in Pi Browser through the official Pi SDK.</li>
-                <li><strong>Receiving wallet:</strong> <code>GCXTRFKVR6M4YCALE2IZABF6BUT22IXECK2GKTOMVCC2C5IIXTXEH5N5</code> (A Network). 100% of the payment goes to this wallet.</li>
-                <li><strong>Purpose:</strong> creating your A Network NFT Identity, a native, non-transferable record on A Network Layer 1.</li>
-                <li><strong>Pi network fees:</strong> paid by you, the payer.</li>
-                <li><strong>Refunds:</strong> non-refundable after successful NFT issuance, except for duplicate charges, incorrect charges caused by A Network, failure to deliver, verified unauthorized payments, or where the law requires a refund.</li>
-                <li><strong>Badge upgrade:</strong> Blue to Gold is automatic and free at 1,000 verified mining sessions.</li>
-                <li><strong>Genesis Unlock:</strong> separate. NFT Identity does not bypass the 1,000-session requirement or vesting.</li>
-                <li><strong>2027:</strong> a PI/ANET integration is planned, not live. Existing holders will not pay another identity creation fee for it.</li>
-                <li><strong>No guaranteed returns:</strong> NFT Identity is not an investment.</li>
-              </ul>
-              <ul class="policy-links">
-                <li><a href="../nft-identity-terms.html" target="_blank" rel="noopener">NFT Identity Terms and Conditions</a></li>
-                <li><a href="../nft-payment-policy.html" target="_blank" rel="noopener">NFT Payment and Non-Refundable Policy</a></li>
-                <li><a href="../badge-policy.html" target="_blank" rel="noopener">Digital Identity and Profile Badge Policy</a></li>
-                <li><a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a></li>
-              </ul>
-              <p class="hint">Policies open in a new tab, so your design stays here.</p>
-            </div>
-            <fieldset class="agree">
-              <legend>Your agreement</legend>
-              <div class="check">
-                <input type="checkbox" id="nid-accept-terms">
-                <label for="nid-accept-terms">I have read and agree to the NFT Identity Terms and Conditions and Payment Policy. I understand that the one-time 20 PI payment is non-refundable after successful NFT issuance, except where applicable law or the published policy requires otherwise.</label>
-              </div>
-              <div class="check">
-                <input type="checkbox" id="nid-accept-privacy">
-                <label for="nid-accept-privacy">I acknowledge the Privacy Policy and understand how my account information, public wallet address, payment records, NFT Identity and profile badge status are processed.</label>
-              </div>
-              <div class="check">
-                <input type="checkbox" id="nid-accept-nft">
-                <label for="nid-accept-nft">I understand that NFT Identity is optional, does not replace Pi Network KYC, does not bypass the 1,000-session requirement and does not guarantee financial returns.</label>
-              </div>
-            </fieldset>
-          </li>
-
-          <li class="step">
-            <h3>4. Pay</h3>
-            <p id="nid-pay-where"></p>
-            <div class="actions"><button type="button" id="nid-pay" class="btn" disabled>Pay 20 PI with Pi</button></div>
-            <ul id="nid-pay-reasons" class="reasons" aria-label="What is still needed"></ul>
-            <p id="nid-pay-msg" class="msg" aria-live="polite"></p>
-            <p class="hint">Only payments made through this checkout are linked to your account. Do not send PI to the receiving wallet by hand.</p>
-          </li>
-        </ol>
-      </section>
-
-      <section class="card" id="verify" aria-labelledby="nid-verify-title">
-        <h2 id="nid-verify-title" tabindex="-1">Verify an NFT Identity</h2>
-        <p>Check any NFT Identity directly on A Network Layer 1. No sign-in needed.</p>
-        <form id="nid-verify-form" role="search">
-          <label for="nid-verify-input">Identity id (ANID-…) or ANET wallet address</label>
-          <div class="row">
-            <input id="nid-verify-input" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ANID-… or ANET…" maxlength="64" required>
-            <button type="submit" class="btn">Verify</button>
           </div>
-        </form>
-        <p id="nid-verify-msg" class="msg" aria-live="polite"></p>
-        <div id="nid-verify-result" hidden>
-          <p id="nid-verdict" class="verdict"></p>
-          <div class="identity">
-            <img id="nid-verify-art" class="art" alt="" width="240" height="240" hidden>
+        </section>
+
+        <section class="card" id="nid-create" aria-labelledby="nid-create-title" hidden>
+          <h2 id="nid-create-title" tabindex="-1">Create your NFT Identity</h2>
+          <p id="nid-closed" class="notice" hidden>Checkout is not open yet — no payment can be made. You can still design and preview.</p>
+          <div class="design">
+            <figure class="preview">
+              <img id="nid-preview-img" alt="" width="260" height="260" hidden>
+              <p id="nid-preview-empty" class="preview-empty">Enter a display name to see a live preview.</p>
+              <figcaption id="nid-preview-msg" class="msg" aria-live="polite"></figcaption>
+            </figure>
+            <div class="fields">
+              <div class="label-row">
+                <label for="nid-name">Display name</label>
+                <button type="button" class="tip-btn" aria-label="About the display name" aria-expanded="false" aria-controls="tip-name"></button>
+              </div>
+              <input id="nid-name" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="1–32 characters" aria-describedby="nid-name-error">
+              <p id="nid-name-error" class="msg" aria-live="polite"></p>
+              <fieldset class="choice">
+                <legend>Theme</legend>
+                <div class="pills">
+                  <label><input type="radio" name="nid-theme" value="sapphire" checked><span><i class="swatch sapphire"></i>Sapphire</span></label>
+                  <label><input type="radio" name="nid-theme" value="emerald"><span><i class="swatch emerald"></i>Emerald</span></label>
+                  <label><input type="radio" name="nid-theme" value="ruby"><span><i class="swatch ruby"></i>Ruby</span></label>
+                  <label><input type="radio" name="nid-theme" value="pearl"><span><i class="swatch pearl"></i>Pearl</span></label>
+                </div>
+              </fieldset>
+              <fieldset class="choice">
+                <legend>Frame</legend>
+                <div class="pills">
+                  <label><input type="radio" name="nid-frame" value="classic" checked><span>Classic</span></label>
+                  <label><input type="radio" name="nid-frame" value="hex"><span>Hexagon</span></label>
+                  <label><input type="radio" name="nid-frame" value="circle"><span>Circle</span></label>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+
+          <h3 class="section-label">Agreement</h3>
+          <fieldset class="agree">
+            <legend class="sr">Your agreement</legend>
+            <div class="check">
+              <input type="checkbox" id="nid-accept-terms">
+              <label for="nid-accept-terms">I agree to the <a href="../nft-identity-terms.html" target="_blank" rel="noopener">NFT Identity Terms</a> and the <a href="../nft-payment-policy.html" target="_blank" rel="noopener">Payment Policy</a>. The one-time 20 PI payment is final and non-refundable once confirmed, except failure to deliver or where the law requires otherwise.</label>
+            </div>
+            <div class="check">
+              <input type="checkbox" id="nid-accept-privacy">
+              <label for="nid-accept-privacy">I acknowledge the <a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a> and how my account information, public wallet address, payment records, NFT Identity and badge status are processed.</label>
+            </div>
+            <div class="check">
+              <input type="checkbox" id="nid-accept-nft">
+              <label for="nid-accept-nft">I understand that NFT Identity is optional, does not replace Pi Network KYC, does not bypass the 1,000-session requirement and does not guarantee financial returns.</label>
+            </div>
+          </fieldset>
+
+          <div id="nid-app-request" class="app-request" hidden>
+            <h3 id="nid-app-title" tabindex="-1">Approve in the A Network app</h3>
+            <ol>
+              <li>Open the A Network app on your phone.</li>
+              <li>Approve “Claim your A Network NFT Identity”.</li>
+              <li>Come back here — the page continues by itself.</li>
+            </ol>
+            <p id="nid-app-expiry" class="hint"></p>
+            <div class="row">
+              <a id="nid-app-link" class="btn btn-sm" href="#">Open the app</a>
+              <button type="button" id="nid-app-cancel" class="btn btn-alt btn-sm">Cancel</button>
+            </div>
+          </div>
+          <p id="nid-claim-msg" class="msg" aria-live="polite"></p>
+          <p class="cta-note">Next: approve a free claim in the app <button type="button" class="tip-btn" aria-label="About the claim" aria-expanded="false" aria-controls="tip-approve"></button></p>
+
+          <div class="cta">
+            <button type="button" id="nid-continue" class="btn btn-block" disabled>Continue</button>
+            <ul id="nid-reasons" class="reasons" aria-label="What is still needed"></ul>
+          </div>
+        </section>
+
+        <section class="card" id="nid-pay" aria-labelledby="nid-pay-title" hidden>
+          <div class="card-head">
+            <div>
+              <h2 id="nid-pay-title" tabindex="-1">Pay 20 PI</h2>
+              <p id="nid-pay-for" class="sub">NFT Identity · one time</p>
+            </div>
+            <button type="button" class="tip-btn" aria-label="How to pay" aria-expanded="false" aria-controls="tip-pay"></button>
+          </div>
+          <div id="nid-pay-status" class="pay-status" aria-live="polite">
+            <strong id="nid-pay-status-title">Awaiting payment</strong>
+            <span id="nid-pay-status-text"></span>
+          </div>
+          <p id="nid-pay-paused" class="notice" hidden>Checkout is paused — do not send PI now. Already sent it? Tap “I’ve paid — confirm”.</p>
+          <div id="nid-pay-details" class="pay-grid">
+            <figure class="qr">
+              <img src="../assets/img/pi-wallet-qr.svg" alt="QR code of A Network’s Pi wallet address" width="200" height="200">
+              <figcaption>Scan for the address</figcaption>
+            </figure>
+            <ul class="list pay-list">
+              <li>
+                <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V7a2 2 0 0 1 2-2h11v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M15.5 13.5h1"/></svg></span>
+                <div class="row-main">
+                  <span class="row-label">Send to · Pi Mainnet</span>
+                  <code id="nid-pay-address" class="addr"></code>
+                </div>
+                <button type="button" class="copy" data-copy="nid-pay-address" aria-label="Copy address">Copy</button>
+              </li>
+              <li>
+                <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 9h7M10.5 9v6.5M13.5 9v6.5"/></svg></span>
+                <div class="row-main">
+                  <span id="nid-pay-amount-label" class="row-label">Amount</span>
+                  <span class="amount"><span id="nid-pay-amount"></span> PI</span>
+                  <span id="nid-pay-fee-note" class="row-hint"></span>
+                </div>
+                <button type="button" class="copy" data-copy="nid-pay-amount" aria-label="Copy amount">Copy</button>
+              </li>
+              <li>
+                <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg></span>
+                <div class="row-main">
+                  <span class="row-label">Memo</span>
+                  <code id="nid-pay-memo" class="memo"></code>
+                </div>
+                <button type="button" class="copy" data-copy="nid-pay-memo" aria-label="Copy memo">Copy</button>
+              </li>
+            </ul>
+          </div>
+          <p id="nid-memo-warn" class="memo-warn"><strong>Memo required</strong> — enter it in your exchange’s Memo/Tag field.</p>
+          <p class="final">Payments are final and non-refundable once confirmed, except failure to deliver or where the law requires otherwise. The memo is required.</p>
+          <div class="cta">
+            <button type="button" id="nid-confirm" class="btn btn-block">I’ve paid — confirm</button>
+          </div>
+          <p id="nid-pay-msg" class="msg" aria-live="polite"></p>
+          <details id="nid-txid-box" class="txid">
+            <summary>Have a transaction hash?</summary>
+            <form id="nid-txid-form">
+              <label for="nid-txid">Transaction hash</label>
+              <div class="search">
+                <input id="nid-txid" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" placeholder="64 characters, 0–9 and a–f">
+                <button type="submit" class="btn btn-sm">Check</button>
+              </div>
+            </form>
+          </details>
+          <p id="nid-pay-expiry" class="hint"></p>
+        </section>
+
+        <section class="card" id="nid-badges" aria-labelledby="nid-badges-title" hidden>
+          <h2 id="nid-badges-title">Profile badge</h2>
+          <div class="options" role="radiogroup" aria-labelledby="nid-badges-title">
+            <label class="option blue">
+              <input type="radio" name="nid-tier" value="blue">
+              <img class="opt-icon" src="../assets/img/badge-blue.svg" alt="" width="44" height="44">
+              <span class="opt-main">
+                <strong>Premium (Blue)</strong>
+                <span class="opt-price"><span class="num">5 PI</span> / 30 days</span>
+                <span id="nid-blue-state" class="opt-state">Not active</span>
+                <span id="nid-blue-hint" class="opt-hint"></span>
+              </span>
+              <span class="radio" aria-hidden="true"></span>
+            </label>
+            <label class="option gold">
+              <input type="radio" name="nid-tier" value="gold">
+              <img class="opt-icon" src="../assets/img/badge-gold.svg" alt="" width="44" height="44">
+              <span class="opt-main">
+                <strong>Business (Gold)</strong>
+                <span class="opt-price"><span class="num">10 PI</span> / 30 days</span>
+                <span id="nid-gold-state" class="opt-state">Not active</span>
+                <span id="nid-gold-hint" class="opt-hint"></span>
+              </span>
+              <span class="radio" aria-hidden="true"></span>
+            </label>
+          </div>
+          <p class="note">Each payment adds 30 days. A badge that is active when you reach 1,000 verified mining sessions becomes permanent. <button type="button" class="tip-btn" aria-label="About profile badges" aria-expanded="false" aria-controls="tip-badges"></button></p>
+          <ul class="list">
+            <li><span class="row-label">Verified mining sessions</span><span id="nid-sessions" class="row-value num"></span></li>
+          </ul>
+          <div class="check">
+            <input type="checkbox" id="nid-accept-badge">
+            <label for="nid-accept-badge">I agree to the <a href="../badge-policy.html" target="_blank" rel="noopener">Badge Policy</a> and the <a href="../nft-payment-policy.html" target="_blank" rel="noopener">Payment Policy</a>. Each payment adds 30 days, does not renew automatically and is final and non-refundable once confirmed, except failure to deliver or where the law requires otherwise.</label>
+          </div>
+          <p id="nid-badge-msg" class="msg" aria-live="polite"></p>
+          <div class="cta">
+            <button type="button" id="nid-badge-continue" class="btn btn-block" disabled>Choose a badge</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-side">
+        <section class="card" id="verify" aria-labelledby="nid-verify-title">
+          <div class="card-head">
+            <h2 id="nid-verify-title" tabindex="-1">Verify an identity</h2>
+            <button type="button" class="tip-btn" aria-label="About verification" aria-expanded="false" aria-controls="tip-verify"></button>
+          </div>
+          <form id="nid-verify-form" role="search">
+            <label for="nid-verify-input" class="field-label">Identity id or ANET wallet</label>
+            <div class="search">
+              <input id="nid-verify-input" type="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ANID-… or ANET…" maxlength="64" required>
+              <button type="submit" class="btn btn-sm">Verify</button>
+            </div>
+          </form>
+          <p id="nid-verify-msg" class="msg" aria-live="polite"></p>
+          <div id="nid-verify-result" hidden>
+            <p id="nid-verdict" class="verdict"></p>
+            <img id="nid-verify-art" class="art" alt="" width="320" height="320" hidden>
             <dl id="nid-verify-record" class="record"></dl>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="card" id="support" aria-labelledby="nid-support-title">
-        <h2 id="nid-support-title">Support and recovery</h2>
-        <ul>
-          <li><strong>Paid, but still pending?</strong> Do not pay again. A confirmed payment stays linked to your account, and your NFT Identity is issued without another payment. The status on this page updates by itself.</li>
-          <li><strong>Payment interrupted in Pi Browser?</strong> Open <a href="https://a-network.net/identity/">a-network.net/identity/</a> in Pi Browser, continue with the same account and tap pay again. The Pi SDK reports the unfinished payment first, and it is verified instead of starting a new one.</li>
-          <li><strong>Charged twice, charged the wrong amount, or not delivered?</strong> Contact support. We reconcile your payment with Pi Network records under the <a href="../nft-payment-policy.html">NFT Payment and Non-Refundable Policy</a>. Refunds are never automatic and need A Network’s financial approval.</li>
-          <li><strong>Proof of payment.</strong> We verify payments only with Pi Network records. Screenshots and typed transaction hashes are not accepted.</li>
-          <li><strong>Keep your secrets.</strong> Never share your seed phrase, private key, password, wallet PIN or one-time codes. A Network support will never ask for them.</li>
-          <li><strong>Privacy and account deletion.</strong> See the <a href="../privacy.html">Privacy Policy</a> and <a href="../delete-account.html">Delete Account</a>. Records already sealed on a blockchain cannot be deleted.</li>
-        </ul>
-        <div class="row actions">
-          <a class="btn btn-alt" href="../support.html">Open Support</a>
-          <a href="mailto:info@a-network.net?subject=NFT%20Identity%20support">info@a-network.net</a>
-        </div>
-        <p class="hint">Write from the email address of your A Network account and include your wallet address or identity id.</p>
-      </section>
-    </main>
+        <section class="card" aria-labelledby="nid-help-title">
+          <div class="card-head">
+            <h2 id="nid-help-title">Help</h2>
+            <button type="button" class="tip-btn" aria-label="Help and recovery" aria-expanded="false" aria-controls="tip-help"></button>
+          </div>
+          <ul class="list links">
+            <li>
+              <a href="mailto:info@a-network.net?subject=NFT%20Identity%20support">
+                <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 5.5 8-5.5"/></svg></span>
+                <span class="row-main"><span>Email support</span><span class="row-sub">info@a-network.net</span></span>
+                <svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <a href="../support.html">
+                <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.1-2.4 3.6"/><path d="M12 17.2h.01"/></svg></span>
+                <span class="row-main"><span>Support center</span><span class="row-sub">Guides and contact</span></span>
+                <svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
 
-    <footer>
+  <footer class="footer">
+    <nav aria-label="Policies">
       <a href="../nft-identity-terms.html">NFT Identity Terms</a>
       <a href="../nft-payment-policy.html">Payment Policy</a>
       <a href="../badge-policy.html">Badge Policy</a>
@@ -290,13 +338,92 @@
       <a href="../terms.html">Terms of Service</a>
       <a href="../support.html">Support</a>
       <a href="../delete-account.html">Delete Account</a>
-      <p>© 2026 A Network. NFT Identity is optional, is not KYC or a legal identity, and has no financial returns.</p>
-    </footer>
+    </nav>
+    <p>© 2026 A Network. NFT Identity is optional, is not KYC or a legal identity, and has no financial returns.</p>
+  </footer>
+
+  <div id="nid-status" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="nid-tip-backdrop" class="tip-backdrop" hidden></div>
+
+  <div id="tip-about" class="tip" role="dialog" aria-labelledby="tip-about-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-about-title">About NFT Identity</h3>
+    <ul>
+      <li><strong>Optional.</strong> You don’t need it to mine, to use your wallet or to use A Network.</li>
+      <li><strong>Native and non-transferable:</strong> a record on A Network Layer 1, one per wallet.</li>
+      <li><strong>Not KYC</strong> and not a legal identity. It does not replace Pi Network KYC.</li>
+      <li><strong>Separate from Genesis Unlock.</strong> It does not bypass the 1,000-session requirement or change vesting.</li>
+      <li><strong>No financial returns.</strong> It is not an investment.</li>
+      <li><strong>Public on Layer 1:</strong> identity id, wallet address, design hashes and badge. Your email and private account ids are never public.</li>
+      <li>A PI/ANET integration is planned for 2027, not live. Holders won’t pay another creation fee for it.</li>
+    </ul>
+    <p class="tip-links"><a href="../nft-identity-terms.html" target="_blank" rel="noopener">Terms</a> · <a href="../nft-payment-policy.html" target="_blank" rel="noopener">Payment Policy</a> · <a href="../badge-policy.html" target="_blank" rel="noopener">Badge Policy</a> · <a href="../privacy.html" target="_blank" rel="noopener">Privacy</a></p>
   </div>
 
-  <div id="nid-status" class="status" role="status" aria-live="polite"></div>
+  <div id="tip-signin" class="tip" role="dialog" aria-labelledby="tip-signin-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-signin-title">Signing in</h3>
+    <p>Use the same email and password as the A Network app; accounts are created in the app. You sign in on api.a-network.net, and this page only receives a short-lived token that can never move your funds.</p>
+  </div>
+
+  <div id="tip-name" class="tip" role="dialog" aria-labelledby="tip-name-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-name-title">Display name</h3>
+    <p>1–32 letters, digits, spaces, dots, underscores or hyphens. It is public, so don’t use your email address or other private information.</p>
+  </div>
+
+  <div id="tip-approve" class="tip" role="dialog" aria-labelledby="tip-approve-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-approve-title">Approve, then pay</h3>
+    <p>Your wallet signs a free claim that this NFT Identity belongs to it. Signing cannot move funds. If the ANET Wallet extension in this browser holds your account wallet, it signs; otherwise you approve the request in the A Network app. Then you get the payment details.</p>
+  </div>
+
+  <div id="tip-pay" class="tip" role="dialog" aria-labelledby="tip-pay-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-pay-title">How to pay</h3>
+    <ul>
+      <li>Send PI on <strong>Pi Mainnet</strong> from any Pi wallet or exchange to A Network’s wallet.</li>
+      <li>Always add the <strong>memo</strong>. It links the payment to your order; without it the payment cannot be matched automatically.</li>
+      <li>You pay any network or withdrawal fees. If less arrives, send the rest with the same memo.</li>
+      <li>This page checks for your payment every 10 seconds. The order stays open for 24 hours; a later payment with the right memo is still credited.</li>
+    </ul>
+    <p class="tip-links"><a href="../nft-payment-policy.html" target="_blank" rel="noopener">Payment Policy</a></p>
+  </div>
+
+  <div id="tip-badges" class="tip" role="dialog" aria-labelledby="tip-badges-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-badges-title">Profile badges</h3>
+    <ul>
+      <li>Badges need an NFT Identity (paid or issued).</li>
+      <li><strong>Premium (Blue):</strong> 5 PI per 30 days.</li>
+      <li><strong>Business (Gold):</strong> 10 PI per 30 days; needs an active Blue badge.</li>
+      <li>No auto-renewal: each payment adds 30 days.</li>
+      <li>A badge that is active when you reach 1,000 verified mining sessions becomes permanent.</li>
+      <li>Your profile shows Gold while it is active, otherwise Blue.</li>
+    </ul>
+    <p class="tip-links"><a href="../badge-policy.html" target="_blank" rel="noopener">Badge Policy</a></p>
+  </div>
+
+  <div id="tip-verify" class="tip" role="dialog" aria-labelledby="tip-verify-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-verify-title">Verify an identity</h3>
+    <p>Checks the record directly on A Network Layer 1; no sign-in needed. An identity is authentic only when it is sealed and its id matches its owner wallet.</p>
+  </div>
+
+  <div id="tip-help" class="tip" role="dialog" aria-labelledby="tip-help-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-help-title">Help and recovery</h3>
+    <ul>
+      <li><strong>Paid, but still pending?</strong> Don’t pay again. This page updates by itself.</li>
+      <li><strong>Forgot the memo or sent too little?</strong> Email <a href="mailto:info@a-network.net?subject=NFT%20Identity%20support">info@a-network.net</a> from your account’s email with your wallet address and the transaction hash.</li>
+      <li><strong>Charged twice or not delivered?</strong> Contact support; see the <a href="../nft-payment-policy.html" target="_blank" rel="noopener">Payment Policy</a>.</li>
+      <li><strong>Keep your secrets.</strong> Never share your seed phrase, private key, password, wallet PIN or one-time codes. Support never asks for them.</li>
+      <li><a href="../privacy.html" target="_blank" rel="noopener">Privacy Policy</a> · <a href="../delete-account.html" target="_blank" rel="noopener">Delete Account</a>. Records sealed on a blockchain cannot be deleted.</li>
+    </ul>
+  </div>
 
   <script src="../assets/js/anet-auth.js?v=20261202"></script>
-  <script src="../assets/js/identity-portal.js?v=20261202b"></script>
+  <script src="../assets/js/identity-portal.js?v=20261202c"></script>
 </body>
 </html>

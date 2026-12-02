@@ -3,10 +3,12 @@
  *
  * Sign-in is ANET Auth (assets/js/anet-auth.js, client "anet-nft-portal"); this page never holds a
  * wallet key. The owner claim (action-v1 "nft_identity_claim") is signed by the ANET Wallet extension
- * when it holds the account wallet, otherwise approved in the A Network app. The one-time 20 PI fee is
- * paid only in Pi Browser through the official Pi SDK, and only while the server reports
- * payments_enabled. Network data is rendered with textContent or as an <img> source, never as HTML.
- * Pure helpers are exported as window.AnetIdentityPortal (tests/frontend/identity-portal.test.mjs).
+ * when it holds the account wallet, otherwise approved in the A Network app, before an order is created.
+ * Orders (NFT Identity 20 PI once; Premium (Blue) 5 PI and Business (Gold) 10 PI per 30 days) are paid by
+ * a plain PI transfer on Pi Mainnet, from any wallet or exchange, to A Network's wallet with the order's
+ * 10-digit memo; the server matches the payment on Pi Mainnet. Network data is rendered with textContent
+ * or as an <img> source, never as HTML. Pure helpers are exported as window.AnetIdentityPortal
+ * (tests/frontend/identity-portal.test.mjs).
  */
 (function (global) {
   'use strict';
@@ -17,23 +19,28 @@
   const CLIENT_ID = 'anet-nft-portal';
   const SCOPE = 'openid profile wallet nft';
   const PRICE_PI = 20;
-  const GOLD_SESSIONS = 1000;
+  // Published prices in PI: NFT Identity once, badges per 30 days. Orders for other amounts are never shown.
+  const PRICES = { nft: '20', blue: '5', gold: '10' };
+  const BADGE_LABELS = { blue: 'Premium (Blue)', gold: 'Business (Gold)' };
+  const PERMANENT_SESSIONS = 1000;
   const RECEIVING_WALLET = 'GCXTRFKVR6M4YCALE2IZABF6BUT22IXECK2GKTOMVCC2C5IIXTXEH5N5';
-  const PI_SDK_URL = 'https://sdk.minepi.com/pi-sdk.js';
-  const PAYMENT_MEMO = 'A Network NFT Identity';
   const CLAIM_ACTION = 'nft_identity_claim';
   const CLAIM_SUMMARY = 'Claim your A Network NFT Identity';
   const THEMES = ['sapphire', 'emerald', 'ruby', 'pearl'];
   const FRAMES = ['classic', 'hex', 'circle'];
-  const POLICY_VERSIONS = { terms: 'nft-terms-2026-12-02', payment: 'nft-payment-2026-12-02', privacy: 'privacy-2026-12-02', badge: 'badge-2026-12-02' };
+  const POLICY_VERSIONS = { terms: 'nft-terms-2026-12-02b', payment: 'nft-payment-2026-12-02b', privacy: 'privacy-2026-12-02b', badge: 'badge-2026-12-02b' };
   const CLOSED_MESSAGE = 'Checkout is not open yet — no payment can be made.';
+  const ORDER_INVALID = 'The payment details could not be verified. Do not pay; reload the page or contact support.';
   const REVOKED_TEXT = 'Revoked by A Network support — the badge was removed; the Layer 1 record remains for history';
-  const PI_BROWSER_MESSAGE = 'Payments are made only in Pi Browser: open ' + PORTAL_URL + ' in Pi Browser and continue with the same A Network account.';
-  const BADGE_LABELS = { NONE: 'Regular (no badge)', BLUE: 'Blue badge', GOLD: 'Gold badge' };
   const WALLET_RE = /^ANET[0-9A-F]{36}$/;
   const IDENTITY_RE = /^ANID-[0-9A-F]{20}$/;
   const HASH_RE = /^[0-9a-f]{64}$/;
-  const INVOICE_RE = /^[A-Za-z0-9._:-]{1,128}$/;
+  const ORDER_RE = /^[A-Za-z0-9._:-]{1,128}$/;
+  const MEMO_RE = /^[1-9][0-9]{9}$/;
+  const PI_RE = /^(\d{1,12})(?:\.(\d{1,7}))?$/;
+  const STROOPS = 10000000n; // 1 PI = 10^7 stroops; amounts are never floats
+  const POLL_ORDER_MS = 10000;
+  const POLL_SEALING_MS = 60000;
   const MAINNET_CHAIN_ID = 'anet-private-mainnet-1';
   // Same display-name rules as the server's renderer: letters, marks, digits, space, dot, underscore, hyphen.
   const NAME_RE = /^[\p{L}\p{M}\p{Nd} ._-]+$/u;
@@ -45,27 +52,27 @@
   const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
   const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
-  // Server status strings (rmp-site loadNftIdentityState) → the portal's six views. Anything else is
-  // "unknown", which never offers checkout.
+  // NFT status from GET /nft-identity/status → the portal's views. Anything else is "unknown", which
+  // never offers checkout.
   const STATUS_KEYS = {
     none: 'none',
     awaiting_payment: 'awaiting_payment',
     paid_pending_issuance: 'processing',
-    payment_confirmed: 'processing',
     issued: 'issued',
     payment_review: 'review',
-    under_review: 'review',
     revoked: 'revoked',
   };
   const VIEWS = {
-    none: { tone: 'info', title: 'No NFT Identity yet', message: 'NFT Identity is optional. You can design and create yours below.' },
-    awaiting_payment: { tone: 'warn', title: 'Awaiting payment', message: 'Your checkout is saved, but no payment has been confirmed yet.' },
-    processing: { tone: 'info', title: 'Payment confirmed — issuance processing', message: 'Your payment is confirmed and your NFT Identity is being recorded on A Network Layer 1. No further payment is needed. This page refreshes by itself.' },
-    issued: { tone: 'good', title: 'NFT Identity issued', message: 'Your NFT Identity is sealed on A Network Layer 1.' },
-    review: { tone: 'warn', title: 'Payment under review', message: 'We are checking your payment against Pi Network records. Do not pay again. If you need help, contact support.' },
-    revoked: { tone: 'bad', title: 'NFT Identity revoked', message: 'This NFT Identity has been revoked and shows no badge. If you think this is a mistake, contact support.' },
-    unknown: { tone: 'warn', title: 'Status unavailable', message: 'We could not read your NFT Identity status. Refresh in a moment or contact support. Do not pay again.' },
+    none: { tone: 'info', title: 'No NFT Identity yet', message: 'NFT Identity is optional. Design yours below.' },
+    awaiting_payment: { tone: 'warn', title: 'Awaiting payment', message: 'Send the payment below to finish.' },
+    processing: { tone: 'good', title: 'Paid ✓', message: '' },
+    issued: { tone: 'good', title: 'NFT Identity issued', message: 'Sealed on A Network Layer 1.' },
+    review: { tone: 'warn', title: 'Payment under review', message: 'Do not pay again. We are checking your payment; contact support if you need help.' },
+    revoked: { tone: 'bad', title: 'NFT Identity revoked', message: 'It was revoked by A Network support and shows no badge. Contact support if you think this is a mistake.' },
+    unknown: { tone: 'warn', title: 'Status unavailable', message: 'Refresh in a moment. Do not pay again while the status is unavailable.' },
   };
+  // OrderView status → Pay panel state ("underpaid" and "confirming" are derived from received).
+  const ORDER_KEYS = { awaiting_payment: 'awaiting', paid: 'paid', issued: 'paid', payment_review: 'review', expired: 'expired', cancelled: 'cancelled' };
 
   // ── Pure helpers (window.AnetIdentityPortal) ──
 
@@ -160,10 +167,6 @@
     return { wallet, nonce, timestamp: auth.timestamp, chain_id: MAINNET_CHAIN_ID, payload: auth.payload, signature: auth.signature, action_hash: auth.action_hash };
   }
 
-  function isPiBrowser(userAgent) {
-    return /\bPiBrowser\//i.test(str(userAgent));
-  }
-
   // anet-auth.js keeps one session per browser tab for every client; only a token issued to this portal
   // with the nft scope may be used here (a DEX session could lack the scope or have proved another wallet).
   function isPortalSession(session) {
@@ -179,13 +182,15 @@
     return price == null || Number(price) === PRICE_PI;
   }
 
-  function payGate(s) {
+  // "Continue" (approve the claim, then create the order) needs open checkout, a checked preview and all
+  // three boxes ticked.
+  function createGate(s) {
     const reasons = [];
     if (!s.paymentsOpen) {
       reasons.push(CLOSED_MESSAGE);
     } else {
-      if (!s.claimSigned) reasons.push('Sign the claim with your wallet (step 2).');
-      if (!(s.terms === true && s.privacy === true && s.nftAck === true)) reasons.push('Tick all three boxes (step 3).');
+      if (!s.previewReady) reasons.push('Enter a display name and wait for the preview.');
+      if (!(s.terms === true && s.privacy === true && s.nftAck === true)) reasons.push('Tick the three boxes.');
     }
     return { enabled: reasons.length === 0 && !s.busy, reasons };
   }
@@ -217,36 +222,79 @@
     };
   }
 
-  function countOf(value) {
-    const n = Number(value);
-    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+  function buildBadgeCheckoutBody(input) {
+    const i = input || {};
+    if (!has(BADGE_LABELS, str(i.tier))) throw new Error('Choose a badge.');
+    if (i.accept !== true) throw new Error('Accept the Badge Policy and the Payment Policy first.');
+    return { tier: i.tier, accept: { badge: true, payment: true }, policy_versions: policyVersionsFrom(i.config), locale: str(i.locale || 'en').slice(0, 35) };
   }
 
-  function badgeFor(issued, sessions) {
-    if (!issued) return 'NONE';
-    return countOf(sessions) >= GOLD_SESSIONS ? 'GOLD' : 'BLUE';
+  function txidOf(input) {
+    const txid = str(input).trim().toLowerCase();
+    if (!HASH_RE.test(txid)) throw new Error('A transaction hash has 64 characters: 0–9 and a–f.');
+    return txid;
   }
 
-  function normalizeBadge(value) {
-    const badge = str(value).trim().toUpperCase();
-    if (badge === 'REGULAR') return 'NONE';
-    return has(BADGE_LABELS, badge) ? badge : '';
+  // "19.9" → 199000000n stroops; null unless a plain decimal with at most 7 decimals.
+  function stroopsOf(value) {
+    const match = PI_RE.exec(str(value).trim());
+    return match ? BigInt(match[1]) * STROOPS + BigInt((match[2] || '').padEnd(7, '0')) : null;
   }
 
-  function sessionProgress(sessions) {
-    const n = countOf(sessions);
+  function formatPi(stroops) {
+    const fraction = String(stroops % STROOPS).padStart(7, '0').replace(/0+$/, '');
+    return String(stroops / STROOPS) + (fraction ? '.' + fraction : '');
+  }
+
+  // An OrderView from the API → what the Pay panel shows. Fails closed (null) unless the order pays the
+  // published price in PI to A Network's wallet with a valid memo.
+  function orderView(raw) {
+    const o = isObject(raw) ? raw : {};
+    const kind = o.kind === 'nft' || o.kind === 'badge' ? o.kind : '';
+    const tier = kind === 'badge' && has(BADGE_LABELS, str(o.tier)) ? o.tier : '';
+    const id = str(o.order_id);
+    const memo = str(o.memo).trim();
+    const amount = stroopsOf(o.amount);
+    const received = o.received == null ? 0n : stroopsOf(o.received);
+    if (!kind || (kind === 'badge' && !tier) || !ORDER_RE.test(id) || !MEMO_RE.test(memo) || received == null) return null;
+    if (amount == null || amount !== stroopsOf(PRICES[tier || kind])) return null;
+    if (o.to_address !== RECEIVING_WALLET || (o.currency != null && o.currency !== 'PI')) return null;
+    const status = str(o.status).trim().toLowerCase();
+    let key = has(ORDER_KEYS, status) ? ORDER_KEYS[status] : 'unknown';
+    if (key === 'awaiting' && received > 0n) key = received < amount ? 'underpaid' : 'confirming';
+    const a = formatPi(amount);
+    const r = formatPi(received);
+    const [tone, title, text] = {
+      awaiting: ['info', 'Awaiting payment', 'This page checks for it every 10 seconds.'],
+      underpaid: ['warn', 'Received ' + r + ' of ' + a + ' PI — send the rest with the same memo', ''],
+      confirming: ['info', 'Received ' + r + ' PI — confirming…', ''],
+      paid: ['good', 'Paid ✓', ''],
+      review: ['warn', 'Payment under review', 'Do not pay again. Contact support if you need help.'],
+      expired: ['warn', 'Order expired', 'Already sent PI with this memo? It is still credited — tap “I’ve paid — confirm”.'],
+      cancelled: ['bad', 'Order cancelled', 'Do not send PI with this memo.'],
+      unknown: ['warn', 'Status unavailable', 'Refresh in a moment. Do not pay twice.'],
+    }[key];
     return {
-      value: Math.min(n, GOLD_SESSIONS),
-      max: GOLD_SESSIONS,
-      remaining: Math.max(0, GOLD_SESSIONS - n),
-      percent: Math.min(100, Math.floor((n * 100) / GOLD_SESSIONS)),
-      gold: n >= GOLD_SESSIONS,
+      id,
+      kind,
+      tier,
+      memo,
+      key,
+      open: key === 'awaiting' || key === 'underpaid' || key === 'confirming',
+      label: kind === 'nft' ? 'NFT Identity · one time' : BADGE_LABELS[tier] + ' · 30 days',
+      amount: a,
+      received: r,
+      due: formatPi(key === 'underpaid' ? amount - received : amount),
+      tone,
+      title,
+      text,
+      expiresAt: Number.isFinite(Date.parse(str(o.expires_at))) ? str(o.expires_at) : '',
     };
   }
 
-  function invoiceOf(data) {
-    const id = str(isObject(data) ? data.invoice_id : '');
-    return INVOICE_RE.test(id) ? id : '';
+  function countOf(value) {
+    const n = Number(value);
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
   }
 
   function heightOf(value) {
@@ -255,41 +303,134 @@
     return Number.isSafeInteger(n) && n >= 0 ? n : null;
   }
 
+  function normalizeBadge(value) {
+    const badge = str(value).trim().toLowerCase();
+    if (badge === 'regular') return 'none';
+    return badge === 'none' || badge === 'blue' || badge === 'gold' ? badge : '';
+  }
+
+  // A permanent badge counts as active; active_until is only kept for a time-limited one.
+  function tierOf(raw) {
+    const t = isObject(raw) ? raw : {};
+    const permanent = t.permanent === true;
+    const active = permanent || t.active === true;
+    const until = str(t.active_until);
+    return { active, permanent, activeUntil: active && !permanent && Number.isFinite(Date.parse(until)) ? until : '' };
+  }
+
+  function issuanceOf(raw) {
+    const activationHeight = isObject(raw) ? heightOf(raw.activation_height) : null;
+    if (activationHeight == null) return null;
+    const next = heightOf(raw.next_block_height);
+    return { activationHeight, currentHeight: next ? next - 1 : null, active: raw.active === true };
+  }
+
+  function sealingMessage(issuance) {
+    if (!issuance) return 'Your NFT Identity is sealed automatically on A Network Layer 1. No further payment is needed.';
+    if (issuance.active) return 'Your NFT Identity is being sealed on A Network Layer 1 now. No further payment is needed.';
+    return 'Your NFT Identity is sealed automatically at Layer 1 block ' + fmt(issuance.activationHeight) + '.' +
+      (issuance.currentHeight != null ? ' Current block: ' + fmt(issuance.currentHeight) + '.' : '');
+  }
+
   function statusView(raw) {
     const data = isObject(raw) ? raw : {};
-    const identity = [data.nft, data.identity].find(isObject) || {};
-    const pick = (...keys) => {
-      for (const k of keys) {
-        if (identity[k] != null) return identity[k];
-        if (data[k] != null) return data[k];
-      }
-      return null;
-    };
-    const status = str(data.status != null ? data.status : data.state).trim().toLowerCase();
+    const nft = isObject(data.nft) ? data.nft : {};
+    const pick = (key) => (nft[key] != null ? nft[key] : data[key]);
+    const status = str(pick('status')).trim().toLowerCase();
     const key = has(STATUS_KEYS, status) ? STATUS_KEYS[status] : 'unknown';
     const view = VIEWS[key];
-    const sessions = countOf(pick('verified_sessions', 'verifiedSessions'));
+    const orders = (Array.isArray(data.open_orders) ? data.open_orders : []).map(orderView).filter(Boolean);
+    const tiers = isObject(data.badges) ? data.badges : {};
+    const badges = { blue: tierOf(tiers.blue), gold: tierOf(tiers.gold) };
+    const issuance = issuanceOf(data.issuance);
     const identityId = str(pick('identity_id')).toUpperCase();
+    const fallbackBadge = badges.gold.active ? 'gold' : badges.blue.active ? 'blue' : 'none';
     return {
       key,
       status,
       tone: view.tone,
       title: view.title,
-      message: view.message,
-      sessions,
-      progress: sessionProgress(sessions),
-      badge: key === 'issued' ? (normalizeBadge(data.badge) || badgeFor(true, sessions)) : 'NONE',
-      badgeWhenIssued: badgeFor(true, sessions),
-      canCreate: key === 'none',
-      awaitingPayment: key === 'awaiting_payment',
-      poll: key === 'processing',
+      message: key === 'processing' ? sealingMessage(issuance) : view.message,
       identityId: IDENTITY_RE.test(identityId) ? identityId : '',
-      displayName: str(pick('display_name')).slice(0, 64),
-      blockHeight: heightOf(pick('block_height', 'issued_block_height')),
-      invoiceId: invoiceOf({ invoice_id: pick('invoice_id') }),
-      expiresAt: key === 'awaiting_payment' && Number.isFinite(Date.parse(str(pick('expires_at')))) ? str(pick('expires_at')) : '',
-      reason: str(pick('reason', 'failure_reason', 'revoked_reason')).slice(0, 300),
+      blockHeight: heightOf(pick('block_height')),
+      orders,
+      nftOrder: orders.find((o) => o.kind === 'nft') || null,
+      badge: key === 'revoked' ? 'none' : (normalizeBadge(data.badge) || fallbackBadge),
+      badges,
+      sessions: countOf(data.verified_sessions),
+      permanentSessions: countOf(data.permanent_sessions) || PERMANENT_SESSIONS,
+      issuance,
+      canCreate: key === 'none',
+      showBadges: key === 'processing' || key === 'issued',
+      poll: orders.some((o) => o.open) ? POLL_ORDER_MS : key === 'processing' ? POLL_SEALING_MS : 0,
+      reason: str(pick('reason') || data.failure_reason || data.revoked_reason).slice(0, 300),
     };
+  }
+
+  // Badges need a paid or issued NFT Identity; Gold also needs an active (or permanent) Blue badge, and a
+  // permanent badge is never sold again. An open order of the same tier is paid, not bought twice.
+  function badgeOptions(view) {
+    const v = isObject(view) ? view : {};
+    const tiers = isObject(v.badges) ? v.badges : {};
+    const blueOn = Boolean(tiers.blue && tiers.blue.active);
+    return ['blue', 'gold'].map((tier) => {
+      const t = isObject(tiers[tier]) ? tiers[tier] : tierOf(null);
+      const pending = (Array.isArray(v.orders) ? v.orders : []).find((o) => o.kind === 'badge' && o.tier === tier && o.open) || null;
+      let hint = '';
+      if (!v.showBadges) hint = 'Requires an NFT Identity';
+      else if (tier === 'gold' && !blueOn && !t.permanent) hint = 'Requires an active Blue badge';
+      return {
+        tier,
+        label: BADGE_LABELS[tier],
+        price: PRICES[tier],
+        state: t.permanent ? 'permanent' : t.active ? 'active' : 'off',
+        activeUntil: t.activeUntil,
+        pending,
+        canBuy: !pending && !hint && !t.permanent,
+        action: pending ? 'Show payment details' : t.active ? 'Add 30 days' : 'Buy',
+        hint,
+      };
+    });
+  }
+
+  // Error codes returned by the NFT Identity service (rmp-site routes/nftIdentity.js).
+  const ERROR_TEXT = {
+    payments_disabled: CLOSED_MESSAGE,
+    policy_outdated: 'The policies were updated. Reload this page, review them and accept again.',
+    acceptance_required: 'Tick the boxes to accept the policies first.',
+    account_not_eligible: 'This account cannot make purchases here. Contact support if you think this is a mistake.',
+    no_wallet: 'Your account has no wallet that can sign yet. Set up or migrate your wallet in the A Network app, then try again.',
+    wallet_mismatch: 'The claim must be signed by the wallet of this account.',
+    invalid_claim: 'The signed claim was not accepted. Tap Continue and approve it again.',
+    already_issued: 'This account already has an NFT Identity.',
+    already_paid: 'Your NFT Identity is already paid. Do not pay again.',
+    support_required: 'Your NFT Identity needs a support review. Do not pay; contact support.',
+    identity_taken: 'This wallet already has an NFT Identity.',
+    nft_required: 'Badges need an NFT Identity first.',
+    blue_required: 'Business (Gold) needs an active Premium (Blue) badge first.',
+    already_permanent: 'This badge is already permanent.',
+    not_found: 'Not found. Reload the page and try again.',
+    order_not_found: 'This order was not found. Reload the page.',
+    invalid_txid: 'Check the transaction hash: 64 characters, 0–9 and a–f.',
+    too_many_pending_requests: 'Too many signing requests are waiting in the A Network app. Approve or reject them there, then try again.',
+  };
+
+  function errorText(e, fallback) {
+    const code = str(e && e.body && e.body.error);
+    if (code === 'wallet_restore_required') {
+      return str(e.body.message).slice(0, 300) || 'Your wallet must be restored in the A Network app before it can sign. Restore it in the app, then try again.';
+    }
+    if (has(ERROR_TEXT, code)) return ERROR_TEXT[code];
+    const status = e && e.status;
+    if (status === 401) return 'Your sign-in has expired. Continue with A Network again.';
+    if (status === 404) return 'The NFT Identity service is not available yet. Please try again later.';
+    if (status === 429) return 'Too many requests. Wait a moment and try again.';
+    if (status >= 500) return 'The A Network service had a problem (HTTP ' + status + '). Please try again later.';
+    const message = str(e && e.message);
+    if (!status && /failed to fetch|networkerror|load failed|network request failed/i.test(message)) {
+      return 'Could not reach A Network. Check your connection and try again.';
+    }
+    return message ? message.slice(0, 300) : (fallback || 'Something went wrong. Please try again.');
   }
 
   // The preview SVG becomes an <img> data URL (an image cannot run scripts), never markup in the page.
@@ -318,7 +459,6 @@
       metadataHash,
       artworkHash,
       claimReady: HASH_RE.test(metadataHash) && HASH_RE.test(artworkHash),
-      verifiedSessions: r.verified_sessions != null ? countOf(r.verified_sessions) : null,
     };
   }
 
@@ -396,15 +536,16 @@
     }
     if (!record.derived) return { tone: 'bad', text: 'Not valid: this identity id does not belong to the owner wallet.' };
     if (record.status === 'pending') return { tone: 'warn', text: 'Pending: recorded, but not sealed in a block yet. Not final.' };
-    if (record.status === 'rejected') return { tone: 'bad', text: 'Rejected by A Network Layer 1' + (record.reason ? ': ' + record.reason : '.') };
+    if (record.status === 'rejected') return { tone: 'bad', text: 'Rejected: the claim was not accepted on Layer 1' + (record.reason ? ' (' + record.reason + ')' : '') + '.' };
     return { tone: 'warn', text: 'Unrecognised status “' + record.status + '”. Not confirmed.' };
   }
 
   global.AnetIdentityPortal = {
-    CLIENT_ID, SCOPE, PRICE_PI, GOLD_SESSIONS, RECEIVING_WALLET, POLICY_VERSIONS, CLOSED_MESSAGE,
+    CLIENT_ID, SCOPE, PRICE_PI, PRICES, RECEIVING_WALLET, POLICY_VERSIONS, CLOSED_MESSAGE, REVOKED_TEXT,
     normalizeDisplayName, designFrom, identityIdFor, buildClaimPayload, canonicalJson, checkClaimAuth,
-    isPiBrowser, isPortalSession, paymentsOpen, payGate, buildCheckoutBody, statusView, sessionProgress, badgeFor,
-    previewFrom, checkPreview, svgDataUrl, appDeepLink, lookupQuery, verifyRecord, metadataCheck, verdictFor, REVOKED_TEXT,
+    isPortalSession, paymentsOpen, createGate, buildCheckoutBody, buildBadgeCheckoutBody, txidOf,
+    stroopsOf, formatPi, orderView, statusView, badgeOptions, errorText,
+    previewFrom, checkPreview, svgDataUrl, appDeepLink, lookupQuery, verifyRecord, metadataCheck, verdictFor,
   };
 
   // ── Page ──
@@ -413,27 +554,31 @@
 
   const Auth = global.AnetAuth;
   const $ = (id) => document.getElementById(id);
-  const inPiBrowser = isPiBrowser(global.navigator && global.navigator.userAgent);
   const state = {
-    config: null, open: false, user: null, wallet: '', view: null,
+    config: null, open: false, wallet: '', view: null, statusSeq: 0, order: null, name: '', nameFor: '',
     preview: null, previewSeq: 0, previewTimer: 0,
-    claim: null, signSeq: 0, signing: false, paying: false,
-    pollTimer: 0, verifySeq: 0, toastTimer: 0,
+    claim: null, signSeq: 0, runSeq: 0, signing: false, ordering: false, paying: false,
+    pollTimer: 0, verifySeq: 0, toastTimer: 0, tip: null,
   };
   const AGREEMENT_IDS = ['nid-accept-terms', 'nid-accept-privacy', 'nid-accept-nft'];
   const THEME_LABELS = { sapphire: 'Sapphire', emerald: 'Emerald', ruby: 'Ruby', pearl: 'Pearl' };
   const FRAME_LABELS = { classic: 'Classic', hex: 'Hexagon', circle: 'Circle' };
+  const artworkUrl = (identityId) => API + '/nft-identity/artwork/' + encodeURIComponent(identityId) + '.svg';
+  const locale = () => (global.navigator && global.navigator.language) || 'en';
 
   function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+  // Live regions are re-rendered by polling; unchanged text is not written again, so it is not re-announced.
+  function setText(el, text) {
+    if (el.textContent !== text) el.textContent = text;
+  }
 
   function toast(message, tone) {
     const el = $('nid-status');
     clearTimeout(state.toastTimer);
-    el.className = 'status' + (tone ? ' ' + tone : '');
+    el.className = 'toast' + (tone ? ' ' + tone : '');
     el.textContent = str(message).slice(0, 300);
-    if (message && tone !== 'bad') {
-      state.toastTimer = setTimeout(() => { el.textContent = ''; el.className = 'status'; }, 12000);
-    }
+    if (message) state.toastTimer = setTimeout(() => { el.textContent = ''; el.className = 'toast'; }, tone === 'bad' ? 15000 : 6000);
   }
 
   function setMsg(id, message, tone) {
@@ -442,51 +587,7 @@
     el.textContent = str(message).slice(0, 400);
   }
 
-  // Error codes returned by the NFT Identity service (rmp-site routes/nftIdentity.js).
-  const ERROR_TEXT = {
-    payments_disabled: CLOSED_MESSAGE,
-    pi_not_configured: CLOSED_MESSAGE,
-    policy_outdated: 'The policies were updated. Reload this page, review the new versions and accept them again.',
-    acceptance_required: 'Tick all three boxes before checkout.',
-    account_not_eligible: 'This account cannot create an NFT Identity. Contact support if you think this is a mistake.',
-    wallet_mismatch: 'The claim must be signed by the wallet of this account.',
-    invalid_claim: 'The signed claim was not accepted. Please sign the claim again.',
-    already_issued: 'This account already has an NFT Identity.',
-    already_paid: 'A payment for your NFT Identity is already confirmed. Do not pay again.',
-    support_required: 'Your NFT Identity needs a support review. Do not pay again; contact support.',
-    identity_taken: 'This wallet already has an NFT Identity.',
-    invoice_exists: 'A checkout is already open. Refresh the status.',
-    invoice_expired: 'This checkout expired. Refresh the status and start again.',
-    invoice_not_payable: 'This checkout can no longer be paid. Refresh the status.',
-    invoice_not_found: 'No matching checkout was found. Refresh the status.',
-    invoice_mismatch: 'The Pi payment does not match your checkout.',
-    payment_in_progress: 'Another payment for this checkout is in progress. Finish or cancel it in Pi first.',
-    duplicate_payment: 'This Pi payment is already linked to a checkout.',
-    payment_review: 'Your payment needs a manual review. Do not pay again: it is checked against Pi Network records. Contact support if you need help.',
-    no_wallet: 'Your account has no wallet that can sign yet. Set up or migrate your wallet in the A Network app, then try again.',
-    too_many_pending_requests: 'Too many signing requests are waiting in the A Network app. Approve or reject them there, then try again.',
-  };
-
-  function errorText(e, fallback) {
-    const code = str(e && e.body && e.body.error);
-    if (code === 'wallet_restore_required') {
-      return str(e.body.message).slice(0, 300) || 'Your wallet must be restored in the A Network app before it can sign. Restore it in the app, then try again.';
-    }
-    if (has(ERROR_TEXT, code)) return ERROR_TEXT[code];
-    const status = e && e.status;
-    if (status === 401) return 'Your sign-in has expired. Continue with A Network again.';
-    if (status === 404) return 'The NFT Identity service is not available yet. Please try again later.';
-    if (status === 422) return 'The Pi payment could not be matched to your checkout (' + (code || 'unverified') + ').';
-    if (status === 429) return 'Too many requests. Wait a moment and try again.';
-    if (status >= 500) return 'The A Network service had a problem (HTTP ' + status + '). Please try again later.';
-    const message = str(e && e.message);
-    if (!status && /failed to fetch|networkerror|load failed|network request failed/i.test(message)) {
-      return 'Could not reach A Network. Check your connection and try again.';
-    }
-    return message ? message.slice(0, 300) : (fallback || 'Something went wrong. Please try again.');
-  }
-
-  const signedIn = () => isPortalSession(Auth.session());
+  const signedIn = () => Boolean(Auth) && isPortalSession(Auth.session());
 
   async function call(path, opts) {
     try {
@@ -514,9 +615,11 @@
     return data;
   }
 
-  function setBadge(el, badge, suffix) {
-    el.className = 'nid-badge ' + (badge === 'GOLD' ? 'gold' : badge === 'BLUE' ? 'blue' : 'none');
-    el.textContent = BADGE_LABELS[badge] + (suffix || '');
+  function setBadgeIcon(img, badge) {
+    img.hidden = badge !== 'blue' && badge !== 'gold';
+    if (img.hidden) return;
+    img.src = '../assets/img/badge-' + badge + '.svg';
+    img.alt = badge === 'gold' ? 'Gold badge' : 'Blue badge';
   }
 
   function addRow(dl, label, value, asCode) {
@@ -536,7 +639,73 @@
 
   function formatTime(value) {
     const ms = Date.parse(value);
-    return Number.isFinite(ms) ? new Date(ms).toLocaleString() : value;
+    return Number.isFinite(ms) ? new Date(ms).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : value;
+  }
+
+  function formatDate(value) {
+    const ms = Date.parse(value);
+    return Number.isFinite(ms) ? new Date(ms).toLocaleDateString([], { dateStyle: 'medium' }) : value;
+  }
+
+  // ── (i) popovers: a bottom sheet on phones, anchored to their button from 600px ──
+
+  function openTip(btn) {
+    const tip = $(btn.getAttribute('aria-controls'));
+    if (!tip) return;
+    state.tip = { btn, tip };
+    btn.setAttribute('aria-expanded', 'true');
+    tip.hidden = false;
+    $('nid-tip-backdrop').hidden = false;
+    placeTip();
+    tip.focus();
+  }
+
+  function closeTip(restoreFocus) {
+    const t = state.tip;
+    if (!t) return;
+    state.tip = null;
+    t.tip.hidden = true;
+    $('nid-tip-backdrop').hidden = true;
+    t.btn.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) t.btn.focus();
+  }
+
+  function placeTip() {
+    const t = state.tip;
+    if (!t) return;
+    const style = t.tip.style;
+    style.left = '';
+    style.top = '';
+    if (!global.matchMedia('(min-width: 600px)').matches) return;
+    const r = t.btn.getBoundingClientRect();
+    const w = t.tip.offsetWidth;
+    const h = t.tip.offsetHeight;
+    const below = r.bottom + 8;
+    style.left = Math.round(Math.max(12, Math.min(r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - 12))) + 'px';
+    style.top = Math.round(below + h <= global.innerHeight - 12 ? below : Math.max(12, r.top - h - 8)) + 'px';
+  }
+
+  async function copyFrom(btn) {
+    const source = $(btn.dataset.copy);
+    const text = source ? source.textContent.trim() : '';
+    if (!text || btn.textContent === 'Copied') return;
+    try {
+      await global.navigator.clipboard.writeText(text);
+      const label = btn.getAttribute('aria-label');
+      btn.textContent = 'Copied';
+      btn.setAttribute('aria-label', 'Copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.setAttribute('aria-label', label);
+      }, 1600);
+    } catch (_) {
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      const selection = global.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      toast('Copying is blocked here. The text is selected; copy it manually.');
+    }
   }
 
   // ── Checkout availability ──
@@ -549,11 +718,10 @@
       state.config = null;
     }
     state.open = paymentsOpen(state.config);
-    const notice = $('nid-checkout-state');
-    notice.textContent = CLOSED_MESSAGE;
-    notice.hidden = state.open;
-    if (state.view && state.view.awaitingPayment) renderAwaiting();
+    $('nid-checkout-state').hidden = state.open;
     updateGate();
+    renderPay();
+    if (state.view) renderBadges(state.view);
   }
 
   // ── Account and status ──
@@ -561,53 +729,57 @@
   function showSignedOut() {
     stopPolling();
     resetClaim();
-    state.user = null;
-    state.wallet = '';
-    state.view = null;
-    state.preview = null;
+    Object.assign(state, { wallet: '', view: null, order: null, preview: null, name: '', nameFor: '' });
+    document.body.classList.remove('signed-in');
     $('nid-signed-out').hidden = false;
     $('nid-signed-in').hidden = true;
-    $('nid-create').hidden = true;
-    $('nid-login').disabled = false;
+    ['nid-create', 'nid-pay', 'nid-badges'].forEach((id) => { $(id).hidden = true; });
+    $('nid-login').disabled = !Auth;
   }
 
   function setState(view) {
-    const box = $('nid-state');
-    box.className = 'state ' + (view.tone === 'info' ? '' : view.tone);
-    $('nid-state-title').textContent = view.title;
-    $('nid-state-msg').textContent = view.message;
+    $('nid-state').className = 'state ' + (view.tone || 'info');
+    setText($('nid-state-title'), view.title);
+    setText($('nid-state-msg'), view.message);
   }
 
   async function loadAccount() {
     if (!signedIn()) return showSignedOut();
+    document.body.classList.add('signed-in');
     $('nid-signed-out').hidden = true;
     $('nid-signed-in').hidden = false;
+    $('nid-state').hidden = false;
     setState({ tone: 'info', title: 'Loading your NFT Identity…', message: '' });
+    let user;
     try {
-      state.user = (await call('/oauth/userinfo')) || {};
+      user = (await call('/oauth/userinfo')) || {};
     } catch (e) {
       if (signedIn()) setState({ tone: 'warn', title: 'Account unavailable', message: errorText(e) });
       else toast(errorText(e), 'bad');
       return;
     }
-    const wallet = str(state.user.wallet_address).trim().toUpperCase();
+    const wallet = str(user.wallet_address).trim().toUpperCase();
     state.wallet = WALLET_RE.test(wallet) ? wallet : '';
-    const badge = normalizeBadge(state.user.badge);
-    $('nid-user').textContent = 'Signed in with A Network' + (badge ? ' · ' + BADGE_LABELS[badge] : '');
-    $('nid-wallet').textContent = state.wallet || 'No wallet that can sign yet';
+    $('nid-wallet').textContent = state.wallet ? state.wallet.slice(0, 8) + '…' + state.wallet.slice(-6) : 'No wallet that can sign yet';
+    $('nid-wallet').title = state.wallet;
+    setBadgeIcon($('nid-user-badge'), normalizeBadge(user.badge));
     await refreshStatus();
   }
 
-  async function refreshStatus() {
+  // quiet: a background poll keeps what is shown when the status cannot be read, and tries again later.
+  async function refreshStatus(quiet) {
     if (!signedIn()) return showSignedOut();
+    const seq = ++state.statusSeq;
     let view;
     try {
       view = statusView(await call('/nft-identity/status'));
     } catch (e) {
       if (!signedIn()) return toast(errorText(e), 'bad');
+      if (seq !== state.statusSeq) return;
+      if (quiet === true && state.view) return schedulePoll();
       view = Object.assign(statusView(null), { message: errorText(e) + ' Do not pay again while the status is unavailable.' });
     }
-    renderStatus(view);
+    if (seq === state.statusSeq) render(view);
   }
 
   function stopPolling() {
@@ -615,45 +787,88 @@
     state.pollTimer = 0;
   }
 
-  function renderStatus(view) {
+  // Every 10 s while an order is open (every 60 s while a paid identity waits to be sealed), only while
+  // the page is visible.
+  function schedulePoll() {
+    stopPolling();
+    const ms = state.view ? state.view.poll : 0;
+    if (ms && !document.hidden) state.pollTimer = setTimeout(() => refreshStatus(true), ms);
+  }
+
+  function paidNow(order, view) {
+    if (order.kind === 'nft') return view.key === 'processing' || view.key === 'issued';
+    return Boolean(view.badges[order.tier] && view.badges[order.tier].active);
+  }
+
+  function render(view) {
+    const shown = state.order;
+    const listed = shown ? view.orders.find((o) => o.id === shown.id) : null;
+    if (shown && shown.open && !listed && paidNow(shown, view)) toast('Payment received ✓', 'good');
     state.view = view;
-    setState(view);
-    if (view.canCreate && !state.wallet) {
-      $('nid-state-msg').textContent = 'Your account has no wallet that can sign yet. Set up or migrate your wallet in the A Network app, then come back.';
+    state.order = listed || view.nftOrder || view.orders[0] || null;
+    renderHeader(view);
+    renderState(view);
+    renderIdentity(view);
+    renderCreate(view);
+    renderPay();
+    renderBadges(view);
+    schedulePoll();
+  }
+
+  function renderHeader(view) {
+    setBadgeIcon($('nid-user-badge'), view.badge);
+    const issued = view.key === 'issued' && Boolean(view.identityId);
+    const img = $('nid-avatar-img');
+    const src = issued ? artworkUrl(view.identityId) : '';
+    img.hidden = !src || img.dataset.failed === src;
+    if (!img.hidden && img.getAttribute('src') !== src) img.src = src;
+    if (issued && state.nameFor !== view.identityId) loadName(view.identityId);
+    $('nid-user').textContent = (issued && state.name) || 'Your account';
+  }
+
+  // The display name is public metadata of an issued identity.
+  async function loadName(identityId) {
+    state.nameFor = identityId;
+    state.name = '';
+    try {
+      const res = await fetch(API + '/nft-identity/metadata/' + encodeURIComponent(identityId), { headers: { accept: 'application/json' } });
+      const meta = res.ok ? await res.json() : null;
+      if (state.nameFor !== identityId || !isObject(meta) || typeof meta.name !== 'string') return;
+      state.name = meta.name.slice(0, 64);
+      if (state.view && state.view.key === 'issued' && state.name) $('nid-user').textContent = state.name;
+    } catch (_) {
+      // The name is optional.
     }
+  }
 
-    $('nid-progress-box').hidden = false;
-    $('nid-sessions').textContent = fmt(view.sessions);
-    $('nid-progress').value = view.progress.value;
-    $('nid-progress').textContent = view.progress.percent + '%';
-    $('nid-progress-hint').textContent = view.progress.gold
-      ? 'You have reached 1,000 verified mining sessions, so an issued NFT Identity shows the Gold badge.'
-      : fmt(view.progress.remaining) + ' more verified mining sessions to reach Gold. The Blue → Gold upgrade is automatic and free.';
-
-    const showIdentity = Boolean(view.identityId) && ['issued', 'processing', 'review', 'revoked'].indexOf(view.key) >= 0;
-    $('nid-identity').hidden = !showIdentity;
-    if (showIdentity) {
-      const art = $('nid-art');
-      const src = API + '/nft-identity/artwork/' + encodeURIComponent(view.identityId) + '.svg';
-      art.hidden = view.key === 'revoked' || art.dataset.failed === src;
-      if (!art.hidden && art.getAttribute('src') !== src) {
-        art.src = src;
-        art.alt = 'Artwork of NFT Identity ' + view.identityId;
-      }
-      $('nid-identity-id').textContent = view.identityId;
-      $('nid-identity-name').textContent = view.displayName || '—';
-      $('nid-identity-block').textContent = view.blockHeight != null ? '#' + fmt(view.blockHeight) : 'Not sealed yet';
-      if (view.key === 'issued') setBadge($('nid-badge'), view.badge);
-      else if (view.key === 'revoked') setBadge($('nid-badge'), 'NONE');
-      else setBadge($('nid-badge'), view.badgeWhenIssued, ' once issued');
-    }
-
-    $('nid-awaiting').hidden = !view.awaitingPayment;
-    if (view.awaitingPayment) renderAwaiting();
-
+  function renderState(view) {
+    let message = view.message;
+    if (view.canCreate && !state.wallet) message = 'Your account has no wallet that can sign yet. Set up or migrate your wallet in the A Network app, then come back.';
+    if (view.key === 'awaiting_payment' && !view.nftOrder) message = 'Your payment details could not be loaded. Refresh in a moment or contact support. Do not pay again.';
+    setState({ tone: view.tone, title: view.title, message });
+    $('nid-state').hidden = (view.canCreate && Boolean(state.wallet)) || (view.key === 'awaiting_payment' && Boolean(view.nftOrder));
+    $('nid-state-support').hidden = ['review', 'revoked', 'unknown', 'awaiting_payment'].indexOf(view.key) < 0 || (view.key === 'awaiting_payment' && Boolean(view.nftOrder));
     $('nid-reason').hidden = !view.reason;
     $('nid-reason').textContent = view.reason ? 'Details: ' + view.reason : '';
+  }
 
+  function renderIdentity(view) {
+    const show = Boolean(view.identityId) && ['issued', 'processing', 'review', 'revoked'].indexOf(view.key) >= 0;
+    $('nid-identity').hidden = !show;
+    if (!show) return;
+    const art = $('nid-art');
+    const src = view.key === 'issued' ? artworkUrl(view.identityId) : '';
+    art.hidden = !src || art.dataset.failed === src;
+    if (!art.hidden && art.getAttribute('src') !== src) {
+      art.src = src;
+      art.alt = 'Artwork of NFT Identity ' + view.identityId;
+    }
+    $('nid-identity-id').textContent = view.identityId;
+    $('nid-identity-block').textContent = view.blockHeight != null ? fmt(view.blockHeight) : 'Not sealed yet';
+    $('nid-identity-actions').hidden = view.key !== 'issued';
+  }
+
+  function renderCreate(view) {
     const canCreate = view.canCreate && Boolean(state.wallet);
     const opening = canCreate && $('nid-create').hidden;
     $('nid-create').hidden = !canCreate;
@@ -661,42 +876,49 @@
     if (opening) {
       state.preview = null;
       AGREEMENT_IDS.forEach((id) => { $(id).checked = false; });
-      renderBadgePreview(view.sessions);
-      renderClaimDetails();
       schedulePreview(0);
     }
     updateGate();
-
-    stopPolling();
-    if (view.poll) state.pollTimer = setTimeout(refreshStatus, 20000);
   }
 
-  function renderAwaiting() {
-    const view = state.view;
-    let text;
-    if (!state.open) text = 'Your checkout is saved. ' + CLOSED_MESSAGE;
-    else if (!inPiBrowser) text = 'Your checkout is saved. ' + PI_BROWSER_MESSAGE + ' Then tap “Pay 20 PI with Pi”.';
-    else if (!view.invoiceId) text = 'Your checkout is saved, but its invoice could not be loaded. Refresh the status or contact support.';
-    else text = 'Your checkout is saved and you accepted the policies. Pay 20 PI with Pi to finish.';
-    if (state.open && view.expiresAt) {
-      text += ' Unpaid checkouts expire at ' + new Date(Date.parse(view.expiresAt)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '; after that, start again.';
-    }
-    $('nid-awaiting-msg').textContent = text;
-    const btn = $('nid-resume-pay');
-    btn.hidden = !(state.open && inPiBrowser && view.invoiceId);
-    btn.disabled = state.paying;
+  function renderPay() {
+    const o = state.order;
+    $('nid-pay').hidden = !o;
+    if (!o) return;
+    const payable = o.open || o.key === 'expired';
+    $('nid-pay-title').textContent = 'Pay ' + o.amount + ' PI';
+    $('nid-pay-for').textContent = o.label;
+    $('nid-pay-status').className = 'pay-status ' + o.tone;
+    setText($('nid-pay-status-title'), o.title);
+    setText($('nid-pay-status-text'), o.text);
+    $('nid-pay-details').hidden = !payable || !state.open;
+    $('nid-memo-warn').hidden = !payable || !state.open;
+    $('nid-pay-paused').hidden = !payable || state.open;
+    $('nid-pay-address').textContent = RECEIVING_WALLET;
+    $('nid-pay-amount-label').textContent = o.key === 'underpaid' ? 'Amount still due' : 'Amount';
+    $('nid-pay-amount').textContent = o.due;
+    $('nid-pay-fee-note').textContent = 'If your exchange deducts a withdrawal fee, add it so at least ' + o.due + ' PI arrives.';
+    $('nid-pay-memo').textContent = o.memo;
+    $('nid-confirm').hidden = !payable;
+    $('nid-confirm').disabled = state.paying;
+    $('nid-txid-box').hidden = !payable;
+    $('nid-pay-expiry').textContent = o.open && o.expiresAt ? 'Order open until ' + formatTime(o.expiresAt) + '.' : '';
   }
 
   // ── Create: design and live preview ──
 
+  function choice(name) {
+    const input = document.querySelector('input[name="' + name + '"]:checked');
+    return input ? input.value : '';
+  }
+
   function readDesign() {
-    return designFrom({ displayName: $('nid-name').value, theme: $('nid-theme').value, frame: $('nid-frame').value });
+    return designFrom({ displayName: $('nid-name').value, theme: choice('nid-theme'), frame: choice('nid-frame') });
   }
 
   function onDesignInput() {
     resetClaim();
     state.preview = null;
-    renderClaimDetails();
     schedulePreview(450);
     updateGate();
   }
@@ -716,14 +938,6 @@
     const empty = $('nid-preview-empty');
     empty.hidden = Boolean(src);
     empty.textContent = emptyText || 'Enter a display name to see a live preview.';
-  }
-
-  function renderBadgePreview(sessions) {
-    const badge = badgeFor(true, sessions);
-    setBadge($('nid-preview-badge'), badge);
-    $('nid-preview-note').textContent = badge === 'GOLD'
-      ? 'You have at least 1,000 verified mining sessions.'
-      : 'Gold at 1,000 verified mining sessions (you have ' + fmt(countOf(sessions)) + '). The upgrade is automatic and free.';
   }
 
   async function runPreview() {
@@ -759,29 +973,17 @@
         'Preview of your NFT Identity: “' + design.display_name + '”, ' + THEME_LABELS[design.theme] + ' theme, ' + FRAME_LABELS[design.frame] + ' frame',
         'The preview image is not available right now.',
       );
-      renderBadgePreview(preview.verifiedSessions != null ? preview.verifiedSessions : (state.view ? state.view.sessions : 0));
-      setMsg('nid-preview-msg', preview.claimReady ? '' : 'The preview did not include the claim details, so the claim cannot be signed yet.', preview.claimReady ? '' : 'warn');
+      if (preview.claimReady) setMsg('nid-preview-msg', expectedId);
+      else setMsg('nid-preview-msg', 'The preview did not include the claim details, so you cannot continue yet.', 'warn');
     } catch (e) {
       if (seq !== state.previewSeq) return;
       state.preview = null;
       setMsg('nid-preview-msg', 'Preview unavailable: ' + errorText(e), 'bad');
     }
-    renderClaimDetails();
     updateGate();
   }
 
-  function renderClaimDetails() {
-    const p = state.preview;
-    const ready = Boolean(p && p.claimReady && state.wallet);
-    $('nid-claim-details').hidden = !ready;
-    if (!ready) return;
-    $('nid-claim-id').textContent = p.identityId;
-    $('nid-claim-owner').textContent = state.wallet;
-    $('nid-claim-mh').textContent = p.metadataHash;
-    $('nid-claim-ah').textContent = p.artworkHash;
-  }
-
-  // ── Create: wallet claim ──
+  // ── Create: wallet claim, then the order ──
 
   function resetClaim() {
     state.signSeq++;
@@ -835,23 +1037,16 @@
     return ext.signAction(CLAIM_ACTION, payload);
   }
 
-  async function onSign() {
-    const preview = state.preview;
-    if (!state.open) return setMsg('nid-claim-msg', CLOSED_MESSAGE, 'warn');
-    if (!preview || !preview.claimReady) return setMsg('nid-claim-msg', 'Wait for the preview to finish first.', 'warn');
-    let payload;
-    try {
-      payload = buildClaimPayload({ identityId: preview.identityId, owner: state.wallet, metadataHash: preview.metadataHash, artworkHash: preview.artworkHash });
-    } catch (e) {
-      return setMsg('nid-claim-msg', e.message, 'bad');
-    }
+  // Resolves with the checked claim, or null when it was cancelled or the design changed meanwhile.
+  async function signClaim(preview) {
+    const payload = buildClaimPayload({ identityId: preview.identityId, owner: state.wallet, metadataHash: preview.metadataHash, artworkHash: preview.artworkHash });
     resetClaim();
     const seq = state.signSeq;
     state.signing = true;
     updateGate();
     try {
       let result = await signWithExtension(payload);
-      if (seq !== state.signSeq) return;
+      if (seq !== state.signSeq) return null;
       if (!result) {
         setMsg('nid-claim-msg', 'Waiting for approval in the A Network app…');
         result = await Auth.requestAppSignature(
@@ -859,14 +1054,11 @@
           { onCreated: (created) => { if (seq === state.signSeq) showAppRequest(created); } },
         );
       }
-      if (seq !== state.signSeq) return;
+      if (seq !== state.signSeq) return null;
       const auth = await checkClaimAuth(result, payload);
-      if (seq !== state.signSeq || state.preview !== preview) return;
+      if (seq !== state.signSeq || state.preview !== preview) return null;
       state.claim = { preview, auth };
-      setMsg('nid-claim-msg', 'Claim signed by ' + auth.wallet + '.', 'good');
-      toast('Claim signed. Review and accept the policies to continue.', 'good');
-    } catch (e) {
-      if (seq === state.signSeq) setMsg('nid-claim-msg', errorText(e, 'Signing failed. Please try again.'), 'bad');
+      return auth;
     } finally {
       if (seq === state.signSeq) {
         state.signing = false;
@@ -876,22 +1068,57 @@
     }
   }
 
-  // ── Create: policy acceptance and payment ──
+  async function onContinue() {
+    const preview = state.preview;
+    if ($('nid-continue').disabled || !preview) return;
+    const run = ++state.runSeq;
+    try {
+      if (!claimSigned()) {
+        setMsg('nid-claim-msg', '');
+        if (!(await signClaim(preview)) || run !== state.runSeq) return;
+      }
+      const claim = state.claim;
+      const body = buildCheckoutBody({
+        displayName: claim.preview.design.display_name,
+        theme: claim.preview.design.theme,
+        frame: claim.preview.design.frame,
+        accept: { terms: $('nid-accept-terms').checked, privacy: $('nid-accept-privacy').checked, nft_ack: $('nid-accept-nft').checked },
+        config: state.config,
+        locale: locale(),
+        claimAuth: claim.auth,
+      });
+      state.ordering = true;
+      updateGate();
+      setMsg('nid-claim-msg', 'Creating your order…');
+      const order = orderView(await call('/nft-identity/checkout', { body }));
+      if (!order) throw new Error(ORDER_INVALID);
+      state.order = order;
+      setMsg('nid-claim-msg', '');
+      await refreshStatus();
+      if (!$('nid-pay').hidden) $('nid-pay-title').focus();
+    } catch (e) {
+      if (run === state.runSeq) setMsg('nid-claim-msg', errorText(e, 'Could not create your order. Please try again.'), 'bad');
+    } finally {
+      if (run === state.runSeq) {
+        state.ordering = false;
+        updateGate();
+      }
+    }
+  }
 
   function updateGate() {
-    const signed = claimSigned();
-    const gate = payGate({
+    const gate = createGate({
       paymentsOpen: state.open,
-      claimSigned: signed,
+      previewReady: Boolean(state.preview && state.preview.claimReady),
       terms: $('nid-accept-terms').checked,
       privacy: $('nid-accept-privacy').checked,
       nftAck: $('nid-accept-nft').checked,
-      busy: state.paying,
+      busy: state.signing || state.ordering,
     });
-    const pay = $('nid-pay');
-    pay.disabled = !gate.enabled;
-    pay.textContent = inPiBrowser ? 'Pay 20 PI with Pi' : 'Save checkout — pay in Pi Browser';
-    const reasons = $('nid-pay-reasons');
+    const btn = $('nid-continue');
+    btn.disabled = !gate.enabled;
+    btn.textContent = state.signing ? 'Waiting for approval…' : state.ordering ? 'Creating your order…' : 'Continue';
+    const reasons = $('nid-reasons');
     clear(reasons);
     gate.reasons.forEach((reason) => {
       const li = document.createElement('li');
@@ -899,143 +1126,123 @@
       reasons.appendChild(li);
     });
     $('nid-closed').hidden = state.open;
-    $('nid-pay-where').textContent = inPiBrowser
-      ? 'You are in Pi Browser. Paying opens the official Pi payment sheet for exactly 20 PI to A Network’s receiving wallet.'
-      : 'Payments are made only in Pi Browser. Here you can save your checkout (design, signed claim and acceptance). Then open ' + PORTAL_URL + ' in Pi Browser, continue with the same A Network account and pay 20 PI there. Nothing is charged on this device.';
-    const sign = $('nid-sign');
-    sign.disabled = !state.open || state.signing || signed || !(state.preview && state.preview.claimReady);
-    sign.textContent = signed ? 'Claim signed' : state.signing ? 'Waiting for signature…' : 'Sign the claim';
-    if ($('nid-signed-in').hidden === false && state.view && state.view.awaitingPayment) renderAwaiting();
   }
 
-  function loadPiSdk() {
-    if (!loadPiSdk.ready) {
-      loadPiSdk.ready = new Promise((resolve, reject) => {
-        const done = () => (global.Pi ? resolve(global.Pi) : reject(new Error('The Pi SDK did not start. Update Pi Browser and try again.')));
-        if (global.Pi) return done();
-        const script = document.createElement('script');
-        script.src = PI_SDK_URL;
-        script.async = true;
-        script.onload = done;
-        script.onerror = () => reject(new Error('Could not load the Pi SDK. Check your connection and try again.'));
-        document.head.appendChild(script);
-      }).then((Pi) => {
-        Pi.init({ version: '2.0' });
-        return Pi;
-      });
-      loadPiSdk.ready.catch(() => { loadPiSdk.ready = null; });
+  // ── Pay: order status, confirmation and transaction hash ──
+
+  async function confirmPayment(txid) {
+    const o = state.order;
+    if (!o || state.paying) return;
+    state.paying = true;
+    renderPay();
+    setMsg('nid-pay-msg', txid ? 'Checking that transaction on Pi Mainnet…' : 'Checking for your payment…');
+    try {
+      const res = await call('/nft-identity/pay/confirm', { body: txid ? { order_id: o.id, txid } : { order_id: o.id } });
+      const order = orderView(res && res.order);
+      if (order && state.order && state.order.id === order.id) state.order = order;
+      if (order && order.key === 'paid') {
+        setMsg('nid-pay-msg', '');
+        toast('Payment received ✓', 'good');
+      } else if (order && (order.key === 'awaiting' || order.key === 'expired')) {
+        setMsg('nid-pay-msg', 'No payment found yet. It can take a minute after you send it; this page keeps checking.', 'warn');
+      } else {
+        setMsg('nid-pay-msg', '');
+      }
+      if (txid && order && order.key !== 'awaiting') $('nid-txid').value = '';
+    } catch (e) {
+      setMsg('nid-pay-msg', errorText(e, 'Could not check your payment. Please try again.'), 'bad');
+    } finally {
+      state.paying = false;
+      renderPay();
     }
-    return loadPiSdk.ready;
+    refreshStatus(true);
   }
 
-  function reportIncomplete(payment) {
-    const p = isObject(payment) ? payment : {};
-    const txid = str(p.transaction && p.transaction.txid);
-    const body = { payment: { identifier: str(p.identifier), transaction: txid ? { txid } : null } };
-    return call('/nft-identity/pi/incomplete', { body })
-      .catch((e) => { toast('Could not verify the unfinished Pi payment: ' + errorText(e), 'bad'); });
+  // ── Badges ──
+
+  function tierInput(tier) {
+    return document.querySelector('input[name="nid-tier"][value="' + tier + '"]');
   }
 
-  // Pi payment, only in Pi Browser and only while checkout is open. Screenshots or typed transaction
-  // hashes are never accepted: the server verifies every payment with Pi Network.
-  async function payWithPi(invoiceId, msgId) {
-    const say = (message, tone) => setMsg(msgId, message, tone);
-    if (!state.open) return say(CLOSED_MESSAGE, 'warn');
-    if (!inPiBrowser) return say(PI_BROWSER_MESSAGE, 'warn');
-    if (!INVOICE_RE.test(str(invoiceId))) throw new Error('The checkout has no invoice yet. Refresh the status and try again.');
-    say('Opening Pi…');
-    const Pi = await loadPiSdk();
-    let incomplete = null;
-    await Pi.authenticate(['payments', 'username'], (payment) => { incomplete = reportIncomplete(payment); });
-    if (incomplete) {
-      say('Found an unfinished Pi payment. It is being verified, so no new payment was started.');
-      await incomplete;
-      await refreshStatus();
+  function renderBadges(view) {
+    const show = Boolean(view && view.showBadges);
+    $('nid-badges').hidden = !show;
+    if (!show) return;
+    badgeOptions(view).forEach((opt) => {
+      const label = $('nid-' + opt.tier + '-state');
+      label.className = 'opt-state ' + opt.state;
+      label.textContent = opt.state === 'permanent' ? 'Permanent'
+        : opt.state === 'active' ? (opt.activeUntil ? 'Active until ' + formatDate(opt.activeUntil) : 'Active') : 'Not active';
+      $('nid-' + opt.tier + '-hint').textContent = opt.pending ? 'Payment pending' : opt.hint;
+      const input = tierInput(opt.tier);
+      input.disabled = !(opt.pending || opt.canBuy);
+      if (input.disabled) input.checked = false;
+    });
+    $('nid-sessions').textContent = view.sessions >= view.permanentSessions
+      ? fmt(view.sessions) + ' ✓'
+      : fmt(view.sessions) + ' / ' + fmt(view.permanentSessions);
+    updateBadgeGate();
+  }
+
+  function selectedBadge() {
+    const tier = choice('nid-tier');
+    return tier && state.view ? badgeOptions(state.view).find((o) => o.tier === tier) || null : null;
+  }
+
+  function updateBadgeGate() {
+    const opt = selectedBadge();
+    const btn = $('nid-badge-continue');
+    btn.textContent = !opt ? 'Choose a badge' : opt.pending ? opt.action : opt.action + ' · ' + opt.price + ' PI';
+    btn.disabled = !opt || state.ordering || (!opt.pending && !(opt.canBuy && state.open && $('nid-accept-badge').checked));
+  }
+
+  async function onBadgeContinue() {
+    const opt = selectedBadge();
+    if (!opt || $('nid-badge-continue').disabled) return;
+    if (opt.pending) {
+      state.order = opt.pending;
+      renderPay();
+      $('nid-pay-title').focus();
       return;
     }
-    const outcome = await new Promise((resolve, reject) => {
-      const callbacks = {
-        onReadyForServerApproval: (paymentId) => {
-          say('Approving the payment…');
-          call('/nft-identity/pi/approve', { body: { paymentId } }).catch(reject);
-        },
-        onReadyForServerCompletion: (paymentId, txid) => {
-          say('Payment sent. Verifying it with Pi Network…');
-          call('/nft-identity/pi/complete', { body: { paymentId, txid } }).then(() => resolve('completed'), reject);
-        },
-        onCancel: () => resolve('cancelled'),
-        onError: (error) => reject(error instanceof Error ? error : new Error(str(error && error.message) || 'The Pi payment failed.')),
-      };
+    state.ordering = true;
+    updateBadgeGate();
+    setMsg('nid-badge-msg', 'Creating your order…');
+    try {
+      const body = buildBadgeCheckoutBody({ tier: opt.tier, accept: $('nid-accept-badge').checked, config: state.config, locale: locale() });
+      const order = orderView(await call('/nft-identity/badge/checkout', { body }));
+      if (!order) throw new Error(ORDER_INVALID);
+      state.order = order;
+      tierInput(opt.tier).checked = false;
+      $('nid-accept-badge').checked = false;
+      setMsg('nid-badge-msg', '');
+      await refreshStatus();
+      if (!$('nid-pay').hidden) $('nid-pay-title').focus();
+    } catch (e) {
+      setMsg('nid-badge-msg', errorText(e, 'Could not create your order. Please try again.'), 'bad');
+    } finally {
+      state.ordering = false;
+      updateBadgeGate();
+    }
+  }
+
+  async function shareIdentity() {
+    const id = state.view && state.view.identityId;
+    if (!id) return;
+    const url = PORTAL_URL + '?id=' + encodeURIComponent(id);
+    if (typeof global.navigator.share === 'function') {
       try {
-        const pending = Pi.createPayment({ amount: PRICE_PI, memo: PAYMENT_MEMO, metadata: { invoice_id: invoiceId } }, callbacks);
-        if (pending && typeof pending.catch === 'function') pending.catch(reject);
-      } catch (e) {
-        reject(e);
-      }
-    });
-    if (outcome === 'cancelled') {
-      say('You cancelled the Pi payment. Nothing was paid. You can try again.', 'warn');
-    } else {
-      say('Payment verified. Your NFT Identity is being issued.', 'good');
-      toast('Payment verified. Your NFT Identity is being issued.', 'good');
-    }
-    await refreshStatus();
-  }
-
-  function paymentErrorText(e) {
-    return errorText(e, 'The Pi payment did not complete.') + ' If 20 PI left your Pi wallet, do not pay again: reopen this page in Pi Browser and tap “Pay 20 PI with Pi” — the unfinished payment is verified first and no new payment starts. Or contact support.';
-  }
-
-  async function onPay() {
-    const claim = state.claim;
-    if ($('nid-pay').disabled || !claimSigned()) return;
-    if (!state.open) return setMsg('nid-pay-msg', CLOSED_MESSAGE, 'warn');
-    state.paying = true;
-    updateGate();
-    let checkedOut = false;
-    try {
-      const body = buildCheckoutBody({
-        displayName: claim.preview.design.display_name,
-        theme: claim.preview.design.theme,
-        frame: claim.preview.design.frame,
-        accept: { terms: $('nid-accept-terms').checked, privacy: $('nid-accept-privacy').checked, nft_ack: $('nid-accept-nft').checked },
-        config: state.config,
-        locale: global.navigator && global.navigator.language,
-        claimAuth: claim.auth,
-      });
-      setMsg('nid-pay-msg', 'Saving your checkout…');
-      const checkout = await call('/nft-identity/checkout', { body });
-      checkedOut = true;
-      if (!inPiBrowser) {
-        toast('Checkout saved. No payment has been made yet — pay 20 PI in Pi Browser.', 'good');
-        await refreshStatus();
+        await global.navigator.share({ title: 'A Network NFT Identity', url });
         return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
       }
-      await payWithPi(invoiceOf(checkout), 'nid-pay-msg');
-    } catch (e) {
-      const text = checkedOut ? paymentErrorText(e) : errorText(e, 'Checkout failed. Please try again.');
-      setMsg('nid-pay-msg', text, 'bad');
-      toast(text, 'bad');
-      if (checkedOut) refreshStatus();
-    } finally {
-      state.paying = false;
-      updateGate();
     }
-  }
-
-  async function onResumePay() {
-    const view = state.view;
-    if (!view || !view.awaitingPayment || state.paying) return;
-    state.paying = true;
-    renderAwaiting();
     try {
-      await payWithPi(view.invoiceId, 'nid-resume-msg');
-    } catch (e) {
-      setMsg('nid-resume-msg', paymentErrorText(e), 'bad');
-      refreshStatus();
-    } finally {
-      state.paying = false;
-      if (state.view && state.view.awaitingPayment) renderAwaiting();
+      await global.navigator.clipboard.writeText(url);
+      toast('Link copied.', 'good');
+    } catch (_) {
+      toast(url);
     }
   }
 
@@ -1113,7 +1320,7 @@
     if (r.sealed) addRow(dl, 'Metadata', METADATA_TEXT[meta.state === 'ok' ? (meta.matches ? 'match' : 'mismatch') : meta.state]);
 
     const art = $('nid-verify-art');
-    const artSrc = API + '/nft-identity/artwork/' + encodeURIComponent(r.identityId) + '.svg';
+    const artSrc = artworkUrl(r.identityId);
     art.hidden = !r.sealed || revoked || art.dataset.failed === artSrc;
     if (!art.hidden) {
       art.src = artSrc;
@@ -1126,7 +1333,7 @@
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         const badge = normalizeBadge(data && data.badge);
-        if (badge && seq === state.verifySeq) addRow(dl, 'Current badge', BADGE_LABELS[badge]);
+        if (badge && seq === state.verifySeq) addRow(dl, 'Current badge', badge === 'gold' ? 'Business (Gold)' : badge === 'blue' ? 'Premium (Blue)' : 'None');
       })
       .catch(() => {});
   }
@@ -1137,6 +1344,37 @@
     toast('Sign-in could not load. Reload the page.', 'bad');
     $('nid-login').disabled = true;
   }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const trigger = target.closest('button[aria-controls^="tip-"]');
+    if (trigger) {
+      const same = Boolean(state.tip) && state.tip.btn === trigger;
+      closeTip(same);
+      if (!same) openTip(trigger);
+      return;
+    }
+    if (target.closest('.tip-close')) return closeTip(true);
+    if (state.tip && !state.tip.tip.contains(target)) closeTip(false);
+    const copy = target.closest('button[data-copy]');
+    if (copy) copyFrom(copy);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && state.tip) {
+      event.preventDefault();
+      closeTip(true);
+    }
+  });
+  document.addEventListener('focusin', (event) => {
+    if (state.tip && !state.tip.tip.contains(event.target) && event.target !== state.tip.btn) closeTip(false);
+  });
+  global.addEventListener('resize', placeTip);
+  global.addEventListener('scroll', placeTip, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopPolling();
+    else if (state.view && state.view.poll && signedIn()) refreshStatus(true);
+  });
 
   $('nid-login').addEventListener('click', async (event) => {
     const btn = event.currentTarget;
@@ -1160,19 +1398,33 @@
     try { await refreshStatus(); } finally { btn.disabled = false; }
   });
   $('nid-name').addEventListener('input', onDesignInput);
-  $('nid-theme').addEventListener('change', onDesignInput);
-  $('nid-frame').addEventListener('change', onDesignInput);
+  document.querySelectorAll('input[name="nid-theme"], input[name="nid-frame"]').forEach((input) => input.addEventListener('change', onDesignInput));
   AGREEMENT_IDS.forEach((id) => $(id).addEventListener('change', updateGate));
   global.addEventListener('pageshow', () => { $('nid-login').disabled = !Auth; });
-  $('nid-sign').addEventListener('click', onSign);
+  $('nid-continue').addEventListener('click', onContinue);
   $('nid-app-cancel').addEventListener('click', () => {
+    state.runSeq++;
     resetClaim();
     updateGate();
     setMsg('nid-claim-msg', 'Request cancelled on this page. If it is still open in the app, it expires by itself.');
-    $('nid-sign').focus();
+    $('nid-continue').focus();
   });
-  $('nid-pay').addEventListener('click', onPay);
-  $('nid-resume-pay').addEventListener('click', onResumePay);
+  $('nid-confirm').addEventListener('click', () => confirmPayment(''));
+  $('nid-txid-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const field = $('nid-txid');
+    let txid;
+    try {
+      txid = txidOf(field.value);
+    } catch (e) {
+      field.setAttribute('aria-invalid', 'true');
+      return setMsg('nid-pay-msg', e.message, 'bad');
+    }
+    field.removeAttribute('aria-invalid');
+    confirmPayment(txid);
+  });
+  document.querySelectorAll('input[name="nid-tier"], #nid-accept-badge').forEach((input) => input.addEventListener('change', updateBadgeGate));
+  $('nid-badge-continue').addEventListener('click', onBadgeContinue);
   $('nid-verify-form').addEventListener('submit', (event) => {
     event.preventDefault();
     verify($('nid-verify-input').value);
@@ -1183,7 +1435,8 @@
     $('nid-verify-title').focus();
     verify(state.view.identityId);
   });
-  ['nid-art', 'nid-verify-art'].forEach((id) => $(id).addEventListener('error', (event) => {
+  $('nid-share').addEventListener('click', shareIdentity);
+  ['nid-art', 'nid-verify-art', 'nid-avatar-img'].forEach((id) => $(id).addEventListener('error', (event) => {
     const img = event.currentTarget;
     img.dataset.failed = img.getAttribute('src') || '';
     img.hidden = true;
@@ -1202,7 +1455,7 @@
         toast(errorText(e, 'Sign-in failed. Please try again.'), 'bad');
       }
       await loadAccount();
-      if (redirected && signedIn()) $('nid-account-title').focus();
+      if (redirected && signedIn()) $('nid-user-title').focus();
     })();
   }
   // Metadata external_url points at ?id=ANID-…; ?verify= is accepted too.

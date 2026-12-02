@@ -1,5 +1,6 @@
-// assets/js/identity-portal.js — NFT Identity portal helpers: checkout gating, status views, the owner
-// claim, preview integrity and the Layer 1 authenticity lookup (no DOM, no network).
+// assets/js/identity-portal.js — NFT Identity portal helpers: checkout gating, status and order views,
+// PI amounts, badge options, the owner claim, preview integrity and the Layer 1 authenticity lookup
+// (no DOM, no network).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -29,12 +30,12 @@ function signedEnvelope(payload, overrides = {}) {
   return { wallet: OWNER, nonce, timestamp: new Date(nonce).toISOString(), chain_id: CHAIN, payload, signature: 'ab'.repeat(65), action_hash: sha256(preimage), ...overrides };
 }
 
-test('payGate keeps payment disabled until checkout is open, the claim is signed and all three boxes are ticked', () => {
-  const ready = { paymentsOpen: true, claimSigned: true, terms: true, privacy: true, nftAck: true, busy: false };
-  assert.equal(P.payGate(ready).enabled, true);
-  for (const key of ['claimSigned', 'terms', 'privacy', 'nftAck']) assert.equal(P.payGate({ ...ready, [key]: false }).enabled, false, key);
-  assert.equal(P.payGate({ ...ready, busy: true }).enabled, false);
-  const closed = P.payGate({ ...ready, paymentsOpen: false });
+test('createGate keeps Continue disabled until checkout is open, the preview is ready and all three boxes are ticked', () => {
+  const ready = { paymentsOpen: true, previewReady: true, terms: true, privacy: true, nftAck: true, busy: false };
+  assert.equal(P.createGate(ready).enabled, true);
+  for (const key of ['previewReady', 'terms', 'privacy', 'nftAck']) assert.equal(P.createGate({ ...ready, [key]: false }).enabled, false, key);
+  assert.equal(P.createGate({ ...ready, busy: true }).enabled, false);
+  const closed = P.createGate({ ...ready, paymentsOpen: false });
   assert.equal(closed.enabled, false);
   assert.deepEqual(plain(closed.reasons), ['Checkout is not open yet — no payment can be made.']);
 });
@@ -50,7 +51,7 @@ test('paymentsOpen fails closed unless payments_enabled is true and the amount a
 });
 
 test('buildCheckoutBody sends the design, acceptance and policy versions, and refuses incomplete acceptance', () => {
-  const versions = { terms: 'nft-terms-2026-12-02', payment: 'nft-payment-2026-12-02', privacy: 'privacy-2026-12-02', badge: 'badge-2026-12-02' };
+  const versions = { terms: 'nft-terms-2026-12-02b', payment: 'nft-payment-2026-12-02b', privacy: 'privacy-2026-12-02b', badge: 'badge-2026-12-02b' };
   const accept = { terms: true, privacy: true, nft_ack: true };
   const claimAuth = { wallet: OWNER };
   const input = { displayName: '  Ada   Lovelace ', theme: 'ruby', frame: 'hex', accept, config: { policy_versions: versions }, locale: 'en-US', claimAuth };
@@ -73,34 +74,142 @@ test('normalizeDisplayName mirrors the server rules (1–32 letters, digits, spa
   }
 });
 
-test('statusView maps every server status to one of the portal views; unknown or missing never offers checkout', () => {
-  const cases = { none: 'none', awaiting_payment: 'awaiting_payment', paid_pending_issuance: 'processing', issued: 'issued', payment_review: 'review', revoked: 'revoked', surprise: 'unknown' };
-  for (const [status, key] of Object.entries(cases)) assert.equal(P.statusView({ status }).key, key, status);
-  assert.equal(P.statusView({ status: 'none' }).canCreate, true);
-  for (const raw of [null, {}, { status: 'surprise' }, { status: 'awaiting_payment' }]) assert.equal(P.statusView(raw).canCreate, false);
-
-  const invoice = '6f1c1c8e-3a59-4c7e-9a43-6d1f0b0f4e21';
-  const expires = '2026-12-02T09:30:00.000Z';
-  const awaiting = P.statusView({ status: 'awaiting_payment', identity_id: ID, nft: { status: 'awaiting_payment', identity_id: ID, invoice_id: invoice, block_height: null, expires_at: expires } });
-  assert.equal(awaiting.invoiceId, invoice);
-  assert.equal(awaiting.expiresAt, expires);
-  assert.equal(awaiting.awaitingPayment, true);
-  assert.equal(P.statusView({ status: 'paid_pending_issuance' }).poll, true);
+const WALLET = 'GCXTRFKVR6M4YCALE2IZABF6BUT22IXECK2GKTOMVCC2C5IIXTXEH5N5';
+const order = (over = {}) => ({
+  order_id: 'f3a1c2d4-0b5e-4e8f-9a7b-1c2d3e4f5a6b', kind: 'nft', amount: '20', currency: 'PI', received: '0.0000000',
+  to_address: WALLET, memo: '4829175530', status: 'awaiting_payment', expires_at: '2026-12-03T06:00:00.000Z', paid_at: null, ...over,
 });
 
-test('statusView badge and progress: Blue below 1,000 verified sessions, Gold from 1,000, none unless issued', () => {
-  const issued = P.statusView({ status: 'issued', identity_id: ID.toLowerCase(), nft: { block_height: '42' }, badge: 'blue', verified_sessions: 999 });
-  assert.equal(issued.badge, 'BLUE');
+test('stroopsOf and formatPi keep exact stroop precision (1 PI = 10^7) and refuse anything but plain decimals', () => {
+  assert.equal(P.stroopsOf('20'), 200000000n);
+  assert.equal(P.stroopsOf('19.9000000'), 199000000n);
+  assert.equal(P.stroopsOf(' 0.0000001 '), 1n);
+  for (const bad of ['', '-1', '1e3', '20.12345678', '.5', '20.', '0x10', 'NaN', null]) assert.equal(P.stroopsOf(bad), null, String(bad));
+  assert.equal(P.formatPi(0n), '0');
+  assert.equal(P.formatPi(199000000n), '19.9');
+  assert.equal(P.formatPi(1n), '0.0000001');
+  assert.equal(P.formatPi(P.stroopsOf('20') - P.stroopsOf('19.9999999')), '0.0000001', 'no float rounding');
+});
+
+test('orderView maps an order to awaiting, underpaid, confirming or paid, with the amount still due', () => {
+  const awaiting = P.orderView(order());
+  assert.deepEqual(plain(awaiting), {
+    id: 'f3a1c2d4-0b5e-4e8f-9a7b-1c2d3e4f5a6b', kind: 'nft', tier: '', memo: '4829175530', key: 'awaiting', open: true,
+    label: 'NFT Identity · one time', amount: '20', received: '0', due: '20', tone: 'info', title: 'Awaiting payment',
+    text: 'This page checks for it every 10 seconds.', expiresAt: '2026-12-03T06:00:00.000Z',
+  });
+  const under = P.orderView(order({ received: '19.9000000' }));
+  assert.equal(under.key, 'underpaid');
+  assert.equal(under.open, true);
+  assert.equal(under.title, 'Received 19.9 of 20 PI — send the rest with the same memo');
+  assert.equal(under.due, '0.1');
+  assert.equal(P.orderView(order({ received: '19.9999999' })).due, '0.0000001');
+  assert.equal(P.orderView(order({ received: '20.5' })).key, 'confirming');
+  const paid = P.orderView(order({ status: 'paid', received: '20', paid_at: '2026-12-02T07:00:00Z' }));
+  assert.equal(paid.key, 'paid');
+  assert.equal(paid.title, 'Paid ✓');
+  assert.equal(paid.open, false);
+  for (const [status, key] of [['issued', 'paid'], ['payment_review', 'review'], ['expired', 'expired'], ['cancelled', 'cancelled'], ['constructor', 'unknown']]) {
+    assert.equal(P.orderView(order({ status })).key, key, status);
+    assert.equal(P.orderView(order({ status })).open, false, status);
+  }
+  const blue = P.orderView(order({ kind: 'badge', tier: 'blue', amount: '5' }));
+  assert.equal(blue.label, 'Premium (Blue) · 30 days');
+  assert.equal(blue.due, '5');
+  assert.equal(P.orderView(order({ kind: 'badge', tier: 'gold', amount: '10.0000000' })).label, 'Business (Gold) · 30 days');
+});
+
+test('orderView fails closed unless the order pays the published price in PI to A Network\'s wallet with a 10-digit memo', () => {
+  for (const over of [
+    { to_address: 'G' + 'A'.repeat(55) }, { to_address: undefined }, { currency: 'USD' }, { amount: '2' }, { amount: '20.1' },
+    { memo: '0482917553' }, { memo: '48291755' }, { memo: '4829175530a' }, { order_id: '' }, { order_id: '<script>' },
+    { kind: 'gift' }, { kind: 'badge', tier: 'red', amount: '5' }, { kind: 'badge', tier: 'gold', amount: '5' }, { received: '-1' },
+  ]) {
+    assert.equal(P.orderView(order(over)), null, JSON.stringify(over));
+  }
+  assert.equal(P.orderView(null), null);
+});
+
+test('statusView maps every NFT status to a portal view and restores open orders; unknown never offers checkout', () => {
+  const cases = { none: 'none', awaiting_payment: 'awaiting_payment', paid_pending_issuance: 'processing', issued: 'issued', payment_review: 'review', revoked: 'revoked', surprise: 'unknown' };
+  for (const [status, key] of Object.entries(cases)) {
+    assert.equal(P.statusView({ status }).key, key, status);
+    assert.equal(P.statusView({ nft: { status } }).key, key, 'nft.' + status);
+  }
+  for (const raw of [null, {}, { status: 'surprise' }, { status: 'awaiting_payment' }, { status: 'toString' }]) assert.equal(P.statusView(raw).canCreate, false);
+  assert.equal(P.statusView({ status: 'none' }).canCreate, true);
+
+  const awaiting = P.statusView({ nft: { status: 'awaiting_payment', identity_id: ID }, open_orders: [order({ received: '19.9' }), order({ memo: 'bad' })], payments_enabled: true });
+  assert.equal(awaiting.orders.length, 1, 'an order that fails the checks is dropped');
+  assert.equal(awaiting.nftOrder.key, 'underpaid');
+  assert.equal(awaiting.poll, 10000);
+  assert.equal(awaiting.showBadges, false);
+  assert.equal(P.statusView({ status: 'issued' }).poll, 0);
+});
+
+test('statusView: paid identity waiting for its block, issued identity and badge display', () => {
+  const pending = P.statusView({ status: 'paid_pending_issuance', identity_id: ID, issuance: { activation_height: 44650, next_block_height: 44403, active: false }, verified_sessions: 930 });
+  assert.equal(pending.title, 'Paid ✓');
+  assert.equal(pending.message, 'Your NFT Identity is sealed automatically at Layer 1 block 44,650. Current block: 44,402.');
+  assert.equal(pending.showBadges, true);
+  assert.equal(pending.poll, 60000);
+  assert.equal(pending.sessions, 930);
+  assert.equal(pending.permanentSessions, 1000);
+  assert.match(P.statusView({ status: 'paid_pending_issuance', issuance: { activation_height: 44650, next_block_height: 44700, active: true } }).message, /being sealed .* now/);
+  assert.match(P.statusView({ status: 'paid_pending_issuance', issuance: null }).message, /sealed automatically on A Network Layer 1/);
+
+  const badges = { blue: { active: true, permanent: false, active_until: '2027-01-01T00:00:00Z' }, gold: { active: false, permanent: false, active_until: null } };
+  const issued = P.statusView({ status: 'issued', identity_id: ID.toLowerCase(), nft: { block_height: '44651' }, badges });
   assert.equal(issued.identityId, ID);
-  assert.equal(issued.blockHeight, 42);
-  assert.deepEqual(plain(issued.progress), { value: 999, max: 1000, remaining: 1, percent: 99, gold: false });
-  assert.equal(P.statusView({ status: 'issued', verified_sessions: 1000 }).badge, 'GOLD');
-  assert.equal(P.statusView({ status: 'issued', verified_sessions: 1, badge: 'gold' }).badge, 'GOLD', 'server badge wins');
-  const pending = P.statusView({ status: 'paid_pending_issuance', verified_sessions: 2500 });
-  assert.equal(pending.badge, 'NONE');
-  assert.equal(pending.badgeWhenIssued, 'GOLD');
-  assert.deepEqual(plain(pending.progress), { value: 1000, max: 1000, remaining: 0, percent: 100, gold: true });
-  assert.equal(P.statusView({ status: 'revoked', verified_sessions: 5000 }).badge, 'NONE');
+  assert.equal(issued.blockHeight, 44651);
+  assert.equal(issued.badge, 'blue', 'derived from the badges when the server sends no display badge');
+  assert.deepEqual(plain(issued.badges.blue), { active: true, permanent: false, activeUntil: '2027-01-01T00:00:00Z' });
+  assert.equal(P.statusView({ status: 'issued', badge: 'gold', badges }).badge, 'gold', 'the server display badge wins');
+  assert.equal(P.statusView({ status: 'issued', badges: { gold: { permanent: true } } }).badge, 'gold', 'a permanent badge counts as active');
+  assert.equal(P.statusView({ status: 'revoked', badge: 'gold' }).badge, 'none');
+});
+
+test('badgeOptions: badges need a paid NFT Identity, Gold needs an active Blue badge, permanent badges are not sold again', () => {
+  const view = (status, badges = {}, open_orders = []) => P.statusView({ status, badges, open_orders });
+  const byTier = (v) => Object.fromEntries(P.badgeOptions(v).map((o) => [o.tier, plain(o)]));
+
+  const none = byTier(view('none'));
+  assert.equal(none.blue.canBuy, false);
+  assert.equal(none.blue.hint, 'Requires an NFT Identity');
+
+  const fresh = byTier(view('paid_pending_issuance'));
+  assert.deepEqual([fresh.blue.canBuy, fresh.blue.action, fresh.blue.price, fresh.blue.label], [true, 'Buy', '5', 'Premium (Blue)']);
+  assert.deepEqual([fresh.gold.canBuy, fresh.gold.hint, fresh.gold.price], [false, 'Requires an active Blue badge', '10']);
+
+  const blue = byTier(view('issued', { blue: { active: true, active_until: '2027-01-01T00:00:00Z' } }));
+  assert.deepEqual([blue.blue.state, blue.blue.action, blue.blue.activeUntil], ['active', 'Add 30 days', '2027-01-01T00:00:00Z']);
+  assert.deepEqual([blue.gold.canBuy, blue.gold.hint, blue.gold.action], [true, '', 'Buy']);
+
+  const permanent = byTier(view('issued', { blue: { active: true, permanent: true }, gold: { permanent: true } }));
+  assert.deepEqual([permanent.blue.state, permanent.blue.canBuy, permanent.gold.canBuy], ['permanent', false, false]);
+
+  const pending = byTier(view('issued', {}, [order({ kind: 'badge', tier: 'blue', amount: '5' })]));
+  assert.deepEqual([pending.blue.action, pending.blue.canBuy, pending.blue.pending.memo], ['Show payment details', false, '4829175530']);
+});
+
+test('buildBadgeCheckoutBody and txidOf send only valid requests', () => {
+  const versions = { terms: 'nft-terms-2026-12-02b', payment: 'nft-payment-2026-12-02b', privacy: 'privacy-2026-12-02b', badge: 'badge-2026-12-02b' };
+  assert.deepEqual(plain(P.buildBadgeCheckoutBody({ tier: 'gold', accept: true, config: null, locale: 'en-PH' })),
+    { tier: 'gold', accept: { badge: true, payment: true }, policy_versions: versions, locale: 'en-PH' });
+  assert.throws(() => P.buildBadgeCheckoutBody({ tier: 'blue', accept: false }), /Badge Policy/);
+  assert.throws(() => P.buildBadgeCheckoutBody({ tier: 'constructor', accept: true }), /Choose a badge/);
+  assert.equal(P.txidOf(' ' + 'AB'.repeat(32) + ' '), 'ab'.repeat(32));
+  for (const bad of ['', 'ab'.repeat(31), 'zz'.repeat(32), '0x' + 'ab'.repeat(32)]) assert.throws(() => P.txidOf(bad), /64 characters/, bad);
+});
+
+test('errorText turns API error codes into short messages', () => {
+  const err = (status, error) => Object.assign(new Error(error), { status, body: { error } });
+  assert.equal(P.errorText(err(409, 'blue_required')), 'Business (Gold) needs an active Premium (Blue) badge first.');
+  assert.equal(P.errorText(err(409, 'nft_required')), 'Badges need an NFT Identity first.');
+  assert.match(P.errorText(err(409, 'policy_outdated')), /Reload this page/);
+  assert.equal(P.errorText(err(409, 'payments_disabled')), P.CLOSED_MESSAGE);
+  assert.match(P.errorText(err(429, 'rate_limited')), /Too many requests/);
+  assert.match(P.errorText(new TypeError('Failed to fetch')), /Could not reach A Network/);
 });
 
 test('buildClaimPayload returns exactly the SPEC §3 claim and rejects malformed server values', async () => {
@@ -134,24 +243,15 @@ test('previewFrom renders the SVG only as a data URL and checkPreview refuses ha
   const svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>Zo\u00eb</text></svg>';
   const design = { display_name: 'Zo\u00eb', theme: 'pearl', frame: 'circle' };
   const metadata = { standard: 'anet-nft-identity-v1', identity_id: ID, owner: OWNER, name: design.display_name, theme: 'pearl', frame: 'circle' };
-  const preview = P.previewFrom({ identity_id: ID, svg, metadata, metadata_hash: sha256(sorted(metadata)), artwork_hash: sha256(svg), verified_sessions: 12 });
+  const preview = P.previewFrom({ identity_id: ID, svg, metadata, metadata_hash: sha256(sorted(metadata)), artwork_hash: sha256(svg) });
   assert.equal(preview.imageSrc, 'data:image/svg+xml;base64,' + Buffer.from(svg, 'utf8').toString('base64'));
   assert.equal(preview.claimReady, true);
-  assert.equal(preview.verifiedSessions, 12);
   const expected = { identityId: ID, owner: OWNER, design };
   await P.checkPreview(preview, expected);
   await assert.rejects(P.checkPreview({ ...preview, artworkHash: sha256(svg + ' ') }, expected), /artwork/);
   await assert.rejects(P.checkPreview({ ...preview, metadataHash: MH }, expected), /metadata does not match its hash/);
   await assert.rejects(P.checkPreview(preview, { ...expected, design: { ...design, theme: 'ruby' } }), /theme/);
   assert.throws(() => P.previewFrom({ svg: '<script>alert(1)</script>' }), /SVG/);
-});
-
-test('isPiBrowser recognises only the Pi Browser user agent', () => {
-  assert.equal(P.isPiBrowser('Mozilla/5.0 (Linux; Android 11; SM-A805N Build/RP1A.200720.012; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/150.0.7871.46 Mobile Safari/537.36 PiBrowser/1.17.1'), true);
-  assert.equal(P.isPiBrowser('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 PiBrowser/1.9.0'), true);
-  for (const ua of ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', 'MyPiBrowserClone', '', undefined]) {
-    assert.equal(P.isPiBrowser(ua), false, String(ua));
-  }
 });
 
 test('isPortalSession only accepts a token issued to the portal with the nft scope', () => {
@@ -207,16 +307,25 @@ test('appDeepLink only ever links to the A Network app scheme', () => {
   assert.equal(P.appDeepLink({ id: '<x>', deep_link: 'https://evil.example/' }), '');
 });
 
-test('identity/index.html shows the three exact agreement statements unchecked, with payment disabled', () => {
+test('identity/index.html: strict CSP without the Pi SDK, unchecked agreements with policy links, Continue disabled', () => {
   const html = read('identity/index.html');
+  const csp = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)[1];
+  assert.match(csp, /script-src 'self';/);
+  assert.doesNotMatch(html, /minepi|unsafe-eval|<script>/);
   const statements = {
-    'nid-accept-terms': 'I have read and agree to the NFT Identity Terms and Conditions and Payment Policy. I understand that the one-time 20 PI payment is non-refundable after successful NFT issuance, except where applicable law or the published policy requires otherwise.',
-    'nid-accept-privacy': 'I acknowledge the Privacy Policy and understand how my account information, public wallet address, payment records, NFT Identity and profile badge status are processed.',
-    'nid-accept-nft': 'I understand that NFT Identity is optional, does not replace Pi Network KYC, does not bypass the 1,000-session requirement and does not guarantee financial returns.',
+    'nid-accept-terms': ['../nft-identity-terms.html', '../nft-payment-policy.html', 'final and non-refundable once confirmed, except failure to deliver or where the law requires otherwise'],
+    'nid-accept-privacy': ['../privacy.html', 'public wallet address, payment records, NFT Identity and badge status'],
+    'nid-accept-nft': ['optional, does not replace Pi Network KYC, does not bypass the 1,000-session requirement and does not guarantee financial returns'],
+    'nid-accept-badge': ['../badge-policy.html', '../nft-payment-policy.html', 'does not renew automatically'],
   };
-  for (const [id, text] of Object.entries(statements)) {
+  for (const [id, parts] of Object.entries(statements)) {
     assert.ok(html.includes(`<input type="checkbox" id="${id}">`), `${id} is unchecked by default`);
-    assert.ok(html.includes(`<label for="${id}">${text}</label>`), `${id} label`);
+    const label = new RegExp(`<label for="${id}">([\\s\\S]*?)</label>`).exec(html);
+    assert.ok(label, `${id} label`);
+    for (const part of parts) assert.ok(label[1].includes(part), `${id}: ${part}`);
   }
-  assert.ok(html.includes('<button type="button" id="nid-pay" class="btn" disabled>'));
+  assert.doesNotMatch(html, /non-refundable after successful/);
+  assert.ok(html.includes('Payments are final and non-refundable once confirmed, except failure to deliver or where the law requires otherwise. The memo is required.'));
+  assert.ok(html.includes('<button type="button" id="nid-continue" class="btn btn-block" disabled>'));
+  assert.ok(html.includes('src="../assets/img/pi-wallet-qr.svg"'));
 });

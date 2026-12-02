@@ -38,7 +38,7 @@
     </div>
 
     <section class="hero">
-      <p class="muted">Last updated: December 2, 2026 · Version privacy-2026-12-02</p>
+      <p class="muted">Last updated: December 2, 2026 · Version privacy-2026-12-02b</p>
       <h1>Privacy Policy</h1>
       <p>A Network ("we", "our", or "us") operates the A Network application and related services. This Privacy Policy explains how we collect, use, store, and disclose information when users access current Web2 mining, wallet continuity, account recovery, Web3 visibility, Phase 5 decentralized mining proofs, and future Web4-related features.</p>
       <div class="notice">A Network is a long-term ecosystem project. It is not a guaranteed-profit program, not financial advice, and not a get-rich-quick scheme.</div>
@@ -102,7 +102,7 @@
       <ul>
         <li>Public web pages may show market data, quotes, and chain visibility.</li>
         <li>Execute settlement flows are policy-gated and intended for authenticated wallet paths.</li>
-        <li>First NFT profile activation depends on successful authenticated settlement conditions and related eligibility checks.</li>
+        <li>First NFT profile activation (the older NFT Profile feature, separate from NFT Identity) depends on successful authenticated settlement conditions and related eligibility checks.</li>
         <li>For production safety, users should not transmit seed phrase or private key material through public web requests.</li>
       </ul>
       <p>When sandbox or integration pages are used for testing, submitted values may be processed according to test-environment behavior. Users should avoid using production secret material in test surfaces.</p>
@@ -134,30 +134,32 @@
     </section>
 
     <section class="card" id="nft-identity">
-      <h2>4D. NFT Identity, ANET Auth and profile badges (added December 2, 2026)</h2>
-      <p>This section covers “Continue with A Network” sign-in (ANET Auth), the optional <a href="identity/">NFT Identity</a> and its profile badges. See also the <a href="nft-identity-terms.html">NFT Identity Terms and Conditions</a>, the <a href="nft-payment-policy.html">NFT Payment and Non-Refundable Policy</a> and the <a href="badge-policy.html">Digital Identity and Profile Badge Policy</a>.</p>
+      <h2>4D. NFT Identity, ANET Auth, payments and profile badges (added December 2, 2026)</h2>
+      <p>This section covers “Continue with A Network” sign-in (ANET Auth), the optional <a href="identity/">NFT Identity</a>, payments for it and the paid profile badges. See also the <a href="nft-identity-terms.html">NFT Identity Terms and Conditions</a>, the <a href="nft-payment-policy.html">NFT Payment and Non-Refundable Policy</a> and the <a href="badge-policy.html">Digital Identity and Profile Badge Policy</a>.</p>
       <p><strong>Information we use</strong></p>
       <ul>
         <li><strong>Account information:</strong> your account id, the email address and password you sign in with (checked by our servers, never shared with the web app you sign in to), and the display name, theme and frame you choose for your NFT Identity.</li>
-        <li><strong>Public wallet addresses:</strong> the A Network wallet address of your account, which owns your NFT Identity, and the Pi wallet addresses involved in your payment.</li>
-        <li><strong>Blockchain transaction references:</strong> Pi payment ids and transaction ids, and the A Network Layer 1 block height and hash that sealed your NFT Identity.</li>
-        <li><strong>Pi payment verification records:</strong> the payment details we receive from Pi Network to verify a payment, such as amount, memo, invoice reference, status, the Pi user identifier attached to the payment, and timestamps.</li>
+        <li><strong>Public wallet addresses:</strong> the A Network wallet address of your account, which owns your NFT Identity, and the Pi address you pay from.</li>
+        <li><strong>Payment records:</strong> for each order, its type (NFT Identity or badge), its 10-digit memo, the amount received, the Pi address that paid, the Pi Mainnet transaction hash, its status and timestamps. The sending address, amount, memo and transaction hash are also public on Pi Mainnet.</li>
+        <li><strong>Badge records:</strong> the badges you bought, their 30-day periods and whether a badge is permanent.</li>
+        <li><strong>Layer 1 references:</strong> the A Network Layer 1 block height and hash that sealed your NFT Identity.</li>
         <li><strong>NFT metadata:</strong> identity id, owner wallet address, display name, theme, frame, artwork and their hashes. Public metadata never contains your email address or private account ids.</li>
-        <li><strong>Mining session eligibility data:</strong> your number of verified mining sessions, used to decide between the Blue and Gold badge.</li>
-        <li><strong>Public badge status:</strong> the badge level (Regular, Blue or Gold) linked to your wallet address.</li>
-        <li><strong>Authentication and session information:</strong> sign-in and consent records, the app or website you signed in to, short-lived access tokens (valid for 30 minutes; our servers store only a hash of each token, and your browser keeps it in session storage), signing requests sent to your A Network app and whether you approved them, and device and IP information used for security.</li>
+        <li><strong>Mining session data:</strong> your number of verified mining sessions, used to decide whether an active badge becomes permanent.</li>
+        <li><strong>Public badge status:</strong> the badge (none, Blue or Gold) shown for your wallet address.</li>
+        <li><strong>Authentication and session information:</strong> sign-in and consent records, the app or website you signed in to, short-lived access tokens (valid for 30 minutes; our servers store only a hash of each token, and your browser keeps it in session storage), signing requests sent to your A Network app and whether you approved them, the NFT claim you sign (in the A Network app or the ANET Wallet browser extension), and device and IP information used for security.</li>
         <li><strong>Policy acceptance records:</strong> which policy versions you accepted, when, and your language setting.</li>
+        <li><strong>Payment support requests:</strong> if you report a payment without the correct memo, your message, the transaction hash you send and support's decision.</li>
       </ul>
       <p><strong>Why we use it</strong></p>
       <ul>
         <li>To let you sign in to A Network web apps with your existing account.</li>
-        <li>To create, issue, display and verify your NFT Identity and badge.</li>
-        <li>To verify payments, prevent duplicate charges, reconcile payment problems and handle refunds under the Payment Policy.</li>
+        <li>To create, issue, display and verify your NFT Identity and badges.</li>
+        <li>To match payments to orders by their memo, confirm them on Pi Mainnet, run badge periods, review unmatched, double or excess payments and handle refunds under the Payment Policy.</li>
         <li>To prevent fraud and abuse, keep audit records and meet legal obligations.</li>
       </ul>
-      <p><strong>Service providers.</strong> Pi Network (the Pi Platform API, the Pi SDK in Pi Browser and Pi Mainnet blockchain data) processes and confirms Pi payments. Hosting and infrastructure providers run our website, API and databases. A Network Layer 1 nodes store sealed records. We do not sell personal information.</p>
-      <p><strong>Retention.</strong> Payment, policy acceptance and audit records are kept as long as needed to provide the service, handle refunds and disputes, prevent fraud and meet accounting and legal obligations. Access tokens expire after 30 minutes and are revoked when you sign out.</p>
-      <p><strong>Public blockchains are permanent.</strong> Records sealed on A Network Layer 1 (identity id, owner wallet address, metadata and artwork hashes, block details) and Pi blockchain transactions are public and cannot be changed or deleted, including after your account is deleted. We can stop showing off-chain profile details and badges.</p>
+      <p><strong>Service providers.</strong> We confirm Pi payments by reading public Pi Mainnet records through Pi Network's public blockchain API. The Pi wallet or exchange you pay from handles your transfer under its own terms and privacy policy. Hosting and infrastructure providers run our website, API and databases. A Network Layer 1 nodes store sealed records. We do not sell personal information.</p>
+      <p><strong>Retention.</strong> Payment, badge, policy acceptance and audit records are kept as long as needed to provide the service, handle reviews, refunds and disputes, prevent fraud and meet accounting and legal obligations. Access tokens expire after 30 minutes and are revoked when you sign out.</p>
+      <p><strong>Public blockchains are permanent.</strong> Your NFT Identity record on A Network Layer 1 (identity id, owner wallet address, metadata and artwork hashes, block details) and Pi Mainnet transactions (sending address, amount, memo and transaction hash) are public and cannot be changed or deleted, including after your account is deleted. We can stop showing off-chain profile details and badges.</p>
       <p><strong>Your rights.</strong> Depending on where you live, you may ask to access, correct or delete your information, or object to its use. Use <a href="delete-account.html">Delete Account</a> for account deletion and <a href="support.html">Support</a> for other privacy requests, from the email address of your account.</p>
       <p><strong>Contact.</strong> <a href="mailto:info@a-network.net">info@a-network.net</a></p>
     </section>
