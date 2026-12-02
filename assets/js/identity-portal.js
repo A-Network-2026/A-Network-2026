@@ -40,9 +40,6 @@
   const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
   const MIN_UPLOAD_SIDE = 256;
   const MAX_UPLOAD_PIXELS = 40000000;
-  const ZOOM_MAX = 6;
-  const ZOOM_TOGGLE = 2.5;
-  const ZOOM_STEP = 1.5;
   const CLOSED_MESSAGE = 'Checkout is not open yet — no payment can be made.';
   const ORDER_INVALID = 'The payment details could not be verified. Do not pay; reload the page or contact support.';
   const REVOKED_TEXT = 'Revoked by A Network support — the badge was removed; the Layer 1 record remains for history';
@@ -424,29 +421,6 @@
     return { hash, src: r.image, width: info.width, height: info.height };
   }
 
-  // Full-screen viewer: scale 1–6× around a focal point given relative to the stage centre; while zoomed
-  // the image always covers the middle of the stage. box = { width, height } of the image at 1× and
-  // { stageWidth, stageHeight }.
-  function clampView(view, box) {
-    const scale = Math.min(ZOOM_MAX, Math.max(1, Number(view && view.scale) || 1));
-    const limitX = Math.max(0, (box.width * scale - box.stageWidth) / 2);
-    const limitY = Math.max(0, (box.height * scale - box.stageHeight) / 2);
-    const clamp = (value, limit) => Math.min(limit, Math.max(-limit, Number(value) || 0)) || 0;
-    return { scale, x: clamp(view && view.x, limitX), y: clamp(view && view.y, limitY) };
-  }
-
-  function zoomTo(view, scale, focal, box) {
-    const next = Math.min(ZOOM_MAX, Math.max(1, Number(scale) || 1));
-    const f = focal || { x: 0, y: 0 };
-    const k = next / view.scale;
-    return clampView({ scale: next, x: f.x - (f.x - view.x) * k, y: f.y - (f.y - view.y) * k }, box);
-  }
-
-  // Double-click / double-tap: 2.5× at the point, or back to 1×.
-  function toggleZoom(view, focal, box) {
-    return view.scale > 1 ? clampView({ scale: 1, x: 0, y: 0 }, box) : zoomTo(view, ZOOM_TOGGLE, focal, box);
-  }
-
   // PI amounts and orders.
 
   function txidOf(input) {
@@ -749,11 +723,11 @@
 
   global.AnetIdentityPortal = {
     CLIENT_ID, SCOPE, PRICE_PI, PRICES, RECEIVING_WALLET, POLICY_VERSIONS, CLOSED_MESSAGE, REVOKED_TEXT,
-    MAX_UPLOAD_BYTES, MIN_UPLOAD_SIDE, ZOOM_MAX, ZOOM_TOGGLE,
+    MAX_UPLOAD_BYTES, MIN_UPLOAD_SIDE,
     normalizeDisplayName, identityIdFor, canonicalJson, checkClaimAuth, isPortalSession, paymentsOpen,
     stepOf, checkoutGate, createGate, buildCheckoutBody, designRequest, buildCreateBody, buildBadgeCheckoutBody,
     httpsUrl, svgDataUrl, designResult, checkDesign, imageInfo, checkUpload, dataUrlOf, uploadResult,
-    clampView, zoomTo, toggleZoom, txidOf, stroopsOf, formatPi, orderView, statusView, badgeOptions, errorText,
+    txidOf, stroopsOf, formatPi, orderView, statusView, badgeOptions, errorText,
     appDeepLink, lookupQuery, verifyRecord, metadataCheck, verdictFor,
   };
 
@@ -762,6 +736,7 @@
   if (!document || !document.getElementById('nid-account')) return;
 
   const Auth = global.AnetAuth;
+  const Viewer = global.AnetViewer; // assets/js/anet-viewer.js, the full-screen zoom viewer
   const $ = (id) => document.getElementById(id);
   const state = {
     config: null, open: false, wallet: '', view: null, statusSeq: 0, order: null, name: '', nameFor: '',
@@ -1754,234 +1729,6 @@
       .catch(() => {});
   }
 
-  // ── Full-screen viewer: pinch, wheel, double-click/double-tap, +/− and drag ──
-
-  const viewer = { opener: null, view: { scale: 1, x: 0, y: 0 }, box: null, pointers: new Map(), gesture: null, lastTap: null, pointerType: '', level: '' };
-  const PAGE_PARTS = ['.skip', '.topbar', '#main', '.footer'];
-
-  const viewerOpen = () => !$('nid-viewer').hidden;
-
-  function setPageInert(on) {
-    PAGE_PARTS.forEach((selector) => {
-      const el = document.querySelector(selector);
-      if (!el) return;
-      if (on) el.setAttribute('inert', '');
-      else el.removeAttribute('inert');
-    });
-  }
-
-  function openViewer(button) {
-    const img = button.querySelector('img');
-    const src = img && img.getAttribute('src');
-    if (!src) return;
-    closeTip(false);
-    const full = $('nid-viewer-img');
-    full.alt = img.alt || '';
-    full.src = src;
-    $('nid-viewer-title').textContent = button.dataset.title || 'NFT Identity';
-    $('nid-viewer-help').textContent = touchFirst() ? 'Pinch or double-tap to zoom · drag to move' : 'Scroll or double-click to zoom · drag to move';
-    viewer.opener = button;
-    viewer.view = { scale: 1, x: 0, y: 0 };
-    viewer.pointers.clear();
-    viewer.gesture = null;
-    viewer.lastTap = null;
-    $('nid-viewer').hidden = false;
-    document.documentElement.classList.add('viewer-open');
-    setPageInert(true);
-    layoutViewer();
-    if (!full.complete) full.addEventListener('load', layoutViewer, { once: true });
-    $('nid-viewer-close').focus();
-  }
-
-  function closeViewer() {
-    if (!viewerOpen()) return;
-    $('nid-viewer').hidden = true;
-    $('nid-viewer-img').removeAttribute('src');
-    document.documentElement.classList.remove('viewer-open');
-    setPageInert(false);
-    viewer.pointers.clear();
-    viewer.gesture = null;
-    const opener = viewer.opener;
-    viewer.opener = null;
-    if (opener && document.contains(opener) && !opener.hidden) opener.focus();
-  }
-
-  // Fits the image (square artwork, or its natural ratio) into the stage at 1× and keeps the zoom.
-  function layoutViewer() {
-    if (!viewerOpen()) return;
-    const stage = $('nid-viewer-stage');
-    const img = $('nid-viewer-img');
-    const rect = stage.getBoundingClientRect();
-    const pad = rect.width < 600 ? 12 : 32;
-    const ratio = img.naturalWidth > 0 && img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : 1;
-    const maxW = Math.max(1, rect.width - pad * 2);
-    const maxH = Math.max(1, rect.height - pad * 2);
-    const width = Math.round(Math.min(maxW, maxH * ratio));
-    const height = Math.round(width / ratio);
-    img.style.width = width + 'px';
-    img.style.height = height + 'px';
-    img.style.marginLeft = -width / 2 + 'px';
-    img.style.marginTop = -height / 2 + 'px';
-    viewer.box = { width, height, stageWidth: rect.width, stageHeight: rect.height, left: rect.left, top: rect.top };
-    setView(viewer.view);
-  }
-
-  function setView(view) {
-    if (!viewer.box) return;
-    viewer.view = clampView(view, viewer.box);
-    const v = viewer.view;
-    $('nid-viewer-img').style.transform = 'translate(' + v.x.toFixed(1) + 'px, ' + v.y.toFixed(1) + 'px) scale(' + v.scale.toFixed(3) + ')';
-    $('nid-viewer-stage').classList.toggle('zoomed', v.scale > 1.001);
-    const level = Math.round(v.scale * 100) + '%';
-    if (viewer.level !== level) {
-      viewer.level = level;
-      $('nid-zoom-level').textContent = level;
-    }
-    $('nid-zoom-out').setAttribute('aria-disabled', String(v.scale <= 1.001));
-    $('nid-zoom-reset').setAttribute('aria-disabled', String(v.scale <= 1.001));
-    $('nid-zoom-in').setAttribute('aria-disabled', String(v.scale >= ZOOM_MAX - 0.001));
-  }
-
-  // A pointer position relative to the stage centre.
-  function stagePoint(event) {
-    const b = viewer.box;
-    return { x: event.clientX - (b.left + b.stageWidth / 2), y: event.clientY - (b.top + b.stageHeight / 2) };
-  }
-
-  function onImage(point) {
-    const v = viewer.view;
-    const b = viewer.box;
-    return Math.abs(point.x - v.x) <= (b.width * v.scale) / 2 && Math.abs(point.y - v.y) <= (b.height * v.scale) / 2;
-  }
-
-  function startGesture() {
-    const points = Array.from(viewer.pointers.values());
-    if (points.length >= 2) {
-      const [a, b] = points;
-      viewer.gesture = {
-        type: 'pinch', start: viewer.view, mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
-      };
-    } else if (points.length === 1) {
-      viewer.gesture = { type: 'pan', start: viewer.view, from: points[0], moved: Boolean(viewer.gesture), at: Date.now() };
-    } else {
-      viewer.gesture = null;
-    }
-  }
-
-  function zoomBy(factor) {
-    setView(zoomTo(viewer.view, viewer.view.scale * factor, { x: 0, y: 0 }, viewer.box));
-  }
-
-  function onViewerKey(event) {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeViewer();
-    } else if (event.key === 'Tab') {
-      const items = Array.from($('nid-viewer').querySelectorAll('button')).filter((b) => !b.hidden);
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (event.shiftKey && (document.activeElement === first || !$('nid-viewer').contains(document.activeElement))) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && (document.activeElement === last || !$('nid-viewer').contains(document.activeElement))) {
-        event.preventDefault();
-        first.focus();
-      }
-    } else if (event.key === '+' || event.key === '=') {
-      event.preventDefault();
-      zoomBy(ZOOM_STEP);
-    } else if (event.key === '-' || event.key === '_') {
-      event.preventDefault();
-      zoomBy(1 / ZOOM_STEP);
-    } else if (event.key === '0') {
-      event.preventDefault();
-      setView({ scale: 1, x: 0, y: 0 });
-    } else if (event.key.indexOf('Arrow') === 0 && viewer.view.scale > 1) {
-      event.preventDefault();
-      const step = 60;
-      const d = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[event.key] || [0, 0];
-      setView({ scale: viewer.view.scale, x: viewer.view.x + d[0], y: viewer.view.y + d[1] });
-    }
-  }
-
-  function wireViewer() {
-    const stage = $('nid-viewer-stage');
-    stage.addEventListener('pointerdown', (event) => {
-      if (event.pointerType === 'mouse' && event.button !== 0) return;
-      event.preventDefault();
-      if (stage.setPointerCapture) stage.setPointerCapture(event.pointerId);
-      viewer.pointerType = event.pointerType;
-      viewer.pointers.set(event.pointerId, stagePoint(event));
-      viewer.gesture = null;
-      startGesture();
-      stage.classList.toggle('dragging', viewer.view.scale > 1.001);
-    });
-    stage.addEventListener('pointermove', (event) => {
-      if (!viewer.pointers.has(event.pointerId) || !viewer.gesture) return;
-      viewer.pointers.set(event.pointerId, stagePoint(event));
-      const g = viewer.gesture;
-      if (g.type === 'pinch' && viewer.pointers.size >= 2) {
-        const [a, b] = Array.from(viewer.pointers.values());
-        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-        const scale = Math.min(ZOOM_MAX, Math.max(1, g.start.scale * (Math.hypot(a.x - b.x, a.y - b.y) / g.dist)));
-        const k = scale / g.start.scale;
-        setView({ scale, x: mid.x - (g.mid.x - g.start.x) * k, y: mid.y - (g.mid.y - g.start.y) * k });
-      } else if (g.type === 'pan') {
-        const p = viewer.pointers.get(event.pointerId);
-        const dx = p.x - g.from.x;
-        const dy = p.y - g.from.y;
-        if (Math.abs(dx) + Math.abs(dy) > 6) g.moved = true;
-        if (viewer.view.scale > 1) setView({ scale: viewer.view.scale, x: g.start.x + dx, y: g.start.y + dy });
-      }
-    });
-    const end = (event) => {
-      if (!viewer.pointers.has(event.pointerId)) return;
-      const g = viewer.gesture;
-      const point = viewer.pointers.get(event.pointerId);
-      viewer.pointers.delete(event.pointerId);
-      const tap = event.type === 'pointerup' && g && g.type === 'pan' && !g.moved && Date.now() - g.at < 400;
-      if (viewer.pointers.size > 0) {
-        viewer.gesture = { type: 'pinch-end' };
-        startGesture();
-        return;
-      }
-      viewer.gesture = null;
-      stage.classList.remove('dragging');
-      if (!tap) return;
-      if (event.pointerType === 'mouse') {
-        if (!onImage(point)) closeViewer();
-        return;
-      }
-      const last = viewer.lastTap;
-      if (last && Date.now() - last.at < 320 && Math.hypot(point.x - last.x, point.y - last.y) < 32) {
-        viewer.lastTap = null;
-        setView(toggleZoom(viewer.view, point, viewer.box));
-      } else {
-        viewer.lastTap = { at: Date.now(), x: point.x, y: point.y };
-      }
-    };
-    stage.addEventListener('pointerup', end);
-    stage.addEventListener('pointercancel', end);
-    stage.addEventListener('dblclick', (event) => {
-      if (viewer.pointerType !== 'mouse') return;
-      event.preventDefault();
-      setView(toggleZoom(viewer.view, stagePoint(event), viewer.box));
-    });
-    stage.addEventListener('wheel', (event) => {
-      event.preventDefault();
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewer.box.stageHeight : 1;
-      const factor = Math.exp(-event.deltaY * unit * (event.ctrlKey ? 0.01 : 0.0015));
-      setView(zoomTo(viewer.view, viewer.view.scale * factor, stagePoint(event), viewer.box));
-    }, { passive: false });
-    $('nid-viewer').addEventListener('keydown', onViewerKey);
-    $('nid-viewer-close').addEventListener('click', closeViewer);
-    $('nid-zoom-in').addEventListener('click', () => zoomBy(ZOOM_STEP));
-    $('nid-zoom-out').addEventListener('click', () => zoomBy(1 / ZOOM_STEP));
-    $('nid-zoom-reset').addEventListener('click', () => setView({ scale: 1, x: 0, y: 0 }));
-    $('nid-viewer-img').addEventListener('dragstart', (event) => event.preventDefault());
-    global.addEventListener('resize', () => { if (viewerOpen()) layoutViewer(); });
-  }
-
   // ── Wiring ──
 
   if (!Auth) {
@@ -2002,19 +1749,18 @@
     if (target.closest('.tip-close')) return closeTip(true);
     if (state.tip && !state.tip.tip.contains(target)) closeTip(false);
     const zoom = target.closest('button.zoom');
-    if (zoom) return openViewer(zoom);
+    if (zoom) return Viewer.open(zoom);
     const copy = target.closest('button[data-copy]');
     if (copy) copyFrom(copy);
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && state.tip && !viewerOpen()) {
+    if (event.key === 'Escape' && state.tip && !Viewer.isOpen()) {
       event.preventDefault();
       closeTip(true);
     }
   });
   document.addEventListener('focusin', (event) => {
     if (state.tip && !state.tip.tip.contains(event.target) && event.target !== state.tip.btn) closeTip(false);
-    if (viewerOpen() && !$('nid-viewer').contains(event.target)) $('nid-viewer-close').focus();
   });
   global.addEventListener('resize', placeTip);
   global.addEventListener('scroll', placeTip, { passive: true });
@@ -2093,7 +1839,6 @@
     img.dataset.failed = img.getAttribute('src') || '';
     (img.closest('.zoom') || img).hidden = true;
   }));
-  wireViewer();
 
   updateStartGate();
   updateCreateGate();

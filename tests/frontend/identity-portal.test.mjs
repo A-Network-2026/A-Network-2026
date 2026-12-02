@@ -335,15 +335,21 @@ test('own artwork: type, size and dimensions are checked before upload, and the 
   await assert.rejects(P.uploadResult({ artwork_hash: hash, image: 'data:image/png;base64,' + webp.toString('base64') }), /not valid/);
 });
 
-test('viewer zoom stays between 1× and 6× and never pans the artwork out of view', () => {
+test('viewer zoom (assets/js/anet-viewer.js) stays between 1× and 6× and never pans the artwork out of view', () => {
+  const vctx = { console };
+  vctx.window = vctx;
+  vm.createContext(vctx);
+  vm.runInContext(read('assets/js/anet-viewer.js'), vctx, { filename: 'anet-viewer.js' });
+  const V = vctx.AnetViewer;
   const box = { width: 300, height: 300, stageWidth: 400, stageHeight: 600 };
-  assert.deepEqual(plain(P.clampView({ scale: 9, x: 5000, y: -5000 }, box)), { scale: P.ZOOM_MAX, x: (300 * P.ZOOM_MAX - 400) / 2, y: -(300 * P.ZOOM_MAX - 600) / 2 });
-  assert.deepEqual(plain(P.clampView({ scale: 0.2, x: 40, y: 40 }, box)), { scale: 1, x: 0, y: 0 }, 'at 1× the artwork stays centred');
-  const zoomed = P.toggleZoom({ scale: 1, x: 0, y: 0 }, { x: 100, y: 0 }, box);
-  assert.equal(zoomed.scale, P.ZOOM_TOGGLE);
+  assert.deepEqual(plain(V.clampView({ scale: 9, x: 5000, y: -5000 }, box)), { scale: V.ZOOM_MAX, x: (300 * V.ZOOM_MAX - 400) / 2, y: -(300 * V.ZOOM_MAX - 600) / 2 });
+  assert.deepEqual(plain(V.clampView({ scale: 0.2, x: 40, y: 40 }, box)), { scale: 1, x: 0, y: 0 }, 'at 1× the artwork stays centred');
+  const zoomed = V.toggleZoom({ scale: 1, x: 0, y: 0 }, { x: 100, y: 0 }, box);
+  assert.equal(zoomed.scale, V.ZOOM_TOGGLE);
   assert.equal(zoomed.x, -150, 'zooms in around the tapped point');
-  assert.deepEqual(plain(P.toggleZoom(zoomed, { x: 0, y: 0 }, box)), { scale: 1, x: 0, y: 0 });
-  assert.equal(P.zoomTo({ scale: 2, x: 0, y: 0 }, 0.5, { x: 0, y: 0 }, box).scale, 1);
+  assert.deepEqual(plain(V.toggleZoom(zoomed, { x: 0, y: 0 }, box)), { scale: 1, x: 0, y: 0 });
+  assert.equal(V.zoomTo({ scale: 2, x: 0, y: 0 }, 0.5, { x: 0, y: 0 }, box).scale, 1);
+  assert.equal(V.isOpen(), false);
 });
 
 test('isPortalSession only accepts a token issued to the portal with the nft scope', () => {
@@ -424,6 +430,6 @@ test('identity/index.html: strict CSP without the Pi SDK, unchecked agreements w
   assert.ok(html.includes('<button type="button" id="nid-sign-create" class="btn btn-block" disabled>'));
   assert.ok(html.indexOf('id="nid-start"') < html.indexOf('id="nid-create"'), 'Pay comes before Create');
   assert.match(html, /<input id="nid-file" type="file" accept="image\/png,image\/jpeg,image\/webp"/);
-  assert.match(html, /id="nid-viewer" class="viewer" role="dialog" aria-modal="true"/);
+  assert.ok(html.indexOf('assets/js/anet-viewer.js') < html.indexOf('assets/js/identity-portal.js'), 'the shared viewer loads first');
   assert.ok(html.includes('src="../assets/img/pi-wallet-qr.svg"'));
 });

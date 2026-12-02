@@ -2,189 +2,127 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-itunes-app" content="app-id=6770665448">
-  <title>AnetScan NFT | A Network NFT Explorer</title>
-  <meta name="description" content="The A Network NFT explorer. Public Proof NFTs, ANET Profile identities, Token Factory deploys, marketplace listings — all on the native A Network Layer 1.">
+  <title>NFT Identities | A Network</title>
+  <meta name="description" content="Every A Network NFT Identity sealed on A Network Layer 1. See each design in full, zoom in, and verify it on Layer 1.">
   <meta name="theme-color" content="#ffffff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://explorer.a-network.net https://api.a-network.net https://rmp-site.onrender.com https://pi-backend.onrender.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'">
-  <meta http-equiv="X-Frame-Options" content="DENY">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://api.a-network.net; connect-src https://api.a-network.net; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network">
-  <meta property="og:title" content="AnetScan NFT | A Network NFT Explorer">
-  <meta property="og:description" content="Explore Public Proof NFTs and Profile identities on A Network. Mints, sales, holders, collections — closed-loop ANTS economy.">
+  <meta property="og:title" content="NFT Identities | A Network">
+  <meta property="og:description" content="Every NFT Identity sealed on A Network Layer 1, with its design in full and a Layer 1 check.">
   <meta property="og:url" content="https://a-network.net/nft.html">
   <meta property="og:image" content="https://a-network.net/logo.png">
   <link rel="canonical" href="https://a-network.net/nft.html">
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/scan.css?v=20260528-3">
+  <link rel="preconnect" href="https://api.a-network.net" crossorigin>
+  <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261203b">
+  <link rel="stylesheet" href="assets/css/nft-gallery.css?v=20261203">
 </head>
-<body class="page-nft-scan">
+<body>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <!-- ── Top utility bar ───────────────────────────── -->
-  <div class="topbar">
-    <div class="shell">
-      <span class="ticker" title="Indicative AMM pool rate from in-app liquidity. Not a market price or redemption guarantee.">ANET Pool Rate: <span id="anetPrice"><strong>—</strong></span></span>
-      <span class="ticker">Gas: <span id="anetGas"><strong>—</strong></span></span>
-      <span class="spacer"></span>
-      <span class="ticker"><a href="scan.html">Mainnet</a></span>
-      <span class="ticker"><a href="nft-marketplace.html">Marketplace &amp; Factory</a></span>
-      <span class="ticker"><a href="index.html#economies">Economies</a></span>
-    </div>
-  </div>
-
-  <!-- ── Header / nav ──────────────────────────────── -->
-  <header class="scan-header">
-    <div class="shell">
-      <a class="brand" href="index.html">
-        <img src="logo.png" alt="A Network">
-        <div>
-          <div class="brand-title">AnetScan NFT</div>
-          <div class="brand-sub">A NETWORK ORIGINAL</div>
-        </div>
-      </a>
-      <nav class="scan-nav">
-        <a href="scan.html">Home</a>
-        <a href="scan.html#blockchain">Blockchain</a>
-        <a href="scan.html#validators">Validators</a>
-        <a href="scan.html#tokens">Tokens</a>
-        <a href="nft.html" class="active">NFTs</a>
-        <a href="nft-marketplace.html">Marketplace</a>
-        <a href="whitepaper.html">Resources</a>
-        <a href="ants-program.html">Developers</a>
-        <a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download App</a>
-        <a class="signin" href="portal.html">Sign In</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="dex.html">DEX</a>
+        <a href="identity/" aria-current="true">NFT Identity</a>
+        <a href="domains.html">Names</a>
+        <a href="scan.html">Explorer</a>
       </nav>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
   </header>
 
-  <!-- ── Hero with search ──────────────────────────── -->
-  <section class="hero">
-    <div class="shell">
-      <h2>A Network <span class="accent">NFT</span> Explorer</h2>
-      <p class="tag">Public Proof NFTs are the real decentralized identity on A Network — minted on first cashout / first swap, used to gate the Token Factory, the marketplace, and every PoS action. Browse mints, sales, collections, and holders in the closed-loop ANTS economy.</p>
-      <form id="scanSearch" class="search-row" autocomplete="off">
-        <select id="scanFilter" aria-label="Search filter">
-          <option value="all">All Filters</option>
-          <option value="nft">NFT Token ID</option>
-          <option value="collection">Collection</option>
-          <option value="address">Holder Address</option>
-          <option value="profile">ANET Profile ID</option>
-          <option value="token">Factory Token</option>
-        </select>
-        <input id="scanQuery" type="search" placeholder="Search by NFT ID / Collection / Holder / ANET Profile ID" />
-        <button type="submit" aria-label="Search">⌕</button>
+  <main id="main" class="page">
+    <section class="page-hero" aria-labelledby="ng-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none"><path d="M8.5 16.2L12 7.6L15.5 16.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.7 13.6H14.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <h1 id="ng-title">NFT Identities</h1>
+      <p class="lead">Every NFT Identity sealed on A Network Layer 1. <button type="button" class="tip-btn" aria-label="About NFT Identities" aria-expanded="false" aria-controls="tip-gallery"></button></p>
+      <ul class="chips" aria-label="Gallery facts">
+        <li id="ng-sealed" class="good">Sealed on Layer 1</li>
+        <li id="ng-waiting" class="warn" hidden></li>
+        <li class="plain">Non-transferable</li>
+      </ul>
+      <p class="ng-cta"><a class="btn" href="identity/">Create your NFT Identity</a></p>
+      <noscript><p class="notice">This page needs JavaScript to load the gallery.</p></noscript>
+    </section>
+
+    <section class="card ng-search" aria-labelledby="ng-search-title">
+      <h2 id="ng-search-title" class="sr">Search NFT Identities</h2>
+      <form id="ng-search-form" role="search" novalidate>
+        <label for="ng-q" class="sr">Name, NFT Identity ID or wallet</label>
+        <div class="ng-search-row">
+          <input id="ng-q" type="search" placeholder="Name, ID or wallet" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-describedby="ng-search-msg">
+          <button type="submit" id="ng-search-btn" class="btn">Search</button>
+        </div>
+        <p id="ng-search-msg" class="msg bad" aria-live="polite"></p>
       </form>
-      <p class="sponsored">
-        Public Proof NFTs are non-transferable identity tokens. <a href="WHY_NFT_NOT_KYC.md">Why NFT, not KYC</a> · <a href="nft-marketplace.html">Open Marketplace &amp; Token Factory</a> · <a href="identity/">NFT Identity portal</a>
-      </p>
-    </div>
-  </section>
-
-  <!-- ── Stats panel ──────────────────────────────── -->
-  <div class="shell">
-    <section class="stats-panel">
-      <div class="col">
-        <div class="stat-row">
-          <div class="ico">◈</div>
-          <div>
-            <p class="lbl">Floor Price</p>
-            <div class="val" id="nftStatFloor">—</div>
-          </div>
-        </div>
-        <div class="stat-row">
-          <div class="ico">⇄</div>
-          <div>
-            <p class="lbl">Volume (24h)</p>
-            <div class="val" id="nftStatVolume">—</div>
-          </div>
-        </div>
-      </div>
-      <div class="col">
-        <div class="stat-row">
-          <div class="ico">▤</div>
-          <div>
-            <p class="lbl">Collections</p>
-            <div class="val" id="nftStatCollections">—</div>
-          </div>
-        </div>
-        <div class="stat-row">
-          <div class="ico">∑</div>
-          <div>
-            <p class="lbl">Total NFTs</p>
-            <div class="val" id="nftStatSupply">—</div>
-          </div>
-        </div>
-        <div class="stat-row">
-          <div class="ico">⊞</div>
-          <div>
-            <p class="lbl">Active Listings</p>
-            <div class="val" id="nftStatListings">—</div>
-          </div>
-        </div>
-        <div class="stat-row">
-          <div class="ico">⌬</div>
-          <div>
-            <p class="lbl">Holders</p>
-            <div class="val" id="nftStatHolders">—</div>
-          </div>
-        </div>
-      </div>
-      <div class="col chart-col">
-        <p class="lbl">A Network NFT mints · 14 days</p>
-        <svg id="nftChart" class="chart" viewBox="0 0 320 110" preserveAspectRatio="none" aria-label="NFT mints, last 14 days"></svg>
-        <div class="chart-axis">
-          <span>14d ago</span>
-          <span>7d</span>
-          <span>today</span>
-        </div>
+      <div class="ng-result-row">
+        <p id="ng-result" class="hint" aria-live="polite"></p>
+        <button type="button" id="ng-clear" class="btn btn-alt btn-sm" hidden>Clear search</button>
       </div>
     </section>
 
-    <!-- ── Twin panels ───────────────────────────── -->
-    <section class="twin">
-      <div class="card">
-        <div class="card-head">
-          <h3>Latest Mints</h3>
-          <button class="customize" type="button">Customize</button>
-        </div>
-        <div id="latestMints"></div>
-        <div class="card-foot"><a href="nft-marketplace.html">View all mints →</a></div>
+    <section class="ng-gallery" aria-labelledby="ng-grid-title">
+      <h2 id="ng-grid-title" class="sr">Sealed NFT Identities</h2>
+      <ul id="ng-grid" class="ng-grid" aria-busy="true">
+        <li class="ng-card ng-skel" aria-hidden="true"><span></span><i></i><i></i></li>
+        <li class="ng-card ng-skel" aria-hidden="true"><span></span><i></i><i></i></li>
+        <li class="ng-card ng-skel" aria-hidden="true"><span></span><i></i><i></i></li>
+        <li class="ng-card ng-skel" aria-hidden="true"><span></span><i></i><i></i></li>
+      </ul>
+      <div id="ng-empty" class="card ng-empty" hidden>
+        <h3 id="ng-empty-title"></h3>
+        <p id="ng-empty-text" class="muted"></p>
       </div>
-      <div class="card">
-        <div class="card-head">
-          <h3>Latest Sales</h3>
-          <button class="customize" type="button">Customize</button>
-        </div>
-        <div id="latestSales"></div>
-        <div class="card-foot"><a href="nft-marketplace.html">View all sales →</a></div>
+      <div id="ng-error" class="notice bad ng-error" role="alert" hidden>
+        <span id="ng-error-text"></span>
+        <button type="button" id="ng-retry" class="btn btn-alt btn-sm">Try again</button>
       </div>
+      <p class="ng-more"><button type="button" id="ng-more" class="btn btn-alt" hidden>Load more</button></p>
     </section>
-  </div>
+  </main>
 
-  <!-- ── Footer ──────────────────────────────────── -->
-  <footer class="scan-foot">
-    <div class="shell">
-      <span>© 2026 A Network · NFT identity layer, ANTS closed-loop economy.</span>
-      <span class="spacer" style="flex: 1"></span>
-      <a href="privacy.html">Privacy</a>
-      <a href="terms.html">Terms</a>
+  <footer class="site-footer">
+    <nav aria-label="More from A Network">
+      <a href="index.html">Home</a>
       <a href="identity/">NFT Identity</a>
+      <a href="nft-identity-terms.html">NFT Identity Terms</a>
+      <a href="badge-policy.html">Badge Policy</a>
       <a href="whitepaper.html">Whitepaper</a>
-      <a href="scan.html">Mainnet</a>
-      <a href="nft-marketplace.html">Marketplace</a>
-      <a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="ios">App Store</a>
-      <a href="https://play.google.com/store/apps/details?id=com.anetwork.app" data-app-download="android">Google Play</a>
-    </div>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+    </nav>
+    <p>© 2026 A Network. NFT Identities are native, non-transferable records on A Network Layer 1.</p>
   </footer>
 
-  <script src="assets/js/scan.js?v=20260528-3" defer></script>
-  <script src="assets/js/app-download.js?v=20261104-app" defer></script>
+  <!-- (i) popover (assets/js/anet-ui.js) -->
+  <div id="tip-gallery" class="tip" role="dialog" aria-labelledby="tip-gallery-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-gallery-title">About NFT Identities</h3>
+    <ul>
+      <li>An NFT Identity is a native, non-transferable record on A Network Layer 1 that links a design to its owner's wallet. It is optional and is not KYC.</li>
+      <li>This gallery shows every NFT Identity sealed on Layer 1, newest first. A design becomes public once it is sealed; identities still waiting for their seal are only counted.</li>
+      <li>Tap an image to see it full screen and zoom in. <strong>Verify on Layer 1</strong> checks the record directly on A Network Layer 1.</li>
+      <li>A Blue (Premium) or Gold (Business) badge shows while the owner's badge is active or permanent.</li>
+    </ul>
+    <p class="tip-links"><a href="nft-identity-terms.html">NFT Identity Terms</a> · <a href="badge-policy.html">Badge Policy</a> · <a href="privacy.html">Privacy</a></p>
+  </div>
+
+  <script src="assets/js/anet-ui.js?v=20261203a"></script>
+  <script src="assets/js/anet-viewer.js?v=20261203"></script>
+  <script src="assets/js/nft-gallery.js?v=20261203"></script>
 </body>
 </html>

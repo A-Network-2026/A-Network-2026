@@ -127,7 +127,7 @@ code, .mono { font-family: var(--mono); overflow-wrap: anywhere; }
   border-radius: 12px;
 }
 .appbar-nav a:hover { text-decoration: none; background: var(--soft-2); }
-.appbar-nav a[aria-current="page"] { color: var(--blue-2); background: var(--blue-soft); }
+.appbar-nav a[aria-current] { color: var(--blue-2); background: var(--blue-soft); }
 .appbar.open .appbar-nav {
   position: absolute;
   top: calc(100% - 2px);
@@ -391,6 +391,24 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .msg.bad { color: var(--red); }
 .msg.warn { color: var(--amber); }
 
+/* ── Zoomable images and the full-screen viewer (assets/js/anet-viewer.js; same as the NFT Identity portal) ── */
+.zoom { position: relative; display: block; width: 100%; padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: zoom-in; }
+.zoom:focus-visible { outline: 3px solid rgba(47, 107, 255, 0.45); outline-offset: 3px; }
+.zoom-badge { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 36px; height: 36px; color: #fff; background: rgba(11, 18, 32, 0.62); border-radius: 50%; pointer-events: none; transition: background 0.15s; }
+.zoom:hover .zoom-badge, .zoom:focus-visible .zoom-badge { background: rgba(11, 18, 32, 0.82); }
+html.viewer-open { overflow: hidden; }
+.viewer { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--soft-2); }
+.viewer-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; }
+.viewer-title { min-width: 0; margin: 0; overflow: hidden; font-size: 16px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.viewer-stage { position: relative; flex: 1 1 auto; overflow: hidden; touch-action: none; cursor: zoom-in; -webkit-user-select: none; user-select: none; }
+.viewer-stage.zoomed { cursor: grab; }
+.viewer-stage.dragging { cursor: grabbing; }
+.viewer-stage img { position: absolute; top: 50%; left: 50%; max-width: none; background: #fff; border-radius: 14px; box-shadow: 0 16px 48px rgba(16, 24, 40, 0.18); transform-origin: 50% 50%; will-change: transform; -webkit-user-drag: none; user-select: none; }
+.viewer-tools { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px 2px; }
+.zoom-level { min-width: 56px; font-size: 14px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.viewer [aria-disabled="true"] { opacity: 0.4; }
+.viewer-help { margin: 0; padding: 6px 16px calc(14px + var(--safe-bottom)); font-size: 13px; color: var(--muted); text-align: center; }
+
 /* ── Footer ── */
 .site-footer { max-width: var(--page-max); margin: 40px auto 0; padding: 22px 16px calc(28px + var(--safe-bottom)); font-size: 14px; border-top: 1px solid var(--line); }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
@@ -436,7 +454,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   }
   .appbar-nav a { min-height: 40px; padding: 0 14px; color: var(--muted); border-radius: 999px; }
   .appbar-nav a:hover { color: var(--text); background: var(--soft); }
-  .appbar-nav a[aria-current="page"] { color: var(--blue-2); background: var(--blue-soft); }
+  .appbar-nav a[aria-current] { color: var(--blue-2); background: var(--blue-soft); }
   .page-hero { padding-top: 26px; }
   .site-footer { padding-left: 24px; padding-right: 24px; }
 }
