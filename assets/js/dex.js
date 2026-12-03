@@ -101,16 +101,16 @@ const ERC20_ALLOWANCE_ABI = [
 
 /* ── Constants ──────────────────────────────── */
 const DEFAULT_CHAIN_API = 'https://explorer.a-network.net';
-const CHAIN_API_OVERRIDE_KEY = 'anet:dexApiBaseUrl';
+// Set only from the Advanced box. The old key could be planted by a crafted
+// ?api= link, so it is dropped instead of migrated.
+const CHAIN_API_OVERRIDE_KEY = 'anet:dexRpcNode';
+const LEGACY_CHAIN_API_OVERRIDE_KEY = 'anet:dexApiBaseUrl';
+// Same rule the chain enforces in dex::normalize_token_symbol.
+const SAFE_TOKEN_SYMBOL = /^[A-Z0-9_-]{1,16}$/;
 
 function resolveChainApiBase() {
   try {
-    const qp = new URLSearchParams(window.location.search).get('api');
-    if (qp && /^https:\/\//i.test(qp)) {
-      const normalized = qp.replace(/\/+$/, '');
-      localStorage.setItem(CHAIN_API_OVERRIDE_KEY, normalized);
-      return normalized;
-    }
+    localStorage.removeItem(LEGACY_CHAIN_API_OVERRIDE_KEY);
     const stored = localStorage.getItem(CHAIN_API_OVERRIDE_KEY);
     if (stored && /^https:\/\//i.test(stored)) {
       return stored.replace(/\/+$/, '');
@@ -120,6 +120,7 @@ function resolveChainApiBase() {
 }
 
 let CHAIN_API = resolveChainApiBase();
+const USING_CUSTOM_NODE = CHAIN_API !== DEFAULT_CHAIN_API;
 const ANTS_PER_ANET = 100_000_000;  // 1 ANET = 10^8 ants
 // Fallback L1 chain id used when signing actions. Refreshed from /sync/head at
 // init so the signed `chain_id` always matches the live node.
@@ -517,7 +518,8 @@ function fmt(num, decimals = 4) {
 
 function shortAddr(addr) {
   if (!addr) return '';
-  return addr.slice(0, 6) + '…' + addr.slice(-4);
+  addr = String(addr);
+  return escapeHtml(addr.slice(0, 6) + '…' + addr.slice(-4));
 }
 
 function tokenInitials(sym) {
@@ -557,7 +559,7 @@ function toast(message, type = 'info', duration = 4000) {
 async function apiFetch(path, options = {}) {
   const url = CHAIN_API + path;
   const res = await fetch(url, {
-    credentials: 'include',
+    credentials: USING_CUSTOM_NODE ? 'omit' : 'include',
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options,
   });
@@ -575,7 +577,9 @@ async function apiFetch(path, options = {}) {
 async function loadPools() {
   try {
     const data = await apiFetch('/dex/pools');
-    return Array.isArray(data) ? data : [];
+    return Array.isArray(data)
+      ? data.filter(p => p && SAFE_TOKEN_SYMBOL.test(String(p.token_symbol || '')))
+      : [];
   } catch (e) {
     console.error('loadPools:', e);
     return [];
@@ -1897,12 +1901,32 @@ function forgetAnetWallet() {
 function setCustomRpc(url) {
   const u = String(url || '').trim().replace(/\/+$/, '');
   if (u && !/^https:\/\//i.test(u)) { toast('RPC URL must start with https://', 'error'); return; }
+  if (u && u !== DEFAULT_CHAIN_API && !window.confirm(
+    `Use ${u} as your A Network node?\n\nOnly use a node you run or fully trust. ` +
+    'A dishonest node can show false balances, prices and pools.'
+  )) return;
   try {
     if (u) localStorage.setItem(CHAIN_API_OVERRIDE_KEY, u);
     else localStorage.removeItem(CHAIN_API_OVERRIDE_KEY);
   } catch (_) {}
   toast('RPC endpoint updated — reloading…', 'success', 1500);
   setTimeout(() => location.reload(), 700);
+}
+
+function showCustomNodeBanner() {
+  const bar = document.createElement('div');
+  bar.setAttribute('role', 'alert');
+  bar.style.cssText = 'position:sticky;top:0;z-index:9999;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 12px;background:#b45309;color:#fff;font-size:13px;font-weight:600;';
+  const text = document.createElement('span');
+  text.textContent = `Custom node in use: ${CHAIN_API} — balances and prices come from this node, not the official A Network RPC.`;
+  const reset = document.createElement('button');
+  reset.type = 'button';
+  reset.className = 'btn btn-ghost btn-sm';
+  reset.style.cssText = 'color:#fff;border:1px solid rgba(255,255,255,.7);';
+  reset.textContent = 'Use official node';
+  reset.addEventListener('click', () => setCustomRpc(''));
+  bar.append(text, reset);
+  document.body.prepend(bar);
 }
 
 function walletViaLabel() {
@@ -2922,12 +2946,14 @@ function renderSwapReceipt({ result, inputAmountDisplay, outputAmountDisplay, fr
   });
 
   const fee = displayUnitsForSymbol(fromSymbol, result?.fee_paid || 0);
-  const direction = String(result?.direction || `${fromSymbol}->${toSymbol}`);
-  const pairId = String(result?.pair_id || `${fromSymbol}/${toSymbol}`);
+  const direction = escapeHtml(result?.direction || `${fromSymbol}->${toSymbol}`);
+  const pairId = escapeHtml(result?.pair_id || `${fromSymbol}/${toSymbol}`);
+  fromSymbol = escapeHtml(fromSymbol);
+  toSymbol = escapeHtml(toSymbol);
 
   let poolHtml = '<div style="color:var(--muted-2);">Pool snapshot unavailable.</div>';
   if (poolAfter) {
-    const reserveSymbol = String(poolAfter.token_symbol || toSymbol || '').toUpperCase();
+    const reserveSymbol = escapeHtml(String(poolAfter.token_symbol || toSymbol || '').toUpperCase());
     const anetReserve = Number(poolAfter.anet_reserve_ants || 0) / ANTS_PER_ANET;
     const tokenReserve = tokenUnitsToAmount(reserveSymbol, poolAfter.token_reserve_units || 0);
     poolHtml = `
@@ -3567,7 +3593,7 @@ function renderChainTxTable() {
   }
   tbody.innerHTML = state.chainTxs.slice(0, 16).map(tx => `
     <tr>
-      <td class="mono">#${tx.blockHeight}</td>
+      <td class="mono">#${escapeHtml(tx.blockHeight)}</td>
       <td class="mono">${shortAddr(tx.from)}</td>
       <td>${sanitizeMemo(tx.memo)}</td>
       <td>${formatRelativeTime(tx.timestamp)}</td>
@@ -4715,6 +4741,7 @@ function initNativeWallet() {
 
 /* ── Init ───────────────────────────────────── */
 async function init() {
+  if (USING_CUSTOM_NODE) showCustomNodeBanner();
   applyInvestorViewMode();
   initAppWalletEventHooks();
   initNativeWallet();
