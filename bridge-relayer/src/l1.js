@@ -42,8 +42,10 @@ export function antsToWei(amountAnts) {
 }
 
 export class L1Client {
-  constructor(baseUrl) {
+  constructor(baseUrl, adminKey = process.env.ANET_L1_ADMIN_KEY || '') {
     this.base = String(baseUrl).replace(/\/+$/, '');
+    // The node only accepts attestation/minted writes with the operator key.
+    this.adminKey = adminKey;
   }
 
   async _json(path, options = {}) {
@@ -65,13 +67,13 @@ export class L1Client {
   postLockAttestation(lockId, signer, sig) {
     return this._json(`/bridge/x/locks/${encodeURIComponent(lockId)}/attestations`, {
       method: 'POST',
-      body: JSON.stringify({ signer, sig }),
+      body: JSON.stringify({ signer, sig, admin_key: this.adminKey }),
     });
   }
   markMinted(lockId, spokeTxHash, messageId) {
     return this._json(`/bridge/x/locks/${encodeURIComponent(lockId)}/minted`, {
       method: 'POST',
-      body: JSON.stringify({ spoke_tx_hash: spokeTxHash, message_id: messageId }),
+      body: JSON.stringify({ spoke_tx_hash: spokeTxHash, message_id: messageId, admin_key: this.adminKey }),
     });
   }
   mintCredit(payload) {
