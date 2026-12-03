@@ -3,6 +3,17 @@
   "how_to_verify": "SHA-256 of the exact bytes of the document must equal document_sha256, and the ProtocolUpdate event with that digest must be in block_height on A Network Layer 1 (https://explorer.a-network.net/blocks/height/<block_height>).",
   "versions": [
     {
+      "version": "5.1",
+      "title": "A-Network Whitepaper v5.1: Creator NFTs and the A Network Marketplace",
+      "document_sha256": "789cb5945a1f5235fc95954a3d8186055b945935f42b217adc29210a80bc2a84",
+      "block_height": 44714,
+      "block_hash": "ecbecf8e6f705666560a5c0ed752cbcac311bb1bc2b2644e1731c9869d2f2b2d",
+      "sealed_at": "2026-12-03T11:49:37Z",
+      "event": "ProtocolUpdate",
+      "block_url": "https://explorer.a-network.net/blocks/height/44714",
+      "explorer_url": "https://explorer.a-network.net/explorer/blocks/44714"
+    },
+    {
       "version": "5.0",
       "title": "A-Network Whitepaper v5.0: One A Network Account and Verifiable Claims",
       "document_sha256": "5edb2d5762b9e43ad1cc34fa0deba391e037b4fb75ac75548b0bdd5166e40e25",
