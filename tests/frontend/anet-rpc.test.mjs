@@ -26,13 +26,13 @@ test('fails over to the next endpoint on a transport error and reports the node 
   const net = fakeNetwork({ 'bsc-dataseed.binance.org': (b) => okJson(reply(b.id, '0x7d74a8a')) });
   const ctx = loadModules({ solana: false, dex: false, fetch: net.fetchImpl });
   const R = ctx.AnetRpc;
-  assert.equal(host(R.ENDPOINTS[56][0]), 'rpc.ankr.com', 'the project archive key stays primary');
-  assert.equal(host(R.ENDPOINTS[56][1]), 'rpc.a-network.net', 'the project relay is the second tier');
+  assert.equal(host(R.ENDPOINTS[56][0]), 'rpc.a-network.net', 'the project relay (provider key held server-side) is primary');
+  assert.ok(R.ENDPOINTS[56].every((u) => !u.includes('ankr')), 'no provider key in page source');
   assert.equal(await R.call(56, 'eth_blockNumber'), '0x7d74a8a');
-  assert.deepEqual(net.calls, ['rpc.ankr.com', 'rpc.a-network.net', 'bsc-dataseed.binance.org']);
+  assert.deepEqual(net.calls, ['rpc.a-network.net', 'bsc-dataseed.binance.org']);
   const s = R.status();
   assert.equal(s[56].active, 'bsc-dataseed.binance.org');
-  assert.deepEqual([...s[56].down], ['rpc.ankr.com', 'rpc.a-network.net']);
+  assert.deepEqual([...s[56].down], ['rpc.a-network.net']);
   // The failed endpoint is demoted: the next call skips it instead of paying the failure again.
   net.calls.length = 0;
   assert.equal(await R.call(56, 'eth_blockNumber'), '0x7d74a8a');
@@ -41,14 +41,14 @@ test('fails over to the next endpoint on a transport error and reports the node 
 
 test('provider-side JSON-RPC errors fail over; a genuine call error surfaces immediately', async () => {
   const net = fakeNetwork({
-    'rpc.ankr.com': (b) => ({ ok: false, status: 403, json: async () => rpcErr(b.id, -32000, 'Unauthorized: You must authenticate your request with an API key') }),
+    'rpc.a-network.net': (b) => ({ ok: false, status: 403, json: async () => rpcErr(b.id, -32000, 'Unauthorized: You must authenticate your request with an API key') }),
     'bsc-dataseed.binance.org': (b) => okJson(rpcErr(b.id, -32005, 'limit exceeded')),
     'bsc-rpc.publicnode.com': (b) => okJson(b.method === 'eth_call' && b.params[0].data === '0xdead' ? rpcErr(b.id, 3, 'execution reverted: PancakeRouter: INSUFFICIENT_OUTPUT_AMOUNT') : reply(b.id, '0x01')),
   });
   const ctx = loadModules({ solana: false, dex: false, fetch: net.fetchImpl });
   const R = ctx.AnetRpc;
   assert.equal(await R.call(56, 'eth_call', [{ to: '0x1', data: '0xbeef' }, 'latest']), '0x01');
-  assert.deepEqual(net.calls, ['rpc.ankr.com', 'rpc.a-network.net', 'bsc-dataseed.binance.org', 'bsc-rpc.publicnode.com']);
+  assert.deepEqual(net.calls, ['rpc.a-network.net', 'bsc-dataseed.binance.org', 'bsc-rpc.publicnode.com']);
   net.calls.length = 0;
   await assert.rejects(R.call(56, 'eth_call', [{ to: '0x1', data: '0xdead' }, 'latest']), /execution reverted: PancakeRouter/);
   assert.deepEqual(net.calls, ['bsc-rpc.publicnode.com'], 'a revert is not retried on other nodes');
@@ -66,36 +66,36 @@ test('when every endpoint fails the error says so and names the last failure', a
 
 test('batch: a node without batch support is skipped; results keep call order with null for failed entries', async () => {
   const net = fakeNetwork({
-    'rpc.ankr.com': () => okJson({ jsonrpc: '2.0', id: 1, error: { code: -32600, message: 'batch requests are not supported' } }),
-    'bsc-dataseed.binance.org': (b) => okJson(b.map((c) => (c.method === 'eth_gasPrice' ? rpcErr(c.id, -32601, 'method not found') : reply(c.id, c.method)))),
+    'bsc-dataseed.binance.org': () => okJson({ jsonrpc: '2.0', id: 1, error: { code: -32600, message: 'batch requests are not supported' } }),
+    'bsc-rpc.publicnode.com': (b) => okJson(b.map((c) => (c.method === 'eth_gasPrice' ? rpcErr(c.id, -32601, 'method not found') : reply(c.id, c.method)))),
   });
   const ctx = loadModules({ solana: false, dex: false, fetch: net.fetchImpl });
   const out = await ctx.AnetRpc.batch(56, [{ method: 'eth_blockNumber' }, { method: 'eth_gasPrice' }, { method: 'eth_chainId' }]);
   assert.deepEqual([...out], ['eth_blockNumber', null, 'eth_chainId']);
-  assert.deepEqual(net.calls, ['rpc.ankr.com', 'rpc.a-network.net', 'bsc-dataseed.binance.org']);
+  assert.deepEqual(net.calls, ['rpc.a-network.net', 'bsc-dataseed.binance.org', 'bsc-rpc.publicnode.com']);
   assert.deepEqual([...ctx.AnetRpc.status()[56].down], ['rpc.a-network.net'], 'a batch rejection says nothing about single calls: only the unreachable relay is demoted');
 });
 
 test('demotion policy: unreachable or rate-limiting nodes are demoted, request-specific rejections are not', async () => {
   const net = fakeNetwork({
-    'rpc.ankr.com': () => { throw new TypeError('Failed to fetch'); },                                  // transport → demote
-    'rpc.a-network.net': (b) => ({ ok: false, status: 502, json: async () => rpcErr(b.id, -32603, 'all 1 upstream failed: rpc.ankr.com: transport ECONNREFUSED') }), // relay alive, upstream down → keep
-    'bsc-dataseed.binance.org': (b) => okJson(rpcErr(b.id, -32601, 'the method eth_getBlockByNumber does not exist/is not available')), // → keep
-    'bsc-rpc.publicnode.com': (b) => okJson(rpcErr(b.id, -32602, 'Archive requests require a personal token')),               // → keep
+    'rpc.a-network.net': (b) => ({ ok: false, status: 502, json: async () => rpcErr(b.id, -32603, 'all 1 upstream failed: transport ECONNREFUSED') }), // relay alive, upstream down → keep
+    'bsc-dataseed.binance.org': () => { throw new TypeError('Failed to fetch'); },                       // transport → demote
+    'bsc-rpc.publicnode.com': (b) => okJson(rpcErr(b.id, -32601, 'the method eth_getBlockByNumber does not exist/is not available')), // → keep
     'bsc-dataseed1.defibit.io': (b) => ({ ok: false, status: 429, json: async () => rpcErr(b.id, 429, 'Too Many Requests') }), // → demote
-    'bsc-dataseed1.ninicoin.io': (b) => okJson(reply(b.id, '0x2a')),
+    'bsc-dataseed1.ninicoin.io': (b) => okJson(rpcErr(b.id, -32602, 'Archive requests require a personal token')),            // → keep
+    '1rpc.io': (b) => okJson(reply(b.id, '0x2a')),
   });
   const ctx = loadModules({ solana: false, dex: false, fetch: net.fetchImpl });
   assert.equal(await ctx.AnetRpc.call(56, 'eth_getBlockByNumber', ['0x1', false]), '0x2a');
-  assert.deepEqual([...ctx.AnetRpc.status()[56].down], ['rpc.ankr.com', 'bsc-dataseed1.defibit.io']);
-  assert.equal(ctx.AnetRpc.status()[56].active, 'bsc-dataseed1.ninicoin.io');
+  assert.deepEqual([...ctx.AnetRpc.status()[56].down], ['bsc-dataseed.binance.org', 'bsc-dataseed1.defibit.io']);
+  assert.equal(ctx.AnetRpc.status()[56].active, '1rpc.io');
 });
 
-test('getLogs goes to the relay first, then Ankr; a node that refuses a range gets it halved on that node', async () => {
+test('getLogs goes to the relay, the only archive endpoint; a range it refuses gets halved', async () => {
   const MAX = 10_000_000;
   const ranges = [];
   const net = fakeNetwork({
-    'rpc.ankr.com': (b) => {
+    'rpc.a-network.net': (b) => {
       const f = b.params[0], from = parseInt(f.fromBlock, 16), to = parseInt(f.toBlock, 16);
       ranges.push([from, to]);
       if (to - from > MAX) return okJson(rpcErr(b.id, -32005, 'query exceeds max block range'));
@@ -104,16 +104,16 @@ test('getLogs goes to the relay first, then Ankr; a node that refuses a range ge
   });
   const ctx = loadModules({ solana: false, dex: false, fetch: net.fetchImpl });
   const R = ctx.AnetRpc;
-  assert.deepEqual([...R.LOG_ENDPOINTS[56]].map(host), ['rpc.a-network.net', 'rpc.ankr.com'], 'relay (cached, stale-while-error) first, Ankr direct second; no public node can serve archive history');
+  assert.deepEqual([...R.LOG_ENDPOINTS[56]].map(host), ['rpc.a-network.net'], 'the relay (cached, stale-while-error) holds the archive key; no public node can serve archive history');
   const head = 131_549_966, cut = R.alignedCut(head);
   assert.equal(cut, 131_539_999, 'cut is the last block of the previous 20,000-block window');
   const logs = await R.getLogs(56, { address: '0xvault', topics: ['0xtopic'] }, 99_500_000, head, { noSplit: true });
   assert.equal(logs.length, 4, 'two halvings: 32M -> 16M -> 8M chunks');
   assert.deepEqual([...logs].map((l) => parseInt(l.blockNumber, 16)), ranges.filter(([f, t]) => t - f <= MAX).map(([f]) => f), 'chunks are concatenated in block order');
   assert.ok(ranges.every(([f, t]) => f >= 99_500_000 && t <= head));
-  assert.deepEqual([...new Set(net.calls)], ['rpc.a-network.net', 'rpc.ankr.com'], 'relay tried once (unreachable), everything else on Ankr; never a public node');
-  assert.equal(R.status().logs[56].active, 'rpc.ankr.com');
-  assert.deepEqual([...R.status().logs[56].down], ['rpc.a-network.net']);
+  assert.deepEqual([...new Set(net.calls)], ['rpc.a-network.net'], 'never a public node');
+  assert.equal(R.status().logs[56].active, 'rpc.a-network.net');
+  assert.deepEqual([...R.status().logs[56].down], [], 'a refused range does not demote the relay');
 });
 
 test('getLogs splits a long scan into an aligned immutable range (shared relay cache key) plus a live tail', async () => {
@@ -139,8 +139,8 @@ test('getLogs splits a long scan into an aligned immutable range (shared relay c
 });
 
 test('getLogs allowPartialTail: a cached history survives an upstream outage even when the live tail fails', async () => {
-  // Relay serves the immutable range from its stale cache (200) but 502s on the tail (its upstream is down);
-  // Ankr direct is unreachable for this visitor. The page must still get the history, flagged as partial.
+  // Relay serves the immutable range from its stale cache (200) but 502s on the tail (its upstream is down).
+  // The page must still get the history, flagged as partial.
   const net = fakeNetwork({
     'rpc.a-network.net': (b) => {
       const f = b.params[0];
@@ -155,7 +155,7 @@ test('getLogs allowPartialTail: a cached history survives an upstream outage eve
   assert.equal(logs.length, 2);
   assert.equal(logs.partialFrom, 131_540_000, 'first block NOT covered');
   assert.ok(logs.partialError && logs.partialError.allFailed);
-  assert.deepEqual([...R.status().logs[56].down], ['rpc.ankr.com'], 'unreachable Ankr is demoted; the relay whose upstream is down is NOT: it still holds the cache');
+  assert.deepEqual([...R.status().logs[56].down], [], 'the relay whose upstream is down is NOT demoted: it still holds the cache');
   // without the option the whole scan rejects, as before
   await assert.rejects(R.getLogs(56, { address: '0xvault' }, 99_500_000, head), (e) => e.allFailed === true);
 });
@@ -165,7 +165,7 @@ test('getLogs: an unreachable archive node fails fast (no range splitting) and d
   const ctx = loadModules({ solana: false, dex: false, fetch: net.fetchImpl });
   const R = ctx.AnetRpc;
   await assert.rejects(R.getLogs(56, { address: '0xvault' }, 99_500_000, 131_549_966, { noSplit: true }), (e) => e.allFailed === true);
-  assert.deepEqual(net.calls, ['rpc.a-network.net', 'rpc.ankr.com'], 'one attempt per archive endpoint, no halving against nodes that cannot be reached');
+  assert.deepEqual(net.calls, ['rpc.a-network.net'], 'one attempt per archive endpoint, no halving against nodes that cannot be reached');
   assert.equal(R.status().logs[56].active, null);
   assert.equal(await R.call(56, 'eth_blockNumber'), '0x1', 'plain reads still work through the public node');
 });
@@ -175,7 +175,7 @@ test('call(eth_getLogs) from the trading terminal prefers the archive endpoints 
   const ctx = loadModules({ solana: false, dex: false, fetch: net.fetchImpl });
   const R = ctx.AnetRpc;
   assert.deepEqual(await R.call(56, 'eth_getLogs', [{ address: '0xpair', fromBlock: '0x1', toBlock: '0x2' }]), []);
-  assert.deepEqual(net.calls, ['rpc.a-network.net', 'rpc.ankr.com', 'bsc-dataseed.binance.org', 'bsc-rpc.publicnode.com']);
+  assert.deepEqual(net.calls, ['rpc.a-network.net', 'bsc-dataseed.binance.org', 'bsc-rpc.publicnode.com']);
 });
 
 test('time budgets: the relay gets a short budget, and endpoints in cooldown are only probed briefly', async () => {
@@ -186,17 +186,16 @@ test('time budgets: the relay gets a short budget, and endpoints in cooldown are
   const delays = [];
   const realSetTimeout = ctx.setTimeout; ctx.setTimeout = (fn, ms) => { delays.push(ms); return realSetTimeout(fn, ms); };
   await assert.rejects(R.getLogs(56, { address: '0xv' }, 1, 2, { noSplit: true }));
-  assert.deepEqual(delays, [25_000, 60_000], 'relay 25 s for history, Ankr direct 60 s');
+  assert.deepEqual(delays, [25_000], 'relay 25 s for history');
   delays.length = 0;
   await assert.rejects(R.getLogs(56, { address: '0xv' }, 1, 2, { noSplit: true }));
-  assert.deepEqual(delays, [5_000, 5_000], 'both now in cooldown: 5 s probes instead of full timeouts');
+  assert.deepEqual(delays, [5_000], 'now in cooldown: a 5 s probe instead of the full timeout');
   ctx.setTimeout = realSetTimeout;
 });
 
 test('reserves: Solana SPL balances fall back to the associated token accounts when the indexed query is blocked', async () => {
   const seen = [];
   const net = fakeNetwork({
-    'rpc.ankr.com': () => { throw new TypeError('Failed to fetch'); },
     'solana-rpc.publicnode.com': (b) => {
       seen.push(b.method);
       if (b.method === 'getTokenAccountsByOwner') return { ok: false, status: 403, json: async () => rpcErr(b.id, -32602, 'Request blocked') };
@@ -227,12 +226,12 @@ test('dex-onchain reads go through the shared client when it is loaded', async (
   await new Promise((r) => setTimeout(r, 20));
   assert.ok(provider && typeof provider.evmRpc === 'function', 'provider registered');
   assert.equal(await provider.evmRpc(1, 'eth_getBalance', ['0x9C7C1058fdc9b710f688ECb7562924D9AE771417', 'latest']), '0x' + (5n * 10n ** 18n).toString(16));
-  assert.deepEqual(net.detail.filter((c) => c.method === 'eth_getBalance').map((c) => c.host), ['rpc.ankr.com', 'rpc.a-network.net', 'ethereum-rpc.publicnode.com'], 'Ankr and relay unreachable → public Ethereum node');
+  assert.deepEqual(net.detail.filter((c) => c.method === 'eth_getBalance').map((c) => c.host), ['rpc.a-network.net', 'ethereum-rpc.publicnode.com'], 'relay unreachable → public Ethereum node');
   assert.equal(ctx.AnetRpc.status()[1].active, 'ethereum-rpc.publicnode.com');
 });
 
 test('reserves: the page asks for partial history and renders an honest note about the unscanned tail', async () => {
-  // Relay serves the immutable range (stale) and 502s on the live tail; Ankr direct unreachable.
+  // Relay serves the immutable range (stale) and 502s on the live tail.
   const net = fakeNetwork({
     'rpc.a-network.net': (b) => {
       const f = b.params[0];

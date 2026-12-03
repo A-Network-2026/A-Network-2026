@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-itunes-app" content="app-id=6770665448">
+  <title>Marketplace | A Network</title>
+  <meta name="description" content="Buy and sell Creator NFTs on A Network Layer 1: one-of-a-kind artworks by NFT Identity holders, settled in ANET with a creator royalty on every sale.">
+  <meta name="theme-color" content="#ffffff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://api.a-network.net; connect-src https://api.a-network.net https://explorer.a-network.net; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network">
+  <meta property="og:title" content="Marketplace | A Network">
+  <meta property="og:description" content="Creator NFTs on A Network Layer 1: one-of-a-kind artworks, bought and sold in ANET.">
+  <meta property="og:url" content="https://a-network.net/marketplace/">
+  <meta property="og:image" content="https://a-network.net/logo.png">
+  <link rel="canonical" href="https://a-network.net/marketplace/">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="preconnect" href="https://api.a-network.net" crossorigin>
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261203b">
+  <link rel="stylesheet" href="../assets/css/nft-gallery.css?v=20261203b">
+  <link rel="stylesheet" href="../assets/css/marketplace.css?v=20261203">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="./" aria-current="true">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <section class="page-hero" aria-labelledby="mk-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none"><path d="M8.5 16.2L12 7.6L15.5 16.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.7 13.6H14.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <h1 id="mk-title">Marketplace</h1>
+      <p class="lead">One-of-a-kind Creator NFTs, bought and sold in ANET on Layer 1. <button type="button" class="tip-btn" aria-label="About the Marketplace" aria-expanded="false" aria-controls="tip-market"></button></p>
+      <ul class="chips" aria-label="Marketplace facts">
+        <li id="mk-count" class="good">For sale</li>
+        <li id="mk-opens" class="warn" hidden></li>
+        <li class="plain">Creator royalty on every sale</li>
+      </ul>
+      <noscript><p class="notice">This page needs JavaScript.</p></noscript>
+    </section>
+
+    <section class="card mk-account" aria-labelledby="mk-account-title">
+      <h2 id="mk-account-title" class="sr">Your account</h2>
+      <div id="mk-signed-out" class="mk-me">
+        <p class="muted">Sign in to buy, sell and publish. <button type="button" class="tip-btn" aria-label="About signing" aria-expanded="false" aria-controls="tip-sign"></button></p>
+        <button type="button" id="mk-login" class="btn">Continue with A Network</button>
+      </div>
+      <div id="mk-signed-in" class="mk-me" hidden>
+        <div class="mk-me-facts">
+          <a id="mk-profile" class="mono mk-wallet-link" href="../profile.html"><span id="mk-wallet"></span></a>
+          <span id="mk-balance" class="mk-pill"></span>
+          <span id="mk-sessions" class="mk-pill"></span>
+        </div>
+        <button type="button" id="mk-logout" class="btn btn-alt btn-sm">Sign out</button>
+      </div>
+      <p id="mk-account-msg" class="msg" aria-live="polite"></p>
+    </section>
+
+    <div class="mk-tabs" role="tablist" aria-label="Marketplace">
+      <button type="button" class="mk-tab" role="tab" id="mk-tab-sale" data-tab="sale" aria-selected="true" aria-controls="mk-panel-sale">For sale</button>
+      <button type="button" class="mk-tab" role="tab" id="mk-tab-mine" data-tab="mine" aria-selected="false" aria-controls="mk-panel-mine" tabindex="-1">My NFTs</button>
+      <button type="button" class="mk-tab" role="tab" id="mk-tab-publish" data-tab="publish" aria-selected="false" aria-controls="mk-panel-publish" tabindex="-1">Publish</button>
+    </div>
+
+    <section id="mk-panel-sale" class="ng-gallery" role="tabpanel" aria-labelledby="mk-tab-sale">
+      <ul id="mk-grid" class="ng-grid" aria-busy="true">
+        <li class="ng-card ng-skel" aria-hidden="true"><span></span><i></i><i></i></li>
+        <li class="ng-card ng-skel" aria-hidden="true"><span></span><i></i><i></i></li>
+        <li class="ng-card ng-skel" aria-hidden="true"><span></span><i></i><i></i></li>
+        <li class="ng-card ng-skel" aria-hidden="true"><span></span><i></i><i></i></li>
+      </ul>
+      <div id="mk-empty" class="card ng-empty" hidden>
+        <h3>Nothing for sale yet</h3>
+        <p class="muted">Listings appear here as soon as creators publish and list their work.</p>
+      </div>
+      <div id="mk-error" class="notice bad ng-error" role="alert" hidden>
+        <span id="mk-error-text"></span>
+        <button type="button" id="mk-retry" class="btn btn-alt btn-sm">Try again</button>
+      </div>
+      <p class="ng-more"><button type="button" id="mk-more" class="btn btn-alt" hidden>Load more</button></p>
+    </section>
+
+    <section id="mk-panel-mine" class="mk-mine" role="tabpanel" aria-labelledby="mk-tab-mine" hidden>
+      <h2 class="section-label">Owned</h2>
+      <ul id="mk-owned" class="ng-grid"></ul>
+      <p id="mk-owned-empty" class="muted mk-empty-line">No Creator NFTs in this wallet yet.</p>
+      <h2 class="section-label">Created</h2>
+      <ul id="mk-created" class="ng-grid"></ul>
+      <p id="mk-created-empty" class="muted mk-empty-line">You have not published any Creator NFTs yet.</p>
+    </section>
+
+    <section id="mk-panel-publish" class="card" role="tabpanel" aria-labelledby="mk-tab-publish" hidden>
+      <h2 class="mk-h2">Publish a Creator NFT <button type="button" class="tip-btn" aria-label="About publishing" aria-expanded="false" aria-controls="tip-publish"></button></h2>
+      <p id="mk-publish-gate" class="notice warn" hidden></p>
+      <form id="mk-publish-form" class="mk-form" novalidate>
+        <div id="mk-drop" class="drop">
+          <input id="mk-file" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="mk-drop-sub">
+          <span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></span>
+          <span class="drop-title">Choose your artwork</span>
+          <span id="mk-drop-sub" class="drop-sub">PNG, JPEG or WebP · up to 5 MB</span>
+        </div>
+        <figure id="mk-preview" class="mk-preview" hidden><img id="mk-preview-img" alt="Preview of your artwork" width="240" height="240"></figure>
+        <label class="field-label" for="mk-name">Title</label>
+        <input id="mk-name" type="text" maxlength="80" autocomplete="off" required>
+        <label class="field-label" for="mk-description">Description <span class="muted">(optional)</span></label>
+        <textarea id="mk-description" rows="3" maxlength="1000"></textarea>
+        <div class="label-row">
+          <label class="field-label" for="mk-royalty">Creator royalty (%)</label>
+          <button type="button" class="tip-btn" aria-label="About royalties" aria-expanded="false" aria-controls="tip-royalty"></button>
+        </div>
+        <input id="mk-royalty" type="text" inputmode="decimal" value="5" maxlength="5" autocomplete="off">
+        <div class="check">
+          <input id="mk-rights" type="checkbox">
+          <label for="mk-rights">I made this artwork or have the rights to publish it, and I accept the <a href="../marketplace-terms.html">Marketplace Terms</a>.</label>
+        </div>
+        <div id="mk-publish-app" class="app-request" hidden>
+          <h3>Approve in the A Network app</h3>
+          <p class="muted">Open the app and approve “Publish a Creator NFT”. This page continues by itself.</p>
+          <p id="mk-publish-app-expiry" class="hint"></p>
+          <div class="row">
+            <a id="mk-publish-app-link" class="btn btn-sm" href="#">Open the app</a>
+            <button type="button" id="mk-publish-cancel-request" class="btn btn-alt btn-sm">Cancel</button>
+          </div>
+        </div>
+        <button type="submit" id="mk-publish" class="btn btn-block" disabled>Publish · 0.00025 ANET fee</button>
+        <p id="mk-publish-msg" class="msg" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="mk-detail" class="mk-detail" aria-labelledby="mk-detail-title">
+    <div class="mk-detail-in">
+      <button type="button" id="mk-detail-close" class="round mk-detail-close" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div id="mk-detail-art" class="mk-detail-art"></div>
+      <div class="mk-detail-body">
+        <h2 id="mk-detail-title" tabindex="-1"></h2>
+        <p id="mk-detail-price" class="mk-detail-price"></p>
+        <p id="mk-detail-desc" class="mk-detail-desc"></p>
+        <dl id="mk-detail-facts" class="mk-facts"></dl>
+
+        <div id="mk-buy-box" class="mk-box" hidden>
+          <button type="button" id="mk-buy" class="btn btn-block"></button>
+          <button type="button" id="mk-detail-login" class="btn btn-alt btn-block" hidden>Continue with A Network</button>
+          <p id="mk-buy-gate" class="notice warn" hidden></p>
+          <p id="mk-buy-split" class="hint"></p>
+        </div>
+
+        <div id="mk-owner-box" class="mk-box" hidden>
+          <p id="mk-owner-gate" class="notice warn" hidden></p>
+          <form id="mk-list-form" class="mk-inline" novalidate>
+            <label class="sr" for="mk-list-price">Price in ANET</label>
+            <input id="mk-list-price" type="text" inputmode="decimal" placeholder="Price in ANET" autocomplete="off">
+            <button type="submit" id="mk-list" class="btn">List for sale</button>
+          </form>
+          <button type="button" id="mk-cancel" class="btn btn-alt btn-block" hidden>Cancel listing</button>
+          <form id="mk-send-form" class="mk-inline" novalidate>
+            <label class="sr" for="mk-send-to">Send to wallet</label>
+            <input id="mk-send-to" type="text" placeholder="Send to ANET…" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <button type="submit" id="mk-send" class="btn btn-alt">Send</button>
+          </form>
+        </div>
+
+        <div id="mk-detail-app" class="app-request" hidden>
+          <h3>Approve in the A Network app</h3>
+          <p class="muted">Open the app and approve the request. This page continues by itself.</p>
+          <p id="mk-detail-app-expiry" class="hint"></p>
+          <div class="row">
+            <a id="mk-detail-app-link" class="btn btn-sm" href="#">Open the app</a>
+            <button type="button" id="mk-detail-cancel-request" class="btn btn-alt btn-sm">Cancel</button>
+          </div>
+        </div>
+        <p id="mk-detail-msg" class="msg" aria-live="polite"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <p id="mk-toast" class="notice mk-toast" role="status" hidden></p>
+
+  <footer class="site-footer">
+    <nav aria-label="More from A Network">
+      <a href="../index.html">Home</a>
+      <a href="../nft.html">NFT Identities</a>
+      <a href="../marketplace-terms.html">Marketplace Terms</a>
+      <a href="../whitepaper.html">Whitepaper</a>
+      <a href="../support.html">Support</a>
+      <a href="../privacy.html">Privacy Policy</a>
+      <a href="../terms.html">Terms of Service</a>
+    </nav>
+    <p>© 2026 A Network. Creator NFTs are native tokens on A Network Layer 1; sales settle directly between wallets.</p>
+  </footer>
+
+  <!-- (i) popovers (assets/js/anet-ui.js) -->
+  <div id="tip-market" class="tip" role="dialog" aria-labelledby="tip-market-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-market-title">About the Marketplace</h3>
+    <ul>
+      <li>Creator NFTs are one-of-a-kind artworks published by NFT Identity holders on A Network Layer 1.</li>
+      <li>A purchase pays the exact listed price in ANET and moves the NFT in one Layer 1 step: the seller is paid, the creator receives the royalty and you become the owner. A Network never holds your ANET or your NFTs.</li>
+      <li>Buying needs 1,000 completed mining sessions, the same rule as .ant names. Every action pays the 0.00025 ANET network fee. There is no platform fee.</li>
+      <li>Your NFT Identity cannot be sold: it is your personal, non-transferable identity.</li>
+    </ul>
+    <p class="tip-links"><a href="../marketplace-terms.html">Marketplace Terms</a> · <a href="../whitepaper.html">Whitepaper</a></p>
+  </div>
+  <div id="tip-sign" class="tip" role="dialog" aria-labelledby="tip-sign-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-sign-title">How signing works</h3>
+    <ul>
+      <li>You approve every purchase, listing and publication in the A Network app (version 1.0.135 or later) or in the ANET Wallet extension.</li>
+      <li>Your recovery phrase and private key never leave your device, and this page never asks for them.</li>
+    </ul>
+  </div>
+  <div id="tip-publish" class="tip" role="dialog" aria-labelledby="tip-publish-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-publish-title">Publishing</h3>
+    <ul>
+      <li>Only NFT Identity holders can publish. Each artwork can be published once, as a 1/1.</li>
+      <li>Your image is re-encoded to a square 1200 × 1200 WebP without hidden data. The title, description and royalty are fixed once published.</li>
+      <li>Publishing pays the 0.00025 ANET network fee from your wallet. Up to 50 uploads per day.</li>
+    </ul>
+  </div>
+  <div id="tip-royalty" class="tip" role="dialog" aria-labelledby="tip-royalty-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-royalty-title">Creator royalty</h3>
+    <p>From 0 to 10%. On every sale, including resales, Layer 1 pays this share of the price to you. It cannot be changed later.</p>
+  </div>
+
+  <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
+  <script src="../assets/js/anet-auth.js?v=20261202"></script>
+  <script src="../assets/js/anet-viewer.js?v=20261203"></script>
+  <script src="../assets/js/marketplace.js?v=20261203"></script>
+</body>
+</html>
