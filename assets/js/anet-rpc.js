@@ -32,10 +32,8 @@
 (function () {
   const root = typeof window !== 'undefined' ? window : globalThis;
 
-  const ANKR_KEY = '3ce3cd9f0dfa278ed38509a065305c94912b7350a2c1e3b4714d0554b60db218';
-  const ankr = (chain) => `https://rpc.ankr.com/${chain}/${ANKR_KEY}`;
-  /* The project's read-only relay (rpc-proxy/server.js). Same-provider upstream, our own domain and TLS,
-     server-side failover and a stale-while-error cache for the proof-of-reserves history. */
+  /* The project's read-only relay (rpc-proxy/server.js). It holds the paid provider key server-side
+     (never in page source), with failover and a stale-while-error cache for the proof-of-reserves history. */
   const PROXY = 'https://rpc.a-network.net/rpc';
   const proxy = (chain) => `${PROXY}/${chain}`;
   const isProxy = (url) => String(url).startsWith(PROXY);
@@ -43,13 +41,13 @@
 
   /* Public fallbacks were each verified to answer a browser CORS preflight for a-network.net. */
   const ENDPOINTS = {
-    56: [ankr('bsc'), proxy('bsc'), 'https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com', 'https://bsc-dataseed1.defibit.io', 'https://bsc-dataseed1.ninicoin.io', 'https://1rpc.io/bnb', 'https://bsc.meowrpc.com'],
-    1: [ankr('eth'), proxy('eth'), 'https://ethereum-rpc.publicnode.com', 'https://eth.drpc.org', 'https://1rpc.io/eth', 'https://eth.meowrpc.com', 'https://eth-mainnet.public.blastapi.io'],
-    solana: [ankr('solana'), proxy('solana'), 'https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'],
+    56: [proxy('bsc'), 'https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com', 'https://bsc-dataseed1.defibit.io', 'https://bsc-dataseed1.ninicoin.io', 'https://1rpc.io/bnb', 'https://bsc.meowrpc.com'],
+    1: [proxy('eth'), 'https://ethereum-rpc.publicnode.com', 'https://eth.drpc.org', 'https://1rpc.io/eth', 'https://eth.meowrpc.com', 'https://eth-mainnet.public.blastapi.io'],
+    solana: [proxy('solana'), 'https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'],
   };
   /* Only archive nodes without a block-range cap can scan millions of blocks of history. Public nodes
      cap eth_getLogs at 25 to 10,000 blocks or refuse archive data, so they are deliberately absent here. */
-  const LOG_ENDPOINTS = { 56: [proxy('bsc'), ankr('bsc')], 1: [proxy('eth'), ankr('eth')] };
+  const LOG_ENDPOINTS = { 56: [proxy('bsc')], 1: [proxy('eth')] };
 
   const DEFAULT_TIMEOUT_MS = 15_000;
   const LOGS_TIMEOUT_MS = 60_000;

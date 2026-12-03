@@ -465,6 +465,9 @@ function ensureEthers() {
     ethersLoader = new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = 'https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js';
+      // Pinned to the published npm file: the browser refuses any other bytes.
+      script.integrity = 'sha384-Htz1SE4Sl5aitpvFgr2j0sfsGUIuSXI6t8hEyrlQ93zflEF3a29bH2AvkUROUw7J';
+      script.crossOrigin = 'anonymous';
       script.async = true;
       script.onload = () => resolve(window.ethers);
       script.onerror = () => reject(new Error('Failed to load wallet library'));

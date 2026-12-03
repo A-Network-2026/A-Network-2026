@@ -2057,7 +2057,7 @@ async function getCashoutQuote() {
           : 'Connect wallet first';
       }
       // cache quote for doCashout
-      state._cashoutQuote = { amt, amtOut, stable };
+      state._cashoutQuote = { amt, amtOut, stable, amountOutUnits: String(q.amount_out || '0') };
     } catch (e) {
       if (qBox)    qBox.style.display = 'none';
       if (swapBtn) { swapBtn.disabled = true; swapBtn.textContent = e.message || 'Quote failed'; }
@@ -2087,8 +2087,12 @@ async function doCashout() {
   }
   if (!state._cashoutQuote) { toast('Get a quote first', 'error'); return; }
 
-  const { amt, stable } = state._cashoutQuote;
+  const { amt, stable, amountOutUnits } = state._cashoutQuote;
   if (!amt || amt <= 0) { toast('Invalid amount', 'error'); return; }
+  // Same protection as Trade: the swap reverts if the price moved past tolerance.
+  const minAmountOut = BigInt(amountOutUnits || '0') > 0n
+    ? applySlippageUnits(amountOutUnits, Number(state.slippage) || 1)
+    : null;
 
   const btn      = document.getElementById('co-swap-btn');
   const statusEl = document.getElementById('co-swap-status');
@@ -2103,6 +2107,7 @@ async function doCashout() {
       tokenSymbol: stable,
       amountIn:    anet2ants(amt),
       anetToToken: true,
+      minAmountOut,
     });
 
     const received = tokenUnitsToAmount(stable, result.amount_out || 0);

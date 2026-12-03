@@ -13,6 +13,17 @@
   const document = global.document;
   if (!document) return;
 
+  // GitHub Pages cannot send X-Frame-Options, so a page framed by another site
+  // (clickjacking) hides itself and tries to break out of the frame.
+  if (global.top !== global.self) {
+    let sameOrigin = false;
+    try { sameOrigin = global.top.location.origin === global.location.origin; } catch (_) {}
+    if (!sameOrigin) {
+      document.documentElement.style.visibility = 'hidden';
+      try { global.top.location.href = global.location.href; } catch (_) {}
+    }
+  }
+
   let current = null; // { btn, tip }
   let backdrop = null;
 

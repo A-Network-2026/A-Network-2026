@@ -230,7 +230,7 @@ test('pure helpers: validation, canonical form, error classification, redaction'
   assert.equal(classifyRpcError({ code: -32601, message: 'the method eth_getLogs does not exist/is not available' }).demote, false);
   assert.equal(classifyRpcError({ code: 3, message: 'execution reverted' }).action, 'forward');
   assert.equal(classifyRpcError({ code: -32000, message: 'exceed maximum block range: 50000' }).action, 'forward');
-  assert.equal(redact('https://rpc.ankr.com/bsc/3ce3cd9f0dfa278ed38509a065305c94912b7350a2c1e3b4714d0554b60db218'), 'rpc.ankr.com/bsc/***');
+  assert.equal(redact('https://rpc.ankr.com/bsc/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'), 'rpc.ankr.com/bsc/***');
   assert.equal(redact('https://bsc-dataseed.binance.org'), 'bsc-dataseed.binance.org');
   assert.equal(redact('https://1rpc.io/bnb'), '1rpc.io/bnb');
   assert.equal(redact('https://eth-mainnet.g.alchemy.com/v2/abcdefghijkl'), 'eth-mainnet.g.alchemy.com/v2/***');
