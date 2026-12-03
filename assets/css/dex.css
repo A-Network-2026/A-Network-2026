@@ -1208,3 +1208,8 @@ table.markets-table tr:hover td { background: transparent; }
   .spinner { animation-duration: 2.4s; }
   .tab-btn, .wallet-btn, .pool-card, .net-btn, .mode-btn, .liq-sub-btn, .side-btn { transition: none; }
 }
+
+/* Cross-chain tab: Rango Exchange widget frame (assets/js/dex-rango.js). */
+.rango-mount { display: flex; justify-content: center; }
+.rango-mount iframe { width: 100%; max-width: 480px; height: 720px; border: 0; border-radius: 18px; background: transparent; }
+#tab-crosschain .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

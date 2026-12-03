@@ -7,7 +7,7 @@
   <title>A Network DEX | Native Layer 1 Decentralized Exchange</title>
   <meta name="description" content="Trade on the A Network native Layer 1 DEX. Swap ANET, provide liquidity, and use one-way native-to-external bridge workflows under the v4.4 policy.">
   <meta name="theme-color" content="#ffffff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; manifest-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https://widget.rango.exchange; manifest-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network">
@@ -21,7 +21,7 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://explorer.a-network.net" crossorigin>
   <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261203a">
-  <link rel="stylesheet" href="assets/css/dex.css?v=20261203a">
+  <link rel="stylesheet" href="assets/css/dex.css?v=20261204">
 </head>
 <body class="dex-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -104,6 +104,7 @@
     <!-- Tabs -->
     <div class="dex-tabs" role="tablist" aria-label="DEX sections">
       <button class="tab-btn active" role="tab" data-tab="trade" onclick="setTab('trade')" aria-selected="true" aria-controls="tab-trade">Trade</button>
+      <button class="tab-btn" role="tab" data-tab="crosschain" onclick="setTab('crosschain')" aria-selected="false" aria-controls="tab-crosschain" hidden>Cross-chain</button>
       <button class="tab-btn" role="tab" data-tab="markets" onclick="setTab('markets')" aria-selected="false" aria-controls="tab-markets">L1 Markets</button>
       <button class="tab-btn" role="tab" data-tab="swap" onclick="setTab('swap')" aria-selected="false" aria-controls="tab-swap">L1 Swap</button>
       <button class="tab-btn" role="tab" data-tab="tokens" onclick="setTab('tokens')" aria-selected="false" aria-controls="tab-tokens">Tokens</button>
@@ -119,6 +120,17 @@
     <div class="tab-panel active" id="tab-trade" role="tabpanel">
       <div id="onchain-trade-mount"></div>
     </div>
+
+    <!-- ════ TAB: CROSS-CHAIN (Rango Exchange widget in a sandboxed frame; assets/js/dex-rango.js) ════ -->
+    <div class="tab-panel" id="tab-crosschain" role="tabpanel">
+      <section class="card" aria-labelledby="rango-title">
+        <div class="card-header">
+          <h2 class="card-title" id="rango-title">Cross-chain swap <button type="button" class="tip-btn" aria-label="About cross-chain swaps" aria-expanded="false" aria-controls="tip-crosschain"></button></h2>
+          <a id="rango-open" class="btn btn-alt btn-sm" target="_blank" rel="noopener" hidden>Open full screen</a>
+        </div>
+        <div class="card-body"><div id="rango-mount" class="rango-mount"></div></div>
+      </section>
+    </div><!-- /tab-crosschain -->
 
     <!-- ════ TAB: L1 SWAP (native Layer 1 AMM) ════ -->
     <div class="tab-panel" id="tab-swap" role="tabpanel">
@@ -937,6 +949,18 @@
     </ul>
   </div>
 
+  <div id="tip-crosschain" class="tip" role="dialog" aria-labelledby="tip-crosschain-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-crosschain-title">Cross-chain swaps</h3>
+    <ul>
+      <li>Swap coins between about 70 blockchains (for example USDT on Tron or Ethereum to BNB on BNB Chain) in one flow. Routes, prices and the bridges and exchanges used are found by <strong>Rango Exchange</strong>, an independent aggregator.</li>
+      <li><strong>Self-custody:</strong> you connect and sign in your own wallet. A Network and Rango never hold your funds.</li>
+      <li><strong>Fees:</strong> 0.875% A Network fee (as on Trade) and 0.15% Rango fee, plus network and bridge fees. The total is shown before you confirm.</li>
+      <li>Cross-chain swaps can take several minutes and depend on third-party bridges. Not available in the United States or sanctioned regions.</li>
+      <li>wANET is on BNB Chain: paste its contract <code>0x791055A7d52AA392eaE8De04250497f33807E46A</code> to select it. Native ANET on Layer&nbsp;1 is traded in L1 Swap.</li>
+    </ul>
+    <p class="tip-links"><a href="https://docs.rango.exchange/terms-of-use" target="_blank" rel="noopener">Rango Terms of Use</a> · <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a></p>
+  </div>
   <div id="tip-risk" class="tip" role="dialog" aria-labelledby="tip-risk-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-risk-title">Risk and custody</h3>
@@ -1050,6 +1074,7 @@
   <script src="assets/js/dex-terminal.js?v=20261103-reserves"></script>
   <script src="assets/js/dex-onchain.js?v=20261203-relay"></script>
   <script src="assets/js/dex-bridge.js?v=20261202-auth"></script>
+  <script src="assets/js/dex-rango.js?v=20261204"></script>
   <script src="assets/js/anet-ui.js?v=20261203-frame"></script>
 
 </body>
