@@ -47,6 +47,7 @@
       <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
         <a href="dex.html">DEX</a>
         <a href="identity/">NFT Identity</a>
+        <a href="marketplace/">Marketplace</a>
         <a href="domains.html">Names</a>
         <a href="scan.html">Explorer</a>
       </nav>
@@ -114,6 +115,7 @@
     <a class="nav-item" href="#v42-changelog">v4.2 Unlock Tiers &amp; Attestation</a>
     <a class="nav-item" href="reserves.html">Proof of Reserves (live)</a>
     <a class="nav-item" href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download the app</a>
+    <a class="nav-item" href="#v51-changelog">v5.1 Creator NFTs &amp; Marketplace</a>
     <a class="nav-item" href="#v50-changelog">v5.0 One Account &amp; Verifiable Claims</a>
     <a class="nav-item" href="#v50-seal">v5.0 Layer 1 Seal (check)</a>
     <a class="nav-item" href="#v49-changelog">v4.9 Network Fee &amp; NFT Identity</a>
@@ -379,7 +381,7 @@
       <h1>A-Network<br/>Technical Whitepaper</h1>
       <p class="hero-sub">A-Network operates a native Layer 1 settlement ledger and a separate EVM market. Version 3.9 defines the controls required before public Layer 1 liquidity can be described as real: every pool contribution must debit a named wallet, the paired reserve asset must be registered and externally verifiable, bootstrap or administrator-created balances cannot be presented as liquidity, and the mobile interface must fail closed when any audit gate is missing. The designated EVM reserve treasury is <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code>. A Bitcoin reserve may support a separately identified ANET/BTC market only after a Bitcoin treasury address and proof transaction are published. Bitcoin reserves, EVM reserves, and native Layer 1 balances are never merged in accounting or represented as interchangeable custody. Layer 1 currently uses fixed protocol operations and has no general-purpose smart-contract virtual machine; any future VM requires a separately specified consensus upgrade, public test environment, independent audit, and explicit activation decision.</p>
       <div class="hero-meta">
-        <div class="hero-meta-item"><strong>Version</strong>: 5.0 (One A Network Account and Verifiable Claims)</div>
+        <div class="hero-meta-item"><strong>Version</strong>: 5.1 (Creator NFTs and the A Network Marketplace)</div>
         <div class="hero-meta-item"><strong>Published</strong>: December 3, 2026</div>
         <div class="hero-meta-item"><strong>Layer 1 Economy</strong>: Closed-loop &middot; Utility-driven &middot; ANTS-denominated</div>
         <div class="hero-meta-item"><strong>EVM Reserve Treasury</strong>: <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code></div>
@@ -390,6 +392,57 @@
         <div class="hero-meta-item"><strong>Liquidity Rule</strong>: Wallet-funded &middot; reserve-backed &middot; independently auditable &middot; never bootstrap</div>
       </div>
     </div>
+
+    <section class="wp-section" id="v51-changelog">
+      <div class="section-label">v5.1 Changelog &middot; December 3, 2026</div>
+      <h2>Version 5.1: Creator NFTs and the A Network Marketplace</h2>
+      <p>Version 5.1 documents protocol amendment 5.1 as implemented in node release 0.5.0: native Creator NFTs on Layer&nbsp;1 and the A Network Marketplace at <code>https://a-network.net/marketplace/</code>, where they are bought and sold. The amendment adds consensus rules. The owner approved it on December 3, 2026, and it is logged as an approved exception in the Layer&nbsp;1 feature-freeze log (<code>anet-chain/FREEZE.md</code>). It changes no supply figure, issuance schedule, halving rule, eligibility threshold, vesting schedule, network fee or bridge policy. NFT Identity stays one per wallet and non-transferable: it cannot be sold.</p>
+      <div class="panel panel-amber">
+        <h4>Scheduled, not yet active</h4>
+        <p style="margin-bottom: 0">Creator NFT operations activate at block height <strong>45,000</strong>, estimated around December 4, 2026, 14:00&nbsp;UTC at the observed rate of about 250 blocks per day. The height, not the date, is authoritative. On December 3, 2026 no organic wallet had completed 1,000 mining sessions (the most active had about 935), so purchases become possible as miners reach that threshold (part B).</p>
+      </div>
+
+      <h3>A. Creator NFTs (<code>anet-creator-nft-v1</code>)</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Item</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Edition</td><td>1/1. Each token records its creator, owner, royalty and the SHA-256 digests of its artwork and details; the same artwork file can be published once</td></tr>
+          <tr><td>Publish</td><td>Only a wallet that owns an NFT Identity sealed in an earlier block</td></tr>
+          <tr><td>Royalty</td><td>0&ndash;10%, fixed by the creator when publishing, paid to the creator on every sale, including resales</td></tr>
+          <tr><td>Market</td><td>One fixed-price listing per token in ANTS (at least 10,000&nbsp;ANTS). The buyer signs the exact listed price; the sale settles on Layer&nbsp;1 in one step: the seller receives the price minus the royalty, the creator receives the royalty and ownership moves to the buyer</td></tr>
+          <tr><td>Owners</td><td>Can always send, list, re-price and cancel</td></tr>
+          <tr><td>Fees</td><td>Every operation pays the fixed network fee of 25,000&nbsp;ANTS (0.00025&nbsp;ANET) from its signer (Version 4.9). There is no platform fee and no marketplace commission</td></tr>
+          <tr><td>Record</td><td>A <code>CreatorNft</code> event per operation, with the signer&apos;s signed authorization and its <code>NetworkFee</code> record</td></tr>
+          <tr><td>Verification</td><td>Every node replays each operation with the same rules and rejects a block whose events differ, whose fee is missing or that seals a Creator NFT operation below block 45,000. A sale moves ANET and never creates it</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>B. Who can buy and sell</h3>
+      <ul>
+        <li><strong>Buying</strong> needs at least 1,000 completed mining sessions and a sealed Layer&nbsp;1 settlement, the same rule as buying a <code>.ant</code> name (Version 4.8, part N). Operator bootstrap seats cannot buy.</li>
+        <li><strong>Publishing and selling</strong> have no session rule of their own, but every operation pays the network fee from the signer&apos;s ANET. Mined ANET reaches Layer&nbsp;1 at 1,000 sessions, and ANET cannot be sent to a wallet below 1,000 sessions, so in practice creators and sellers also start at 1,000 sessions.</li>
+        <li>An NFT Identity is personal and has no transfer operation. Only Creator NFTs can be sold.</li>
+      </ul>
+
+      <h3>C. The A Network Marketplace</h3>
+      <p>The Marketplace is a website. It reads listings and tokens from any A Network node and the artwork and details from <code>https://api.a-network.net/creator-nft/</code>, and it shows details only when they hash to the token&apos;s recorded digest. Every purchase, listing and publication is signed by the user&apos;s wallet: approved in the A Network app (version 1.0.135 or later) or in the ANET Wallet extension. A Network never holds the ANET or the NFTs being traded; sales settle directly between wallets on Layer&nbsp;1. Artwork that breaks the <a href="marketplace-terms.html">Marketplace Terms</a> can be hidden from A Network websites and apps; hiding cannot change the token on Layer&nbsp;1. The mobile apps approve requests and show the user&apos;s own NFTs; buying and selling happen on the website.</p>
+
+      <h3>D. How to check it</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Claim</th><th>How anyone can check it</th></tr></thead>
+        <tbody>
+          <tr><td>Activation height and limits</td><td><code>GET https://explorer.a-network.net/creator-nft/config</code></td></tr>
+          <tr><td>A token, its owner and its sale history</td><td><code>GET https://explorer.a-network.net/creator-nft/token/{token_id}</code>, on the producer or any follower node</td></tr>
+          <tr><td>Open listings</td><td><code>GET https://explorer.a-network.net/creator-nft/listings</code></td></tr>
+          <tr><td>The rules in code</td><td><code>anet-chain/docs/CREATOR_NFT_SPEC.md</code> and <code>src/creator_nft.rs</code>; the multinode devnet test (<code>scripts/devnet/creator-nft-ops.ts</code>) runs them against a producer, independent followers and hostile peers</td></tr>
+          <tr><td>This paper is the published text</td><td>Its SHA-256 digest is recorded on Layer&nbsp;1, as described in Version 5.0, part E</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
 
     <section class="wp-section" id="v50-changelog">
       <div class="section-label">v5.0 Changelog &middot; December 3, 2026</div>
