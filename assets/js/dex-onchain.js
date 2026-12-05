@@ -113,7 +113,9 @@
   };
 
   /* Tokens whose only pool is against ANET: listed at boot once that PancakeSwap V2 pool holds
-     liquidity on both sides, and always routed through it (`viaAnet`). */
+     at least MIN_PAIRED_ANET_RESERVE (so a dust pool anyone can create is ignored), and always
+     routed through it (`viaAnet`). */
+  const MIN_PAIRED_ANET_RESERVE = 10n * 10n ** 18n;
   const ANET_PAIRED_TOKENS = {
     56: [
       { symbol: 'wDLTX', name: 'Deltix (BEP-20)', addr: '0xb239AE27C34235D329C56aF20ca91186b4564c3B', decimals: 18, viaAnet: true },
@@ -976,7 +978,11 @@
           const pair = '0x' + pairWord.replace(/^0x/, '').slice(-40);
           if (/^0x0{40}$/.test(pair)) continue;
           const res = (await evmCall(chainId, pair, sel('getReserves()'))).replace(/^0x/, '');
-          if (BigInt('0x' + (res.slice(0, 64) || '0')) > 0n && BigInt('0x' + (res.slice(64, 128) || '0')) > 0n
+          const r0 = BigInt('0x' + (res.slice(0, 64) || '0')), r1 = BigInt('0x' + (res.slice(64, 128) || '0'));
+          // V2 orders a pair's tokens by address: token0 is the lower one.
+          const anetIsToken0 = BigInt(ANET_BSC_ADDR) < BigInt(tok.addr);
+          const [anetReserve, tokenReserve] = anetIsToken0 ? [r0, r1] : [r1, r0];
+          if (anetReserve >= MIN_PAIRED_ANET_RESERVE && tokenReserve > 0n
               && !ONCHAIN_TOKENS[chainId].some(t => t.addr === tok.addr)) {
             ONCHAIN_TOKENS[chainId].push({ ...tok, pair });
             added++;

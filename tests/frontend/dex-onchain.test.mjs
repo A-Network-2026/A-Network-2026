@@ -101,9 +101,10 @@ test('wDLTX trades through its ANET pool, and the route label names the hops', (
   assert.equal(T.routeVia(56, T.evmPath(56, W, toks.ANET)), 'direct');
 });
 
-test('wDLTX is listed only once its ANET pool exists and holds both assets', async () => {
+test('wDLTX is listed only once its ANET pool exists and holds at least 10 ANET', async () => {
   const pool = '0x4444444444444444444444444444444444444444';
   const word = (v) => BigInt(v).toString(16).padStart(64, '0');
+  const anet = (n) => BigInt(n) * 10n ** 18n; // ANET is token0 (lower address than wDLTX)
   const mkFetch = (pairAddr, r0, r1) => async (_url, init) => {
     const body = JSON.parse(init.body);
     const data = body.params[0].data;
@@ -113,13 +114,13 @@ test('wDLTX is listed only once its ANET pool exists and holds both assets', asy
     else throw new Error('unexpected call ' + data);
     return { json: async () => ({ jsonrpc: '2.0', id: body.id, result }) };
   };
-  const live = loadModules({ fetch: mkFetch(pool, 10n ** 18n, 16_000n * 10n ** 18n) });
+  const live = loadModules({ fetch: mkFetch(pool, anet(50), anet(800_000)) });
   await live.AnetDexOnchain.__test.listAnetPairedTokens();
   const listed = live.AnetDexOnchain.ONCHAIN_TOKENS[56].filter(t => t.symbol === 'wDLTX');
   assert.equal(listed.length, 1);
   assert.equal(listed[0].pair, pool);
 
-  for (const [pairAddr, r0, r1] of [['0x' + '0'.repeat(40), 1n, 1n], [pool, 0n, 5n]]) {
+  for (const [pairAddr, r0, r1] of [['0x' + '0'.repeat(40), anet(50), anet(1)], [pool, anet(50), 0n], [pool, anet(5), anet(80_000)]]) {
     const closed = loadModules({ fetch: mkFetch(pairAddr, r0, r1) });
     await closed.AnetDexOnchain.__test.listAnetPairedTokens();
     assert.ok(!closed.AnetDexOnchain.ONCHAIN_TOKENS[56].some(t => t.symbol === 'wDLTX'));
