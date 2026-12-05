@@ -278,6 +278,10 @@ h1 { font-size: clamp(28px, 7.4vw, 36px); line-height: 1.15; font-weight: 750; l
 .links a:hover { text-decoration: none; }
 .links a:hover .row-main > span:first-child { color: var(--blue-2); }
 .chev { flex: 0 0 auto; color: var(--faint); }
+.uc .uc-row { display: flex; flex: 1 1 auto; align-items: center; gap: 12px; padding: 10px 0; }
+.uc .uc-row::after { content: ""; flex: 0 0 18px; }
+.uc-state { flex: 0 0 auto; padding: 3px 9px; font-size: 12px; font-weight: 700; color: var(--green); background: var(--green-soft); border-radius: 999px; }
+.uc-state.planned { color: var(--amber); background: var(--amber-soft); }
 
 /* Notices and messages */
 .notice { margin-top: 14px; padding: 12px 14px; font-size: 14px; color: var(--amber); background: var(--amber-soft); border-radius: 14px; }

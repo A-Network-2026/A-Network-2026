@@ -18,7 +18,7 @@
   <link rel="canonical" href="https://a-network.net/identity/">
   <link rel="icon" type="image/png" href="../logo.png">
   <link rel="manifest" href="../site.webmanifest">
-  <link rel="stylesheet" href="../assets/css/identity.css?v=20261202d">
+  <link rel="stylesheet" href="../assets/css/identity.css?v=20261205b">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -338,6 +338,52 @@
       </div>
 
       <div class="col-side">
+        <section class="card" id="uses" aria-labelledby="nid-uses-title">
+          <div class="card-head">
+            <h2 id="nid-uses-title">Use cases</h2>
+            <button type="button" class="tip-btn" aria-label="NFT Identity and Creator NFTs compared" aria-expanded="false" aria-controls="tip-uses"></button>
+          </div>
+          <ul class="list links uc">
+            <li>
+              <a href="../marketplace/">
+                <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8 8.5"/></svg></span>
+                <span class="row-main"><span>Publish Creator NFTs</span><span class="row-sub">Sell your art in the Marketplace</span></span>
+                <span class="uc-state">Live</span>
+                <svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <div class="uc-row">
+                <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><circle cx="12" cy="10" r="2.4"/><path d="M8.8 15.6c.8-1.4 1.9-2 3.2-2s2.4.6 3.2 2"/></svg></span>
+                <span class="row-main"><span>Profile card in the app</span><span class="row-sub">Your design on your A Network profile</span></span>
+                <span class="uc-state">Live</span>
+              </div>
+            </li>
+            <li>
+              <div class="uc-row">
+                <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+                <span class="row-main"><span>Blue or Gold badge</span><span class="row-sub">Premium or Business, by your name</span></span>
+                <span class="uc-state">Live</span>
+              </div>
+            </li>
+            <li>
+              <a href="../nft.html">
+                <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/><path d="M8.6 11.2l1.7 1.7 3.2-3.3"/></svg></span>
+                <span class="row-main"><span>Verifiable by anyone</span><span class="row-sub">Public record on Layer 1</span></span>
+                <span class="uc-state">Live</span>
+                <svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+              </a>
+            </li>
+            <li>
+              <div class="uc-row">
+                <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg></span>
+                <span class="row-main"><span>PI/ANET integration</span><span class="row-sub">No new creation fee for holders</span></span>
+                <span class="uc-state planned">2027</span>
+              </div>
+            </li>
+          </ul>
+        </section>
+
         <section class="card" id="verify" aria-labelledby="nid-verify-title">
           <div class="card-head">
             <h2 id="nid-verify-title" tabindex="-1">Verify an identity</h2>
@@ -418,6 +464,19 @@
       <li>A PI/ANET integration is planned for 2027, not live. Holders won’t pay another creation fee for it.</li>
     </ul>
     <p class="tip-links"><a href="../nft-identity-terms.html" target="_blank" rel="noopener">Terms</a> · <a href="../nft-payment-policy.html" target="_blank" rel="noopener">Payment Policy</a> · <a href="../badge-policy.html" target="_blank" rel="noopener">Badge Policy</a> · <a href="../privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+  </div>
+
+  <div id="tip-uses" class="tip" role="dialog" aria-labelledby="tip-uses-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-uses-title">NFT Identity vs Creator NFTs</h3>
+    <ul>
+      <li><strong>NFT Identity:</strong> 20 PI once, paid on Pi Mainnet. One per wallet, non-transferable, never for sale. It is your identity on Layer 1.</li>
+      <li><strong>Creator NFTs:</strong> artworks you publish on Layer 1 for the 0.00025 ANET network fee. As many as you like; you can transfer them or sell them for ANET in the Marketplace, with a royalty of up to 10%.</li>
+      <li>You need a sealed NFT Identity to publish Creator NFTs. Buying one needs no NFT Identity, but the buyer's wallet needs 1,000 completed mining sessions.</li>
+      <li>Badges are paid separately: Blue 5 PI or Gold 10 PI per 30 days.</li>
+      <li>The PI/ANET integration is planned for 2027 and is not live yet.</li>
+    </ul>
+    <p class="tip-links"><a href="../marketplace/" target="_blank" rel="noopener">Marketplace</a> · <a href="../marketplace-terms.html" target="_blank" rel="noopener">Marketplace Terms</a> · <a href="../badge-policy.html" target="_blank" rel="noopener">Badge Policy</a></p>
   </div>
 
   <div id="tip-signin" class="tip" role="dialog" aria-labelledby="tip-signin-title" tabindex="-1" hidden>
