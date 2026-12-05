@@ -3,6 +3,17 @@
   "how_to_verify": "SHA-256 of the exact bytes of the document must equal document_sha256, and the ProtocolUpdate event with that digest must be in block_height on A Network Layer 1 (https://explorer.a-network.net/blocks/height/<block_height>).",
   "versions": [
     {
+      "version": "5.2",
+      "title": "A-Network Whitepaper v5.2: Value Range, the Lesson of Bitcoin Block 74,638",
+      "document_sha256": "684363bf306dab028113fd5e092869cd6e54ca38017a500ded60db8f19f18ece",
+      "block_height": 45389,
+      "block_hash": "f8db7cbbb08bd02e3f69d50b3fbd3b9bcd2af96751877bedaf8f4149bf8e096d",
+      "sealed_at": "2026-12-05T23:18:03Z",
+      "event": "ProtocolUpdate",
+      "block_url": "https://explorer.a-network.net/blocks/height/45389",
+      "explorer_url": "https://explorer.a-network.net/explorer/blocks/45389"
+    },
+    {
       "version": "5.1",
       "title": "A-Network Whitepaper v5.1: Creator NFTs and the A Network Marketplace",
       "document_sha256": "789cb5945a1f5235fc95954a3d8186055b945935f42b217adc29210a80bc2a84",
