@@ -124,13 +124,30 @@ async function buildAssetBalanceView(rawBalances) {
 /* ── approval windows ────────────────────────────────────────────── */
 async function openApproval(port, pageId, method, params, origin) {
   const reqId = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-  pending.set(reqId, { port, pageId, method, params, origin });
-  // persist so the approval document can read it even if the worker sleeps
-  await chrome.storage.session.set({ ['pending_' + reqId]: { method, params, origin } });
+  const route = { tabId: port.sender && port.sender.tab ? port.sender.tab.id : null, frameId: (port.sender && port.sender.frameId) || 0, pageId };
+  pending.set(reqId, { port, pageId, method, params, origin, route });
+  // persist so the approval document and a restarted worker can still answer it
+  await chrome.storage.session.set({ ['pending_' + reqId]: { method, params, origin, route } });
   chrome.windows.create({
     url: chrome.runtime.getURL(`approve.html?req=${encodeURIComponent(reqId)}`),
     type: 'popup', width: 400, height: 620, focused: true,
   });
+}
+
+// Chrome stops an idle worker after ~30 s, dropping `pending` and its ports while the
+// approval window is still open; the stored route reaches the requesting tab instead.
+async function pendingRequest(reqId) {
+  if (pending.has(reqId)) return pending.get(reqId);
+  const stored = (await chrome.storage.session.get('pending_' + reqId))['pending_' + reqId];
+  return stored && stored.route ? { ...stored, pageId: stored.route.pageId } : null;
+}
+
+function replyTo(p, body) {
+  const message = { type: 'response', id: p.pageId, origin: p.origin, ...body };
+  if (p.port) { try { p.port.postMessage(message); return; } catch (_) {} }
+  if (p.route && p.route.tabId != null) {
+    chrome.tabs.sendMessage(p.route.tabId, message, { frameId: p.route.frameId }).catch(() => {});
+  }
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -142,25 +159,25 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return sendResponse(stored || (p ? { method: p.method, params: p.params, origin: p.origin } : null));
     }
     if (msg.type === 'APPROVE') {
-      const p = pending.get(msg.reqId);
+      const p = await pendingRequest(msg.reqId);
       if (p) {
         if (p.method === 'connect') {
           await addSite(p.origin);
           const addr = await walletAddress();
-          try { p.port.postMessage({ type: 'response', id: p.pageId, result: { address: addr } }); } catch (_) {}
+          replyTo(p, { result: { address: addr } });
           broadcast(p.origin, 'connect', { address: addr });
         } else {
-          try { p.port.postMessage({ type: 'response', id: p.pageId, result: msg.result }); } catch (_) {}
+          replyTo(p, { result: msg.result });
         }
-        cleanup(msg.reqId);
+        await cleanup(msg.reqId);
       }
       return sendResponse({ ok: true });
     }
     if (msg.type === 'REJECT') {
-      const p = pending.get(msg.reqId);
+      const p = await pendingRequest(msg.reqId);
       if (p) {
-        try { p.port.postMessage({ type: 'response', id: p.pageId, error: 'User rejected the request' }); } catch (_) {}
-        cleanup(msg.reqId);
+        replyTo(p, { error: 'User rejected the request' });
+        await cleanup(msg.reqId);
       }
       return sendResponse({ ok: true });
     }
@@ -176,7 +193,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
 function cleanup(reqId) {
   pending.delete(reqId);
-  chrome.storage.session.remove('pending_' + reqId);
+  return chrome.storage.session.remove('pending_' + reqId);
 }
 
 function broadcast(origin, event, payload) {

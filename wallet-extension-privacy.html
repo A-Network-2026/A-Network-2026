@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANET Wallet Extension Privacy Policy - A Network</title>
+  <meta name="description" content="Privacy Policy of the ANET Wallet browser extension: a non-custodial wallet whose keys never leave your browser.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network">
+  <meta property="og:title" content="ANET Wallet Extension Privacy Policy - A Network">
+  <meta property="og:description" content="Privacy Policy of the ANET Wallet browser extension: a non-custodial wallet whose keys never leave your browser.">
+  <meta property="og:url" content="https://a-network.net/wallet-extension-privacy.html">
+  <meta property="og:image" content="https://a-network.net/logo.png">
+  <link rel="canonical" href="https://a-network.net/wallet-extension-privacy.html">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261203b">
+  <link rel="stylesheet" href="assets/css/anet-doc.css?v=20261203">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="dex.html">DEX</a>
+        <a href="identity/">NFT Identity</a>
+        <a href="marketplace/">Marketplace</a>
+        <a href="domains.html">Names</a>
+        <a href="scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page doc">
+    <section class="hero">
+      <p class="muted">Last updated: December 5, 2026</p>
+      <h1>ANET Wallet Extension Privacy Policy</h1>
+      <p>The ANET Wallet browser extension is a non-custodial wallet for A Network Layer 1. Your private key and recovery phrase never leave your browser, and A Network does not collect personal information through the extension. The main <a href="privacy.html">A Network Privacy Policy</a> covers our app, website and services.</p>
+    </section>
+
+    <section class="card">
+      <h2>1. Stored only in your browser</h2>
+      <ul>
+        <li>Your wallet's private key, encrypted with your password (PBKDF2-SHA256 and AES-256-GCM). It is decrypted only in the extension's own window, when you enter your password to sign.</li>
+        <li>Your public wallet address, the list of websites you connected, and a counter that keeps your signatures in order.</li>
+      </ul>
+      <p>Removing the extension deletes this data. A Network cannot see or recover your wallet: keep your recovery phrase safe.</p>
+    </section>
+
+    <section class="card">
+      <h2>2. Sent over the network</h2>
+      <ul>
+        <li><strong>A Network Layer 1 (explorer.a-network.net):</strong> your public wallet address, to show your balance, your <code>.ant</code> name and your next transaction number; the <code>.ant</code> names you type, to find their addresses; and the transfers you approve, to send them to the network. Transfers are public on Layer 1.</li>
+        <li><strong>DexScreener (api.dexscreener.com):</strong> only the ANET token address, to show a US dollar price. No information about you is sent.</li>
+      </ul>
+      <p>Like any web server, ours see your IP address and the time of each request. We use this only to run and secure the service.</p>
+    </section>
+
+    <section class="card">
+      <h2>3. Websites you use</h2>
+      <ul>
+        <li>The extension adds the <code>window.anet</code> wallet interface to web pages so that apps can ask to connect. It does not read or change the text, forms or other content of the pages you visit.</li>
+        <li>A website sees your public address and balance only after you approve "Connect". Every signature and transfer needs your approval and password in the extension's window.</li>
+        <li>You can disconnect a website at any time under <strong>Connected sites</strong> in the extension.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>4. What we never do</h2>
+      <p>No analytics, no tracking of your browsing, no advertising, and no sale or sharing of personal information.</p>
+    </section>
+
+    <section class="card">
+      <h2>5. Changes and contact</h2>
+      <p>If this policy changes, the new version will be posted on this page with a new date. Questions: <a href="mailto:info@a-network.net">info@a-network.net</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav aria-label="More from A Network">
+      <a href="index.html">Home</a>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="delete-account.html">Delete Account</a>
+    </nav>
+    <p>© 2026 A Network.</p>
+  </footer>
+  <script src="assets/js/anet-ui.js?v=20261203-frame"></script>
+</body>
+</html>

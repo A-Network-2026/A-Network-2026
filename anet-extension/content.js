@@ -17,17 +17,24 @@
   var CH = 'ANET_WALLET';
   var port = null;
 
+  function forward(msg) {
+    if (!msg) return;
+    if (msg.type === 'response') {
+      window.postMessage({ channel: CH, direction: 'from-extension', id: msg.id, result: msg.result, error: msg.error }, '*');
+    } else if (msg.type === 'event') {
+      window.postMessage({ channel: CH, direction: 'event', event: msg.event, payload: msg.payload }, '*');
+    }
+  }
+
+  // Replies sent after the worker restarted; only for the site that made the request.
+  chrome.runtime.onMessage.addListener(function (msg) {
+    if (msg && msg.origin === location.origin) forward(msg);
+  });
+
   function ensurePort() {
     if (port) return port;
     port = chrome.runtime.connect({ name: 'anet-page' });
-    port.onMessage.addListener(function (msg) {
-      if (!msg) return;
-      if (msg.type === 'response') {
-        window.postMessage({ channel: CH, direction: 'from-extension', id: msg.id, result: msg.result, error: msg.error }, '*');
-      } else if (msg.type === 'event') {
-        window.postMessage({ channel: CH, direction: 'event', event: msg.event, payload: msg.payload }, '*');
-      }
-    });
+    port.onMessage.addListener(forward);
     port.onDisconnect.addListener(function () { port = null; });
     return port;
   }

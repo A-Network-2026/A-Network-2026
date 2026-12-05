@@ -65,6 +65,16 @@ const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000
 window.anet.on('accountsChanged', (accts) => { /* … */ });
 ```
 
+## Changes in 1.2.1
+
+- Approvals survive a service-worker restart. Chrome stops an idle extension worker
+  after about 30 seconds; a request approved after that used to be lost (a signed
+  transfer was still broadcast, but the site never got the result). The reply now
+  reaches the requesting tab, and only while it is still on the site that asked.
+- Proper 16/32/48/128 px icons instead of one 1.2 MB image.
+- Narrower permissions: no host access to `a-network.net` (it was only linked).
+- Privacy policy: https://a-network.net/wallet-extension-privacy.html
+
 ## Changes in 1.2.0
 
 - Approval window shows `Network fee: 0.00025 ANET (25,000 ANTS)` for signed actions
