@@ -1,0 +1,55 @@
+name: Chain archive
+
+# Daily public copy of the full A Network Layer 1 history (hash chain checked),
+# published as the rolling release "chain-archive", so the chain survives even
+# if every hosted node is lost. Replay it with the node:
+#   ANET_VERIFY_DIR=<unpacked dir> cargo test --release -- --ignored verify_downloaded_history
+on:
+  schedule:
+    - cron: '45 2 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/chain-archive.yml'
+      - 'scripts/chain-archive.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chain-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Download and check the chain
+        run: node scripts/chain-archive.mjs
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          tar -czf anet-mainnet-history.tar.gz -C chain-archive .
+          cp chain-archive/head.json anet-mainnet-head.json
+          sha256sum anet-mainnet-history.tar.gz anet-mainnet-head.json > SHA256SUMS
+          tip=$(node -p "const h=require('./anet-mainnet-head.json'); h.tip_height + ' (' + h.block_count + ' blocks, tip hash ' + h.tip_hash + ')'")
+          notes="Full A Network Layer 1 history at block ${tip}, archived $(date -u +'%Y-%m-%d %H:%M UTC'). Unpack and replay with the node: ANET_VERIFY_DIR=<dir> cargo test --release -- --ignored verify_downloaded_history"
+          if gh release view chain-archive >/dev/null 2>&1; then
+            gh release edit chain-archive --notes "$notes"
+          else
+            gh release create chain-archive --title "A Network Layer 1 history" --notes "$notes" --latest=false
+          fi
+          gh release upload chain-archive anet-mainnet-history.tar.gz anet-mainnet-head.json SHA256SUMS --clobber
