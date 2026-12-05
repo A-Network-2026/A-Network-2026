@@ -72,6 +72,9 @@ window.anet.on('accountsChanged', (accts) => { /* … */ });
   transfer was still broadcast, but the site never got the result). The reply now
   reaches the requesting tab, and only while it is still on the site that asked.
 - Proper 16/32/48/128 px icons instead of one 1.2 MB image.
+- The popup showed every screen at once (create, import, backup, unlock, dashboard,
+  send…): views set `display`, which overrode the `hidden` attribute. Hidden views
+  now stay hidden.
 - Narrower permissions: no host access to `a-network.net` (it was only linked).
 - Privacy policy: https://a-network.net/wallet-extension-privacy.html
 

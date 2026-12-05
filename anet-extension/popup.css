@@ -5,6 +5,8 @@
   --accent: #58c5ff; --accent-2: #22e7b8; --danger: #ff5c7a; --warn: #ffbc5c;
 }
 * { box-sizing: border-box; }
+/* Views, panes and buttons set `display`, which would otherwise override the hidden attribute. */
+[hidden] { display: none !important; }
 html, body { margin: 0; }
 body {
   width: 360px; min-height: 480px;
