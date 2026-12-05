@@ -6,7 +6,10 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 
 const PEERS = (process.env.ANET_ARCHIVE_PEERS ||
-  'https://anet-private-mainnet.onrender.com,https://explorer.a-network.net').split(',');
+  'https://anet-private-mainnet.onrender.com,https://explorer.a-network.net')
+  .split(',').map((peer) => peer.trim().replace(/\/$/, ''));
+const PUBLISHED_HEAD = process.env.ANET_ARCHIVE_PUBLISHED_HEAD ??
+  'https://github.com/A-Network-2026/A-Network-2026/releases/download/chain-archive/anet-mainnet-head.json';
 const OUT = process.env.ANET_ARCHIVE_DIR || 'chain-archive';
 const PAGE = 256;
 
@@ -23,8 +26,7 @@ async function getText(url) {
   }
 }
 
-async function archive(peer) {
-  const headText = await getText(`${peer}/sync/head`);
+async function archive(peer, headText) {
   const head = JSON.parse(headText);
   await rm(OUT, { recursive: true, force: true });
   await mkdir(OUT, { recursive: true });
@@ -52,15 +54,28 @@ async function archive(peer) {
   return head;
 }
 
-let lastError;
-for (const peer of PEERS) {
+// A restarting node serves only the blocks it has re-verified so far, so take
+// the longest chain and never replace the published archive with a shorter one.
+const published = PUBLISHED_HEAD
+  ? await getText(PUBLISHED_HEAD).then((text) => JSON.parse(text).block_count, () => 0)
+  : 0;
+const heads = await Promise.all(PEERS.map((peer) => getText(`${peer}/sync/head`).then(
+  (text) => ({ peer, text, count: JSON.parse(text).block_count }),
+  (error) => ({ peer, error, count: -1 }),
+)));
+heads.sort((a, b) => b.count - a.count);
+
+let lastError = new Error('no peer answered');
+for (const { peer, text, count, error } of heads) {
   try {
-    const head = await archive(peer.trim().replace(/\/$/, ''));
+    if (error) throw error;
+    if (count < published) throw new Error(`serves ${count} blocks; the archive already has ${published}`);
+    const head = await archive(peer, text);
     console.log(`archived ${head.block_count} blocks from ${peer}: tip ${head.tip_height} ${head.tip_hash}`);
     process.exit(0);
-  } catch (error) {
-    lastError = error;
-    console.error(`${peer}: ${error.message}`);
+  } catch (failure) {
+    lastError = failure;
+    console.error(`${peer}: ${failure.message}`);
   }
 }
 throw lastError;
