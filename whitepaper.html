@@ -115,6 +115,7 @@
     <a class="nav-item" href="#v42-changelog">v4.2 Unlock Tiers &amp; Attestation</a>
     <a class="nav-item" href="reserves.html">Proof of Reserves (live)</a>
     <a class="nav-item" href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download the app</a>
+    <a class="nav-item" href="#v52-changelog">v5.2 Value Range (Bitcoin block 74,638)</a>
     <a class="nav-item" href="#v51-changelog">v5.1 Creator NFTs &amp; Marketplace</a>
     <a class="nav-item" href="#v50-changelog">v5.0 One Account &amp; Verifiable Claims</a>
     <a class="nav-item" href="#v50-seal">v5.0 Layer 1 Seal (check)</a>
@@ -381,8 +382,8 @@
       <h1>A-Network<br/>Technical Whitepaper</h1>
       <p class="hero-sub">A-Network operates a native Layer 1 settlement ledger and a separate EVM market. Version 3.9 defines the controls required before public Layer 1 liquidity can be described as real: every pool contribution must debit a named wallet, the paired reserve asset must be registered and externally verifiable, bootstrap or administrator-created balances cannot be presented as liquidity, and the mobile interface must fail closed when any audit gate is missing. The designated EVM reserve treasury is <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code>. A Bitcoin reserve may support a separately identified ANET/BTC market only after a Bitcoin treasury address and proof transaction are published. Bitcoin reserves, EVM reserves, and native Layer 1 balances are never merged in accounting or represented as interchangeable custody. Layer 1 currently uses fixed protocol operations and has no general-purpose smart-contract virtual machine; any future VM requires a separately specified consensus upgrade, public test environment, independent audit, and explicit activation decision.</p>
       <div class="hero-meta">
-        <div class="hero-meta-item"><strong>Version</strong>: 5.1 (Creator NFTs and the A Network Marketplace)</div>
-        <div class="hero-meta-item"><strong>Published</strong>: December 3, 2026</div>
+        <div class="hero-meta-item"><strong>Version</strong>: 5.2 (Value Range: the Lesson of Bitcoin Block 74,638)</div>
+        <div class="hero-meta-item"><strong>Published</strong>: December 6, 2026</div>
         <div class="hero-meta-item"><strong>Layer 1 Economy</strong>: Closed-loop &middot; Utility-driven &middot; ANTS-denominated</div>
         <div class="hero-meta-item"><strong>EVM Reserve Treasury</strong>: <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code></div>
         <div class="hero-meta-item"><strong>Solana Treasury</strong>: <code>7j33RFPkNvaKsPuz2qJ5SzwiwXA4iL12ujqM4g2tRLEz</code></div>
@@ -392,6 +393,40 @@
         <div class="hero-meta-item"><strong>Liquidity Rule</strong>: Wallet-funded &middot; reserve-backed &middot; independently auditable &middot; never bootstrap</div>
       </div>
     </div>
+
+    <section class="wp-section" id="v52-changelog">
+      <div class="section-label">v5.2 Changelog &middot; December 6, 2026</div>
+      <h2>Version 5.2: Value Range, the Lesson of Bitcoin Block 74,638</h2>
+      <p>Version 5.2 documents protocol amendment 5.2 as implemented in node release 0.5.1. The owner approved it on December 6, 2026, and it is logged as an approved exception in the Layer&nbsp;1 feature-freeze log (<code>anet-chain/FREEZE.md</code>). It is a soft fork: it only narrows the rules, and every earlier block already satisfies it. It changes no supply figure, issuance schedule, fee, balance or other rule.</p>
+
+      <h3>A. Bitcoin block 74,638</h3>
+      <p>On August 15, 2010, Bitcoin block 74,638 contained a transaction with two outputs of 92,233,720,368.54277039&nbsp;BTC each (CVE-2010-5139). Their sum overflowed a 64-bit integer, so the check that outputs do not exceed inputs passed and 184,467,440,737.09551616&nbsp;BTC were created. Within five hours Bitcoin 0.3.10 added a soft fork, <code>MoneyRange</code>: every output, and the total of the outputs, must lie between 0 and 21,000,000&nbsp;BTC. The chain without the bad transaction overtook the other at block 74,691.</p>
+
+      <h3>B. The rule on A Network Layer 1</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Item</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Value range</td><td>For every transaction, <code>amount_ants + fee_ants</code> is at most 2,100,000,000,000,000&nbsp;ANTS (21,000,000&nbsp;ANET), so the amount and the fee are each within the supply too</td></tr>
+          <tr><td>Where</td><td>At mempool admission and in every block, old or new. The producer, every follower and the standalone verifier apply the same check</td></tr>
+          <tr><td>Already in place</td><td>Amounts are unsigned 64-bit integers of ANTS, and every debit, credit, fee total and supply total uses checked arithmetic, so an overflow rejects the block instead of wrapping. Every node rejects a block that pushes native ANET above 21,000,000 or creates ANET outside sealed mining activation</td></tr>
+          <tr><td>History</td><td>All 45,392 blocks produced before the release were replayed under 0.5.1, including the producer&apos;s startup validation; none is affected</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>C. How to check it</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Claim</th><th>How anyone can check it</th></tr></thead>
+        <tbody>
+          <tr><td>The rule is live</td><td><code>GET https://explorer.a-network.net/network/consensus</code> returns <code>block.value_range</code> and the check <code>transaction_values_within_max_supply</code></td></tr>
+          <tr><td>The full history is public</td><td>Every block, its hash chain checked from genesis to the tip, is published daily at <code>https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive</code></td></tr>
+          <tr><td>This paper is the published text</td><td>Its SHA-256 digest is recorded on Layer&nbsp;1, as described in Version 5.0, part E</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
 
     <section class="wp-section" id="v51-changelog">
       <div class="section-label">v5.1 Changelog &middot; December 3, 2026</div>
