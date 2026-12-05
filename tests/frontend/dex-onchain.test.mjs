@@ -89,6 +89,43 @@ test('evmPath routes directly through the wrapped native or hops via it', () => 
   looseDeepEqual(T.evmPath(56, toks.USDT, toks.ANET), [toks.USDT.addr, dex.wrapped, toks.ANET.addr]);
 });
 
+test('wDLTX trades through its ANET pool, and the route label names the hops', () => {
+  const dex = api.EVM_DEX[56];
+  const toks = Object.fromEntries(api.ONCHAIN_TOKENS[56].map(t => [t.symbol, t]));
+  const W = api.ANET_PAIRED_TOKENS[56].find(t => t.symbol === 'wDLTX');
+  looseDeepEqual(T.evmPath(56, W, toks.ANET), [W.addr, ANET]);
+  looseDeepEqual(T.evmPath(56, toks.ANET, W), [ANET, W.addr]);
+  looseDeepEqual(T.evmPath(56, W, toks.BNB), [W.addr, ANET, dex.wrapped]);
+  looseDeepEqual(T.evmPath(56, toks.USDT, W), [USDT, dex.wrapped, ANET, W.addr]);
+  assert.equal(T.routeVia(56, T.evmPath(56, toks.USDT, W)), 'via BNB → ANET');
+  assert.equal(T.routeVia(56, T.evmPath(56, W, toks.ANET)), 'direct');
+});
+
+test('wDLTX is listed only once its ANET pool exists and holds both assets', async () => {
+  const pool = '0x4444444444444444444444444444444444444444';
+  const word = (v) => BigInt(v).toString(16).padStart(64, '0');
+  const mkFetch = (pairAddr, r0, r1) => async (_url, init) => {
+    const body = JSON.parse(init.body);
+    const data = body.params[0].data;
+    let result;
+    if (data.startsWith(T.SELECTORS['getPair(address,address)'])) result = '0x' + word(pairAddr);
+    else if (data === T.SELECTORS['getReserves()']) result = '0x' + word(r0) + word(r1) + word(0);
+    else throw new Error('unexpected call ' + data);
+    return { json: async () => ({ jsonrpc: '2.0', id: body.id, result }) };
+  };
+  const live = loadModules({ fetch: mkFetch(pool, 10n ** 18n, 16_000n * 10n ** 18n) });
+  await live.AnetDexOnchain.__test.listAnetPairedTokens();
+  const listed = live.AnetDexOnchain.ONCHAIN_TOKENS[56].filter(t => t.symbol === 'wDLTX');
+  assert.equal(listed.length, 1);
+  assert.equal(listed[0].pair, pool);
+
+  for (const [pairAddr, r0, r1] of [['0x' + '0'.repeat(40), 1n, 1n], [pool, 0n, 5n]]) {
+    const closed = loadModules({ fetch: mkFetch(pairAddr, r0, r1) });
+    await closed.AnetDexOnchain.__test.listAnetPairedTokens();
+    assert.ok(!closed.AnetDexOnchain.ONCHAIN_TOKENS[56].some(t => t.symbol === 'wDLTX'));
+  }
+});
+
 test('AnetFeeRouter calldata matches the compiled contract ABI (ethers reference)', () => {
   const iface = new ethers.Interface(feeRouterAbi());
   const deadline = 1_900_000_000n;

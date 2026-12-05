@@ -77,6 +77,7 @@
     56: {
       name: 'PancakeSwap V2',
       router: '0x10ED43C718714eb63d5aA57B78B54704E256024E',
+      factory: '0xcA143Ce32Fe78f1f7019d7d551a6402fC5350c73',
       wrapped: '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c', // WBNB
       nativeSymbol: 'BNB',
       explorer: 'https://bscscan.com',
@@ -108,6 +109,14 @@
       { symbol: 'USDT', name: 'Tether USD',  addr: '0xdAC17F958D2ee523a2206206994597C13D831ec7', decimals: 6 },
       { symbol: 'USDC', name: 'USD Coin',    addr: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', decimals: 6 },
       { symbol: 'WBTC', name: 'Wrapped BTC', addr: '0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599', decimals: 8 },
+    ],
+  };
+
+  /* Tokens whose only pool is against ANET: listed at boot once that PancakeSwap V2 pool holds
+     liquidity on both sides, and always routed through it (`viaAnet`). */
+  const ANET_PAIRED_TOKENS = {
+    56: [
+      { symbol: 'wDLTX', name: 'Deltix (BEP-20)', addr: '0xb239AE27C34235D329C56aF20ca91186b4564c3B', decimals: 18, viaAnet: true },
     ],
   };
 
@@ -212,6 +221,7 @@
     'totalSupply()':              '0x18160ddd',
     'getReserves()':              '0x0902f1ac',
     'token0()':                   '0x0dfe1681',
+    'getPair(address,address)':   '0xe6a43905',
     'addLiquidityETH(address,uint256,uint256,uint256,address,uint256)':                          '0xf305d719',
     'removeLiquidityETHSupportingFeeOnTransferTokens(address,uint256,uint256,uint256,address,uint256)': '0xaf2979eb',
     // AnetFeeRouter
@@ -937,8 +947,45 @@
     const a = fromTok.native ? w : fromTok.addr;
     const b = toTok.native ? w : toTok.addr;
     if (a.toLowerCase() === b.toLowerCase()) return [a];
+    if (fromTok.viaAnet || toTok.viaAnet) {
+      const anet = ONCHAIN_TOKENS[chainId].find(t => !t.native && t.addr.toLowerCase() === ANET_BSC_ADDR.toLowerCase());
+      if (a.toLowerCase() === anet.addr.toLowerCase() || b.toLowerCase() === anet.addr.toLowerCase()) return [a, b];
+      return fromTok.viaAnet ? [a, ...evmPath(chainId, anet, toTok)] : [...evmPath(chainId, fromTok, anet), b];
+    }
     if (a.toLowerCase() === w.toLowerCase() || b.toLowerCase() === w.toLowerCase()) return [a, b];
     return [a, w, b];
+  }
+
+  /** "direct", or the intermediate hops, e.g. "via BNB → ANET". */
+  function routeVia(chainId, path) {
+    const hops = path.slice(1, -1).map(addr => addr.toLowerCase() === EVM_DEX[chainId].wrapped.toLowerCase()
+      ? EVM_DEX[chainId].nativeSymbol
+      : (ONCHAIN_TOKENS[chainId].find(t => !t.native && t.addr.toLowerCase() === addr.toLowerCase())?.symbol || shortId(addr)));
+    return hops.length ? 'via ' + hops.join(' → ') : 'direct';
+  }
+
+  /** Lists each ANET-paired token whose PancakeSwap V2 pool with ANET exists and holds both assets. */
+  async function listAnetPairedTokens() {
+    let added = 0;
+    for (const [key, toks] of Object.entries(ANET_PAIRED_TOKENS)) {
+      const chainId = parseInt(key, 10);
+      for (const tok of toks) {
+        if (ONCHAIN_TOKENS[chainId].some(t => t.addr === tok.addr)) continue;
+        try {
+          const pairWord = await evmCall(chainId, EVM_DEX[chainId].factory, sel('getPair(address,address)') + encAddr(ANET_BSC_ADDR) + encAddr(tok.addr));
+          const pair = '0x' + pairWord.replace(/^0x/, '').slice(-40);
+          if (/^0x0{40}$/.test(pair)) continue;
+          const res = (await evmCall(chainId, pair, sel('getReserves()'))).replace(/^0x/, '');
+          if (BigInt('0x' + (res.slice(0, 64) || '0')) > 0n && BigInt('0x' + (res.slice(64, 128) || '0')) > 0n
+              && !ONCHAIN_TOKENS[chainId].some(t => t.addr === tok.addr)) {
+            ONCHAIN_TOKENS[chainId].push({ ...tok, pair });
+            added++;
+          }
+        } catch (_) { /* stays unlisted until the next visit */ }
+      }
+    }
+    if (added) populateTokenSelects();
+    return added;
   }
 
   async function quoteEvm(amtStr) {
@@ -966,7 +1013,7 @@
       inHuman, feeHuman, feeSym: fromTok.symbol,
       feeUsd: fromUsd != null ? feeHuman * fromUsd : null,
       rate: outHuman / inHuman, priceImpactPct,
-      routeLabel: `${EVM_DEX[ui.chain].name} · ${path.length === 2 ? 'direct' : 'via ' + EVM_DEX[ui.chain].nativeSymbol}${atomicRouter(ui.chain) ? ' · AnetFeeRouter' : ''}`,
+      routeLabel: `${EVM_DEX[ui.chain].name} · ${routeVia(ui.chain, path)}${atomicRouter(ui.chain) ? ' · AnetFeeRouter' : ''}`,
     };
   }
 
@@ -1714,6 +1761,7 @@
     // Verify atomic fee routers (if configured) before the first quote renders a fee mode.
     await Promise.all(Object.keys(FEE_ROUTER).map(c => verifyFeeRouter(parseInt(c, 10))));
     renderFeeMode(); renderPolicyPanel();
+    listAnetPairedTokens().catch(() => {});
 
     if (window.AnetTerminal) {
       window.AnetTerminal.registerProvider({
@@ -1746,12 +1794,12 @@
 
   /* Public surface: operator helper + pure functions for the Node test harness. */
   window.AnetDexOnchain = {
-    FEE, FEE_ROUTER, EVM_DEX, ONCHAIN_TOKENS, SOL_TOKENS,
+    FEE, FEE_ROUTER, EVM_DEX, ONCHAIN_TOKENS, ANET_PAIRED_TOKENS, SOL_TOKENS,
     setupSolanaFeeAccounts,
     feeInfo,
     __test: {
       toUnits, fromUnits, splitFee, slipFloor, encAddrArray, encAddr, encUint,
-      buildDexRouterCalldata, buildFeeRouterCalldata, evmPath, cleanRevert, deriveAta, ataCreateIdempotentIx,
+      buildDexRouterCalldata, buildFeeRouterCalldata, evmPath, routeVia, listAnetPairedTokens, cleanRevert, deriveAta, ataCreateIdempotentIx,
       SELECTORS, SOL_TOKEN_PROGRAM, SOL_ATA_PROGRAM,
       verifyFeeRouter, feeRouterState,
       ensureAllowance, assertFunds, gasReserve,

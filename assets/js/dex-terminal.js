@@ -636,8 +636,9 @@
   async function blockTimestamps(blocks) {
     const out = new Map();
     const uniq = [...new Set(blocks)];
-    for (let i = 0; i < uniq.length; i += 25) {
-      const slice = uniq.slice(i, i + 25);
+    // 20 = the RPC proxy's MAX_BATCH (rpc-proxy/server.js); larger batches are rejected.
+    for (let i = 0; i < uniq.length; i += 20) {
+      const slice = uniq.slice(i, i + 20);
       const calls = slice.map(b => ({ method: 'eth_getBlockByNumber', params: ['0x' + b.toString(16), false] }));
       let results = null;
       try { results = await provider.rpcBatch(56, calls); } catch (_) { results = null; }

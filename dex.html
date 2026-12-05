@@ -931,7 +931,8 @@
     <h3 id="tip-dex-title">About the DEX</h3>
     <ul>
       <li><strong>L1 Markets, L1 Swap, Liquidity and Tokens</strong> run on the native A Network Layer 1 AMM. Every action is signed in your wallet and recorded in a block (about 2-second settlement).</li>
-      <li><strong>Trade</strong> is a self-custody terminal: swaps settle on PancakeSwap (BNB Chain), Uniswap (Ethereum) or Jupiter (Solana) from your own wallet, with a 0.875% interface fee (0.87% on Solana) paid to the A Network treasury in the same transaction.</li>
+      <li><strong>Trade</strong> is a self-custody terminal: swaps settle on PancakeSwap (BNB Chain), Uniswap (Ethereum) or Jupiter (Solana) from your own wallet, with a 0.875% interface fee (0.87% on Solana) paid to the A Network treasury.</li>
+      <li><strong>wDLTX</strong>, Deltix's BEP-20 token, is listed once its ANET pool on PancakeSwap holds liquidity, and always trades through that pool. Deltix states that wDLTX is not linked to native DLTX.</li>
       <li><strong>Bridge</strong> exports native ANET one-way to BNB Chain as wANET. Nothing external can mint native ANET.</li>
       <li>A Network never holds your funds.</li>
     </ul>
@@ -1071,8 +1072,8 @@
   <script src="assets/js/dex.js?v=20261203-sec2"></script>
   <!-- TradingView Lightweight Charts™ (Apache-2.0, self-hosted — see assets/js/vendor/README-crypto.md) -->
   <script src="assets/js/vendor/lightweight-charts.standalone.production.js?v=5.2.1"></script>
-  <script src="assets/js/dex-terminal.js?v=20261103-reserves"></script>
-  <script src="assets/js/dex-onchain.js?v=20261203-relay"></script>
+  <script src="assets/js/dex-terminal.js?v=20261205-batch20"></script>
+  <script src="assets/js/dex-onchain.js?v=20261205-wdltx"></script>
   <script src="assets/js/dex-bridge.js?v=20261202-auth"></script>
   <script src="assets/js/dex-rango.js?v=20261204"></script>
   <script src="assets/js/anet-ui.js?v=20261203-frame"></script>
