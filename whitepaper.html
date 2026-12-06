@@ -115,6 +115,7 @@
     <a class="nav-item" href="#v42-changelog">v4.2 Unlock Tiers &amp; Attestation</a>
     <a class="nav-item" href="reserves.html">Proof of Reserves (live)</a>
     <a class="nav-item" href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download the app</a>
+    <a class="nav-item" href="#v53-changelog">v5.3 Block Signing, Recovery &amp; Post-Quantum Plan</a>
     <a class="nav-item" href="#v52-changelog">v5.2 Value Range (Bitcoin block 74,638)</a>
     <a class="nav-item" href="#v51-changelog">v5.1 Creator NFTs &amp; Marketplace</a>
     <a class="nav-item" href="#v50-changelog">v5.0 One Account &amp; Verifiable Claims</a>
@@ -382,7 +383,7 @@
       <h1>A-Network<br/>Technical Whitepaper</h1>
       <p class="hero-sub">A-Network operates a native Layer 1 settlement ledger and a separate EVM market. Version 3.9 defines the controls required before public Layer 1 liquidity can be described as real: every pool contribution must debit a named wallet, the paired reserve asset must be registered and externally verifiable, bootstrap or administrator-created balances cannot be presented as liquidity, and the mobile interface must fail closed when any audit gate is missing. The designated EVM reserve treasury is <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code>. A Bitcoin reserve may support a separately identified ANET/BTC market only after a Bitcoin treasury address and proof transaction are published. Bitcoin reserves, EVM reserves, and native Layer 1 balances are never merged in accounting or represented as interchangeable custody. Layer 1 currently uses fixed protocol operations and has no general-purpose smart-contract virtual machine; any future VM requires a separately specified consensus upgrade, public test environment, independent audit, and explicit activation decision.</p>
       <div class="hero-meta">
-        <div class="hero-meta-item"><strong>Version</strong>: 5.2 (Value Range: the Lesson of Bitcoin Block 74,638)</div>
+        <div class="hero-meta-item"><strong>Version</strong>: 5.3 (Block Signing Authority, Recovery and the Post-Quantum Plan)</div>
         <div class="hero-meta-item"><strong>Published</strong>: December 6, 2026</div>
         <div class="hero-meta-item"><strong>Layer 1 Economy</strong>: Closed-loop &middot; Utility-driven &middot; ANTS-denominated</div>
         <div class="hero-meta-item"><strong>EVM Reserve Treasury</strong>: <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code></div>
@@ -393,6 +394,60 @@
         <div class="hero-meta-item"><strong>Liquidity Rule</strong>: Wallet-funded &middot; reserve-backed &middot; independently auditable &middot; never bootstrap</div>
       </div>
     </div>
+
+    <section class="wp-section" id="v53-changelog">
+      <div class="section-label">v5.3 Changelog &middot; December 6, 2026</div>
+      <h2>Version 5.3: Block Signing Authority, Recovery and the Post-Quantum Plan</h2>
+      <p>Version 5.3 documents protocol amendment 5.3 as implemented in node release 0.6.0. The owner approved it on December 6, 2026, and it is logged as an approved exception in the Layer&nbsp;1 feature-freeze log (<code>anet-chain/FREEZE.md</code>). It is a soft fork: every earlier block already satisfies it. It changes no supply figure, issuance schedule, fee, balance or other rule.</p>
+
+      <h3>A. Every block is signed by the producer</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Item</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Rule</td><td>From block height 44,677 (chain position 44,684), every block must carry the signature of the A Network block producer <code>ANET42B8FE58FF57D3F095B5C26294DCD785C2B0</code>, and block 0 must be the published genesis block</td></tr>
+          <tr><td>Where</td><td>Built into every node, with no setting needed: followers check it during their first sync and on every restart, the standalone verifier and the restore command check it, and the producer checks its own chain at startup and refuses to seal a block without the authorized key</td></tr>
+          <tr><td>What it fixes</td><td>Before 0.6.0 a node checked who signed a block only when its operator had pinned the producer. A signature is not part of the block hash, so a dishonest peer could also strip signatures and give a new node blocks the producer never made</td></tr>
+          <tr><td>History</td><td>All 45,402 earlier blocks replay under 0.6.0. Stripping their signatures is rejected at the first signed block</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>B. If the producer is lost</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Case</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td>The server is lost</td><td>The whole history is public (part D). With the producer key and the producer&apos;s genesis configuration, <code>anet-private-mainnet --restore-from</code> rebuilds the producer on a new server: it verifies every block, then writes the history in one step. A mainnet node refuses to start a new chain from an empty database</td></tr>
+          <tr><td>The key is lost or stolen</td><td>The successor key <code>ANET6B2ADC37F70C51AB3943CBDEF2BB85E31D8E</code> is published now and has no authority. A recovery release would pin the last valid producer block and hand authority to the successor from the next block; nodes follow it only by upgrading. This is the procedure Satoshi Nakamoto described in 2010: agree on the honest chain before the trouble started, lock it in and continue from there</td></tr>
+          <tr><td>Why not automatic</td><td>A take-over after some days of silence was considered and rejected after an independent review. A node cannot tell a stopped producer from a quiet or unreachable one, so two chains could form</td></tr>
+          <tr><td>Limits</td><td>Mining activation also depends on the A Network backend. Transfers, the DEX, <code>.ant</code> names and NFTs depend only on the producer</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>C. Post-quantum plan</h3>
+      <p>Layer&nbsp;1 signatures use secp256k1 ECDSA, as Bitcoin and Ethereum do. A large, fault-tolerant quantum computer, which does not exist today, could forge them; it would not break the SHA-256 hashes that chain the blocks together. NIST deprecates ECDSA after 2030 and disallows it after 2035 (NIST IR 8547). A Network will move before 2030, one amendment at a time, each tested, replayed against the whole history and sealed on Layer&nbsp;1:</p>
+      <ol>
+        <li><strong>Q1 2027:</strong> every block signed with both ECDSA and SLH-DSA (FIPS 205, hash-based), so a block stays authentic if either holds.</li>
+        <li><strong>2027:</strong> post-quantum accounts (ML-DSA, FIPS 204) in the app, the ANET Wallet extension and the SDK, with a one-step move from an ECDSA account.</li>
+        <li><strong>2028&ndash;2029:</strong> migration window; the explorer shows how much ANET is still in ECDSA accounts.</li>
+        <li><strong>Before 2030:</strong> a height after which new ECDSA signatures are refused, announced at least 24 months ahead. The treatment of balances that were not moved is decided openly with the community before that height is set.</li>
+      </ol>
+      <p>The full plan and the objections it answers are in <code>anet-chain/docs/QUANTUM_PLAN.md</code>.</p>
+
+      <h3>D. How to check it</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Claim</th><th>How anyone can check it</th></tr></thead>
+        <tbody>
+          <tr><td>The rule is live</td><td><code>GET https://explorer.a-network.net/network/consensus</code> returns <code>verification.signatures_required_from_position</code> = 44684 and <code>verification.designated_successor</code></td></tr>
+          <tr><td>The full history is public</td><td>Every block, with the genesis file, is published daily at <code>https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive</code></td></tr>
+          <tr><td>This paper is the published text</td><td>Its SHA-256 digest is recorded on Layer&nbsp;1, as described in Version 5.0, part E</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
 
     <section class="wp-section" id="v52-changelog">
       <div class="section-label">v5.2 Changelog &middot; December 6, 2026</div>
