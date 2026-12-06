@@ -1,7 +1,9 @@
 // Public archive of the full A Network Layer 1 history, so the chain survives
 // even if every hosted node is lost. Writes head.json and page-*.json exactly
 // as the nodes serve them (raw bytes: re-serialising would round large
-// integers), in the layout the node's offline replay reads, plus genesis.json:
+// integers), in the layout the node's offline replay reads, plus genesis.json
+// and the producer's genesis configuration (producer-genesis.json), which
+// `anet-private-mainnet --restore-from` uses to rebuild a producer:
 //   ANET_VERIFY_DIR=<dir> cargo test --release -- --ignored verify_downloaded_history
 import { createHash } from 'node:crypto';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
@@ -15,6 +17,8 @@ const OUT = process.env.ANET_ARCHIVE_DIR || 'chain-archive';
 const PAGE = 256;
 // Published in the whitepaper and at /genesis/genesis.sha256; genesis never changes.
 const GENESIS_SHA256 = 'f8719ae352bdc77b40390580ef2149f271f823635da2a928c766e639fd13d27a';
+// Pinned in the node (authority.rs, MAINNET_GENESIS_CONFIG_SHA256).
+const PRODUCER_GENESIS_SHA256 = '9ca1f3412c684aaacc5f130cac0377be6ba59e01de02613a53e19e08668531d8';
 
 async function getText(url) {
   for (let attempt = 1; ; attempt++) {
@@ -57,21 +61,21 @@ async function archive(peer, headText) {
   return head;
 }
 
-// The genesis file completes the archive: a new producer restores from both.
-async function archiveGenesis() {
+// A fixed file served by some node, kept only if it has the published digest.
+async function archiveFile(route, name, sha256) {
   for (const peer of PEERS) {
     try {
-      const response = await fetch(`${peer}/genesis/genesis.json`, { signal: AbortSignal.timeout(120_000) });
+      const response = await fetch(`${peer}${route}`, { signal: AbortSignal.timeout(120_000) });
       if (!response.ok) continue;
       const bytes = Buffer.from(await response.arrayBuffer());
-      if (createHash('sha256').update(bytes).digest('hex') !== GENESIS_SHA256) continue;
-      await writeFile(`${OUT}/genesis.json`, bytes);
-      return true;
+      if (createHash('sha256').update(bytes).digest('hex') !== sha256) continue;
+      await writeFile(`${OUT}/${name}`, bytes);
+      return `${name} included`;
     } catch {
       // try the next peer
     }
   }
-  return false;
+  return `${name} unavailable; skipped`;
 }
 
 // A restarting node serves only the blocks it has re-verified so far, so take
@@ -92,7 +96,8 @@ for (const { peer, text, count, error } of heads) {
     if (count < published) throw new Error(`serves ${count} blocks; the archive already has ${published}`);
     const head = await archive(peer, text);
     console.log(`archived ${head.block_count} blocks from ${peer}: tip ${head.tip_height} ${head.tip_hash}`);
-    console.log(await archiveGenesis() ? 'genesis.json included' : 'genesis.json unavailable; skipped');
+    console.log(await archiveFile('/genesis/genesis.json', 'genesis.json', GENESIS_SHA256));
+    console.log(await archiveFile('/genesis/producer-config.json', 'producer-genesis.json', PRODUCER_GENESIS_SHA256));
     process.exit(0);
   } catch (failure) {
     lastError = failure;
