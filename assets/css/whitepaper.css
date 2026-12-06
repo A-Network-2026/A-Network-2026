@@ -136,8 +136,17 @@ canvas { display: none; }
 
 .divider { height: 1px; margin: 40px 0; background: var(--line); }
 
-.wp-footer { margin-top: 56px; padding-top: 32px; font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); }
-.wp-footer a { color: var(--blue-2); }
+
+/* Version 5.4: summary table and dated records (kept in full, one tap to open) */
+.wp-table.wp-glance { min-width: 0; }
+.wp-glance td:first-child { width: 28%; font-weight: 600; color: var(--text); }
+.wp-record { margin: 0 0 12px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.wp-record > summary { display: flex; align-items: center; gap: 12px; padding: 14px 18px; font-weight: 600; color: var(--text); cursor: pointer; list-style: none; }
+.wp-record > summary::-webkit-details-marker { display: none; }
+.wp-record > summary::after { content: "+"; margin-left: auto; font-size: 22px; font-weight: 400; line-height: 1; color: var(--muted); }
+.wp-record[open] > summary::after { content: "\2212"; }
+.wp-record > summary small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.wp-record-body { padding: 0 18px 18px; }
 
 .back-top { position: fixed; right: 24px; bottom: 24px; z-index: 39; display: grid; place-items: center; width: 44px; height: 44px; font-size: 18px; color: var(--text); text-decoration: none; background: #fff; border: 1px solid var(--line); border-radius: 50%; box-shadow: var(--shadow-pop); }
 .back-top:hover { text-decoration: none; background: var(--soft-2); }
@@ -182,7 +191,7 @@ canvas { display: none; }
   .wp-table.table-wide { min-width: 860px; }
 }
 @media print {
-  .appbar, .sidebar, .back-top, #anet-site-ai { display: none !important; }
+  .appbar, .sidebar, .back-top, #anet-site-ai, .footer-groups, .app-badges, .wp-record > summary::after { display: none !important; }
   .layout { display: block; }
 }
 
