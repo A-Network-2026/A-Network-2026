@@ -3,6 +3,17 @@
   "how_to_verify": "SHA-256 of the exact bytes of the document must equal document_sha256, and the ProtocolUpdate event with that digest must be in block_height on A Network Layer 1 (https://explorer.a-network.net/blocks/height/<block_height>).",
   "versions": [
     {
+      "version": "5.3",
+      "title": "A-Network Whitepaper v5.3: Block Signing Authority, Recovery and the Post-Quantum Plan",
+      "document_sha256": "864d1b184e01aa62c16b26350786efa8def19d34887f2f1e3cb3e67437e2a81c",
+      "block_height": 45404,
+      "block_hash": "191b53c0b6de2d57b2de72044b3700021894d2f09ea993b01332408853f06c20",
+      "sealed_at": "2026-12-06T00:36:35Z",
+      "event": "ProtocolUpdate",
+      "block_url": "https://explorer.a-network.net/blocks/height/45404",
+      "explorer_url": "https://explorer.a-network.net/explorer/blocks/45404"
+    },
+    {
       "version": "5.2",
       "title": "A-Network Whitepaper v5.2: Value Range, the Lesson of Bitcoin Block 74,638",
       "document_sha256": "684363bf306dab028113fd5e092869cd6e54ca38017a500ded60db8f19f18ece",
