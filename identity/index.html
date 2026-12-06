@@ -18,18 +18,27 @@
   <link rel="canonical" href="https://a-network.net/identity/">
   <link rel="icon" type="image/png" href="../logo.png">
   <link rel="manifest" href="../site.webmanifest">
-  <link rel="stylesheet" href="../assets/css/identity.css?v=20261205b">
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
+  <link rel="stylesheet" href="../assets/css/identity.css?v=20261206">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="topbar">
-    <a class="round" href="../index.html" aria-label="Back to A Network">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-    </a>
-    <a class="brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
-    <button type="button" class="round" aria-label="Help and support" aria-expanded="false" aria-controls="tip-help">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.1-2.4 3.6"/><path d="M12 17.2h.01"/></svg>
-    </button>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/" aria-current="page">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
   </header>
 
   <main id="main" class="page">
@@ -434,17 +443,51 @@
     </div>
   </main>
 
-  <footer class="footer">
-    <nav aria-label="Policies">
-      <a href="../nft-identity-terms.html">NFT Identity Terms</a>
-      <a href="../nft-payment-policy.html">Payment Policy</a>
-      <a href="../badge-policy.html">Badge Policy</a>
-      <a href="../privacy.html">Privacy Policy</a>
-      <a href="../terms.html">Terms of Service</a>
-      <a href="../support.html">Support</a>
-      <a href="../delete-account.html">Delete Account</a>
-    </nav>
-    <p>© 2026 A Network. NFT Identity is optional, is not KYC or a legal identity, and has no financial returns.</p>
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-network">
+        <p id="ft-network" class="footer-title">Network</p>
+        <a href="../whitepaper.html">Whitepaper</a>
+        <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
+        <a href="../reserves.html">Proof of reserves</a>
+        <a href="../miners.html">Miners</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer">Chain archive</a>
+      </nav>
+      <nav aria-labelledby="ft-apps">
+        <p id="ft-apps" class="footer-title">Apps</p>
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../nft.html">NFT gallery</a>
+        <a href="../portal.html">Member Portal</a>
+      </nav>
+      <nav aria-labelledby="ft-learn">
+        <p id="ft-learn" class="footer-title">Learn</p>
+        <a href="../ants-program.html">ANTS Program</a>
+        <a href="../web4.html">Web4</a>
+        <a href="../web5.html">Web5</a>
+        <a href="../support.html">Support</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <nav aria-labelledby="ft-legal">
+        <p id="ft-legal" class="footer-title">Legal</p>
+        <a href="../terms.html">Terms of Service</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../nft-identity-terms.html">NFT Identity Terms</a>
+        <a href="../nft-payment-policy.html">Payment Policy</a>
+        <a href="../badge-policy.html">Badge Policy</a>
+        <a href="../marketplace-terms.html">Marketplace Terms</a>
+        <a href="../wallet-extension-privacy.html">Wallet Extension Privacy</a>
+        <a href="../delete-account.html">Delete Account</a>
+      </nav>
+    </div>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">NFT Identity is optional, is not KYC or a legal identity, and has no financial returns.</p>
   </footer>
 
   <div id="nid-status" class="toast" role="status" aria-live="polite"></div>
@@ -566,6 +609,6 @@
 
   <script src="../assets/js/anet-auth.js?v=20261202"></script>
   <script src="../assets/js/anet-viewer.js?v=20261203"></script>
-  <script src="../assets/js/identity-portal.js?v=20261203b"></script>
+  <script src="../assets/js/identity-portal.js?v=20261206"></script>
 </body>
 </html>

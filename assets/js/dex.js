@@ -4605,6 +4605,12 @@ function renderMultiChainTab() {
       42161: '~1s', 43114: '~2s', 10: '~2s', 324: '~5s', 250: '~1s',
       25: '~6s', 59144: '~3s', 1101: '~2s' };
     const gasLevel = gasMap[cid] || 'Low';
+    // Published export order (whitepaper): BNB Chain first, then Ethereum, then Base / Arbitrum.
+    const wanet = tokens.some(t => t.bridgePrimary)
+      ? '<span class="pill live green">Live</span>'
+      : [1, 8453, 42161].includes(cid)
+        ? '<span class="pill amber">Planned</span>'
+        : '<span class="pill">Not scheduled</span>';
     const gasColor = { High:'#ff5c7a', Low:'#1a73e8', 'Very Low':'#188038' }[gasLevel];
     return `<tr>
       <td>
@@ -4620,11 +4626,7 @@ function renderMultiChainTab() {
         ).join(' ')}
       </td>
       <td>${stableStr || '<span style="color:var(--muted-2);font-size:12px;">—</span>'}</td>
-      <td>
-        <span class="pill" style="font-size:10px;background:rgba(88,197,255,0.08);color:var(--accent);">
-          Bridge → ANET L1
-        </span>
-      </td>
+      <td>${wanet}</td>
       <td style="color:${gasColor};font-size:12.5px;font-weight:600;">${gasLevel}</td>
       <td style="color:var(--muted);font-size:12px;">${speedMap[cid] || '~3s'}</td>
       <td>

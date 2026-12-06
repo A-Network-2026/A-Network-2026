@@ -6,6 +6,8 @@
   <meta name="apple-itunes-app" content="app-id=6770665448" />
   <title>A Network Invite</title>
   <meta http-equiv="refresh" content="0; url=anetwork://invite" />
+  <link rel="icon" type="image/png" href="../logo.png" />
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206" />
   <script src="../assets/js/app-download.js?v=20261104-app"></script>
   <script>
     // Try the app deep link first; when nothing opens, send the visitor to the store for
@@ -26,7 +28,16 @@
   </script>
 </head>
 <body>
-  <p>Opening A Network app...</p>
-  <p>If it does not open, <a id="fallback" href="https://a-network.net/">tap here</a>.</p>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+    </div>
+  </header>
+  <main id="main" class="page">
+    <section class="page-hero" aria-labelledby="invite-title">
+      <h1 id="invite-title">Opening A Network…</h1>
+      <p class="lead" role="status">If the app does not open, <a id="fallback" href="https://a-network.net/">tap here</a>.</p>
+    </section>
+  </main>
 </body>
 </html>

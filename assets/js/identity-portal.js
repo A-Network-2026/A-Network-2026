@@ -1736,6 +1736,17 @@
     $('nid-login').disabled = true;
   }
 
+  const appbar = document.querySelector('.appbar');
+  const menuBtn = appbar && appbar.querySelector('.appbar-menu');
+  const menuOpen = () => Boolean(menuBtn) && appbar.classList.contains('open');
+  function setMenu(open, restoreFocus) {
+    if (!menuBtn) return;
+    appbar.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    if (restoreFocus) menuBtn.focus();
+  }
+
   document.addEventListener('click', (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
@@ -1748,21 +1759,30 @@
     }
     if (target.closest('.tip-close')) return closeTip(true);
     if (state.tip && !state.tip.tip.contains(target)) closeTip(false);
+    if (target.closest('.appbar-menu')) return setMenu(!menuOpen());
+    if (menuOpen() && !target.closest('.appbar-nav')) setMenu(false);
     const zoom = target.closest('button.zoom');
     if (zoom) return Viewer.open(zoom);
     const copy = target.closest('button[data-copy]');
     if (copy) copyFrom(copy);
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && state.tip && !Viewer.isOpen()) {
+    if (event.key !== 'Escape' || Viewer.isOpen()) return;
+    if (state.tip) {
       event.preventDefault();
       closeTip(true);
+    } else if (menuOpen()) {
+      setMenu(false, true);
     }
   });
   document.addEventListener('focusin', (event) => {
     if (state.tip && !state.tip.tip.contains(event.target) && event.target !== state.tip.btn) closeTip(false);
+    if (menuOpen() && event.target instanceof Element && !event.target.closest('.appbar')) setMenu(false);
   });
-  global.addEventListener('resize', placeTip);
+  global.addEventListener('resize', () => {
+    placeTip();
+    if (menuOpen() && global.matchMedia('(min-width: 720px)').matches) setMenu(false);
+  });
   global.addEventListener('scroll', placeTip, { passive: true });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopPolling();

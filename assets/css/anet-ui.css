@@ -413,15 +413,21 @@ html.viewer-open { overflow: hidden; }
 .viewer [aria-disabled="true"] { opacity: 0.4; }
 .viewer-help { margin: 0; padding: 6px 16px calc(14px + var(--safe-bottom)); font-size: 13px; color: var(--muted); text-align: center; }
 
-/* ── Footer ── */
-.site-footer { max-width: var(--page-max); margin: 40px auto 0; padding: 22px 16px calc(28px + var(--safe-bottom)); font-size: 14px; border-top: 1px solid var(--line); }
-.site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-.site-footer nav a { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; color: var(--muted); }
-.site-footer .app-badges { margin-top: 12px; }
-.site-footer p { margin: 12px 0 0; font-size: 13px; color: var(--label); }
+/* ── Footer: the same on every page (tests/frontend/site-chrome.test.mjs) ── */
+.site-footer { max-width: var(--page-max); margin: 48px auto 0; padding: 26px 16px calc(28px + var(--safe-bottom)); font-size: 14px; border-top: 1px solid var(--line); }
+.footer-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
+.footer-groups nav { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.footer-title { margin: 0 0 4px; font-size: 13px; font-weight: 650; color: var(--text); }
+.footer-groups nav a { display: inline-flex; align-items: center; min-height: 38px; color: var(--muted); }
+.footer-groups nav a:hover { color: var(--text); }
+.site-footer .app-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.footer-note, .footer-page-note { margin: 14px 0 0; font-size: 13px; color: var(--label); }
+.footer-page-note { margin-top: 6px; }
 
-/* App store badges (filled by assets/js/app-download.js, whose stylesheet loads after this one) */
-.site-footer .app-badge { color: var(--text); font-family: var(--font); border-color: var(--line-2); border-radius: 12px; }
+/* App store badges; complete here so they render the same with or without assets/js/app-download.js */
+.site-footer .app-badge { display: inline-flex; flex-direction: column; justify-content: center; min-width: 136px; height: 42px; padding: 0 14px 0 12px; color: var(--text); font-family: var(--font); line-height: 1.1; white-space: nowrap; text-decoration: none; background: #fff; border: 1px solid var(--line-2); border-radius: 12px; }
+.site-footer .app-badge small { font-size: 9.5px; letter-spacing: 0.3px; text-transform: uppercase; color: var(--label); }
+.site-footer .app-badge b { font-size: 14px; font-weight: 600; color: inherit; }
 .site-footer .app-badge:hover, .site-footer .app-badge:focus-visible { border-color: var(--blue); background: var(--blue-soft); }
 
 /* ── Popovers instead of bottom sheets once there is room ── */
@@ -461,6 +467,7 @@ html.viewer-open { overflow: hidden; }
   .appbar-nav a[aria-current] { color: var(--blue-2); background: var(--blue-soft); }
   .page-hero { padding-top: 26px; }
   .site-footer { padding-left: 24px; padding-right: 24px; }
+  .footer-groups { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

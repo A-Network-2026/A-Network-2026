@@ -51,38 +51,6 @@ code { font-family: var(--mono); overflow-wrap: anywhere; }
 .skip { position: absolute; left: -9999px; top: 8px; z-index: 80; padding: 10px 14px; background: #fff; border-radius: 12px; box-shadow: var(--shadow); }
 .skip:focus { left: 12px; }
 
-/* Top bar */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  display: grid;
-  grid-template-columns: 40px 1fr 40px;
-  align-items: center;
-  gap: 12px;
-  padding: 10px max(16px, calc(50% - 476px));
-  background: rgba(255, 255, 255, 0.88);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  backdrop-filter: saturate(180%) blur(14px);
-}
-.round {
-  display: inline-grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  color: var(--text);
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.08);
-  cursor: pointer;
-}
-.round:hover { background: var(--soft-2); text-decoration: none; }
-.brand { justify-self: center; display: inline-flex; align-items: center; gap: 8px; font-weight: 650; color: var(--text); letter-spacing: -0.01em; }
-.brand:hover { text-decoration: none; }
-.brand img { border-radius: 8px; }
-
 /* Page and hero */
 .page { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
 .hero { position: relative; isolation: isolate; padding: 14px 0 4px; text-align: center; }
@@ -492,11 +460,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .record dd { margin: 0; overflow-wrap: anywhere; }
 .record code { font-size: 13px; }
 
-/* Footer and toast */
-.footer { max-width: 1000px; margin: 32px auto 0; padding: 22px 16px calc(28px + var(--safe-bottom)); font-size: 14px; border-top: 1px solid var(--line); }
-.footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.footer a { color: var(--muted); }
-.footer p { margin-top: 12px; font-size: 13px; color: var(--label); }
+/* Toast */
 .toast {
   position: fixed;
   z-index: 70;
@@ -552,7 +516,6 @@ html.viewer-open { overflow: hidden; }
 @media (min-width: 720px) {
   :root { --pad: 26px; }
   .page { padding: 0 24px; }
-  .topbar { padding: 12px max(24px, calc(50% - 476px)); }
   .hero { padding-top: 24px; }
   .layout { margin-top: 28px; gap: 20px; }
   .col-main, .col-side { gap: 20px; }
@@ -566,7 +529,6 @@ html.viewer-open { overflow: hidden; }
   .identity:has(> .zoom[hidden]) { grid-template-columns: minmax(0, 1fr); }
   .identity .zoom { max-width: 200px; margin: 0; }
   .identity .list > li:first-child { padding-top: 0; }
-  .footer { padding-left: 24px; padding-right: 24px; }
 }
 
 /* Desktop: the flow on the left, verify and help on the right */
