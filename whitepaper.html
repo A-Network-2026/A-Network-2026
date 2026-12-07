@@ -9,15 +9,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-itunes-app" content="app-id=6770665448">
 
-  <title>A-Network Whitepaper v5.8 | One Phone, Two Miners</title>
+  <title>A-Network Whitepaper v5.9 | Activation Follows Recorded Rewards</title>
 
-  <meta name="description" content="The official A-Network v5.8 whitepaper: the Layer 1 rules in force at a glance, the full specification, every version&apos;s changelog, and the Layer 1 seal of each published version." />
+  <meta name="description" content="The official A-Network v5.9 whitepaper: the Layer 1 rules in force at a glance, the full specification, every version&apos;s changelog, and the Layer 1 seal of each published version." />
 
   <meta name="theme-color" content="#ffffff" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; manifest-src 'self'; object-src 'none'; base-uri 'self'" />
   <meta name="referrer" content="no-referrer" />
 
-  <meta property="og:title" content="A-Network Whitepaper v5.8" />
+  <meta property="og:title" content="A-Network Whitepaper v5.9" />
 
   <meta property="og:description" content="Technical specification for A-Network Layer 1, the fixed network fee, native NFT Identity records, .ant names, the ANRC-20 native token standard, independent follower nodes, transparent unlock tiers, verified token identity, real-liquidity audit gates, treasury controls, separate Bitcoin and EVM markets, and compliance review requirements." />
 
@@ -82,7 +82,7 @@
 
         <span>A-NETWORK</span>
 
-        <sub>OFFICIAL WHITEPAPER v5.8 · DECEMBER 7, 2026</sub>
+        <sub>OFFICIAL WHITEPAPER v5.9 · DECEMBER 7, 2026</sub>
 
       </div>
 
@@ -151,6 +151,7 @@
     <a class="nav-item" href="#official-links">Official Links</a>
     <a class="nav-item" href="#legal">Regulatory Review Framework</a>
     <div class="nav-section">Version history</div>
+    <a class="nav-item" href="#v59-changelog">v5.9 Activation Follows Recorded Rewards</a>
     <a class="nav-item" href="#v58-changelog">v5.8 One Phone, Two Miners</a>
     <a class="nav-item" href="#v57-changelog">v5.7 Objective Mining Rules</a>
     <a class="nav-item" href="#v56-changelog">v5.6 Risk Score Correction</a>
@@ -197,11 +198,11 @@
 
     <div class="hero">
 
-      <div class="hero-badge">Technical Paper v5.8 (One Phone, Two Miners)</div>
+      <div class="hero-badge">Technical Paper v5.9 (Activation Follows Recorded Rewards)</div>
       <h1>A-Network<br/>Technical Whitepaper</h1>
       <p class="hero-sub">A native Layer&nbsp;1 settlement ledger, with issuance only from mining, and a separate EVM market. This paper states the rules in force and how anyone can check them.</p>
       <div class="hero-meta">
-        <div class="hero-meta-item"><strong>Version</strong>: 5.8 (One Phone, Two Miners)</div>
+        <div class="hero-meta-item"><strong>Version</strong>: 5.9 (Activation Follows Recorded Rewards)</div>
         <div class="hero-meta-item"><strong>Published</strong>: December 7, 2026</div>
         <div class="hero-meta-item"><strong>Layer 1 Economy</strong>: Closed-loop &middot; Utility-driven &middot; ANTS-denominated</div>
         <div class="hero-meta-item"><strong>EVM Reserve Treasury</strong>: <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code></div>
@@ -234,6 +235,7 @@
           <tr><td>PI/ANET market</td><td>Planned for 2027 and not live; it opens only after A Network has the licences it needs. Using it will require NFT Identity and 1,000 verified mining sessions, on a-network.net only. NFT Identity stays 20&nbsp;PI until then. <a href="#v55-changelog">Version 5.5, part A</a></td></tr>
           <tr><td>Creator NFTs</td><td>Native Layer&nbsp;1 tokens, bought and sold on the A Network Marketplace. <a href="#v51-changelog">Version 5.1</a></td></tr>
           <tr><td>Genesis Unlock, validators and voting</td><td>Every wallet with 1,000 credited sessions is activated on Layer&nbsp;1 automatically, with no claim and no review. A credited session ran its full 6 hours by the server clock and earned its reward. Validators also need 1,000 credited sessions; voting needs 100 and a verified email. Only a banned account is refused; anti-abuse points never flag an account. <a href="#v57-changelog">Version 5.7</a></td></tr>
+          <tr><td>Activation amount</td><td>A wallet is credited its Web2 mining balance, but never more than the rewards recorded on its credited sessions. The per-session maximum and the 21,000,000&nbsp;ANET cap also apply. <a href="#v59-changelog">Version 5.9</a></td></tr>
           <tr><td>Accounts per phone</td><td>Anyone can create accounts. A phone mines for at most 2 accounts at the same time, and accounts that mine on one phone cast at most 2 ballots in a vote. Accounts keep everything they mined. <a href="#v58-changelog">Version 5.8</a></td></tr>
           <tr><td>This paper</td><td>From Version 5.0, the SHA-256 digest of each version is recorded on Layer&nbsp;1. <a href="#v50-seal">Check this page</a></td></tr>
         </tbody>
@@ -3781,6 +3783,29 @@ ORDER BY updated_at DESC   <span class="comment">// most recently active first</
       <p>Every published version, newest first. From Version 5.0 each version is sealed on Layer&nbsp;1; the records are in <a href="whitepaper-seal.json">whitepaper-seal.json</a>.</p>
     </section>
 
+    <section class="wp-section" id="v59-changelog">
+      <div class="section-label">v5.9 Changelog &middot; December 7, 2026</div>
+      <h2>Version 5.9: Activation Follows Recorded Rewards</h2>
+      <p>At the Genesis Unlock the producer credits a wallet its Web2 mining balance on Layer&nbsp;1. Until now the only limits were the 21,000,000&nbsp;ANET cap and a per-session maximum of 4,882,812&nbsp;ANTS, the highest reward the schedule ever paid. A balance can also hold amounts that no credited session earned, and those would have been minted. Version 5.9 closes that gap before the first wallet reaches 1,000 sessions. It changes no consensus rule: blocks, the supply, the issuance and vesting schedules and the fees are unchanged, and no balance in the app changes.</p>
+
+      <h3>A. The rule since December 7, 2026 (node 0.6.4)</h3>
+      <p>A wallet is activated with its Web2 balance, but never more than the sum of the rewards recorded on its credited sessions, the same sessions that count toward the 1,000 (Version 5.7). The per-session maximum and the supply cap still apply. The rule is published as <code>activation_credit</code> in <code>/network/consensus</code>.</p>
+
+      <h3>B. What we found</h3>
+      <p>Before the change we checked, read-only, the 19 wallets with 900 or more sessions. Every credited session has its reward recorded, and none is flagged. The only difference between their balances and their recorded rewards is 51 sessions with the status <code>completed_retroactive</code>: 2.49&nbsp;ANET in total, at most 11 sessions in one wallet. Since Version 5.7 these sessions do not count toward the 1,000, so their rewards are not activated either, and the app may show a few more sessions than the Layer&nbsp;1 count.</p>
+
+      <h3>C. How to check it</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Claim</th><th>How anyone can check it</th></tr></thead>
+        <tbody>
+          <tr><td>The rule is live</td><td>GET https://explorer.a-network.net/network/consensus returns <code>activation_credit</code> = <code>web2_ledger_balance_capped_at_rewards_recorded_on_counted_sessions</code></td></tr>
+          <tr><td>This paper is the published text</td><td>Its SHA-256 digest is recorded on Layer&nbsp;1, as described in Version 5.0, part E</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
     <section class="wp-section" id="v58-changelog">
       <div class="section-label">v5.8 Changelog &middot; December 7, 2026</div>
       <h2>Version 5.8: One Phone, Two Miners</h2>
@@ -5355,7 +5380,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
     <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
-    <p class="footer-page-note">Official Whitepaper v5.8 · December 7, 2026 · Contract: <a href="https://bscscan.com/address/0x791055A7d52AA392eaE8De04250497f33807E46A">0x791055A7...E46A</a> · © 2026 A-Network. All rights reserved.</p>
+    <p class="footer-page-note">Official Whitepaper v5.9 · December 7, 2026 · Contract: <a href="https://bscscan.com/address/0x791055A7d52AA392eaE8De04250497f33807E46A">0x791055A7...E46A</a> · © 2026 A-Network. All rights reserved.</p>
   </footer>
 
 <a class="back-top" href="#" title="Back to top" aria-label="Back to top">↑</a>
