@@ -33,7 +33,7 @@
   const CLAIM_KEYS = ['artwork_hash', 'identity_id', 'metadata_hash', 'owner', 'route'];
   const THEMES = ['sapphire', 'emerald', 'ruby', 'pearl'];
   const FRAMES = ['classic', 'hex', 'circle'];
-  const POLICY_VERSIONS = { terms: 'nft-terms-2026-12-03', payment: 'nft-payment-2026-12-03', privacy: 'privacy-2026-12-03', badge: 'badge-2026-12-03' };
+  const POLICY_VERSIONS = { terms: 'nft-terms-2026-12-07', payment: 'nft-payment-2026-12-07', privacy: 'privacy-2026-12-03', badge: 'badge-2026-12-03' };
   const STEPS = ['signin', 'pay', 'create', 'done'];
   // Own artwork as the server accepts it (rmp-site utils/nftUpload.js), checked here before it is sent.
   const UPLOAD_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -449,7 +449,7 @@
 
   // An OrderView from the API → what the Pay panel shows. Fails closed (null) unless the order pays the
   // published price in PI to A Network's wallet with a valid memo, and any exact amount (which identifies a
-  // payment sent without a memo) is the price plus less than 0.01 PI.
+  // payment sent without a memo) is the price plus less than 0.1 PI.
   function orderView(raw) {
     const o = isObject(raw) ? raw : {};
     const kind = o.kind === 'nft' || o.kind === 'badge' ? o.kind : '';
@@ -461,7 +461,7 @@
     const received = o.received == null ? 0n : stroopsOf(o.received);
     if (!kind || (kind === 'badge' && !tier) || !ORDER_RE.test(id) || !MEMO_RE.test(memo) || received == null) return null;
     if (amount == null || amount !== stroopsOf(PRICES[tier || kind])) return null;
-    if (o.pay_amount != null && (exact == null || exact <= amount || exact - amount >= STROOPS / 100n)) return null;
+    if (o.pay_amount != null && (exact == null || exact <= amount || exact - amount >= STROOPS / 10n)) return null;
     if (o.to_address !== RECEIVING_WALLET || (o.currency != null && o.currency !== 'PI')) return null;
     const status = str(o.status).trim().toLowerCase();
     let key = has(ORDER_KEYS, status) ? ORDER_KEYS[status] : 'unknown';

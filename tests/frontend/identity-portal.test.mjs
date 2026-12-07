@@ -61,7 +61,7 @@ test('paymentsOpen fails closed unless payments_enabled is true and the amount a
 });
 
 test('checkout sends only the acceptance; the design and the signed claim are sent to /design and /create', () => {
-  const versions = { terms: 'nft-terms-2026-12-03', payment: 'nft-payment-2026-12-03', privacy: 'privacy-2026-12-03', badge: 'badge-2026-12-03' };
+  const versions = { terms: 'nft-terms-2026-12-07', payment: 'nft-payment-2026-12-07', privacy: 'privacy-2026-12-03', badge: 'badge-2026-12-03' };
   const accept = { terms: true, privacy: true, nft_ack: true };
   assert.deepEqual(plain(P.buildCheckoutBody({ accept, config: { policy_versions: versions }, locale: 'en-US' })), { accept, policy_versions: versions, locale: 'en-US' });
   assert.deepEqual(plain(P.buildCheckoutBody({ accept, config: null }).policy_versions), versions, 'falls back to the published versions');
@@ -137,11 +137,12 @@ test('orderView shows the exact amount that replaces the memo, only for a fresh 
   assert.equal(P.orderView(order({ pay_amount: '20.004821' })).exact, '20.004821');
   assert.equal(P.orderView(order({ pay_amount: '20.0000010' })).exact, '20.000001');
   assert.equal(P.orderView(order({ kind: 'badge', tier: 'blue', amount: '5', pay_amount: '5.009999' })).exact, '5.009999');
+  assert.equal(P.orderView(order({ pay_amount: '20.099999' })).exact, '20.099999', 'up to 99,999 exact amounts per price');
   assert.equal(P.orderView(order({ pay_amount: null })).exact, '');
   const under = P.orderView(order({ pay_amount: '20.004821', received: '19' }));
   assert.equal(under.exact, '', 'a top-up needs the memo');
   assert.equal(under.due, '1');
-  for (const pay of ['20', '19.999999', '20.01', '20.0100000', '21', 'abc', '', '-20.004821']) {
+  for (const pay of ['20', '19.999999', '20.1', '20.1000000', '21', 'abc', '', '-20.004821']) {
     assert.equal(P.orderView(order({ pay_amount: pay })), null, String(pay));
   }
 });
@@ -232,7 +233,7 @@ test('badgeOptions: badges need a paid NFT Identity, Gold needs an active Blue b
 });
 
 test('buildBadgeCheckoutBody and txidOf send only valid requests', () => {
-  const versions = { terms: 'nft-terms-2026-12-03', payment: 'nft-payment-2026-12-03', privacy: 'privacy-2026-12-03', badge: 'badge-2026-12-03' };
+  const versions = { terms: 'nft-terms-2026-12-07', payment: 'nft-payment-2026-12-07', privacy: 'privacy-2026-12-03', badge: 'badge-2026-12-03' };
   assert.deepEqual(plain(P.buildBadgeCheckoutBody({ tier: 'gold', accept: true, config: null, locale: 'en-PH' })),
     { tier: 'gold', accept: { badge: true, payment: true }, policy_versions: versions, locale: 'en-PH' });
   assert.throws(() => P.buildBadgeCheckoutBody({ tier: 'blue', accept: false }), /Badge Policy/);
