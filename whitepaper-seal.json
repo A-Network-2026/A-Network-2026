@@ -3,6 +3,17 @@
   "how_to_verify": "SHA-256 of the exact bytes of the document must equal document_sha256, and the ProtocolUpdate event with that digest must be in block_height on A Network Layer 1 (https://explorer.a-network.net/blocks/height/<block_height>).",
   "versions": [
     {
+      "version": "5.9",
+      "title": "A-Network Whitepaper v5.9: Activation Follows Recorded Rewards",
+      "document_sha256": "665ae5fc8e13bc79510bdc6dba92947b3a5656b3aa672676857ea899364f082f",
+      "block_height": 45868,
+      "block_hash": "8ad2336648b33c54c293ac332ea0451669a3e9e93d143223c501753831f2cd3c",
+      "sealed_at": "2026-12-07T15:36:32Z",
+      "event": "ProtocolUpdate",
+      "block_url": "https://explorer.a-network.net/blocks/height/45868",
+      "explorer_url": "https://explorer.a-network.net/explorer/blocks/45868"
+    },
+    {
       "version": "5.8",
       "title": "A-Network Whitepaper v5.8: One Phone, Two Miners",
       "document_sha256": "f488d919eee08716ab0961514ae3058db9c5f05333be9dbfdac390dc68106451",
