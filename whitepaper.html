@@ -9,15 +9,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-itunes-app" content="app-id=6770665448">
 
-  <title>A-Network Whitepaper v5.6 | Risk Score Correction of Record</title>
+  <title>A-Network Whitepaper v5.7 | Objective Mining Rules</title>
 
-  <meta name="description" content="The official A-Network v5.6 whitepaper: the Layer 1 rules in force at a glance, the full specification, every version&apos;s changelog, and the Layer 1 seal of each published version." />
+  <meta name="description" content="The official A-Network v5.7 whitepaper: the Layer 1 rules in force at a glance, the full specification, every version&apos;s changelog, and the Layer 1 seal of each published version." />
 
   <meta name="theme-color" content="#ffffff" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; manifest-src 'self'; object-src 'none'; base-uri 'self'" />
   <meta name="referrer" content="no-referrer" />
 
-  <meta property="og:title" content="A-Network Whitepaper v5.6" />
+  <meta property="og:title" content="A-Network Whitepaper v5.7" />
 
   <meta property="og:description" content="Technical specification for A-Network Layer 1, the fixed network fee, native NFT Identity records, .ant names, the ANRC-20 native token standard, independent follower nodes, transparent unlock tiers, verified token identity, real-liquidity audit gates, treasury controls, separate Bitcoin and EVM markets, and compliance review requirements." />
 
@@ -82,7 +82,7 @@
 
         <span>A-NETWORK</span>
 
-        <sub>OFFICIAL WHITEPAPER v5.6 · DECEMBER 7, 2026</sub>
+        <sub>OFFICIAL WHITEPAPER v5.7 · DECEMBER 7, 2026</sub>
 
       </div>
 
@@ -151,6 +151,7 @@
     <a class="nav-item" href="#official-links">Official Links</a>
     <a class="nav-item" href="#legal">Regulatory Review Framework</a>
     <div class="nav-section">Version history</div>
+    <a class="nav-item" href="#v57-changelog">v5.7 Objective Mining Rules</a>
     <a class="nav-item" href="#v56-changelog">v5.6 Risk Score Correction</a>
     <a class="nav-item" href="#v55-changelog">v5.5 PI/ANET Market Rule &amp; Corrections</a>
     <a class="nav-item" href="#v54-changelog">v5.4 Reader Edition</a>
@@ -195,11 +196,11 @@
 
     <div class="hero">
 
-      <div class="hero-badge">Technical Paper v5.6 (Risk Score Correction of Record)</div>
+      <div class="hero-badge">Technical Paper v5.7 (Objective Mining Rules)</div>
       <h1>A-Network<br/>Technical Whitepaper</h1>
       <p class="hero-sub">A native Layer&nbsp;1 settlement ledger, with issuance only from mining, and a separate EVM market. This paper states the rules in force and how anyone can check them.</p>
       <div class="hero-meta">
-        <div class="hero-meta-item"><strong>Version</strong>: 5.6 (Risk Score Correction of Record)</div>
+        <div class="hero-meta-item"><strong>Version</strong>: 5.7 (Objective Mining Rules)</div>
         <div class="hero-meta-item"><strong>Published</strong>: December 7, 2026</div>
         <div class="hero-meta-item"><strong>Layer 1 Economy</strong>: Closed-loop &middot; Utility-driven &middot; ANTS-denominated</div>
         <div class="hero-meta-item"><strong>EVM Reserve Treasury</strong>: <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code></div>
@@ -231,7 +232,7 @@
           <tr><td>NFT Identity and badges</td><td>NFT Identity is a one-time 20&nbsp;PI, one per wallet, and cannot be transferred or sold. It is never required to mine or to send, receive or export ANET. Badges: Blue 5&nbsp;PI and Gold 10&nbsp;PI per 30 days (Gold requires Blue), permanent after 1,000 verified sessions. <a href="#v50-changelog">Version 5.0</a></td></tr>
           <tr><td>PI/ANET market</td><td>Planned for 2027 and not live; it opens only after A Network has the licences it needs. Using it will require NFT Identity and 1,000 verified mining sessions, on a-network.net only. NFT Identity stays 20&nbsp;PI until then. <a href="#v55-changelog">Version 5.5, part A</a></td></tr>
           <tr><td>Creator NFTs</td><td>Native Layer&nbsp;1 tokens, bought and sold on the A Network Marketplace. <a href="#v51-changelog">Version 5.1</a></td></tr>
-          <tr><td>Claims, validators and voting</td><td>Claiming ANET and validator status need 1,000 verified sessions; voting needs 100 completed sessions and a verified email. They are refused to banned accounts and to accounts flagged by an anti-abuse check, not because of the lifetime risk total. <a href="#v56-changelog">Version 5.6</a></td></tr>
+          <tr><td>Genesis Unlock, validators and voting</td><td>Every wallet with 1,000 credited sessions is activated on Layer&nbsp;1 automatically, with no claim and no review. A credited session ran its full 6 hours by the server clock and earned its reward. Validators also need 1,000 credited sessions; voting needs 100 and a verified email. Only a banned account is refused; anti-abuse points never flag an account. <a href="#v57-changelog">Version 5.7</a></td></tr>
           <tr><td>This paper</td><td>From Version 5.0, the SHA-256 digest of each version is recorded on Layer&nbsp;1. <a href="#v50-seal">Check this page</a></td></tr>
         </tbody>
       </table>
@@ -1847,8 +1848,8 @@ claimableANET = max(claimableANET, <span class="value">0</span>);
 
       <div class="notice warn">
         <div class="notice-body">
-          <strong>Correction (Version 5.6)</strong>
-          Since December 7, 2026 a claim is refused only to an account that is flagged or banned. The lifetime risk total is no longer compared with the threshold. See <a href="#v56-changelog">Version 5.6</a>.
+          <strong>Correction (Version 5.7)</strong>
+          Since December 7, 2026 nothing is claimed in the app. Layer&nbsp;1 activates every wallet with 1,000 credited sessions automatically and enforces the supply cap itself. Only a banned account is refused; anti-abuse points and flags are not used. See <a href="#v57-changelog">Version 5.7</a>.
         </div>
       </div>
 
@@ -1860,8 +1861,8 @@ claimableANET = max(claimableANET, <span class="value">0</span>);
 
       <div class="notice warn">
         <div class="notice-body">
-          <strong>Correction (Version 5.6)</strong>
-          The score is not cumulative. Each check scores only the signals it sees. A check of 10 points or more at the end of a mining session (the default of <code>ANTI_ABUSE_RISK_BLOCK_THRESHOLD</code>, not 5 as stated below) blocks that session and flags the account; at sign-up and sign-in an account is flagged at 5 points. The points are also added to a lifetime total kept for monitoring, which never decays and blocks nothing by itself. See <a href="#v56-changelog">Version 5.6</a>.
+          <strong>Correction (Version 5.7)</strong>
+          The score is not cumulative. Each check scores only the signals it sees. A check of 10 points or more at the end of a mining session (the default of <code>ANTI_ABUSE_RISK_BLOCK_THRESHOLD</code>, not 5 as stated below) blocks that one session: it earns nothing and does not count. No check flags the account, and the points are kept only for monitoring. Session length and a shared device fingerprint are no longer scored. See <a href="#v57-changelog">Version 5.7</a>.
         </div>
       </div>
 
@@ -3771,6 +3772,52 @@ ORDER BY updated_at DESC   <span class="comment">// most recently active first</
       <p>Every published version, newest first. From Version 5.0 each version is sealed on Layer&nbsp;1; the records are in <a href="whitepaper-seal.json">whitepaper-seal.json</a>.</p>
     </section>
 
+    <section class="wp-section" id="v57-changelog">
+      <div class="section-label">v5.7 Changelog &middot; December 7, 2026</div>
+      <h2>Version 5.7: Objective Mining Rules</h2>
+      <p>Version 5.7 makes every rule between a mining session and Layer&nbsp;1 objective and automatic: code decides, the same way for everyone, and no person reviews or flags an account. It changes no consensus rule: the node&apos;s block rules, the supply, the issuance and vesting schedules and the fees are unchanged.</p>
+
+      <h3>A. What we found</h3>
+      <ul>
+        <li><strong>Flags on honest miners.</strong> 32,594 accounts were flagged, 18,621 of them with at least 100 sessions, so their Genesis Unlock and claims would have been refused. Two signals caused most flags. &ldquo;Perfect durations&rdquo; matched 1,082 of 1,083 sampled miners, because every session lasts 6 hours by design. &ldquo;Shared device fingerprint&rdquo; does not identify a phone: one fingerprint was shared by 5,130 accounts on 5,119 different phones.</li>
+        <li><strong>The app&apos;s &ldquo;Activate L1&rdquo; button did not activate Layer&nbsp;1.</strong> It moved ANTS into a separate app balance. Pressed before Layer&nbsp;1 picked the wallet up, those ANTS would never have reached Layer&nbsp;1; pressed after, they would have been counted twice. No account had used it.</li>
+        <li><strong>A second way to earn a session.</strong> An old route credited a session on one call, 6 to 8 hours after the previous one, without a started session, and could pay twice for the same 6 hours. No account had ever used it.</li>
+        <li><strong>The 1,000-session count.</strong> Layer&nbsp;1 counted a wallet&apos;s sessions as the largest of its account counters and every closed session, including sessions closed without a reward. For 108 of the 128 accounts with 850 or more sessions this added between 1 and 13 sessions; no account had reached 1,000.</li>
+      </ul>
+
+      <h3>B. The rules since December 7, 2026</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Item</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>A credited session</td><td>One open session per account. It ends only after 6 full hours measured by the server clock, and counts once it is credited with its reward. Sessions closed without a reward and blocked sessions do not count, and account counters are not used</td></tr>
+          <tr><td>Genesis Unlock</td><td>Automatic for every wallet with 1,000 credited sessions that is not deleted or banned, within minutes, on the published vesting schedule. There is nothing to claim and no review. Node 0.6.3 applies this rule</td></tr>
+          <tr><td>Supply cap</td><td>Enforced by Layer&nbsp;1 when it activates ANET: total issuance can never exceed 21,000,000&nbsp;ANET, whatever the app database reports</td></tr>
+          <tr><td>Validators and voting</td><td>Validator candidates need a verified email, a wallet and a migration wallet, and 1,000 credited sessions. Voting needs a verified email and 100 credited sessions. Good standing means not banned</td></tr>
+          <tr><td>Anti-abuse checks</td><td>Still run at sign-up, sign-in and the end of every session. A session that scores 10 points or more when it ends is blocked: it earns nothing and does not count. Points are kept for monitoring and never flag an account</td></tr>
+          <tr><td>Bans</td><td>A ban is recorded on the account and refuses everything above. When this version was published, no account with 100 or more sessions was banned</td></tr>
+          <tr><td>The app</td><td>&ldquo;Activate L1&rdquo; now shows the session progress, or that no claim is needed. The old session route answers that it was removed</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>C. What this does not do</h3>
+      <p>Nobody can speed up time: each account must run its own 1,000 sessions of 6 hours. But the sessions of different accounts run side by side, so one person with many accounts earns more. Bitcoin avoids this because a miner&apos;s reward follows the electricity spent, and splitting it across identities gains nothing. The matching rule for session mining is one real phone per mining account, proven by the phone itself (device attestation). That needs an app update and is being designed.</p>
+
+      <h3>D. How to check it</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Claim</th><th>How anyone can check it</th></tr></thead>
+        <tbody>
+          <tr><td>The node version</td><td>explorer.a-network.net/explorer/health shows 0.6.3</td></tr>
+          <tr><td>A wallet&apos;s sessions and Genesis Unlock</td><td>Search the wallet on explorer.a-network.net: its sessions and, once it reaches 1,000, its activation event are on Layer&nbsp;1</td></tr>
+          <tr><td>The old route is closed</td><td>POST https://api.a-network.net/mining/session/claim answers 410</td></tr>
+          <tr><td>This paper is the published text</td><td>Its SHA-256 digest is recorded on Layer&nbsp;1, as described in Version 5.0, part E</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
     <section class="wp-section" id="v56-changelog">
       <div class="section-label">v5.6 Changelog &middot; December 7, 2026</div>
       <h2>Version 5.6: Risk Score Correction of Record</h2>
@@ -5263,7 +5310,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
     <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
-    <p class="footer-page-note">Official Whitepaper v5.6 · December 7, 2026 · Contract: <a href="https://bscscan.com/address/0x791055A7d52AA392eaE8De04250497f33807E46A">0x791055A7...E46A</a> · © 2026 A-Network. All rights reserved.</p>
+    <p class="footer-page-note">Official Whitepaper v5.7 · December 7, 2026 · Contract: <a href="https://bscscan.com/address/0x791055A7d52AA392eaE8De04250497f33807E46A">0x791055A7...E46A</a> · © 2026 A-Network. All rights reserved.</p>
   </footer>
 
 <a class="back-top" href="#" title="Back to top" aria-label="Back to top">↑</a>
