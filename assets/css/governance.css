@@ -1,0 +1,28 @@
+/* Governance page (governance/index.html), layered on anet-ui.css. */
+.gov { max-width: 720px; }
+.gov .card { margin-top: 16px; }
+.gov .card-head { flex-wrap: wrap; }
+.gov-head { display: grid; flex: 1 1 220px; gap: 6px; min-width: 0; }
+.gov-head .section-label { margin: 0; }
+.gov-text p { margin: 12px 0 0; }
+.gov-bar { height: 10px; margin-top: 10px; overflow: hidden; background: var(--soft); border-radius: 999px; }
+.gov-bar > span { display: block; width: 0; height: 100%; background: var(--blue); border-radius: inherit; }
+.gov-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+.gov-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  font-weight: 650;
+  background: #fff;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.gov-choice:has(input:checked) { color: var(--blue-2); background: var(--blue-soft); border-color: var(--blue); }
+.gov-choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+.gov-form textarea { min-height: 88px; margin-bottom: 16px; resize: vertical; }
+.gov-receipt { font: 600 17px var(--mono); letter-spacing: 0.04em; overflow-wrap: anywhere; }
+.gov-sha { font: 13px var(--mono); overflow-wrap: anywhere; }
+.gov-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }

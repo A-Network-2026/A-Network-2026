@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.a-network.net; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>Governance | A Network</title>
+  <meta name="description" content="A Network community governance: one account, one vote, with every ballot list recorded on A Network Layer 1.">
+  <link rel="canonical" href="https://a-network.net/governance/">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
+  <link rel="stylesheet" href="../assets/css/governance.css?v=20261207">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page gov">
+    <section class="page-hero" aria-labelledby="gov-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="38" height="38" fill="none"><path d="M8.5 16.2L12 7.6L15.5 16.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.7 13.6H14.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <h1 id="gov-title">Governance</h1>
+      <p class="lead">One account, one vote. <button type="button" class="tip-btn" aria-label="How voting works" aria-expanded="false" aria-controls="tip-how"></button></p>
+      <ul class="chips" aria-label="Rules">
+        <li>2/3 YES to pass</li>
+        <li>5,000 ballots needed</li>
+        <li class="good">Recorded on Layer 1</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="gov-proposal-title">
+      <div class="card-head">
+        <div class="gov-head">
+          <p class="section-label">Vote 1</p>
+          <h2 id="gov-proposal-title">Loading…</h2>
+        </div>
+        <span id="gov-state" class="chip plain">…</span>
+      </div>
+      <p id="gov-dates" class="hint"></p>
+      <div id="gov-description" class="gov-text"></div>
+    </section>
+
+    <section class="card" aria-labelledby="gov-vote-title">
+      <div class="card-head">
+        <h2 id="gov-vote-title">Your vote</h2>
+        <button type="button" class="tip-btn" aria-label="About your receipt" aria-expanded="false" aria-controls="tip-receipt"></button>
+      </div>
+      <div id="gov-signin">
+        <p class="muted">Sign in with your A Network account to vote.</p>
+        <button id="gov-login" type="button" class="btn btn-block">Continue with A Network</button>
+      </div>
+      <div id="gov-account" hidden>
+        <ul id="gov-reqs" class="list" aria-label="Requirements"></ul>
+        <p id="gov-note" class="hint"></p>
+        <form id="gov-form" class="gov-form" hidden>
+          <fieldset>
+            <legend class="field-label">Your choice</legend>
+            <div class="gov-choices">
+              <label class="gov-choice"><input type="radio" name="gov-choice" value="YES"> YES</label>
+              <label class="gov-choice"><input type="radio" name="gov-choice" value="NO"> NO</label>
+            </div>
+          </fieldset>
+          <label for="gov-reason" class="field-label">Reason (optional)</label>
+          <textarea id="gov-reason" maxlength="1000" placeholder="Published without your name"></textarea>
+          <button id="gov-submit" type="submit" class="btn btn-block">Submit vote</button>
+        </form>
+        <div id="gov-voted" hidden>
+          <p>You voted <strong id="gov-my-choice"></strong>.</p>
+          <p class="field-label">Your receipt</p>
+          <p id="gov-receipt" class="gov-receipt"></p>
+          <div class="gov-actions"><button id="gov-copy" type="button" class="btn btn-alt btn-sm">Copy receipt</button></div>
+        </div>
+        <div class="gov-actions"><button id="gov-logout" type="button" class="btn btn-alt btn-sm">Sign out</button></div>
+      </div>
+      <p id="gov-msg" class="msg" role="status"></p>
+    </section>
+
+    <section class="card" aria-labelledby="gov-results-title">
+      <div class="card-head">
+        <h2 id="gov-results-title">Results</h2>
+        <button type="button" class="tip-btn" aria-label="How to check the result" aria-expanded="false" aria-controls="tip-verify"></button>
+      </div>
+      <div id="gov-progress">
+        <p class="muted">The YES/NO split is shown when voting closes.</p>
+        <p id="gov-count" class="num">…</p>
+        <div class="gov-bar" aria-hidden="true"><span id="gov-bar-fill"></span></div>
+      </div>
+      <div id="gov-final" hidden>
+        <ul class="list">
+          <li><span class="row-label">YES</span><span id="gov-yes" class="row-value"></span></li>
+          <li><span class="row-label">NO</span><span id="gov-no" class="row-value"></span></li>
+          <li><span class="row-label">Ballots</span><span id="gov-total" class="row-value"></span></li>
+        </ul>
+        <p class="field-label">SHA-256 of the ballot list</p>
+        <p id="gov-sha" class="gov-sha"></p>
+        <div class="gov-actions"><a id="gov-ballots" class="btn btn-alt btn-sm" href="https://api.a-network.net/governance/ballots" target="_blank" rel="noopener">Ballot list</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-network">
+        <p id="ft-network" class="footer-title">Network</p>
+        <a href="../whitepaper.html">Whitepaper</a>
+        <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
+        <a href="../reserves.html">Proof of reserves</a>
+        <a href="../miners.html">Miners</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer">Chain archive</a>
+      </nav>
+      <nav aria-labelledby="ft-apps">
+        <p id="ft-apps" class="footer-title">Apps</p>
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../nft.html">NFT gallery</a>
+        <a href="../portal.html">Member Portal</a>
+      </nav>
+      <nav aria-labelledby="ft-learn">
+        <p id="ft-learn" class="footer-title">Learn</p>
+        <a href="../ants-program.html">ANTS Program</a>
+        <a href="../web4.html">Web4</a>
+        <a href="../web5.html">Web5</a>
+        <a href="../support.html">Support</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <nav aria-labelledby="ft-legal">
+        <p id="ft-legal" class="footer-title">Legal</p>
+        <a href="../terms.html">Terms of Service</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../nft-identity-terms.html">NFT Identity Terms</a>
+        <a href="../nft-payment-policy.html">Payment Policy</a>
+        <a href="../badge-policy.html">Badge Policy</a>
+        <a href="../marketplace-terms.html">Marketplace Terms</a>
+        <a href="../wallet-extension-privacy.html">Wallet Extension Privacy</a>
+        <a href="../delete-account.html">Delete Account</a>
+      </nav>
+    </div>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">Governance is one account, one vote. When a vote closes, its ballot list is recorded on A Network Layer 1.</p>
+  </footer>
+
+  <div id="tip-how" class="tip" role="dialog" aria-labelledby="tip-how-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-how-title">How voting works</h3>
+    <ul>
+      <li><strong>One account, one vote,</strong> never weighted by balance, wallets or NFTs.</li>
+      <li><strong>Who can vote:</strong> a verified email, at least 100 completed mining sessions and an account in good standing.</li>
+      <li><strong>Passing:</strong> at least 2/3 YES of the ballots cast and at least 5,000 ballots. Otherwise a proposal is not approved, and there are no automatic re-votes.</li>
+      <li><strong>While voting is open,</strong> only the number of ballots is shown.</li>
+      <li><strong>When voting closes,</strong> every receipt is published with its choice, never a name, email or wallet, and the SHA-256 of that list is recorded on A Network Layer 1.</li>
+      <li>A Network’s database links ballots to accounts only to allow one vote per account. Voting is free.</li>
+    </ul>
+  </div>
+
+  <div id="tip-receipt" class="tip" role="dialog" aria-labelledby="tip-receipt-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-receipt-title">Your receipt</h3>
+    <ul>
+      <li>A code made from your account and this vote. It is not your account id and can’t be traced back to you without A Network’s key.</li>
+      <li>When voting closes, find it in the published ballot list to check that your vote was counted as you cast it.</li>
+      <li>Anyone who sees your receipt can look up your choice. Keep it private if you want your vote to stay private.</li>
+      <li>A vote can’t be changed.</li>
+    </ul>
+  </div>
+
+  <div id="tip-verify" class="tip" role="dialog" aria-labelledby="tip-verify-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-verify-title">Check the result</h3>
+    <ul>
+      <li>When voting closes, download the ballot list: <code>https://api.a-network.net/governance/ballots</code></li>
+      <li>Its SHA-256 must match the one shown here and the one recorded on A Network Layer 1: <code>curl -s https://api.a-network.net/governance/ballots | shasum -a 256</code></li>
+      <li>Count the YES and NO ballots yourself; the result must match.</li>
+    </ul>
+  </div>
+
+  <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
+  <script src="../assets/js/anet-auth.js?v=20261202"></script>
+  <script src="../assets/js/governance.js?v=20261207"></script>
+</body>
+</html>
