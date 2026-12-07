@@ -3,6 +3,17 @@
   "how_to_verify": "SHA-256 of the exact bytes of the document must equal document_sha256, and the ProtocolUpdate event with that digest must be in block_height on A Network Layer 1 (https://explorer.a-network.net/blocks/height/<block_height>).",
   "versions": [
     {
+      "version": "5.5",
+      "title": "A-Network Whitepaper v5.5: PI/ANET Market Rule and Corrections of Record",
+      "document_sha256": "f77de0174f33cf02a5b3d30afdff66fb0727a15c8ff928b731252c9472e6f600",
+      "block_height": 45731,
+      "block_hash": "0bc8cf4614675e70452a02756e9223f0defb24252ca67660062bbe28a1d4fefc",
+      "sealed_at": "2026-12-07T05:13:39Z",
+      "event": "ProtocolUpdate",
+      "block_url": "https://explorer.a-network.net/blocks/height/45731",
+      "explorer_url": "https://explorer.a-network.net/explorer/blocks/45731"
+    },
+    {
       "version": "5.4",
       "title": "A-Network Whitepaper v5.4: Reader Edition",
       "document_sha256": "b4a547ba261057d0f92d906ce1dd2c5dc51e73fd6d3cda28da135f48226dbf35",
