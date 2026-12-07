@@ -3,6 +3,17 @@
   "how_to_verify": "SHA-256 of the exact bytes of the document must equal document_sha256, and the ProtocolUpdate event with that digest must be in block_height on A Network Layer 1 (https://explorer.a-network.net/blocks/height/<block_height>).",
   "versions": [
     {
+      "version": "5.6",
+      "title": "A-Network Whitepaper v5.6: Risk Score Correction of Record",
+      "document_sha256": "bc0b1d096c3606c2cd3b28076268ff47c5b98b72c42c5d38b8483d3fce6e98a8",
+      "block_height": 45747,
+      "block_hash": "8688524fd3b567781568c16a5180e744799232af648979659a52e047e001ac1f",
+      "sealed_at": "2026-12-07T06:19:11Z",
+      "event": "ProtocolUpdate",
+      "block_url": "https://explorer.a-network.net/blocks/height/45747",
+      "explorer_url": "https://explorer.a-network.net/explorer/blocks/45747"
+    },
+    {
       "version": "5.5",
       "title": "A-Network Whitepaper v5.5: PI/ANET Market Rule and Corrections of Record",
       "document_sha256": "f77de0174f33cf02a5b3d30afdff66fb0727a15c8ff928b731252c9472e6f600",
