@@ -3,6 +3,17 @@
   "how_to_verify": "SHA-256 of the exact bytes of the document must equal document_sha256, and the ProtocolUpdate event with that digest must be in block_height on A Network Layer 1 (https://explorer.a-network.net/blocks/height/<block_height>).",
   "versions": [
     {
+      "version": "5.8",
+      "title": "A-Network Whitepaper v5.8: One Phone, Two Miners",
+      "document_sha256": "f488d919eee08716ab0961514ae3058db9c5f05333be9dbfdac390dc68106451",
+      "block_height": 45762,
+      "block_hash": "d752a1eb596ac80c58f7a478b872adcb9737f951d7ecb32461c0ec8b5fb29a43",
+      "sealed_at": "2026-12-07T07:34:36Z",
+      "event": "ProtocolUpdate",
+      "block_url": "https://explorer.a-network.net/blocks/height/45762",
+      "explorer_url": "https://explorer.a-network.net/explorer/blocks/45762"
+    },
+    {
       "version": "5.7",
       "title": "A-Network Whitepaper v5.7: Objective Mining Rules",
       "document_sha256": "f6350aaa0152dcd625903b13a05713b249431daf11373d6801f3fd136123c548",
