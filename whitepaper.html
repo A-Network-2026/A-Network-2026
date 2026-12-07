@@ -9,15 +9,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-itunes-app" content="app-id=6770665448">
 
-  <title>A-Network Whitepaper v5.4 | Reader Edition</title>
+  <title>A-Network Whitepaper v5.5 | PI/ANET Market Rule and Corrections of Record</title>
 
-  <meta name="description" content="The official A-Network v5.4 whitepaper: the Layer 1 rules in force at a glance, the full specification, every version&apos;s changelog, and the Layer 1 seal of each published version." />
+  <meta name="description" content="The official A-Network v5.5 whitepaper: the Layer 1 rules in force at a glance, the full specification, every version&apos;s changelog, and the Layer 1 seal of each published version." />
 
   <meta name="theme-color" content="#ffffff" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; manifest-src 'self'; object-src 'none'; base-uri 'self'" />
   <meta name="referrer" content="no-referrer" />
 
-  <meta property="og:title" content="A-Network Whitepaper v5.4" />
+  <meta property="og:title" content="A-Network Whitepaper v5.5" />
 
   <meta property="og:description" content="Technical specification for A-Network Layer 1, the fixed network fee, native NFT Identity records, .ant names, the ANRC-20 native token standard, independent follower nodes, transparent unlock tiers, verified token identity, real-liquidity audit gates, treasury controls, separate Bitcoin and EVM markets, and compliance review requirements." />
 
@@ -82,7 +82,7 @@
 
         <span>A-NETWORK</span>
 
-        <sub>OFFICIAL WHITEPAPER v5.4 · DECEMBER 6, 2026</sub>
+        <sub>OFFICIAL WHITEPAPER v5.5 · DECEMBER 7, 2026</sub>
 
       </div>
 
@@ -151,6 +151,7 @@
     <a class="nav-item" href="#official-links">Official Links</a>
     <a class="nav-item" href="#legal">Regulatory Review Framework</a>
     <div class="nav-section">Version history</div>
+    <a class="nav-item" href="#v55-changelog">v5.5 PI/ANET Market Rule &amp; Corrections</a>
     <a class="nav-item" href="#v54-changelog">v5.4 Reader Edition</a>
     <a class="nav-item" href="#v53-changelog">v5.3 Block Signing, Recovery &amp; Post-Quantum Plan</a>
     <a class="nav-item" href="#v52-changelog">v5.2 Value Range (Bitcoin block 74,638)</a>
@@ -193,12 +194,12 @@
 
     <div class="hero">
 
-      <div class="hero-badge">Technical Paper v5.4 (Reader Edition)</div>
+      <div class="hero-badge">Technical Paper v5.5 (PI/ANET Market Rule and Corrections of Record)</div>
       <h1>A-Network<br/>Technical Whitepaper</h1>
       <p class="hero-sub">A native Layer&nbsp;1 settlement ledger, with issuance only from mining, and a separate EVM market. This paper states the rules in force and how anyone can check them.</p>
       <div class="hero-meta">
-        <div class="hero-meta-item"><strong>Version</strong>: 5.4 (Reader Edition)</div>
-        <div class="hero-meta-item"><strong>Published</strong>: December 6, 2026</div>
+        <div class="hero-meta-item"><strong>Version</strong>: 5.5 (PI/ANET Market Rule and Corrections of Record)</div>
+        <div class="hero-meta-item"><strong>Published</strong>: December 7, 2026</div>
         <div class="hero-meta-item"><strong>Layer 1 Economy</strong>: Closed-loop &middot; Utility-driven &middot; ANTS-denominated</div>
         <div class="hero-meta-item"><strong>EVM Reserve Treasury</strong>: <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code></div>
         <div class="hero-meta-item"><strong>Solana Treasury</strong>: <code>7j33RFPkNvaKsPuz2qJ5SzwiwXA4iL12ujqM4g2tRLEz</code></div>
@@ -212,20 +213,22 @@
     <section class="wp-section" id="at-a-glance">
       <div class="section-label">Summary</div>
       <h2>At a glance</h2>
-      <p>The rules in force on December 6, 2026. Each row links to its full text.</p>
+      <p>The rules in force on December 7, 2026. Each row links to its full text.</p>
       <div class="table-scroll">
       <table class="wp-table wp-glance">
         <thead><tr><th>Topic</th><th>Rule today</th></tr></thead>
         <tbody>
           <tr><td>Native ANET supply</td><td>Created only by the mining and activation schedule, with a hard cap of 21,000,000&nbsp;ANET. It can only decrease, through bridge-out burns; no deposit, purchase or external burn creates native ANET. <a href="#v44-changelog">Version 4.4</a></td></tr>
           <tr><td>Smallest unit</td><td>1&nbsp;ANET = 100,000,000&nbsp;ANTS. <a href="#ants">Ants</a></td></tr>
+          <tr><td>Issuance schedule</td><td>The first 500,000 sessions earned 4,882,812&nbsp;ANTS each. Since then each session earns 262,144&nbsp;ANTS, halving every 4,000,000,000 sessions until it reaches 0 at stage 19, so at most 20,995,894.06&nbsp;ANET can ever be issued. <a href="#v55-changelog">Version 5.5, part B</a></td></tr>
           <tr><td>Network fee</td><td>A fixed 25,000&nbsp;ANTS (0.00025&nbsp;ANET) on signed native transfers and on signed DEX, bridge, portal, ANRC-20 and .ant actions, from block height 44,650. <a href="#v49-changelog">Version 4.9</a></td></tr>
           <tr><td>Value range</td><td>In every transaction the amount plus the fee is at most 21,000,000&nbsp;ANET, the lesson of Bitcoin block 74,638. <a href="#v52-changelog">Version 5.2</a></td></tr>
           <tr><td>Block production</td><td>One producer, A Network. From block height 44,677 every block must carry its signature (<code>ANET42B8FE58FF57D3F095B5C26294DCD785C2B0</code>), and every node checks it. Multi-validator block production is not implemented. <a href="#v53-changelog">Version 5.3</a></td></tr>
           <tr><td>If the producer is lost</td><td>Every block is published daily, so with the producer key the producer can be rebuilt on a new server. A successor key is published and has no authority unless nodes install a recovery release. <a href="#v53-changelog">Version 5.3, part B</a></td></tr>
           <tr><td>Quantum computers</td><td>Signatures use secp256k1 ECDSA, as Bitcoin and Ethereum do. The move to post-quantum signatures starts in Q1 2027 and is completed before 2030. <a href="#v53-changelog">Version 5.3, part C</a></td></tr>
           <tr><td>wANET on BNB Chain</td><td>BEP-20 contract <code>0x791055A7d52AA392eaE8De04250497f33807E46A</code>, ownership renounced on May 24, 2026. The bridge is one-way: native ANET can leave Layer&nbsp;1 as wANET, and wANET never becomes native ANET. <a href="#v44-changelog">Version 4.4</a></td></tr>
-          <tr><td>NFT Identity and badges</td><td>NFT Identity is a one-time 20&nbsp;PI, one per wallet, and cannot be transferred or sold. Badges: Blue 5&nbsp;PI and Gold 10&nbsp;PI per 30 days (Gold requires Blue), permanent after 1,000 verified sessions. <a href="#v50-changelog">Version 5.0</a></td></tr>
+          <tr><td>NFT Identity and badges</td><td>NFT Identity is a one-time 20&nbsp;PI, one per wallet, and cannot be transferred or sold. It is never required to mine or to send, receive or export ANET. Badges: Blue 5&nbsp;PI and Gold 10&nbsp;PI per 30 days (Gold requires Blue), permanent after 1,000 verified sessions. <a href="#v50-changelog">Version 5.0</a></td></tr>
+          <tr><td>PI/ANET market</td><td>Planned for 2027 and not live; it opens only after A Network has the licences it needs. Using it will require NFT Identity and 1,000 verified mining sessions, on a-network.net only. NFT Identity stays 20&nbsp;PI until then. <a href="#v55-changelog">Version 5.5, part A</a></td></tr>
           <tr><td>Creator NFTs</td><td>Native Layer&nbsp;1 tokens, bought and sold on the A Network Marketplace. <a href="#v51-changelog">Version 5.1</a></td></tr>
           <tr><td>This paper</td><td>From Version 5.0, the SHA-256 digest of each version is recorded on Layer&nbsp;1. <a href="#v50-seal">Check this page</a></td></tr>
         </tbody>
@@ -1466,6 +1469,13 @@ claimableANET = max(claimableANET, <span class="value">0</span>);
       <div class="section-label">Section 7</div>
 
       <h2>Session Halving: The v1.0.6 Launch-Tranche Distribution Formula</h2>
+
+      <div class="notice warn">
+        <div class="notice-body">
+          <strong>Correction (Version 5.5)</strong>
+          This section describes the schedule of April 2026. The schedule in force since June 15, 2026 halves every 4,000,000,000 post-launch sessions (not 3,800,000,000) and reaches 0 at stage 19 (it does not stop at stage 9), so at most 20,995,894.06&nbsp;ANET can be issued. No halving has happened yet, so every reward paid so far is the same under both. See <a href="#v55-changelog">Version 5.5, part B</a>.
+        </div>
+      </div>
 
 
 
@@ -3165,6 +3175,12 @@ ORDER BY updated_at DESC   <span class="comment">// most recently active first</
           NFT Identity is an optional, native, non-transferable Layer&nbsp;1 record, one per wallet, created for a one-time 20&nbsp;PI payment (<a href="#v49-changelog">Version 4.9</a>, parts D&ndash;F). It is implemented and deployed, but payments are disabled until A Network completes legal review, and no NFT Identity has been issued. It does not implement the decentralized identity described above, which remains a protocol direction: it has no minimum session count, carries no governance weight and has no financial returns, and it is not KYC or a legal identity. Its profile badge is Blue once the identity is issued and Gold once the wallet also has at least 1,000 verified mining sessions; the upgrade is automatic and free.
         </div>
       </div>
+      <div class="notice warn">
+        <div class="notice-body">
+          <strong>Correction (Version 5.5)</strong>
+          NFT Identity payments are enabled since December 2, 2026, and identities are being issued. From Version 5.0, badges are paid: Blue 5&nbsp;PI and Gold 10&nbsp;PI per 30 days, permanent after 1,000 verified sessions. When the PI/ANET market opens, NFT Identity will be required to use it. See <a href="#v55-changelog">Version 5.5</a>.
+        </div>
+      </div>
 
 
 
@@ -3736,6 +3752,49 @@ ORDER BY updated_at DESC   <span class="comment">// most recently active first</
       <div class="section-label">Version history</div>
       <h2>Version history</h2>
       <p>Every published version, newest first. From Version 5.0 each version is sealed on Layer&nbsp;1; the records are in <a href="whitepaper-seal.json">whitepaper-seal.json</a>.</p>
+    </section>
+
+    <section class="wp-section" id="v55-changelog">
+      <div class="section-label">v5.5 Changelog &middot; December 7, 2026</div>
+      <h2>Version 5.5: The PI/ANET Market Rule and Corrections of Record</h2>
+      <p>Version 5.5 sets the access rule for the planned PI/ANET market and corrects two statements of earlier versions. It changes no consensus rule: the node, the supply, the issuance schedule that is running, the fees and every other rule of Version 5.4 are unchanged.</p>
+
+      <h3>A. NFT Identity and the planned PI/ANET market</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Item</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Status</td><td>Planned for 2027 and not live. It opens only after A Network has the licences it needs (A Network LLC is a California company, and California&apos;s Digital Financial Assets Law covers exchanging digital assets) and has published how the market holds PI and proves its reserves</td></tr>
+          <tr><td>Access</td><td>An NFT Identity and at least 1,000 verified mining sessions. The market is offered only on a-network.net; the mobile apps do not unlock anything because a wallet holds an NFT</td></tr>
+          <tr><td>Never required</td><td>NFT Identity is never required to mine or to send, receive or export ANET. Today it is required only for profile badges and to publish Creator NFTs (Version 5.1)</td></tr>
+          <tr><td>Price</td><td>20&nbsp;PI, paid once, until the market opens. Any later change is announced at least 30 days in advance and applies only to new orders. Holders never pay another identity creation fee for the market</td></tr>
+          <tr><td>Same terms for everyone</td><td>Prices, fees and rates in the market are the same for every user. NFT Identity still gives no higher mining rewards, better rates or voting power (Version 4.9, part E)</td></tr>
+          <tr><td>Not a purchase of the market</td><td>Buying NFT Identity before the market opens is not a purchase of the market, and nobody needs to buy it early</td></tr>
+          <tr><td>Documents</td><td><a href="nft-identity-terms.html">NFT Identity Terms</a> (nft-terms-2026-12-07) and <a href="nft-payment-policy.html">NFT Payment and Non-Refundable Policy</a> (nft-payment-2026-12-07), effective December 7, 2026</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>B. Corrections of record</h3>
+      <ul>
+        <li><strong>Issuance schedule.</strong> Section 7 describes the schedule of April 2026: a halving every 3,800,000,000 post-launch sessions, ending at stage 9 (512&nbsp;ANTS per session). Since June 15, 2026 the node and the Web2 mining engine have run a different schedule, and Section 7 was not updated: the launch tranche of 500,000 sessions at 4,882,812&nbsp;ANTS each, then 262,144&nbsp;ANTS per session, halving every 4,000,000,000 post-launch sessions until the reward reaches 0 at stage 19. It issues at most 20,995,894.06&nbsp;ANET, below the 21,000,000 cap, and its first halving is at 4,000,500,000 total sessions instead of 3,800,500,000. No halving has happened (about 26.8 million sessions so far), so every reward paid to date is the same under both texts. The schedule in force is the one in this paragraph.</li>
+        <li><strong>Profile badges.</strong> Version 4.9 (part F, and the note in Section 11) said badges are automatic and free: Blue once the identity is issued and Gold at 1,000 verified sessions. From Version 5.0 (December 3, 2026) badges are paid: Blue 5&nbsp;PI and Gold 10&nbsp;PI per 30 days, Gold requires Blue, and both become permanent after 1,000 verified sessions (Badge Policy badge-2026-12-03). Version 5.0 did not mark the earlier rule as replaced; this version does.</li>
+      </ul>
+
+      <h3>C. PI checkout capacity</h3>
+      <p>Each order&apos;s exact amount is now the price plus 0.000001 to 0.099999&nbsp;PI (before: at most 0.009999&nbsp;PI), so up to 99,999 orders per price can be matched by amount at the same time. A payment with the order&apos;s memo is matched as before.</p>
+
+      <h3>D. How to check it</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Claim</th><th>How anyone can check it</th></tr></thead>
+        <tbody>
+          <tr><td>The schedule in force</td><td>GET https://explorer.a-network.net/stats/investor returns current_reward_per_session_ants (262,144) and remaining_sessions_to_halving, counted to 4,000,500,000 total sessions</td></tr>
+          <tr><td>The price and the policies</td><td>GET https://api.a-network.net/nft-identity/config returns the price (20&nbsp;PI) and the policy versions</td></tr>
+          <tr><td>This paper is the published text</td><td>Its SHA-256 digest is recorded on Layer&nbsp;1, as described in Version 5.0, part E</td></tr>
+        </tbody>
+      </table>
+      </div>
     </section>
 
     <section class="wp-section" id="v54-changelog">
@@ -5151,7 +5210,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
     <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
-    <p class="footer-page-note">Official Whitepaper v5.4 · December 6, 2026 · Contract: <a href="https://bscscan.com/address/0x791055A7d52AA392eaE8De04250497f33807E46A">0x791055A7...E46A</a> · © 2026 A-Network. All rights reserved.</p>
+    <p class="footer-page-note">Official Whitepaper v5.5 · December 7, 2026 · Contract: <a href="https://bscscan.com/address/0x791055A7d52AA392eaE8De04250497f33807E46A">0x791055A7...E46A</a> · © 2026 A-Network. All rights reserved.</p>
   </footer>
 
 <a class="back-top" href="#" title="Back to top" aria-label="Back to top">↑</a>
