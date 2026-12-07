@@ -9,15 +9,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-itunes-app" content="app-id=6770665448">
 
-  <title>A-Network Whitepaper v5.5 | PI/ANET Market Rule and Corrections of Record</title>
+  <title>A-Network Whitepaper v5.6 | Risk Score Correction of Record</title>
 
-  <meta name="description" content="The official A-Network v5.5 whitepaper: the Layer 1 rules in force at a glance, the full specification, every version&apos;s changelog, and the Layer 1 seal of each published version." />
+  <meta name="description" content="The official A-Network v5.6 whitepaper: the Layer 1 rules in force at a glance, the full specification, every version&apos;s changelog, and the Layer 1 seal of each published version." />
 
   <meta name="theme-color" content="#ffffff" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; manifest-src 'self'; object-src 'none'; base-uri 'self'" />
   <meta name="referrer" content="no-referrer" />
 
-  <meta property="og:title" content="A-Network Whitepaper v5.5" />
+  <meta property="og:title" content="A-Network Whitepaper v5.6" />
 
   <meta property="og:description" content="Technical specification for A-Network Layer 1, the fixed network fee, native NFT Identity records, .ant names, the ANRC-20 native token standard, independent follower nodes, transparent unlock tiers, verified token identity, real-liquidity audit gates, treasury controls, separate Bitcoin and EVM markets, and compliance review requirements." />
 
@@ -82,7 +82,7 @@
 
         <span>A-NETWORK</span>
 
-        <sub>OFFICIAL WHITEPAPER v5.5 · DECEMBER 7, 2026</sub>
+        <sub>OFFICIAL WHITEPAPER v5.6 · DECEMBER 7, 2026</sub>
 
       </div>
 
@@ -151,6 +151,7 @@
     <a class="nav-item" href="#official-links">Official Links</a>
     <a class="nav-item" href="#legal">Regulatory Review Framework</a>
     <div class="nav-section">Version history</div>
+    <a class="nav-item" href="#v56-changelog">v5.6 Risk Score Correction</a>
     <a class="nav-item" href="#v55-changelog">v5.5 PI/ANET Market Rule &amp; Corrections</a>
     <a class="nav-item" href="#v54-changelog">v5.4 Reader Edition</a>
     <a class="nav-item" href="#v53-changelog">v5.3 Block Signing, Recovery &amp; Post-Quantum Plan</a>
@@ -194,11 +195,11 @@
 
     <div class="hero">
 
-      <div class="hero-badge">Technical Paper v5.5 (PI/ANET Market Rule and Corrections of Record)</div>
+      <div class="hero-badge">Technical Paper v5.6 (Risk Score Correction of Record)</div>
       <h1>A-Network<br/>Technical Whitepaper</h1>
       <p class="hero-sub">A native Layer&nbsp;1 settlement ledger, with issuance only from mining, and a separate EVM market. This paper states the rules in force and how anyone can check them.</p>
       <div class="hero-meta">
-        <div class="hero-meta-item"><strong>Version</strong>: 5.5 (PI/ANET Market Rule and Corrections of Record)</div>
+        <div class="hero-meta-item"><strong>Version</strong>: 5.6 (Risk Score Correction of Record)</div>
         <div class="hero-meta-item"><strong>Published</strong>: December 7, 2026</div>
         <div class="hero-meta-item"><strong>Layer 1 Economy</strong>: Closed-loop &middot; Utility-driven &middot; ANTS-denominated</div>
         <div class="hero-meta-item"><strong>EVM Reserve Treasury</strong>: <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code></div>
@@ -230,6 +231,7 @@
           <tr><td>NFT Identity and badges</td><td>NFT Identity is a one-time 20&nbsp;PI, one per wallet, and cannot be transferred or sold. It is never required to mine or to send, receive or export ANET. Badges: Blue 5&nbsp;PI and Gold 10&nbsp;PI per 30 days (Gold requires Blue), permanent after 1,000 verified sessions. <a href="#v50-changelog">Version 5.0</a></td></tr>
           <tr><td>PI/ANET market</td><td>Planned for 2027 and not live; it opens only after A Network has the licences it needs. Using it will require NFT Identity and 1,000 verified mining sessions, on a-network.net only. NFT Identity stays 20&nbsp;PI until then. <a href="#v55-changelog">Version 5.5, part A</a></td></tr>
           <tr><td>Creator NFTs</td><td>Native Layer&nbsp;1 tokens, bought and sold on the A Network Marketplace. <a href="#v51-changelog">Version 5.1</a></td></tr>
+          <tr><td>Claims, validators and voting</td><td>Claiming ANET and validator status need 1,000 verified sessions; voting needs 100 completed sessions and a verified email. They are refused to banned accounts and to accounts flagged by an anti-abuse check, not because of the lifetime risk total. <a href="#v56-changelog">Version 5.6</a></td></tr>
           <tr><td>This paper</td><td>From Version 5.0, the SHA-256 digest of each version is recorded on Layer&nbsp;1. <a href="#v50-seal">Check this page</a></td></tr>
         </tbody>
       </table>
@@ -1843,11 +1845,26 @@ claimableANET = max(claimableANET, <span class="value">0</span>);
 
 
 
+      <div class="notice warn">
+        <div class="notice-body">
+          <strong>Correction (Version 5.6)</strong>
+          Since December 7, 2026 a claim is refused only to an account that is flagged or banned. The lifetime risk total is no longer compared with the threshold. See <a href="#v56-changelog">Version 5.6</a>.
+        </div>
+      </div>
+
       <p>These controls are intended to block the most common abuse paths before reward calculation occurs. They do not replace later checks; they reduce the number of invalid sessions that reach later stages of the pipeline.</p>
 
 
 
       <h3 id="risk-scoring">Layer 2: Real-Time Risk Scoring Engine</h3>
+
+      <div class="notice warn">
+        <div class="notice-body">
+          <strong>Correction (Version 5.6)</strong>
+          The score is not cumulative. Each check scores only the signals it sees. A check of 10 points or more at the end of a mining session (the default of <code>ANTI_ABUSE_RISK_BLOCK_THRESHOLD</code>, not 5 as stated below) blocks that session and flags the account; at sign-up and sign-in an account is flagged at 5 points. The points are also added to a lifetime total kept for monitoring, which never decays and blocks nothing by itself. See <a href="#v56-changelog">Version 5.6</a>.
+        </div>
+      </div>
+
 
       <p>Every mining action passes through a multi-signal evaluation pipeline that computes a cumulative risk score per account. When that score reaches a configured threshold, mining actions are blocked. Risk points persist across sessions.</p>
 
@@ -3754,6 +3771,42 @@ ORDER BY updated_at DESC   <span class="comment">// most recently active first</
       <p>Every published version, newest first. From Version 5.0 each version is sealed on Layer&nbsp;1; the records are in <a href="whitepaper-seal.json">whitepaper-seal.json</a>.</p>
     </section>
 
+    <section class="wp-section" id="v56-changelog">
+      <div class="section-label">v5.6 Changelog &middot; December 7, 2026</div>
+      <h2>Version 5.6: Risk Score Correction of Record</h2>
+      <p>Version 5.6 corrects how earlier versions describe the anti-abuse risk score and records a fix made on December 7, 2026 to claiming, validator status and voting. It changes no consensus rule: the node, the supply, the issuance schedule, the fees and every other rule of Version 5.5 are unchanged.</p>
+
+      <h3>A. What earlier versions said</h3>
+      <ul>
+        <li><strong>Mining.</strong> <a href="#risk-scoring">Layer 2</a> says the engine computes a cumulative risk score per account and blocks mining actions when it reaches a default threshold of 5 points. The code works differently. Each check scores only the signals it sees at that moment. If the check at the end of a mining session reaches 10 points (the default of <code>ANTI_ABUSE_RISK_BLOCK_THRESHOLD</code>, which production does not override), that session is blocked and the account is flagged for review; at sign-up and sign-in an account is flagged at 5 points. The points of every check are also added to a lifetime total kept for monitoring. That total never decays and blocks nothing by itself.</li>
+        <li><strong>Claims, validator status and voting.</strong> The Layer 1 table says a claim is blocked if the account is flagged or its risk score exceeds the configured threshold. Until December 7, 2026, claiming ANET, becoming a validator candidate and voting compared the lifetime total with the per-check threshold of 10. Because the total only grows, almost every long-time miner was over it: of 65,170 accounts with at least 100 sessions, 1 was under it (the median total was 146), and none of the 3,757 accounts with at least 700 sessions could have claimed at 1,000 sessions. No account had reached 1,000 sessions (the highest had 950), so no claim was ever refused for this reason.</li>
+      </ul>
+
+      <h3>B. The rule since December 7, 2026</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Item</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Claiming ANET, validator status and voting</td><td>Refused to an account that is banned or flagged by an anti-abuse check. The lifetime risk total is not used</td></tr>
+          <tr><td>A flagged account</td><td>Stays refused until a review clears the flag. The account holder can ask support for a review</td></tr>
+          <tr><td>The lifetime risk total</td><td>Still recorded with every check and shown to reviewers, as a monitoring signal and not a rule</td></tr>
+          <tr><td>Governance Charter vote</td><td>December 14, 2026 to January 4, 2027, at a-network.net/governance/. Good standing means not banned and not flagged. When this version was published, 46,548 accounts met every voting requirement: a verified email, at least 100 completed sessions and good standing</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>C. How to check it</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Claim</th><th>How anyone can check it</th></tr></thead>
+        <tbody>
+          <tr><td>Your own standing</td><td>Sign in at a-network.net/governance/ to see each voting requirement and whether your account meets it</td></tr>
+          <tr><td>This paper is the published text</td><td>Its SHA-256 digest is recorded on Layer&nbsp;1, as described in Version 5.0, part E</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
     <section class="wp-section" id="v55-changelog">
       <div class="section-label">v5.5 Changelog &middot; December 7, 2026</div>
       <h2>Version 5.5: The PI/ANET Market Rule and Corrections of Record</h2>
@@ -5210,7 +5263,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
     <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
-    <p class="footer-page-note">Official Whitepaper v5.5 · December 7, 2026 · Contract: <a href="https://bscscan.com/address/0x791055A7d52AA392eaE8De04250497f33807E46A">0x791055A7...E46A</a> · © 2026 A-Network. All rights reserved.</p>
+    <p class="footer-page-note">Official Whitepaper v5.6 · December 7, 2026 · Contract: <a href="https://bscscan.com/address/0x791055A7d52AA392eaE8De04250497f33807E46A">0x791055A7...E46A</a> · © 2026 A-Network. All rights reserved.</p>
   </footer>
 
 <a class="back-top" href="#" title="Back to top" aria-label="Back to top">↑</a>
