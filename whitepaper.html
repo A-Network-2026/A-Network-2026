@@ -9,15 +9,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-itunes-app" content="app-id=6770665448">
 
-  <title>A-Network Whitepaper v5.7 | Objective Mining Rules</title>
+  <title>A-Network Whitepaper v5.8 | One Phone, Two Miners</title>
 
-  <meta name="description" content="The official A-Network v5.7 whitepaper: the Layer 1 rules in force at a glance, the full specification, every version&apos;s changelog, and the Layer 1 seal of each published version." />
+  <meta name="description" content="The official A-Network v5.8 whitepaper: the Layer 1 rules in force at a glance, the full specification, every version&apos;s changelog, and the Layer 1 seal of each published version." />
 
   <meta name="theme-color" content="#ffffff" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; manifest-src 'self'; object-src 'none'; base-uri 'self'" />
   <meta name="referrer" content="no-referrer" />
 
-  <meta property="og:title" content="A-Network Whitepaper v5.7" />
+  <meta property="og:title" content="A-Network Whitepaper v5.8" />
 
   <meta property="og:description" content="Technical specification for A-Network Layer 1, the fixed network fee, native NFT Identity records, .ant names, the ANRC-20 native token standard, independent follower nodes, transparent unlock tiers, verified token identity, real-liquidity audit gates, treasury controls, separate Bitcoin and EVM markets, and compliance review requirements." />
 
@@ -82,7 +82,7 @@
 
         <span>A-NETWORK</span>
 
-        <sub>OFFICIAL WHITEPAPER v5.7 · DECEMBER 7, 2026</sub>
+        <sub>OFFICIAL WHITEPAPER v5.8 · DECEMBER 7, 2026</sub>
 
       </div>
 
@@ -151,6 +151,7 @@
     <a class="nav-item" href="#official-links">Official Links</a>
     <a class="nav-item" href="#legal">Regulatory Review Framework</a>
     <div class="nav-section">Version history</div>
+    <a class="nav-item" href="#v58-changelog">v5.8 One Phone, Two Miners</a>
     <a class="nav-item" href="#v57-changelog">v5.7 Objective Mining Rules</a>
     <a class="nav-item" href="#v56-changelog">v5.6 Risk Score Correction</a>
     <a class="nav-item" href="#v55-changelog">v5.5 PI/ANET Market Rule &amp; Corrections</a>
@@ -196,11 +197,11 @@
 
     <div class="hero">
 
-      <div class="hero-badge">Technical Paper v5.7 (Objective Mining Rules)</div>
+      <div class="hero-badge">Technical Paper v5.8 (One Phone, Two Miners)</div>
       <h1>A-Network<br/>Technical Whitepaper</h1>
       <p class="hero-sub">A native Layer&nbsp;1 settlement ledger, with issuance only from mining, and a separate EVM market. This paper states the rules in force and how anyone can check them.</p>
       <div class="hero-meta">
-        <div class="hero-meta-item"><strong>Version</strong>: 5.7 (Objective Mining Rules)</div>
+        <div class="hero-meta-item"><strong>Version</strong>: 5.8 (One Phone, Two Miners)</div>
         <div class="hero-meta-item"><strong>Published</strong>: December 7, 2026</div>
         <div class="hero-meta-item"><strong>Layer 1 Economy</strong>: Closed-loop &middot; Utility-driven &middot; ANTS-denominated</div>
         <div class="hero-meta-item"><strong>EVM Reserve Treasury</strong>: <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code></div>
@@ -233,6 +234,7 @@
           <tr><td>PI/ANET market</td><td>Planned for 2027 and not live; it opens only after A Network has the licences it needs. Using it will require NFT Identity and 1,000 verified mining sessions, on a-network.net only. NFT Identity stays 20&nbsp;PI until then. <a href="#v55-changelog">Version 5.5, part A</a></td></tr>
           <tr><td>Creator NFTs</td><td>Native Layer&nbsp;1 tokens, bought and sold on the A Network Marketplace. <a href="#v51-changelog">Version 5.1</a></td></tr>
           <tr><td>Genesis Unlock, validators and voting</td><td>Every wallet with 1,000 credited sessions is activated on Layer&nbsp;1 automatically, with no claim and no review. A credited session ran its full 6 hours by the server clock and earned its reward. Validators also need 1,000 credited sessions; voting needs 100 and a verified email. Only a banned account is refused; anti-abuse points never flag an account. <a href="#v57-changelog">Version 5.7</a></td></tr>
+          <tr><td>Accounts per phone</td><td>Anyone can create accounts. A phone mines for at most 2 accounts at the same time, and accounts that mine on one phone cast at most 2 ballots in a vote. Accounts keep everything they mined. <a href="#v58-changelog">Version 5.8</a></td></tr>
           <tr><td>This paper</td><td>From Version 5.0, the SHA-256 digest of each version is recorded on Layer&nbsp;1. <a href="#v50-seal">Check this page</a></td></tr>
         </tbody>
       </table>
@@ -1851,6 +1853,13 @@ claimableANET = max(claimableANET, <span class="value">0</span>);
           <strong>Correction (Version 5.7)</strong>
           Since December 7, 2026 nothing is claimed in the app. Layer&nbsp;1 activates every wallet with 1,000 credited sessions automatically and enforces the supply cap itself. Only a banned account is refused; anti-abuse points and flags are not used. See <a href="#v57-changelog">Version 5.7</a>.
         </div>
+
+      <div class="notice warn">
+        <div class="notice-body">
+          <strong>Correction (Version 5.8)</strong>
+          The device account cap in the table above is set to 10 accounts per phone in production, not 2, and until December 7, 2026 it applied only when an account was created. Since then a phone also mines for at most 2 accounts at the same time. See <a href="#v58-changelog">Version 5.8</a>.
+        </div>
+      </div>
       </div>
 
       <p>These controls are intended to block the most common abuse paths before reward calculation occurs. They do not replace later checks; they reduce the number of invalid sessions that reach later stages of the pipeline.</p>
@@ -3772,6 +3781,42 @@ ORDER BY updated_at DESC   <span class="comment">// most recently active first</
       <p>Every published version, newest first. From Version 5.0 each version is sealed on Layer&nbsp;1; the records are in <a href="whitepaper-seal.json">whitepaper-seal.json</a>.</p>
     </section>
 
+    <section class="wp-section" id="v58-changelog">
+      <div class="section-label">v5.8 Changelog &middot; December 7, 2026</div>
+      <h2>Version 5.8: One Phone, Two Miners</h2>
+      <p>In Bitcoin a miner&apos;s reward follows the electricity it spends, so splitting it across many identities gains nothing. Session mining had no such cost: one phone could run a session for every account on it. Version 5.8 makes the phone the unit of mining power. It changes no consensus rule: blocks, the supply, issuance, vesting and fees are unchanged.</p>
+
+      <h3>A. What we found</h3>
+      <p>Of the 170,059 phones with an account, 157,665 have one account (93%) and 9,331 have two. 3,063 phones have three or more, and one has 231. The sealed table above promised a device account cap of 2; production allowed 10 accounts per phone when an account was created and set no limit on mining.</p>
+
+      <h3>B. The rules since December 7, 2026</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Item</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>Mining</td><td>A phone mines for at most 2 accounts at the same time. Another account on that phone can start a session once one of those 6-hour sessions has ended, so many accounts on one phone mine like two</td></tr>
+          <tr><td>Accounts</td><td>Anyone can create accounts, up to 10 per phone as before. Nothing is taken back: every account keeps every session and ANT it has mined</td></tr>
+          <tr><td>The Governance Charter vote</td><td>Accounts that mine on the same phone cast at most 2 ballots between them, the same limit as for mining. The charter&apos;s own text states this rule, and the text cannot change once voting opens on December 14, 2026</td></tr>
+          <tr><td>Anti-abuse points</td><td>The 4 points for more than 10 accounts on one phone are no longer added when a session ends; the limit above applies when a session starts</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>C. What this does not do</h3>
+      <p>The phone is identified by the app. A modified app can claim to be another phone, so this limit stops many accounts on one real phone but not a determined attacker. Device attestation, in which the phone itself proves that it is a real phone running the official app, is what closes that gap; it needs an app update and is being designed.</p>
+
+      <h3>D. How to check it</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Claim</th><th>How anyone can check it</th></tr></thead>
+        <tbody>
+          <tr><td>The charter states the ballot limit</td><td>GET https://api.a-network.net/governance/proposal?client=web returns the charter text</td></tr>
+          <tr><td>This paper is the published text</td><td>Its SHA-256 digest is recorded on Layer&nbsp;1, as described in Version 5.0, part E</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
     <section class="wp-section" id="v57-changelog">
       <div class="section-label">v5.7 Changelog &middot; December 7, 2026</div>
       <h2>Version 5.7: Objective Mining Rules</h2>
@@ -5310,7 +5355,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
     <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
-    <p class="footer-page-note">Official Whitepaper v5.7 · December 7, 2026 · Contract: <a href="https://bscscan.com/address/0x791055A7d52AA392eaE8De04250497f33807E46A">0x791055A7...E46A</a> · © 2026 A-Network. All rights reserved.</p>
+    <p class="footer-page-note">Official Whitepaper v5.8 · December 7, 2026 · Contract: <a href="https://bscscan.com/address/0x791055A7d52AA392eaE8De04250497f33807E46A">0x791055A7...E46A</a> · © 2026 A-Network. All rights reserved.</p>
   </footer>
 
 <a class="back-top" href="#" title="Back to top" aria-label="Back to top">↑</a>
