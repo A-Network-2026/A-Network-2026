@@ -312,6 +312,19 @@
       return addr;
     },
 
+    /**
+     * The address depends on the phrase exactly as typed (SHA-256 of the
+     * text). When the phrase has capitals or extra spaces, returns the
+     * standard form (lowercase, single spaces), which opens a different
+     * wallet; otherwise ''. Keys are never normalized.
+     */
+    standardPhrase: function (secret) {
+      var trimmed = String(secret == null ? '' : secret).trim();
+      if (isHexKey(trimmed)) return '';
+      var standard = trimmed.toLowerCase().replace(/\s+/g, ' ');
+      return standard === trimmed ? '' : standard;
+    },
+
     isValidAddress: function (addr) {
       var a = String(addr || '').trim().toUpperCase();
       return /^ANET[0-9A-F]{36}$/.test(a);

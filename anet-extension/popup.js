@@ -85,11 +85,22 @@ function initOnboarding() {
   });
 
   $('import-btn').addEventListener('click', async () => {
-    const secret = $('import-secret').value.trim();
+    let secret = $('import-secret').value.trim();
     const pw = $('import-pw').value;
     if (!secret) return toast('Enter your seed phrase or key', 'err');
     if (pw.length < 8) return toast('Password must be at least 8 characters', 'err');
     try {
+      const standard = W().standardPhrase(secret);
+      if (standard) {
+        const asTyped = W().previewAddress(secret);
+        const standardAddr = W().previewAddress(standard);
+        const useStandard = window.confirm(
+          'Your phrase has capital letters or extra spaces, and each version opens a different wallet.\n\n' +
+          `OK: standard form (lowercase, single spaces)\n${standardAddr}\n\n` +
+          `Cancel: exactly as typed\n${asTyped}\n\n` +
+          'Phrases the A Network app creates today use the standard form.');
+        if (useStandard) secret = standard;
+      }
       const addr = await W().importSecret({ secret, persist: true, password: pw });
       await mirrorAddress(addr);
       $('import-secret').value = '';

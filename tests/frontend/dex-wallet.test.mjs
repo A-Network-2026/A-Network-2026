@@ -124,3 +124,12 @@ test('Open in MetaMask deep link and external-wallet disconnect', async () => {
   assert.equal(run('state.evmWallet.address'), '');
   assert.equal(ctx.evmUserDisconnected(), true, 'session restore stays off until the user connects again');
 });
+
+test('standardPhrase offers the lowercase single-spaced form only when it opens a different wallet', () => {
+  const W = loadModules({ solana: false, rpc: false, dex: false, wallet: true }).AnetWallet;
+  assert.equal(W.standardPhrase('apple banana cherry'), '');
+  assert.equal(W.standardPhrase('  Apple  banana\tcherry '), 'apple banana cherry');
+  assert.equal(W.standardPhrase('0x' + 'ab'.repeat(32)), '', 'private keys are never normalized');
+  assert.notEqual(W.previewAddress('Apple banana cherry'), W.previewAddress('apple banana cherry'));
+  assert.equal(W.previewAddress('  apple banana cherry '), W.previewAddress('apple banana cherry'), 'outer spaces never mattered');
+});

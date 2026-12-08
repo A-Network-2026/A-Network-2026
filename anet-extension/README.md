@@ -65,6 +65,14 @@ const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000
 window.anet.on('accountsChanged', (accts) => { /* … */ });
 ```
 
+## Changes in 1.2.2
+
+- Importing a recovery phrase with capital letters or extra spaces no longer opens an
+  empty wallet by surprise. The address comes from the phrase exactly as typed, so each
+  version opens a different wallet; the extension now shows both addresses and lets you
+  choose (OK = the standard lowercase, single-spaced form that the A Network app creates).
+  Private keys are never changed.
+
 ## Changes in 1.2.1
 
 - Approvals survive a service-worker restart. Chrome stops an idle extension worker
