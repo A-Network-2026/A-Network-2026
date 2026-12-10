@@ -9,15 +9,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-itunes-app" content="app-id=6770665448">
 
-  <title>A-Network Whitepaper v5.9 | Activation Follows Recorded Rewards</title>
+  <title>A-Network Whitepaper v5.10 | Vesting Follows the Coins</title>
 
-  <meta name="description" content="The official A-Network v5.9 whitepaper: the Layer 1 rules in force at a glance, the full specification, every version&apos;s changelog, and the Layer 1 seal of each published version." />
+  <meta name="description" content="The official A-Network v5.10 whitepaper: the Layer 1 rules in force at a glance, the full specification, every version&apos;s changelog, and the Layer 1 seal of each published version." />
 
   <meta name="theme-color" content="#ffffff" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; manifest-src 'self'; object-src 'none'; base-uri 'self'" />
   <meta name="referrer" content="no-referrer" />
 
-  <meta property="og:title" content="A-Network Whitepaper v5.9" />
+  <meta property="og:title" content="A-Network Whitepaper v5.10" />
 
   <meta property="og:description" content="Technical specification for A-Network Layer 1, the fixed network fee, native NFT Identity records, .ant names, the ANRC-20 native token standard, independent follower nodes, transparent unlock tiers, verified token identity, real-liquidity audit gates, treasury controls, separate Bitcoin and EVM markets, and compliance review requirements." />
 
@@ -82,7 +82,7 @@
 
         <span>A-NETWORK</span>
 
-        <sub>OFFICIAL WHITEPAPER v5.9 · DECEMBER 7, 2026</sub>
+        <sub>OFFICIAL WHITEPAPER v5.10 · DECEMBER 10, 2026</sub>
 
       </div>
 
@@ -151,6 +151,7 @@
     <a class="nav-item" href="#official-links">Official Links</a>
     <a class="nav-item" href="#legal">Regulatory Review Framework</a>
     <div class="nav-section">Version history</div>
+    <a class="nav-item" href="#v510-changelog">v5.10 Vesting Follows the Coins</a>
     <a class="nav-item" href="#v59-changelog">v5.9 Activation Follows Recorded Rewards</a>
     <a class="nav-item" href="#v58-changelog">v5.8 One Phone, Two Miners</a>
     <a class="nav-item" href="#v57-changelog">v5.7 Objective Mining Rules</a>
@@ -198,12 +199,12 @@
 
     <div class="hero">
 
-      <div class="hero-badge">Technical Paper v5.9 (Activation Follows Recorded Rewards)</div>
+      <div class="hero-badge">Technical Paper v5.10 (Vesting Follows the Coins)</div>
       <h1>A-Network<br/>Technical Whitepaper</h1>
       <p class="hero-sub">A native Layer&nbsp;1 settlement ledger, with issuance only from mining, and a separate EVM market. This paper states the rules in force and how anyone can check them.</p>
       <div class="hero-meta">
-        <div class="hero-meta-item"><strong>Version</strong>: 5.9 (Activation Follows Recorded Rewards)</div>
-        <div class="hero-meta-item"><strong>Published</strong>: December 7, 2026</div>
+        <div class="hero-meta-item"><strong>Version</strong>: 5.10 (Vesting Follows the Coins)</div>
+        <div class="hero-meta-item"><strong>Published</strong>: December 10, 2026</div>
         <div class="hero-meta-item"><strong>Layer 1 Economy</strong>: Closed-loop &middot; Utility-driven &middot; ANTS-denominated</div>
         <div class="hero-meta-item"><strong>EVM Reserve Treasury</strong>: <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code></div>
         <div class="hero-meta-item"><strong>Solana Treasury</strong>: <code>7j33RFPkNvaKsPuz2qJ5SzwiwXA4iL12ujqM4g2tRLEz</code></div>
@@ -217,7 +218,7 @@
     <section class="wp-section" id="at-a-glance">
       <div class="section-label">Summary</div>
       <h2>At a glance</h2>
-      <p>The rules in force on December 7, 2026. Each row links to its full text.</p>
+      <p>The rules in force on December 10, 2026. Each row links to its full text.</p>
       <div class="table-scroll">
       <table class="wp-table wp-glance">
         <thead><tr><th>Topic</th><th>Rule today</th></tr></thead>
@@ -236,6 +237,7 @@
           <tr><td>Creator NFTs</td><td>Native Layer&nbsp;1 tokens, bought and sold on the A Network Marketplace. <a href="#v51-changelog">Version 5.1</a></td></tr>
           <tr><td>Genesis Unlock, validators and voting</td><td>Every wallet with 1,000 credited sessions is activated on Layer&nbsp;1 automatically, with no claim and no review. A credited session ran its full 6 hours by the server clock and earned its reward. Validators also need 1,000 credited sessions; voting needs 100 and a verified email. Only a banned account is refused; anti-abuse points never flag an account. <a href="#v57-changelog">Version 5.7</a></td></tr>
           <tr><td>Activation amount</td><td>A wallet is credited its Web2 mining balance, but never more than the rewards recorded on its credited sessions. The per-session maximum and the 21,000,000&nbsp;ANET cap also apply. <a href="#v59-changelog">Version 5.9</a></td></tr>
+          <tr><td>Vesting and transfers</td><td>Mined ANET unlocks 25% after 6 months, 50% after 9, 75% after 12 and 100% after 15. From block height 48,000 (AIP-2) the lock travels with the coins and every node checks it, and unlocked ANET can be sent to any address. <a href="#v510-changelog">Version 5.10</a></td></tr>
           <tr><td>Accounts per phone</td><td>Anyone can create accounts. A phone mines for at most 2 accounts at the same time, and accounts that mine on one phone cast at most 2 ballots in a vote. Accounts keep everything they mined. <a href="#v58-changelog">Version 5.8</a></td></tr>
           <tr><td>This paper</td><td>From Version 5.0, the SHA-256 digest of each version is recorded on Layer&nbsp;1. <a href="#v50-seal">Check this page</a></td></tr>
         </tbody>
@@ -3783,6 +3785,51 @@ ORDER BY updated_at DESC   <span class="comment">// most recently active first</
       <p>Every published version, newest first. From Version 5.0 each version is sealed on Layer&nbsp;1; the records are in <a href="whitepaper-seal.json">whitepaper-seal.json</a>.</p>
     </section>
 
+    <section class="wp-section" id="v510-changelog">
+      <div class="section-label">v5.10 Changelog &middot; December 10, 2026</div>
+      <h2>Version 5.10: Vesting Follows the Coins (AIP-2)</h2>
+      <p>Mined ANET unlocks on a schedule: 0% at activation, then 25% after 6 months, 50% after 9, 75% after 12 and 100% after 15. Until now that lock was checked only when a miner&apos;s own wallet bridged, wrapped or swapped ANET out, and only by the producer; coins sent to another wallet arrived without their lock. AIP-2 makes the lock travel with the coins and makes every node check it. It was approved on December 10, 2026 and is in node release 0.7.1. It applies from block height 48,000, expected around December 14, 2026 (between December 13 and 16 if the block rate changes). The height, not the date, is the rule.</p>
+
+      <h3>A. The rules from block 48,000</h3>
+      <ul>
+        <li><strong>Unlocked ANET moves freely.</strong> A transfer paid from unlocked coins may go to any valid address. Neither the sender nor the recipient needs a session count, so exchange deposit addresses and hot and cold wallets can receive it.</li>
+        <li><strong>Locked ANET keeps its lock.</strong> Locked coins may move only to a wallet with 1,000 sessions, and they keep their unlock dates in that wallet. No unlock date ever moves earlier.</li>
+        <li><strong>Other payments use unlocked ANET only:</strong> bridge, wrap, swaps, liquidity, tokens, .ant names, Creator NFTs and bids.</li>
+        <li><strong>Fees paid with locked coins stay locked</strong> in the validators&apos; wallets until their unlock dates, so no validator, founder-operated or not, receives locked coins early.</li>
+        <li><strong>Clocks.</strong> A node waits for a block dated more than two hours ahead of its own clock until its clock catches up, as in Bitcoin, so a block cannot be dated in the future to unlock coins early.</li>
+      </ul>
+
+      <h3>B. What does not change</h3>
+      <p>The 21,000,000&nbsp;ANET cap, issuance only through the mining and activation schedule, the Genesis Unlock (1,000 credited sessions, <a href="#v57-changelog">Version 5.7</a>), the activation amount (<a href="#v59-changelog">Version 5.9</a>), the unlock schedule and the network fee. Bridge export stays disabled until nodes have verified blocks past 48,000.</p>
+
+      <h3>C. At block 48,000</h3>
+      <p>Each wallet&apos;s lock is rebuilt from its own mined total and activation date, capped at its balance. No wallet has reached the Genesis Unlock yet, so no activated coin has moved under the old rules. A rehearsal on the full mainnet history, with the rules switched on at block 5,000, verified every block and left every balance unchanged. The only coins it locks are 1,000&nbsp;ANTS in a founder-operated validator wallet (<code>ANETE53B24FD164529753D5B2CEA1251D616C923</code>): mined coins left by an early integration test, with no activation date on Layer&nbsp;1, which vest on the normal schedule counted from block 48,000.</p>
+
+      <h3>D. Two records retired</h3>
+      <p>Pi settlement markers and admin migration re-sweeps were unsigned records that nodes could only take on trust. No Pi settlement marker was ever recorded; the four re-sweeps, at heights 4,768 to 4,770 in June 2026, stay valid history. From release 0.7.1 the producer can no longer create either, and from block 48,000 every node refuses them.</p>
+
+      <h3>E. Security release of December 10, 2026</h3>
+      <p>Node release 0.7.0 fixed a published flaw in a JSON library (RUSTSEC-2026-0650) through which one crafted request could stop the producer; it was deployed the same day. Nodes now also refuse a repeated or skipped transfer nonce and any bridge credit after the issuance checkpoint, and the node includes a command-line wallet. Every release from 0.7.0 is built by GitHub from the tagged source, with checksums, a software bill of materials and build provenance.</p>
+
+      <h3>F. Review</h3>
+      <p>The source, the tests and the activation procedure are public. AIP-2 was tested on test networks and against the full mainnet history and reviewed with AI tools. It has not yet been audited by an independent person; reviewers are welcome (<a href="https://github.com/A-Network-2026/anet-chain/blob/main/SECURITY.md">SECURITY.md</a>). After block 48,000 the rules cannot be rolled back, only improved by a later amendment with its own activation height.</p>
+
+      <h3>G. How to check it</h3>
+      <div class="table-scroll">
+      <table class="wp-table">
+        <thead><tr><th>Claim</th><th>How anyone can check it</th></tr></thead>
+        <tbody>
+          <tr><td>The height is 48,000</td><td><code>ACTIVATIONS</code> in <code>src/vesting.rs</code> of release <a href="https://github.com/A-Network-2026/anet-chain/releases/tag/v0.7.1">v0.7.1</a></td></tr>
+          <tr><td>A node enforces it</td><td>Its <code>/node/status</code> shows <code>"aip2_height": 48000</code></td></tr>
+          <tr><td>Locked and unlocked balances</td><td>From block 48,000, <code>/accounts/&lt;address&gt;</code> on any node shows <code>locked_ants</code>, <code>unlocked_ants</code> and the coming <code>unlocks</code></td></tr>
+          <tr><td>The release binaries come from the public source</td><td><code>gh attestation verify &lt;file&gt; --repo A-Network-2026/anet-chain</code> and the release&apos;s <code>SHA256SUMS</code></td></tr>
+          <tr><td>The records are retired</td><td><code>POST https://explorer.a-network.net/pi/settlement</code> answers 410</td></tr>
+          <tr><td>This page</td><td>Its SHA-256 is recorded on Layer&nbsp;1 (<a href="#v50-seal">check this page</a>)</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
     <section class="wp-section" id="v59-changelog">
       <div class="section-label">v5.9 Changelog &middot; December 7, 2026</div>
       <h2>Version 5.9: Activation Follows Recorded Rewards</h2>
@@ -5380,7 +5427,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
     <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
-    <p class="footer-page-note">Official Whitepaper v5.9 · December 7, 2026 · Contract: <a href="https://bscscan.com/address/0x791055A7d52AA392eaE8De04250497f33807E46A">0x791055A7...E46A</a> · © 2026 A-Network. All rights reserved.</p>
+    <p class="footer-page-note">Official Whitepaper v5.10 · December 10, 2026 · Contract: <a href="https://bscscan.com/address/0x791055A7d52AA392eaE8De04250497f33807E46A">0x791055A7...E46A</a> · © 2026 A-Network. All rights reserved.</p>
   </footer>
 
 <a class="back-top" href="#" title="Back to top" aria-label="Back to top">↑</a>
