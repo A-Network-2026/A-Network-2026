@@ -71,6 +71,7 @@
         <a class="btn btn-alt" href="identity/">Create your NFT Identity</a>
       </div>
       <p class="home-risk">Not a guaranteed-return product <button type="button" class="tip-btn" aria-label="About risk and the two economic layers" aria-expanded="false" aria-controls="tip-risk"></button></p>
+      <p class="home-risk">AIP-2 starts at block 48,000, about December 14 <button type="button" class="tip-btn" aria-label="About AIP-2 activation" aria-expanded="false" aria-controls="tip-aip2"></button></p>
     </section>
 
     <nav class="sec" aria-label="Explore A Network">
@@ -494,6 +495,22 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-risk-title">Two separate economic layers</h3>
     <p>A Network is not a guaranteed-return product. The BNB Chain utility token and the Layer 1 mining coin are separate economic layers, and any future Layer 1 launch pricing or release timing remains subject to readiness and open market discovery.</p>
+  </div>
+
+  <div id="tip-aip2" class="tip" role="dialog" aria-labelledby="tip-aip2-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-aip2-title">AIP-2: vesting follows the coins</h3>
+    <p>From block 48,000, expected around December 14, 2026 (between December 13 and 16 if the block rate changes), every A Network node enforces AIP-2. The block height is the rule; the date is an estimate.</p>
+    <ul>
+      <li><strong>Holders:</strong> unlocked ANET can be sent to any valid address, and neither side needs a session count. Locked ANET can be sent only to a wallet with 1,000 sessions, and it keeps its unlock dates there. Swaps, bridge, liquidity, .ant names and Creator NFTs use unlocked ANET only.</li>
+      <li><strong>Unchanged:</strong> the 21,000,000 ANET cap, mining, the Genesis Unlock at 1,000 credited sessions, and the unlock schedule (25% after 6 months, 50% after 9, 75% after 12, 100% after 15).</li>
+      <li><strong>Wallets:</strong> the app shows your total balance. Until it also shows the locked and unlocked parts, every node reports them at <code>/accounts/&lt;address&gt;</code> (<code>locked_ants</code>, <code>unlocked_ants</code>, <code>unlocks</code>).</li>
+      <li><strong>Node operators:</strong> upgrade to ANET Core 0.7.1 before block 48,000; <code>/node/status</code> then shows <code>"aip2_height": 48000</code>. Keep automatic network time on.</li>
+      <li><strong>Exchanges:</strong> from block 48,000, fresh deposit, hot and cold wallets can receive unlocked ANET. Credit deposits only from blocks your own upgraded node has verified.</li>
+      <li><strong>Retired:</strong> Pi settlement markers (never used) and admin migration re-sweeps (last used in June 2026). Nodes refuse both from block 48,000.</li>
+      <li><strong>Review:</strong> source, tests and procedure are public; tested on test networks and against the full mainnet history; reviewed with AI tools, not yet by an independent auditor.</li>
+    </ul>
+    <p><a href="whitepaper.html#v510-changelog">Whitepaper 5.10</a> · <a href="https://github.com/A-Network-2026/anet-chain/releases/tag/v0.7.1">ANET Core 0.7.1</a></p>
   </div>
 
   <div id="tip-token" class="tip" role="dialog" aria-labelledby="tip-token-title" tabindex="-1" hidden>
