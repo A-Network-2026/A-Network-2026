@@ -342,9 +342,9 @@ A Network does not reject compliance; we reject the outdated assumption that com
 ## References
 
 - **A Network Protocol Invariants v1**: [PI-1 through PI-7](./ROADMAP_2026.md)
-- **Settlement Pipeline Documentation**: [Payout Automation Evidence](./PRODUCTION_LAUNCH_GUIDE_2026-05-10.md)
-- **Legal Framework**: [Terms of Service](./terms.html) Section 2A, [Privacy Policy](./privacy.html) Section 4A
-- **Technical Implementation**: [Whitepaper - Automated Cashout Pipeline](./whitepaper.html)
+- **Settlement Pipeline Documentation**: Payout Automation Evidence (`PRODUCTION_LAUNCH_GUIDE_2026-05-10.md`, not published in this repository)
+- **Legal Framework**: [Terms of Service](../terms.html) Section 2A, [Privacy Policy](../privacy.html) Section 4A
+- **Technical Implementation**: [Whitepaper - Automated Cashout Pipeline](../whitepaper.html)
 - **Satoshi Nakamoto**: Bitcoin: A Peer-to-Peer Electronic Cash System (2008)
 
 ---

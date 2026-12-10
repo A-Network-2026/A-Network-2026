@@ -311,7 +311,7 @@
               <div class="br-route-row"><span class="br-route-row-l">${logo('ANET', { size: 18 })} ANET L1 → ${logo('ANET', { size: 18, chain: 56 })} wANET · BNB Chain</span><span class="pill green" id="br-route-pill">—</span></div>
               <div class="br-route-row muted"><span class="br-route-row-l">${logo('BNB', { size: 18 })} ${logo('ETH', { size: 18 })} ${logo('SOL', { size: 18 })} Any chain → ANET L1</span><span class="pill">Disabled · one-way policy</span></div>
               <div class="br-route-row muted"><span class="br-route-row-l">${logo('ETH', { size: 18 })} ${logo('SOL', { size: 18 })} ANET L1 → Ethereum / Solana</span><span class="pill">Not deployed</span></div>
-              <p style="margin:4px 0 0;font-size:11.5px;color:var(--muted)">Other spokes require the audited mint-burn portal (see contracts/PRODUCTION_LAUNCH.md) and are not offered here.</p>
+              <p style="margin:4px 0 0;font-size:11.5px;color:var(--muted)">Other spokes require the audited mint-burn portal (see docs/PRODUCTION_LAUNCH.md) and are not offered here.</p>
             </div>
           </div>
         </div>

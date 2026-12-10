@@ -224,7 +224,7 @@ But the actual strength of a Layer 1 chain is proven over time through technolog
 
 ## For Technical Details & Roadmap
 
-For comprehensive information on all 5 phases of A Network (Web2 mining, Web3 integration, Web4 Layer 1, smart contracts, and ANET Core governance), please see the official **[ROADMAP_2026.md](ROADMAP_2026.md)** document.
+For comprehensive information on all 5 phases of A Network (Web2 mining, Web3 integration, Web4 Layer 1, smart contracts, and ANET Core governance), please see the official **[ROADMAP_2026.md](../ROADMAP_2026.md)** document.
 
 This roadmap outlines:
 
