@@ -3,6 +3,17 @@
   "how_to_verify": "SHA-256 of the exact bytes of the document must equal document_sha256, and the ProtocolUpdate event with that digest must be in block_height on A Network Layer 1 (https://explorer.a-network.net/blocks/height/<block_height>).",
   "versions": [
     {
+      "version": "5.10",
+      "title": "A-Network Whitepaper v5.10: Vesting Follows the Coins",
+      "document_sha256": "c80dee41f83bebe82ff488bed02001dc27cef18eb243e83e89af542e70a2efd9",
+      "block_height": 46950,
+      "block_hash": "64ff15402b985b8bd61d146f89a6da25465a9a65fbd2aa824b902461c09aa2a7",
+      "sealed_at": "2026-12-10T18:09:57Z",
+      "event": "ProtocolUpdate",
+      "block_url": "https://explorer.a-network.net/blocks/height/46950",
+      "explorer_url": "https://explorer.a-network.net/explorer/blocks/46950"
+    },
+    {
       "version": "5.9",
       "title": "A-Network Whitepaper v5.9: Activation Follows Recorded Rewards",
       "document_sha256": "665ae5fc8e13bc79510bdc6dba92947b3a5656b3aa672676857ea899364f082f",
