@@ -15,5 +15,8 @@
   "dependencies": {
     "dotenv": "^16.4.7",
     "ethers": "^6.13.4"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
   }
 }
