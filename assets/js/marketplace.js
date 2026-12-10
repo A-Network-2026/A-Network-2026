@@ -163,7 +163,8 @@
     return (text + ' · Network fee: 0.00025 ANET').slice(0, 200);
   }
 
-  // Why the signed-in wallet cannot buy `token`, or '' when it can.
+  // Why the signed-in wallet cannot buy `token`, or '' when it can. AIP-2: `balance` is the spendable part, which
+  // must cover the price and its network fee.
   function buyBlock(token, me) {
     if (!token || token.price == null) return 'This NFT is not for sale.';
     if (!me || !me.wallet) return 'Sign in with A Network to buy.';
@@ -178,10 +179,10 @@
     return '';
   }
 
-  // Why the signed-in wallet cannot pay the network fee of an action, or ''.
+  // Why the signed-in wallet cannot pay the network fee of an action, or ''. AIP-2: locked ANET can pay network fees.
   function feeBlock(me) {
     if (!me || !me.wallet) return 'Sign in with A Network first.';
-    if (!(me.balance >= (me.feeAnts || 0))) {
+    if (!(me.balance + (me.locked || 0) >= (me.feeAnts || 0))) {
       return 'Each action pays the 0.00025 ANET network fee. Your mined ANET reaches Layer 1 at 1,000 completed mining sessions.';
     }
     return '';
@@ -428,15 +429,21 @@
       const wallet = str(user.wallet_address).trim().toUpperCase();
       if (!WALLET_RE.test(wallet)) throw new Error('Your account has no wallet that can sign yet. Set up your wallet in the A Network app.');
       const account = await nodeGet('/accounts/' + wallet).catch(() => ({}));
+      const bal = global.AnetUI.balances(account);
       state.me = {
         wallet,
         sessions: whole(account && account.sessions) || 0,
-        balance: whole(account && account.ants_balance) || 0,
+        balance: bal.spendable,
+        locked: bal.locked,
         feeAnts: state.fee.active ? FEE_ANTS : 0,
       };
       $('mk-wallet').textContent = short(wallet);
       $('mk-wallet').title = wallet;
       $('mk-balance').textContent = formatAnet(state.me.balance) + ' ANET';
+      $('mk-locked-amount').textContent = formatAnet(bal.locked);
+      $('mk-locked').hidden = !(bal.locked > 0);
+      $('tip-locked-next').textContent = bal.next ? 'Next unlock: ' + formatAnet(bal.next.ants) + ' ANET on ' + bal.next.date + '.' : '';
+      $('tip-locked-next').hidden = !bal.next;
       $('mk-sessions').textContent = fmt(state.me.sessions) + ' sessions';
       $('mk-profile').href = '../profile.html?wallet=' + wallet;
     } catch (e) {

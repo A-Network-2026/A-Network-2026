@@ -21,7 +21,7 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://explorer.a-network.net" crossorigin>
   <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261206">
-  <link rel="stylesheet" href="assets/css/dex.css?v=20261204">
+  <link rel="stylesheet" href="assets/css/dex.css?v=20261211-aip2">
 </head>
 <body class="dex-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -243,7 +243,7 @@
 
       <div id="portfolio-connected" style="display: none">
         <div class="stat-grid">
-          <div class="stat"><div class="stat-lbl">ANET balance</div><div class="stat-val" id="pf-stat-balance">—</div></div>
+          <div class="stat"><div class="stat-lbl">ANET balance</div><div class="stat-val" id="pf-stat-balance">—</div><div class="stat-sub locked-anet" hidden>Locked: <span class="locked-anet-amount"></span> ANET <button type="button" class="tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="tip-locked"></button></div></div>
           <div class="stat"><div class="stat-lbl">Token assets</div><div class="stat-val" id="pf-stat-assets">—</div></div>
           <div class="stat"><div class="stat-lbl">Sessions</div><div class="stat-val" id="pf-stat-sessions">—</div></div>
           <div class="stat"><div class="stat-lbl">Validator</div><div class="stat-val" id="pf-stat-validator">—</div></div>
@@ -673,6 +673,7 @@
                   <div class="form-label">Balance</div>
                   <div class="co-bal" id="co-anet-balance">—</div>
                   <div class="hint">ANET available</div>
+                  <div class="hint locked-anet" hidden>Locked: <span class="locked-anet-amount"></span> ANET <button type="button" class="tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="tip-locked"></button></div>
                 </div>
               </div>
               <button class="btn btn-primary btn-full" id="co-connect-btn" onclick="openAnetWalletModal()">Connect ANET Wallet</button>
@@ -1098,20 +1099,32 @@
     <p>Eligible miner wallets burn ANET on L1 and the BNB Chain vault's signer set releases the same amount of wANET to your MetaMask address. USDT/USDC received in Step 2 stay in your ANET L1 wallet; the vault releases wANET only.</p>
   </div>
 
+  <div id="tip-locked" class="tip" role="dialog" aria-labelledby="tip-locked-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-locked-title">Locked ANET</h3>
+    <ul>
+      <li>Locked ANET is still vesting. It can move only by transfer to a wallet with at least 1,000 sessions, and it keeps its unlock dates there.</li>
+      <li>It can also pay network fees. Other payments use unlocked ANET only: bridge, wrap, swaps, liquidity, tokens, .ant names, Creator NFTs and bids.</li>
+      <li>Your ANET balance, MAX and the balance checks use your spendable ANET: unlocked and not already committed to your pending transfers.</li>
+    </ul>
+    <p id="tip-locked-next" hidden></p>
+    <p class="tip-links"><a href="whitepaper.html#v510-changelog" target="_blank" rel="noopener">AIP-2 in whitepaper 5.10</a></p>
+  </div>
+
+  <script src="assets/js/anet-ui.js?v=20261211-aip2"></script>
   <script src="assets/js/vendor/anet-crypto.bundle.js?v=20260628"></script>
   <script src="assets/js/vendor/anet-solana.bundle.js?v=20260706"></script>
   <script src="assets/js/anet-rpc.js?v=20261203-relay"></script>
   <script src="assets/js/app-download.js?v=20261104-app"></script>
   <script src="assets/js/anet-wallet.js?v=20261202-auth"></script>
   <script src="assets/js/anet-auth.js?v=20261202"></script>
-  <script src="assets/js/dex.js?v=20261206"></script>
+  <script src="assets/js/dex.js?v=20261211-aip2"></script>
   <!-- TradingView Lightweight Charts™ (Apache-2.0, self-hosted — see assets/js/vendor/README-crypto.md) -->
   <script src="assets/js/vendor/lightweight-charts.standalone.production.js?v=5.2.1"></script>
   <script src="assets/js/dex-terminal.js?v=20261205-batch20"></script>
   <script src="assets/js/dex-onchain.js?v=20261205-wdltx2"></script>
-  <script src="assets/js/dex-bridge.js?v=20261202-auth"></script>
+  <script src="assets/js/dex-bridge.js?v=20261211-aip2"></script>
   <script src="assets/js/dex-rango.js?v=20261204"></script>
-  <script src="assets/js/anet-ui.js?v=20261203-frame"></script>
 
 </body>
 </html>

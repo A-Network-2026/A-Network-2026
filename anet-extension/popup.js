@@ -193,10 +193,13 @@ async function loadBalance(addr) {
   try {
     const res = await fetch(`${API_BASE}/accounts/${encodeURIComponent(addr)}`);
     const data = await res.json().catch(() => ({}));
-    const ants = Number(data.ants_balance || 0);
+    // AIP-2: the balance shown (and Send's MAX) is the spendable part; locked ANET gets its own line.
+    const bal = AnetVesting.balances(data);
+    const ants = bal.spendable;
     const anet = ants / ANTS_PER_ANET;
     $('bal-anet').textContent = fmt(anet, 4);
     $('bal-ants').textContent = fmt(ants, 0) + ' ANTS';
+    showLocked(bal);
     loadUsd(anet);
     $('send-avail').textContent = `Available: ${fmt(anet, 4)} ANET`;
     $('send-avail').dataset.anet = String(anet);
@@ -204,8 +207,22 @@ async function loadBalance(addr) {
   } catch (e) {
     $('bal-anet').textContent = '—';
     $('bal-ants').textContent = 'balance unavailable';
+    showLocked({ locked: 0, next: null });
     await renderAssets({});
   }
+}
+
+function showLocked({ locked, next }) {
+  $('bal-locked').hidden = !(locked > 0);
+  $('bal-locked-amt').textContent = fmt(locked / ANTS_PER_ANET, 8);
+  $('locked-next').hidden = !next;
+  $('locked-next').textContent = next ? `Next unlock: ${fmt(next.ants / ANTS_PER_ANET, 8)} ANET on ${next.date}.` : '';
+  if (!(locked > 0)) toggleLockedTip(false);
+}
+
+function toggleLockedTip(open) {
+  $('locked-tip').hidden = !open;
+  $('locked-tip-btn').setAttribute('aria-expanded', String(open));
 }
 
 async function loadTokenMetadata() {
@@ -272,6 +289,7 @@ async function loadUsd(anet) {
 function initDashboard() {
   $('copy-addr-btn').addEventListener('click', () => { navigator.clipboard.writeText(W().currentAddress()); toast('Address copied', 'ok'); });
   $('refresh-btn').addEventListener('click', () => loadBalance(W().currentAddress()));
+  $('locked-tip-btn').addEventListener('click', () => toggleLockedTip($('locked-tip').hidden));
   $('lock-btn').addEventListener('click', () => { W().lock(); route(); });
   $('nav-receive').addEventListener('click', () => { $('receive-addr').textContent = W().currentAddress(); show('view-receive'); });
   $('receive-back').addEventListener('click', openDashboard);

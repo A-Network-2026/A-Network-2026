@@ -1,4 +1,4 @@
-// Loads the browser modules (anet-rpc.js, dex-terminal.js, dex-onchain.js and the vendored
+// Loads the browser modules (anet-ui.js, anet-rpc.js, dex-terminal.js, dex-onchain.js and the vendored
 // Solana bundle) into a Node `vm` sandbox with minimal DOM/network stubs so
 // their pure functions can be unit-tested with `node --test`.
 import fs from 'node:fs';
@@ -22,6 +22,7 @@ function memoryStorage() {
 
 /**
  * @param {object} opts
+ * @param {boolean} [opts.ui]      load the shared page behaviour anet-ui.js (default true)
  * @param {boolean} [opts.solana]  load the vendored @solana/web3.js bundle (default true)
  * @param {boolean} [opts.rpc]     load the shared failover RPC client anet-rpc.js (default true)
  * @param {boolean} [opts.dex]     load dex-terminal.js / dex-onchain.js (default true; they fetch prices on boot)
@@ -53,11 +54,13 @@ export function loadModules(opts = {}) {
       documentElement: {},
     },
   };
-  ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
+  ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx; ctx.top = ctx;
   ctx.addEventListener = () => {};
   ctx.dispatchEvent = () => true;
   ctx.devicePixelRatio = 1;
   vm.createContext(ctx);
+  // anet-ui.js loads first on the pages (AnetUI.balances is used by dex.js, dex-bridge.js and the other page scripts).
+  if (opts.ui !== false) vm.runInContext(read('assets/js/anet-ui.js'), ctx, { filename: 'anet-ui.js' });
   if (opts.solana !== false) vm.runInContext(read('assets/js/vendor/anet-solana.bundle.js'), ctx, { filename: 'anet-solana.bundle.js' });
   if (opts.rpc !== false) vm.runInContext(read('assets/js/anet-rpc.js'), ctx, { filename: 'anet-rpc.js' });
   if (opts.wallet) {

@@ -194,11 +194,18 @@
     $('dn-via').textContent = state.viaExtension ? 'ANET Wallet extension' : 'Browser wallet (encrypted on this device)';
     $('dn-lock-btn').textContent = state.viaExtension ? 'Disconnect' : 'Lock';
     $('dn-sessions').textContent = $('dn-balance').textContent = '…';
+    $('dn-locked-row').hidden = true;
     api('/accounts/' + address).then((account) => {
       if (address !== state.address) return;
       const sessions = Number(account.sessions) || 0;
       $('dn-sessions').textContent = sessions >= 1000 ? String(sessions) : `${sessions} (1,000 needed to register, buy, bid or receive a name)`;
-      $('dn-balance').textContent = fmtAnet(account.ants_balance);
+      // AIP-2: Balance is the spendable part; ANET still vesting gets its own row and (i) note.
+      const bal = global.AnetUI.balances(account);
+      $('dn-balance').textContent = fmtAnet(bal.spendable);
+      $('dn-locked').textContent = fmtAnet(bal.locked);
+      $('dn-locked-row').hidden = !(bal.locked > 0);
+      $('tip-locked-next').textContent = bal.next ? `Next unlock: ${fmtAnet(bal.next.ants)} on ${bal.next.date}.` : '';
+      $('tip-locked-next').hidden = !bal.next;
     }, (e) => { if (address === state.address) $('dn-sessions').textContent = $('dn-balance').textContent = `— (${e.message})`; });
   }
 

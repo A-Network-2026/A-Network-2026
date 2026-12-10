@@ -149,6 +149,7 @@
               <li><span class="row-label">Signer</span><span id="dn-via" class="row-value"></span></li>
               <li><span class="row-label">Completed sessions</span><span id="dn-sessions" class="row-value"></span></li>
               <li><span class="row-label">Balance</span><span id="dn-balance" class="row-value"></span></li>
+              <li id="dn-locked-row" hidden><span class="row-label">Locked <button type="button" class="tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="tip-locked"></button></span><span id="dn-locked" class="row-value"></span></li>
             </ul>
             <button type="button" id="dn-lock-btn" class="btn btn-alt btn-sm">Lock</button>
           </div>
@@ -254,10 +255,22 @@
     </ul>
   </div>
 
+  <div id="tip-locked" class="tip" role="dialog" aria-labelledby="tip-locked-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-locked-title">Locked ANET</h3>
+    <ul>
+      <li>Locked ANET is still vesting. It can move only by transfer to a wallet with at least 1,000 sessions, and it keeps its unlock dates there.</li>
+      <li>It can also pay network fees. Other payments use unlocked ANET only: bridge, wrap, swaps, liquidity, tokens, .ant names, Creator NFTs and bids.</li>
+      <li>Balance shows your spendable ANET: unlocked and not already committed to your pending transfers.</li>
+    </ul>
+    <p id="tip-locked-next" hidden></p>
+    <p class="tip-links"><a href="whitepaper.html#v510-changelog">AIP-2 in whitepaper 5.10</a></p>
+  </div>
+
+  <script src="assets/js/anet-ui.js?v=20261211-aip2"></script>
   <script src="assets/js/vendor/anet-crypto.bundle.js?v=20260628"></script>
   <script src="assets/js/anet-wallet.js?v=20261202-auth"></script>
   <script src="assets/js/anet-auth.js?v=20261202"></script>
-  <script src="assets/js/domains.js?v=20261202-auth"></script>
-  <script src="assets/js/anet-ui.js?v=20261203-frame"></script>
+  <script src="assets/js/domains.js?v=20261211-aip2"></script>
 </body>
 </html>

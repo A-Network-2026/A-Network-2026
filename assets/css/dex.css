@@ -557,6 +557,9 @@ textarea.form-input { min-height: 90px; resize: vertical; }
 .stat { min-width: 0; padding: 14px 16px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
 .stat-lbl { font-size: 13px; color: var(--label); }
 .stat-val { margin-top: 2px; font-size: 20px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat-sub { margin-top: 2px; font-size: 12.5px; color: var(--label); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* The locked-ANET (i) note also opens from the wallet modal, so it sits above it */
+#tip-locked { z-index: 1001; }
 .wallet-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
 .wallet-line-main { min-width: 0; }
 .addr { font-family: var(--mono); font-size: 13px; font-weight: 600; word-break: break-all; }

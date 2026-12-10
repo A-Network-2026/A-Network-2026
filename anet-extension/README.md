@@ -13,7 +13,9 @@ phrase or private key.
   this device with your password (PBKDF2 + AES‑256‑GCM). The key never leaves the
   browser.
 - **View balance** — live ANET / ANTS balance (and a USD estimate) from the L1
-  explorer API.
+  explorer API. Once AIP-2 is active (block 48,000) the balance shown is the
+  spendable part, with a `Locked: X ANET` line and an (i) note when some ANET is
+  still vesting.
 - **Send / receive** native ANET (signs locally, broadcasts to `POST /transactions`).
   The recipient may be an ANET address or a `.ant` name: the wallet resolves the name,
   shows the name, resolved address, amount, fee and network for confirmation, re-checks
@@ -52,6 +54,8 @@ const { address } = await window.anet.connect();
 
 // Read
 const bal = await window.anet.getBalance();      // { address, ants, anet, assets }
+// Once AIP-2 is active (block 48,000), ants/anet are the spendable ANET and
+// bal.locked_ants holds the ANTS still vesting (absent before activation).
 
 // Ask the wallet to sign an L1 action (DEX swap, liquidity, etc.). The payload is
 // signed exactly as given: on fee routes add "network_fee_ants": 25000 yourself
@@ -64,6 +68,16 @@ const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000
 
 window.anet.on('accountsChanged', (accts) => { /* … */ });
 ```
+
+## Changes in 1.2.3
+
+- AIP-2 (from Layer 1 block 48,000): part of a wallet's ANET can be locked while it
+  vests. The popup shows the spendable ANET as the balance, and Send's **Available**
+  and **MAX** use it; when some ANET is locked, a `Locked: X ANET` line appears with
+  an (i) note: locked ANET moves only by transfer to a wallet with at least 1,000
+  sessions and keeps its unlock dates there, can pay network fees, and the next
+  unlock date and amount. `getBalance()` reports the spendable amount as `ants` /
+  `anet` and adds `locked_ants`. Before block 48,000 nothing changes.
 
 ## Changes in 1.2.2
 
@@ -112,6 +126,7 @@ window.anet.on('accountsChanged', (accts) => { /* … */ });
 | `approve.html/.js` | Connect / signature approval window (signing happens here) |
 | `lib/anet-wallet.js` | ANET key derivation + signing (shared with the site) |
 | `lib/network-fee.js` | Reads `GET /network/fee` and formats the fixed network fee |
+| `lib/vesting.js` | Spendable and locked ANET of an account (AIP-2) |
 | `vendor/anet-crypto.bundle.js` | Vendored `@noble` secp256k1 / sha256 / ripemd160 |
 
 ## Security

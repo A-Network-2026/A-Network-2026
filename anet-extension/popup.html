@@ -72,6 +72,15 @@
         <div class="bal-lbl">ANET</div>
         <div class="bal-ants" id="bal-ants">— ANTS</div>
         <div class="bal-usd" id="bal-usd"></div>
+        <div class="bal-locked" id="bal-locked" hidden>
+          <span>Locked: <span id="bal-locked-amt"></span> ANET</span>
+          <button type="button" class="tip-btn" id="locked-tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="locked-tip"></button>
+        </div>
+        <div class="tip" id="locked-tip" hidden>
+          <p>Locked ANET is still vesting. It can move only by transfer to a wallet with at least 1,000 sessions, and it keeps its unlock dates there. It can also pay network fees.</p>
+          <p>Other payments use unlocked ANET only: bridge, wrap, swaps, liquidity, tokens, .ant names, Creator NFTs and bids. The balance above is your spendable ANET: unlocked and not already committed to your pending transfers.</p>
+          <p id="locked-next" hidden></p>
+        </div>
       </div>
       <div class="asset-list" id="asset-list" hidden></div>
       <div class="addr-row">
@@ -131,6 +140,7 @@
   <script src="vendor/anet-crypto.bundle.js"></script>
   <script src="lib/anet-wallet.js"></script>
   <script src="lib/network-fee.js"></script>
+  <script src="lib/vesting.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

@@ -6,7 +6,8 @@ Technical notes on the website pages and their scripts, moved verbatim from the 
 
 Public pages live in the repository root (served via GitHub Pages / CNAME). They share one design system,
 derived from the NFT Identity portal: `assets/css/anet-ui.css` (tokens, app bar, hero, cards, buttons, inputs,
-tables, (i) popovers, footer) with `assets/js/anet-ui.js` (popovers and the phone menu),
+tables, (i) popovers, footer) with `assets/js/anet-ui.js` (popovers, the phone menu and `AnetUI.balances`, the
+spendable and locked ANET of a wallet under AIP-2, tested in `tests/frontend/vesting.test.mjs`),
 `assets/css/anet-doc.css` for policies and support pages, and `assets/js/anet-viewer.js`, the full-screen
 zoom viewer used by the portal, the gallery and profiles. Explanations live behind (i) popovers rather than
 in the page.

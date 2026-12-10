@@ -9,6 +9,8 @@
  */
 'use strict';
 
+importScripts('lib/vesting.js');
+
 const API_BASE = 'https://explorer.a-network.net';
 const ANTS_PER_ANET = 100000000;
 const DEFAULT_ASSET_DECIMALS = 8;
@@ -83,9 +85,12 @@ async function handlePageRequest(port, msg) {
 async function fetchBalance(address) {
   const res = await fetch(`${API_BASE}/accounts/${encodeURIComponent(address)}`);
   const data = await res.json().catch(() => ({}));
-  const ants = Number(data.ants_balance || 0);
+  // AIP-2: `ants` is what the wallet can spend now; `locked_ants` (only once AIP-2 is active) is still vesting.
+  const { spendable: ants, locked } = AnetVesting.balances(data);
   const assets = await buildAssetBalanceView(data.asset_balances || {});
-  return { address, ants, anet: ants / ANTS_PER_ANET, assets };
+  const balance = { address, ants, anet: ants / ANTS_PER_ANET, assets };
+  if (typeof data.locked_ants === 'number') balance.locked_ants = locked;
+  return balance;
 }
 
 async function tokenMetadataBySymbol() {

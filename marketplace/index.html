@@ -70,6 +70,7 @@
         <div class="mk-me-facts">
           <a id="mk-profile" class="mono mk-wallet-link" href="../profile.html"><span id="mk-wallet"></span></a>
           <span id="mk-balance" class="mk-pill"></span>
+          <span id="mk-locked" class="mk-pill" hidden>Locked: <span id="mk-locked-amount"></span> ANET <button type="button" class="tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="tip-locked"></button></span>
           <span id="mk-sessions" class="mk-pill"></span>
         </div>
         <button type="button" id="mk-logout" class="btn btn-alt btn-sm">Sign out</button>
@@ -278,10 +279,21 @@
     <h3 id="tip-royalty-title">Creator royalty</h3>
     <p>From 0 to 10%. On every sale, including resales, Layer 1 pays this share of the price to you. It cannot be changed later.</p>
   </div>
+  <div id="tip-locked" class="tip" role="dialog" aria-labelledby="tip-locked-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-locked-title">Locked ANET</h3>
+    <ul>
+      <li>Locked ANET is still vesting. It can move only by transfer to a wallet with at least 1,000 sessions, and it keeps its unlock dates there.</li>
+      <li>It can also pay network fees. Other payments use unlocked ANET only: bridge, wrap, swaps, liquidity, tokens, .ant names, Creator NFTs and bids.</li>
+      <li>The balance next to your wallet is your spendable ANET: unlocked and not already committed to your pending transfers.</li>
+    </ul>
+    <p id="tip-locked-next" hidden></p>
+    <p class="tip-links"><a href="../whitepaper.html#v510-changelog">AIP-2 in whitepaper 5.10</a></p>
+  </div>
 
-  <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
+  <script src="../assets/js/anet-ui.js?v=20261211-aip2"></script>
   <script src="../assets/js/anet-auth.js?v=20261202"></script>
   <script src="../assets/js/anet-viewer.js?v=20261203"></script>
-  <script src="../assets/js/marketplace.js?v=20261203"></script>
+  <script src="../assets/js/marketplace.js?v=20261211-aip2"></script>
 </body>
 </html>

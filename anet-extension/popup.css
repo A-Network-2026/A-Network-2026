@@ -63,6 +63,21 @@ textarea { resize: vertical; }
 .bal-lbl { font-size: 12px; color: var(--accent-2); letter-spacing: 0.1em; }
 .bal-ants { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
 .bal-usd { font-size: 12px; color: var(--muted-2); margin-top: 2px; }
+.bal-locked { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; font-size: 12.5px; color: var(--warn); }
+/* (i) button and its explanation, shown below the line it explains */
+.tip-btn {
+  display: inline-grid; place-items: center; flex: 0 0 auto; width: 20px; height: 20px; padding: 0;
+  color: var(--muted); background: transparent; border: 1px solid var(--line-2); border-radius: 50%;
+  font-family: inherit; font-size: 11px; font-weight: 700; line-height: 1; cursor: pointer;
+}
+.tip-btn::before { content: "i"; }
+.tip-btn:hover, .tip-btn[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
+.tip {
+  margin-top: 8px; padding: 9px 10px; font-size: 12px; line-height: 1.5; color: var(--muted); text-align: left;
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: 9px;
+}
+.tip p { margin: 0; }
+.tip p + p { margin-top: 6px; }
 .asset-list { display: flex; flex-direction: column; gap: 6px; margin: -2px 0 10px; }
 .asset-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;

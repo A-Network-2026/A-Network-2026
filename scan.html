@@ -294,8 +294,20 @@
     <p class="tip-links"><a href="https://bscscan.com/address/0x31438362a7667ce5559500023D025c7c14168B49" target="_blank" rel="noopener">Vault 0x3143…8B49 ↗</a> · <a href="whitepaper.html#ants">ANTS in the whitepaper</a></p>
   </div>
 
-  <script src="assets/js/anet-ui.js?v=20261203-frame"></script>
-  <script src="assets/js/scan.js?v=20261203c"></script>
+  <div id="tip-locked" class="tip" role="dialog" aria-labelledby="tip-locked-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-locked-title">Locked ANET</h3>
+    <ul>
+      <li>Locked ANET is still vesting. It can move only by transfer to a wallet with at least 1,000 sessions, and it keeps its unlock dates there.</li>
+      <li>It can also pay network fees. Other payments use unlocked ANET only: bridge, wrap, swaps, liquidity, tokens, .ant names, Creator NFTs and bids.</li>
+      <li><strong>Spendable:</strong> the wallet's unlocked ANET not already committed to its pending transfers.</li>
+    </ul>
+    <p id="tip-locked-next" hidden></p>
+    <p class="tip-links"><a href="whitepaper.html#v510-changelog">AIP-2 in whitepaper 5.10</a></p>
+  </div>
+
+  <script src="assets/js/anet-ui.js?v=20261211-aip2"></script>
+  <script src="assets/js/scan.js?v=20261211-aip2"></script>
   <script src="assets/js/app-download.js?v=20261104-app"></script>
 </body>
 </html>

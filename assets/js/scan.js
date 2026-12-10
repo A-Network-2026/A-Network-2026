@@ -555,11 +555,20 @@
         ? "Mining · not yet activated"
         : "Account";
     const sessions = Number(acc.sessions || 0);
+    // AIP-2: the chain node reports the spendable and locked parts once it is active.
+    const v = acc.vesting;
+    const next = $("#tip-locked-next");
+    if (next) {
+      next.textContent = v && v.next ? `Next unlock: ${formatAnet(v.next.ants)} ANET on ${v.next.date}.` : "";
+      next.hidden = !(v && v.next);
+    }
     return kvList([
       ["Address", `<code>${esc(acc.address)}</code>`],
       ["Status", esc(statusLabel)],
       ["Balance", `${esc(acc.anet_balance)} ANET`],
       ["ANTS", esc(fmt(acc.ants_balance))],
+      v ? ["Spendable", `${esc(formatAnet(v.spendable))} ANET`] : null,
+      v ? ["Locked", `${esc(formatAnet(v.locked))} ANET <button type="button" class="tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="tip-locked"></button>`] : null,
       ["Sessions", esc(fmt(sessions))],
       ["Referrals", esc(fmt(acc.referrals))],
       ["Validator", acc.is_validator ? '<span class="tag good">Validator</span>' : "Not a validator"],
@@ -653,6 +662,7 @@
       is_eligible: Boolean(web2.is_eligible) || sessions >= 1000,
       mined_proofs: Number((onchain && onchain.mined_proofs) || 0),
       status: (full && full.status) || (onchain ? "ACTIVATED" : "NOT_ACTIVATED"),
+      vesting: onchain && typeof onchain.locked_ants === "number" ? window.AnetUI.balances(onchain) : null,
     };
   }
   async function lookupBlockByHeight(h) {

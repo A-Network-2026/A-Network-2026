@@ -1695,6 +1695,7 @@ function renderAnetWalletModal() {
     const walletHtml = wallet
       ? `<strong style="font-size:13px;word-break:break-all;">${escapeHtml(wallet)}</strong>
         <div style="margin-top:8px;font-size:12px;">Balance: <strong>${bal}</strong> · Sessions: <strong>${fmt(sessions, 0)}</strong></div>
+        ${lockedAnetHtml(acct)}
         <div style="margin-top:4px;font-size:12px;">${sessions >= 1000
           ? '✓ Eligible: 1,000+ verified sessions.'
           : `Swap and cashout unlock at <strong>1,000 verified sessions</strong> (${fmt(sessions, 0)} so far).`}</div>
@@ -1731,6 +1732,7 @@ function renderAnetWalletModal() {
         <div style="font-size:11px;color:var(--muted-2);margin-bottom:4px;">Your L1 address</div>
         <strong style="font-size:13px;">${escapeHtml(addr)}</strong>
         <div style="margin-top:8px;font-size:12px;">Balance: <strong>${bal}</strong></div>
+        ${lockedAnetHtml(state.anetWallet.account)}
         <a href="${escapeHtml(CHAIN_API)}/explorer/accounts/${encodeURIComponent(addr)}" target="_blank" rel="noopener" style="font-size:11.5px;">View on Explorer ↗</a>
       </div>
       <div class="info-box">This wallet was saved in this browser by an earlier version of the DEX. To move it into the ANET Wallet extension, use Show private key and import it in the extension.</div>
@@ -1951,6 +1953,7 @@ function updateAnetWalletUI() {
   // update balance displays in swap/liq UI
   updateSwapFromBalance();
   updateBridgeWalletDisplay();
+  renderLockedAnet();
   // Hide wallet hint once ANET wallet is connected
   const hint = document.getElementById('wallet-hint');
   if (hint) hint.style.display = state.anetWallet.address ? 'none' : 'block';
@@ -1961,6 +1964,25 @@ function updateAnetWalletUI() {
   renderAnrc20TokenStudio();
   // keep the Open L1 Market status current
   openL1MarketRefresh();
+}
+
+// AIP-2: "Locked: X ANET (i)" under the wallet balances while some of the wallet's ANET is still vesting.
+function renderLockedAnet() {
+  const bal = window.AnetUI.balances(state.anetWallet.address ? state.anetWallet.account : null);
+  document.querySelectorAll('.locked-anet').forEach((line) => { line.hidden = !(bal.locked > 0); });
+  document.querySelectorAll('.locked-anet-amount').forEach((el) => { el.textContent = fmt(bal.locked / ANTS_PER_ANET, 4); });
+  const next = document.getElementById('tip-locked-next');
+  if (next) {
+    next.textContent = bal.next ? `Next unlock: ${fmt(bal.next.ants / ANTS_PER_ANET, 4)} ANET on ${bal.next.date}.` : '';
+    next.hidden = !bal.next;
+  }
+}
+
+function lockedAnetHtml(acct) {
+  const locked = window.AnetUI.balances(acct).locked;
+  return locked > 0
+    ? `<div style="margin-top:4px;font-size:12px;">Locked: <strong>${fmt(locked / ANTS_PER_ANET, 8)} ANET</strong> <button type="button" class="tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="tip-locked"></button></div>`
+    : '';
 }
 
 /* ── Tab navigation ─────────────────────────── */
@@ -3079,7 +3101,8 @@ async function refreshAnetBalance() {
   if (!state.anetWallet.address) return;
   try {
     const acct = await getAccount(state.anetWallet.address);
-    state.anetWallet.balance = Number(acct.ants_balance);
+    // AIP-2: the balance shown and every MAX / balance check use the spendable part (renderLockedAnet shows the rest).
+    state.anetWallet.balance = window.AnetUI.balances(acct).spendable;
     state.anetWallet.account = acct;
     state.anetWallet.assets = Object.entries(acct.asset_balances || {}).reduce((acc, [symbol, units]) => {
       const normalized = normSym(symbol);
@@ -4153,7 +4176,7 @@ async function openL1MarketRefresh() {
   let anet = null;
   try {
     const acct = await getAccount(state.anetWallet.address);
-    anet = Number(acct.ants_balance || 0) / ANTS_PER_ANET;
+    anet = window.AnetUI.balances(acct).spendable / ANTS_PER_ANET;
   } catch (_) {}
   const pool = state.pools.find(p => normSym(p.token_symbol) === l1MarketPair);
   const via = walletViaLabel();
@@ -4247,20 +4270,23 @@ async function openL1MarketSeedOneClick() {
   try {
     const perSideUnits = BigInt(anet2ants(perSide));
 
-    // Read balances so we wrap only the shortfall and can pre-check native ANET.
-    let nativeAnts = 0n, wanetUnits = 0n;
+    // Read balances so we wrap only the shortfall and can pre-check native ANET (AIP-2: the spendable part).
+    let nativeAnts = 0n, lockedAnts = 0n, wanetUnits = 0n;
     try {
       const acct = await getAccount(state.anetWallet.address);
-      nativeAnts = BigInt(acct.ants_balance || 0);
+      const bal = window.AnetUI.balances(acct);
+      nativeAnts = BigInt(bal.spendable);
+      lockedAnts = BigInt(bal.locked);
       wanetUnits = BigInt((acct.asset_balances && acct.asset_balances.WANET) || 0);
     } catch (_) {}
 
     const wrapUnits = perSideUnits > wanetUnits ? (perSideUnits - wanetUnits) : 0n;
     const requiredNative = perSideUnits + wrapUnits; // pool ANET side + amount to wrap
-    if (nativeAnts > 0n && nativeAnts < requiredNative) {
+    if ((nativeAnts > 0n || lockedAnts > 0n) && nativeAnts < requiredNative) {
       const need = Number(requiredNative) / ANTS_PER_ANET;
       const have = Number(nativeAnts) / ANTS_PER_ANET;
-      setMsg('error', `✕ Not enough native L1 ANET. Need ~${fmt(need, 4)} ANET (have ${fmt(have, 4)}). Bring more ANET onto L1 first.`);
+      const locked = lockedAnts > 0n ? ` spendable; ${fmt(Number(lockedAnts) / ANTS_PER_ANET, 4)} ANET is still locked` : '';
+      setMsg('error', `✕ Not enough native L1 ANET. Need ~${fmt(need, 4)} ANET (have ${fmt(have, 4)}${locked}). Bring more ANET onto L1 first.`);
       toast('Insufficient L1 ANET', 'error');
       return;
     }

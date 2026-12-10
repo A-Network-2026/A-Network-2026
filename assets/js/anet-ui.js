@@ -7,9 +7,30 @@
  *     <button type="button" class="tip-close" aria-label="Close">×</button>
  *     <h3 id="tip-x-title">…</h3> …
  *   </div>
+ * AnetUI.balances(account) splits a wallet's GET /accounts/:address answer into total, spendable and
+ * locked ANTS (AIP-2); tested in tests/frontend/vesting.test.mjs.
  */
 (function (global) {
   'use strict';
+
+  // AIP-2 (from block 48,000): the node adds locked_ants, unlocked_ants, spendable_ants (unlocked minus
+  // queued transfers; the producer only) and unlocks ([{ unlock_ms, ants }], earliest first). Before
+  // activation they are absent: everything is spendable and nothing is locked.
+  const isAnts = (v) => typeof v === 'number' && Number.isFinite(v);
+  function balances(account) {
+    const a = account || {};
+    const total = Number(a.ants_balance) || 0;
+    const spendable = isAnts(a.spendable_ants) ? a.spendable_ants : isAnts(a.unlocked_ants) ? a.unlocked_ants : total;
+    const locked = isAnts(a.locked_ants) ? a.locked_ants : 0;
+    const first = Array.isArray(a.unlocks) ? a.unlocks[0] : null;
+    const at = new Date(first && isAnts(first.unlock_ms) ? first.unlock_ms : NaN);
+    const next = isAnts(first && first.ants) && !isNaN(at)
+      ? { ants: first.ants, date: at.toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' }) + ' at ' + at.toISOString().slice(11, 16) + ' UTC' }
+      : null;
+    return { total, spendable, locked, next };
+  }
+  global.AnetUI = { balances };
+
   const document = global.document;
   if (!document) return;
 
@@ -123,5 +144,5 @@
   });
   global.addEventListener('scroll', placeTip, { passive: true });
 
-  global.AnetUI = { openTip, closeTip, setMenu };
+  global.AnetUI = { openTip, closeTip, setMenu, balances };
 })(window);

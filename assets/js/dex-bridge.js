@@ -78,21 +78,23 @@
 
   /**
    * Eligibility + limits from the L1 account view. `networkFeeAnts` reserves the
-   * fixed network fee once it is active (0 before activation).
-   * Returns { eligible, reasons[], maxAnts, lockedAnts, sessions, vestedBps }.
+   * fixed network fee once it is active (0 before activation). Under AIP-2 only
+   * spendable ANET can be exported (swap_locked_ants then reports the AIP-2 lock).
+   * Returns { eligible, reasons[], maxAnts, lockedAnts, sessions, vestedBps, balance (spendable) }.
    */
   function exportLimits(acct, networkFeeAnts = 0) {
     const balance = Number(acct?.ants_balance || 0);
+    const free = window.AnetUI.balances(acct).spendable;
     const sessions = Number(acct?.sessions || 0);
     const locked = Number(acct?.swap_locked_ants || 0);
     const vestedBps = acct?.swap_vested_bps == null ? null : Number(acct.swap_vested_bps);
     const fees = FEE_ANTS + (Number(networkFeeAnts) || 0);
     const reasons = [];
     if (sessions < MIN_SESSIONS) reasons.push(`Eligible miner wallet required: ${MIN_SESSIONS.toLocaleString()} on-chain sessions (wallet has ${sessions.toLocaleString()}).`);
-    const spendable = Math.max(0, balance - fees - locked);
+    const spendable = Math.max(0, Math.min(free, balance - locked) - fees);
     const maxAnts = Math.min(spendable, PER_TX_CAP_ANET * ANTS);
-    if (balance <= fees) reasons.push('No exportable balance.');
-    return { eligible: reasons.length === 0 && maxAnts > 0, reasons, maxAnts, lockedAnts: locked, sessions, vestedBps, balance };
+    if (free <= fees) reasons.push('No exportable balance.');
+    return { eligible: reasons.length === 0 && maxAnts > 0, reasons, maxAnts, lockedAnts: locked, sessions, vestedBps, balance: free };
   }
 
   /** Validate a burn request before signing. Returns an error string or null. */
