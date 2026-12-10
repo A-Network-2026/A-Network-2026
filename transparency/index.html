@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.a-network.net https://mempool.space https://blockstream.info; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.a-network.net https://mempool.space https://blockstream.info https://mempool.emzy.de; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#ffffff">
   <title>Transparency | A Network</title>
-  <meta name="description" content="Every bitcoin received and spent by A Network's official donation address, checked live in your browser against two independent block explorers.">
+  <meta name="description" content="Every bitcoin received and spent by A Network's official donation address, checked live in your browser against independent block explorers.">
   <link rel="canonical" href="https://a-network.net/transparency/">
   <link rel="icon" type="image/png" href="../logo.png">
   <link rel="manifest" href="../site.webmanifest">
@@ -43,7 +43,7 @@
       <p class="lead">Every bitcoin in and out of A Network’s donation address. <button type="button" class="tip-btn" aria-label="How this page checks" aria-expanded="false" aria-controls="tip-how"></button></p>
       <ul class="chips" aria-label="Summary">
         <li class="good">Checked in your browser</li>
-        <li>Two block explorers</li>
+        <li>Three block explorers</li>
         <li class="plain">Public ledger</li>
       </ul>
     </section>
@@ -163,7 +163,7 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-how-title">How this page checks</h3>
     <ul>
-      <li>Received, spent and balance are read live by your browser from two independent block explorers, mempool.space and Blockstream. Both must agree; if they don’t, nothing is shown.</li>
+      <li>Received, spent and balance are read live by your browser from three independent block explorers: mempool.space, Blockstream and mempool.emzy.de. At least two must agree; if only one answers, the page says so.</li>
       <li>Supporter totals and the public list come from the A Network payment service.</li>
       <li>Spending comes from a public file in this website’s source code. Its full change history is on GitHub.</li>
       <li>Anyone can check the address directly on the Bitcoin blockchain.</li>

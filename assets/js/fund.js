@@ -10,7 +10,7 @@
   const API = 'https://api.a-network.net/support';
   const OFFICIAL = 'bc1qyzdee7vhlcu87calyc4e00ez8l5gh2778tjvn7';
   // Public keys that sign supporter credentials and receipts. Same list as ANET Core (src/support.rs).
-  const TRUSTED_KEYS = [];
+  const TRUSTED_KEYS = ['030b2e14fa72c4eb2655d24a8b8c8463f6857150c504e811867523a635b1797a3b'];
   const CODE_PREFIX = 'anet-supporter:';
   const NAME_RE = /^[A-Za-z0-9 ._-]{1,32}$/;
   const DUST = 546;

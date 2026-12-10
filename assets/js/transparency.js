@@ -7,7 +7,7 @@
 (function (global) {
   'use strict';
   const ADDRESS = 'bc1qyzdee7vhlcu87calyc4e00ez8l5gh2778tjvn7';
-  const EXPLORERS = ['https://mempool.space/api', 'https://blockstream.info/api'];
+  const EXPLORERS = ['https://mempool.space/api', 'https://blockstream.info/api', 'https://mempool.emzy.de/api'];
   const SERVICE = 'https://api.a-network.net/support/transparency';
   const LEDGER = '../data/treasury-ledger.json';
 
@@ -25,12 +25,14 @@
     return { received, spent, balance: received - spent };
   }
 
-  // Shown only when every explorer that answered reports the same totals.
+  // Shown when at least two explorers report the same totals, or when only one answered (with a warning).
   function agree(results) {
     const ok = results.filter(Boolean);
     if (!ok.length) return { totals: null, state: 'none' };
-    if (!ok.every((t) => t.received === ok[0].received && t.spent === ok[0].spent)) return { totals: null, state: 'disagree' };
-    return { totals: ok[0], state: ok.length === results.length ? 'agree' : 'one' };
+    const count = (t) => ok.filter((o) => o.received === t.received && o.spent === t.spent).length;
+    const best = ok.reduce((a, b) => (count(b) > count(a) ? b : a));
+    if (count(best) >= 2) return { totals: best, state: 'agree', count: count(best) };
+    return ok.length === 1 ? { totals: ok[0], state: 'one' } : { totals: null, state: 'disagree' };
   }
 
   // Donations and unexplained spending from the chain totals, the ledger and the service's supporter sum.
@@ -123,9 +125,9 @@
   async function start() {
     const ledgerP = getJson(LEDGER).then((ledger) => { renderSpending(ledger); return ledger; });
     const supportersP = getJson(SERVICE).then(renderService);
-    const [a, b] = await Promise.all(EXPLORERS.map((base) => getJson(`${base}/address/${ADDRESS}`)));
+    const answers = await Promise.all(EXPLORERS.map((base) => getJson(`${base}/address/${ADDRESS}`)));
     const [ledger, supporters] = await Promise.all([ledgerP, supportersP]);
-    const check = agree([totals(a), totals(b)]);
+    const check = agree(answers.map(totals));
     const msg = $('tr-check');
     if (!check.totals) {
       for (const id of ['tr-received', 'tr-spent', 'tr-balance', 'tr-donations']) $(id).textContent = '—';
@@ -146,7 +148,7 @@
       $('sp-unexplained').hidden = false;
     }
     msg.textContent = check.state === 'agree'
-      ? `Checked just now · mempool.space and Blockstream agree.`
+      ? `Checked just now · ${check.count === 3 ? 'three' : 'two'} block explorers agree.`
       : 'Checked just now · only one block explorer answered.';
     msg.className = `msg ${check.state === 'agree' ? 'good' : 'warn'}`;
   }

@@ -15,10 +15,13 @@ const stats = (funded, spent) => ({ chain_stats: { funded_txo_sum: funded, spent
 
 test('agree: totals only when every explorer that answered reports the same numbers', () => {
   assert.deepEqual(plain(T.agree([T.totals(stats(9000, 4163)), T.totals(stats(9000, 4163))])),
-    { totals: { received: 9000, spent: 4163, balance: 4837 }, state: 'agree' });
+    { totals: { received: 9000, spent: 4163, balance: 4837 }, state: 'agree', count: 2 });
+  assert.deepEqual(plain(T.agree([T.totals(stats(9500, 4163)), T.totals(stats(9000, 4163)), T.totals(stats(9000, 4163))])),
+    { totals: { received: 9000, spent: 4163, balance: 4837 }, state: 'agree', count: 2 }, 'two of three agree');
+  assert.equal(T.agree([null, T.totals(stats(9000, 4163)), T.totals(stats(9000, 4163))]).state, 'agree', 'one explorer down');
   assert.deepEqual(plain(T.agree([T.totals(stats(9000, 4163)), T.totals(stats(9500, 4163))])), { totals: null, state: 'disagree' });
   assert.equal(T.agree([null, T.totals(stats(9000, 0))]).state, 'one');
-  assert.equal(T.agree([null, null]).state, 'none');
+  assert.equal(T.agree([null, null, null]).state, 'none');
   assert.equal(T.totals(stats(100, 200)), null, 'spent more than received');
   assert.equal(T.totals({}), null);
 });
