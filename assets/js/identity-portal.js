@@ -33,7 +33,7 @@
   const CLAIM_KEYS = ['artwork_hash', 'identity_id', 'metadata_hash', 'owner', 'route'];
   const THEMES = ['sapphire', 'emerald', 'ruby', 'pearl'];
   const FRAMES = ['classic', 'hex', 'circle'];
-  const POLICY_VERSIONS = { terms: 'nft-terms-2026-12-07', payment: 'nft-payment-2026-12-07', privacy: 'privacy-2026-12-03', badge: 'badge-2026-12-03' };
+  const POLICY_VERSIONS = { terms: 'nft-terms-2026-12-07', payment: 'nft-payment-2026-12-07', privacy: 'privacy-2026-12-11', badge: 'badge-2026-12-03' };
   const STEPS = ['signin', 'pay', 'create', 'done'];
   // Own artwork as the server accepts it (rmp-site utils/nftUpload.js), checked here before it is sent.
   const UPLOAD_TYPES = ['image/png', 'image/jpeg', 'image/webp'];

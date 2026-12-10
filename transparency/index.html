@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.a-network.net https://mempool.space https://blockstream.info; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>Transparency | A Network</title>
+  <meta name="description" content="Every bitcoin received and spent by A Network's official donation address, checked live in your browser against two independent block explorers.">
+  <link rel="canonical" href="https://a-network.net/transparency/">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
+  <link rel="stylesheet" href="../assets/css/fund.css?v=20261211">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page fund">
+    <section class="page-hero" aria-labelledby="tr-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg>
+      </div>
+      <h1 id="tr-title">Transparency</h1>
+      <p class="lead">Every bitcoin in and out of A Network’s donation address. <button type="button" class="tip-btn" aria-label="How this page checks" aria-expanded="false" aria-controls="tip-how"></button></p>
+      <ul class="chips" aria-label="Summary">
+        <li class="good">Checked in your browser</li>
+        <li>Two block explorers</li>
+        <li class="plain">Public ledger</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="addr-title">
+      <div class="card-head">
+        <h2 id="addr-title">Official address</h2>
+        <button type="button" class="tip-btn" aria-label="About the address" aria-expanded="false" aria-controls="tip-address"></button>
+      </div>
+      <p id="tr-address" class="fund-mono">bc1qyzdee7vhlcu87calyc4e00ez8l5gh2778tjvn7</p>
+      <div class="fund-actions">
+        <a class="btn btn-alt btn-sm" href="https://mempool.space/address/bc1qyzdee7vhlcu87calyc4e00ez8l5gh2778tjvn7" target="_blank" rel="noopener noreferrer">mempool.space</a>
+        <a class="btn btn-alt btn-sm" href="https://blockstream.info/address/bc1qyzdee7vhlcu87calyc4e00ez8l5gh2778tjvn7" target="_blank" rel="noopener noreferrer">Blockstream</a>
+        <a class="btn btn-alt btn-sm" href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/support/treasury.json" target="_blank" rel="noopener noreferrer">Ownership proof</a>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="tot-title">
+      <div class="card-head">
+        <h2 id="tot-title">Totals</h2>
+        <button type="button" class="tip-btn" aria-label="About the totals" aria-expanded="false" aria-controls="tip-totals"></button>
+      </div>
+      <ul class="fund-stat">
+        <li><b id="tr-received" class="num">…</b><span>Received</span></li>
+        <li><b id="tr-spent" class="num">…</b><span>Spent</span></li>
+        <li><b id="tr-balance" class="num">…</b><span>Balance</span></li>
+      </ul>
+      <ul class="list fund-status">
+        <li><span class="row-label">Supporters</span><span id="tr-supporters" class="row-value num">…</span></li>
+        <li><span class="row-label">Donations</span><span id="tr-donations" class="row-value num">…</span></li>
+        <li><span class="row-label">Payment processor fees</span><span class="row-value num">0</span></li>
+      </ul>
+      <p id="tr-check" class="msg" role="status"></p>
+    </section>
+
+    <section class="card" aria-labelledby="sp-title">
+      <div class="card-head">
+        <h2 id="sp-title">Spending</h2>
+        <button type="button" class="tip-btn" aria-label="About spending" aria-expanded="false" aria-controls="tip-spending"></button>
+      </div>
+      <div id="sp-table" class="table-scroll" hidden>
+        <table class="data-table">
+          <thead><tr><th scope="col">Date</th><th scope="col">Purpose</th><th scope="col">Amount</th><th scope="col">Transaction</th></tr></thead>
+          <tbody id="sp-rows"></tbody>
+        </table>
+      </div>
+      <p id="sp-empty" class="muted" hidden>No spending yet.</p>
+      <p id="sp-unexplained" class="notice bad" hidden></p>
+      <p id="sp-pre" class="notice plain" hidden></p>
+    </section>
+
+    <section class="card" aria-labelledby="ps-title">
+      <div class="card-head">
+        <h2 id="ps-title">Public supporters</h2>
+        <button type="button" class="tip-btn" aria-label="About this list" aria-expanded="false" aria-controls="tip-supporters"></button>
+      </div>
+      <ul id="ps-list" class="list"></ul>
+      <p id="ps-empty" class="muted">No public supporters yet.</p>
+    </section>
+
+    <section class="card" aria-label="More">
+      <ul class="list links">
+        <li><a href="../fund/"><span class="row-main"><span>Support A Network</span><span class="row-sub">$1 lifetime supporter or a Bitcoin donation</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/A-Network-2026/commits/main/data/treasury-ledger.json" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Ledger history</span><span class="row-sub">Every change to the spending list</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-network">
+        <p id="ft-network" class="footer-title">Network</p>
+        <a href="../whitepaper.html">Whitepaper</a>
+        <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
+        <a href="../reserves.html">Proof of reserves</a>
+        <a href="../miners.html">Miners</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer">Chain archive</a>
+      </nav>
+      <nav aria-labelledby="ft-apps">
+        <p id="ft-apps" class="footer-title">Apps</p>
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../nft.html">NFT gallery</a>
+        <a href="../portal.html">Member Portal</a>
+      </nav>
+      <nav aria-labelledby="ft-learn">
+        <p id="ft-learn" class="footer-title">Learn</p>
+        <a href="../ants-program.html">ANTS Program</a>
+        <a href="../web4.html">Web4</a>
+        <a href="../web5.html">Web5</a>
+        <a href="../support.html">Support</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <nav aria-labelledby="ft-legal">
+        <p id="ft-legal" class="footer-title">Legal</p>
+        <a href="../terms.html">Terms of Service</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../nft-identity-terms.html">NFT Identity Terms</a>
+        <a href="../nft-payment-policy.html">Payment Policy</a>
+        <a href="../badge-policy.html">Badge Policy</a>
+        <a href="../marketplace-terms.html">Marketplace Terms</a>
+        <a href="../wallet-extension-privacy.html">Wallet Extension Privacy</a>
+        <a href="../delete-account.html">Delete Account</a>
+      </nav>
+    </div>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">Totals are read in your browser from public block explorers. Anyone can check the address on the Bitcoin blockchain.</p>
+  </footer>
+
+  <div id="tip-how" class="tip" role="dialog" aria-labelledby="tip-how-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-how-title">How this page checks</h3>
+    <ul>
+      <li>Received, spent and balance are read live by your browser from two independent block explorers, mempool.space and Blockstream. Both must agree; if they don’t, nothing is shown.</li>
+      <li>Supporter totals and the public list come from the A Network payment service.</li>
+      <li>Spending comes from a public file in this website’s source code. Its full change history is on GitHub.</li>
+      <li>Anyone can check the address directly on the Bitcoin blockchain.</li>
+    </ul>
+  </div>
+
+  <div id="tip-address" class="tip" role="dialog" aria-labelledby="tip-address-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-address-title">Official address</h3>
+    <ul>
+      <li>The only address for supporter payments and donations. It is built into ANET Core and this website.</li>
+      <li>Ownership proof: its owner signed a public statement with this address. The statement and signature are published with ANET Core’s source code.</li>
+      <li>Bitcoin mainnet only. It is not an ANET, bridge or liquidity address, and donations are never turned into ANET or wANET.</li>
+      <li>A change of address needs a new signed statement, a new ANET Core release and an update here.</li>
+    </ul>
+  </div>
+
+  <div id="tip-totals" class="tip" role="dialog" aria-labelledby="tip-totals-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-totals-title">Totals</h3>
+    <ul>
+      <li>Received, spent and balance count confirmed Bitcoin transactions only.</li>
+      <li>Supporters: $1 lifetime supporter licenses confirmed by the payment service, with the bitcoin they paid.</li>
+      <li>Donations: everything else received after launch, so received minus supporter payments minus the pre-launch amount shown under Spending.</li>
+      <li>Payment processor fees are 0: payments go straight to the address, with no processor in between. Senders pay the Bitcoin network fee.</li>
+    </ul>
+  </div>
+
+  <div id="tip-spending" class="tip" role="dialog" aria-labelledby="tip-spending-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-spending-title">Spending</h3>
+    <ul>
+      <li>Every payment out of the address, with its date, purpose and transaction. Amounts include the network fee.</li>
+      <li>Money is used for development, infrastructure and independent security audits.</li>
+      <li>If the blockchain shows spending that the list doesn’t explain, this page says so in red.</li>
+    </ul>
+  </div>
+
+  <div id="tip-supporters" class="tip" role="dialog" aria-labelledby="tip-supporters-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-supporters-title">Public supporters</h3>
+    <ul>
+      <li>Only supporters who chose to show their name, with the month only. No amounts, addresses or transactions.</li>
+      <li>Supporters are anonymous by default. A supporter can ask support to remove their name at any time.</li>
+    </ul>
+  </div>
+
+  <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
+  <script src="../assets/js/transparency.js?v=20261211"></script>
+</body>
+</html>

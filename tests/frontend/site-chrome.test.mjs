@@ -12,6 +12,8 @@ const pages = [
   'identity/index.html',
   'marketplace/index.html',
   'governance/index.html',
+  'fund/index.html',
+  'transparency/index.html',
 ];
 // Root-relative form of local links, so 'dex.html', '../dex.html' and '/dex.html' compare equal.
 const local = (html) => html.replace(/(href|src)="(?:\.\.\/|\/)?(?!https?:|mailto:|#)([^"]*)"/g, '$1="$2"');

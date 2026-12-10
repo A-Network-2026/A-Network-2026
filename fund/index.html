@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.a-network.net; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>Support A Network | A Network</title>
+  <meta name="description" content="ANET Core is free. Optional support: a $1 lifetime supporter license or a Bitcoin donation, with every payment public and verifiable.">
+  <link rel="canonical" href="https://a-network.net/fund/">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
+  <link rel="stylesheet" href="../assets/css/fund.css?v=20261211">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page fund">
+    <section class="page-hero" aria-labelledby="fund-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="38" height="38" fill="none"><path d="M8.5 16.2L12 7.6L15.5 16.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.7 13.6H14.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <h1 id="fund-title">Support A Network</h1>
+      <p class="lead">ANET Core is free. Support is optional. <button type="button" class="tip-btn" aria-label="What stays free" aria-expanded="false" aria-controls="tip-free"></button></p>
+      <ul class="chips" aria-label="Summary">
+        <li class="good">Free software</li>
+        <li>$1 lifetime supporter</li>
+        <li>Bitcoin donations</li>
+        <li class="plain">No privileges</li>
+      </ul>
+      <p id="fund-alert" class="notice bad" role="alert" hidden></p>
+    </section>
+
+    <section class="card" id="supporter" aria-labelledby="sup-title">
+      <div class="card-head">
+        <h2 id="sup-title">Lifetime supporter · $1</h2>
+        <button type="button" class="tip-btn" aria-label="About the supporter license" aria-expanded="false" aria-controls="tip-supporter"></button>
+      </div>
+
+      <form id="sup-form" class="fund-form">
+        <label for="sup-name" class="field-label">Name <span class="muted">(optional)</span></label>
+        <input id="sup-name" type="text" maxlength="32" autocomplete="nickname" placeholder="Anonymous">
+        <label class="fund-check"><input id="sup-public" type="checkbox"> Show my name on the supporters list</label>
+        <button id="sup-start" type="submit" class="btn btn-block">Become a supporter</button>
+        <p id="sup-fee" class="hint"></p>
+      </form>
+
+      <div id="sup-pay" hidden>
+        <p class="fund-amount"><span id="sup-sats" class="num"></span> <span class="muted">sats</span></p>
+        <p class="hint fund-center"><span id="sup-btc"></span> BTC · ≈ $<span id="sup-usd"></span> · <span id="sup-left"></span></p>
+        <div id="sup-qr" class="fund-qr" role="img" aria-label="QR code for the Bitcoin payment"></div>
+        <p class="field-label">Bitcoin address</p>
+        <p id="sup-address" class="fund-mono"></p>
+        <div class="fund-actions">
+          <button type="button" class="btn btn-alt btn-sm" data-copy="sup-btc">Copy BTC amount</button>
+          <button type="button" class="btn btn-alt btn-sm" data-copy="sup-address">Copy address</button>
+          <a id="sup-open" class="btn btn-alt btn-sm" href="#">Open in wallet</a>
+        </div>
+        <ul class="list fund-status">
+          <li><span class="row-label">Status</span><span id="sup-status" class="row-value">…</span></li>
+          <li><span class="row-label">Received</span><span id="sup-received" class="row-value num">0 sats</span></li>
+        </ul>
+        <details class="fund-more">
+          <summary>Payment not recognized?</summary>
+          <label for="sup-txid" class="field-label">Transaction ID</label>
+          <input id="sup-txid" type="text" autocomplete="off" spellcheck="false" maxlength="64" placeholder="64 characters">
+          <button id="sup-claim" type="button" class="btn btn-alt btn-sm">Claim payment</button>
+        </details>
+        <button id="sup-new" type="button" class="btn btn-alt btn-sm">Start over</button>
+      </div>
+
+      <div id="sup-done" hidden>
+        <div class="fund-cert" id="sup-cert">
+          <p class="fund-cert-label">A Network</p>
+          <p class="fund-cert-title">Lifetime Supporter</p>
+          <p id="cert-name" class="fund-cert-name"></p>
+          <p class="hint fund-center"><span id="cert-ref"></span> · since <span id="cert-issued"></span></p>
+          <p id="cert-check" class="msg fund-center"></p>
+        </div>
+        <div class="fund-actions">
+          <button id="cert-download" type="button" class="btn btn-alt btn-sm">Download</button>
+          <button id="cert-copy" type="button" class="btn btn-alt btn-sm">Copy code</button>
+          <button id="cert-print" type="button" class="btn btn-alt btn-sm">Print</button>
+        </div>
+      </div>
+      <p id="sup-msg" class="msg" role="status"></p>
+    </section>
+
+    <section class="card" id="donate" aria-labelledby="don-title">
+      <div class="card-head">
+        <h2 id="don-title">Donate Bitcoin</h2>
+        <button type="button" class="tip-btn" aria-label="About Bitcoin donations" aria-expanded="false" aria-controls="tip-donate"></button>
+      </div>
+      <div class="fund-amount-row">
+        <input id="don-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="Any amount" aria-label="Amount">
+        <select id="don-unit" aria-label="Unit">
+          <option value="usd">USD</option>
+          <option value="sats">sats</option>
+          <option value="btc">BTC</option>
+        </select>
+      </div>
+      <p id="don-equal" class="hint"></p>
+      <div id="don-qr" class="fund-qr" role="img" aria-label="QR code for a Bitcoin donation"></div>
+      <p class="field-label">Bitcoin address</p>
+      <p id="don-address" class="fund-mono"></p>
+      <div class="fund-actions">
+        <button type="button" class="btn btn-alt btn-sm" data-copy="don-address">Copy address</button>
+        <a id="don-open" class="btn btn-alt btn-sm" href="#">Open in wallet</a>
+      </div>
+      <details class="fund-more">
+        <summary>Get a receipt</summary>
+        <label for="don-txid" class="field-label">Transaction ID</label>
+        <input id="don-txid" type="text" autocomplete="off" spellcheck="false" maxlength="64" placeholder="64 characters">
+        <button id="don-receipt" type="button" class="btn btn-alt btn-sm">Get receipt</button>
+        <ul id="don-result" class="list" hidden></ul>
+      </details>
+      <p id="don-msg" class="msg" role="status"></p>
+    </section>
+
+    <section class="card" id="restore" aria-labelledby="res-title">
+      <div class="card-head">
+        <h2 id="res-title">Restore supporter status</h2>
+        <button type="button" class="tip-btn" aria-label="About restoring" aria-expanded="false" aria-controls="tip-restore"></button>
+      </div>
+      <label for="res-code" class="field-label">Supporter code or file</label>
+      <textarea id="res-code" rows="3" spellcheck="false" placeholder="anet-supporter:…"></textarea>
+      <div class="fund-actions">
+        <button id="res-verify" type="button" class="btn btn-sm">Verify and save</button>
+        <label class="btn btn-alt btn-sm fund-file">Open file<input id="res-file" type="file" accept="application/json,.json"></label>
+      </div>
+      <p id="res-msg" class="msg" role="status"></p>
+    </section>
+
+    <section class="card" aria-labelledby="hist-title">
+      <div class="card-head">
+        <h2 id="hist-title">This device</h2>
+        <button type="button" class="tip-btn" aria-label="About this list" aria-expanded="false" aria-controls="tip-history"></button>
+      </div>
+      <ul id="hist-list" class="list"></ul>
+      <p id="hist-empty" class="muted">No payments on this device.</p>
+    </section>
+
+    <section class="card" aria-label="More">
+      <ul class="list links">
+        <li><a href="../transparency/"><span class="row-main"><span>Transparency</span><span class="row-sub">Every payment, the balance and spending</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/releases" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Download ANET Core</span><span class="row-sub">Free and open source</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/support/README.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>How it works</span><span class="row-sub">Specification, security and tests</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details class="fund-faq"><summary>Do I need to pay to use A Network?</summary><p>No. ANET Core, the app, mining, wallets, nodes, the Genesis Unlock, validators, governance and every security update are free. Nothing stops working if you don’t pay or if the payment service is down.</p></details>
+      <details class="fund-faq"><summary>What does the $1 supporter license give me?</summary><p>Recognition only: a lifetime supporter credential, an optional name on the supporters list and a certificate. No ANET, no mining or validator advantage, no votes, no returns and no future airdrops. It never expires and has no monthly fee.</p></details>
+      <details class="fund-faq"><summary>Is it the same as NFT Identity or the blue and gold badges?</summary><p>No. NFT Identity and the blue and gold badges are separate products paid in Pi. The supporter license is paid in Bitcoin and is shown only as “Lifetime Supporter”.</p></details>
+      <details class="fund-faq"><summary>Why does the amount have odd last digits?</summary><p>Every supporter payment goes to the same official address, so each request gets a unique number of satoshis. A payment of exactly that amount, sent within 60 minutes, is matched to your request automatically. If you sent a different amount or paid late, use “Payment not recognized?” with your transaction ID within 24 hours.</p></details>
+      <details class="fund-faq"><summary>How long does it take?</summary><p>Your payment is recognized after 3 Bitcoin confirmations, usually about 30 minutes. Two independent block explorers must agree before anything is credited.</p></details>
+      <details class="fund-faq"><summary>Who pays the Bitcoin network fee?</summary><p>You do, on top of the amount, as with any Bitcoin payment. The page shows the current estimate. When the fee is higher than $1, consider waiting or donating a larger amount.</p></details>
+      <details class="fund-faq"><summary>Can I get a refund?</summary><p>Bitcoin payments can’t be reversed, and refunds are not guaranteed. Payments sent on the wrong network, to another address or in another coin can’t be recovered.</p></details>
+      <details class="fund-faq"><summary>Are donations tax-deductible?</summary><p>No. A Network LLC is not a charity, and nothing here is a tax-deductible donation.</p></details>
+      <details class="fund-faq"><summary>How is the money used?</summary><p>For development, infrastructure and independent security audits. The transparency page shows every payment received and every expense, and anyone can check the address on the Bitcoin blockchain.</p></details>
+      <details class="fund-faq"><summary>Why not in the mobile app?</summary><p>App store rules treat this kind of payment differently, so supporter payments and donations are offered here and in ANET Core only.</p></details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-network">
+        <p id="ft-network" class="footer-title">Network</p>
+        <a href="../whitepaper.html">Whitepaper</a>
+        <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
+        <a href="../reserves.html">Proof of reserves</a>
+        <a href="../miners.html">Miners</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer">Chain archive</a>
+      </nav>
+      <nav aria-labelledby="ft-apps">
+        <p id="ft-apps" class="footer-title">Apps</p>
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../nft.html">NFT gallery</a>
+        <a href="../portal.html">Member Portal</a>
+      </nav>
+      <nav aria-labelledby="ft-learn">
+        <p id="ft-learn" class="footer-title">Learn</p>
+        <a href="../ants-program.html">ANTS Program</a>
+        <a href="../web4.html">Web4</a>
+        <a href="../web5.html">Web5</a>
+        <a href="../support.html">Support</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <nav aria-labelledby="ft-legal">
+        <p id="ft-legal" class="footer-title">Legal</p>
+        <a href="../terms.html">Terms of Service</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../nft-identity-terms.html">NFT Identity Terms</a>
+        <a href="../nft-payment-policy.html">Payment Policy</a>
+        <a href="../badge-policy.html">Badge Policy</a>
+        <a href="../marketplace-terms.html">Marketplace Terms</a>
+        <a href="../wallet-extension-privacy.html">Wallet Extension Privacy</a>
+        <a href="../delete-account.html">Delete Account</a>
+      </nav>
+    </div>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">Supporter payments and donations are voluntary, not refundable and not tax-deductible. They buy no ANET, privileges or returns.</p>
+  </footer>
+
+  <div id="tip-free" class="tip" role="dialog" aria-labelledby="tip-free-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-free-title">What stays free</h3>
+    <ul>
+      <li>ANET Core: wallet, full node, mining eligibility, sync, sending and receiving, recovery, security and post-quantum updates, command line, Termux, RPC, developer tools and exchange integration.</li>
+      <li>No ads, subscriptions, trials or expiry in ANET Core. It works the same whether you pay or not, and when this payment service is down.</li>
+      <li>Payments here never change mining, rewards, the Genesis Unlock, vesting, validators, governance or the 21,000,000 ANET supply.</li>
+      <li>Donations are never turned into ANET or wANET and never touch bridge or liquidity reserves.</li>
+    </ul>
+  </div>
+
+  <div id="tip-supporter" class="tip" role="dialog" aria-labelledby="tip-supporter-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-supporter-title">Lifetime supporter license</h3>
+    <ul>
+      <li>A one-time $1 payment in Bitcoin. No subscription, and it never expires.</li>
+      <li>You get a signed supporter credential and a certificate. Anyone can check it offline with ANET Core, and it works on every device you restore it on.</li>
+      <li>Anonymous by default. Your name appears on the public list only if you choose, with the month only, never a payment.</li>
+      <li>Recognition only: no ANET, mining, validator, governance or economic advantage. It is separate from NFT Identity and the blue and gold badges.</li>
+      <li>Pay the exact amount shown within 60 minutes. It is credited after 3 confirmations seen by two independent block explorers. A screenshot or a transaction ID alone is never enough.</li>
+      <li>You pay the Bitcoin network fee. Payments can’t be reversed, and refunds are not guaranteed.</li>
+      <li>This page saves your request in this browser so you can come back to it.</li>
+    </ul>
+  </div>
+
+  <div id="tip-donate" class="tip" role="dialog" aria-labelledby="tip-donate-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-donate-title">Bitcoin donations</h3>
+    <ul>
+      <li>Any amount, Bitcoin mainnet only: not testnet, not wrapped Bitcoin, not another chain.</li>
+      <li>This address is built into ANET Core and its owner signed it. Before sending a large amount, check it with <code>anet-node support donate</code> or on the transparency page.</li>
+      <li>You pay the Bitcoin network fee. Donations can’t be reversed, refunds are not guaranteed, and they are not tax-deductible.</li>
+      <li>Anonymous: nothing links your name to your payment. A receipt is optional: enter your transaction ID after 3 confirmations.</li>
+      <li>A donation buys no ANET, no privileges and no returns.</li>
+    </ul>
+  </div>
+
+  <div id="tip-restore" class="tip" role="dialog" aria-labelledby="tip-restore-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-restore-title">Restore supporter status</h3>
+    <ul>
+      <li>Paste the code that starts with <code>anet-supporter:</code> or open the file you downloaded.</li>
+      <li>It is checked in your browser against A Network’s published key. Nothing is sent anywhere.</li>
+      <li>In ANET Core: <code>anet-node support restore &lt;file or code&gt;</code></li>
+    </ul>
+  </div>
+
+  <div id="tip-history" class="tip" role="dialog" aria-labelledby="tip-history-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-history-title">This device</h3>
+    <ul>
+      <li>Supporter requests started in this browser, with their status.</li>
+      <li>Stored only in this browser. Clearing site data removes them, so keep your supporter code or file to restore your status anywhere.</li>
+    </ul>
+  </div>
+
+  <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
+  <script src="../assets/js/vendor/anet-crypto.bundle.js"></script>
+  <script src="../assets/js/vendor/qrcode-generator.js"></script>
+  <script src="../assets/js/fund.js?v=20261211"></script>
+</body>
+</html>

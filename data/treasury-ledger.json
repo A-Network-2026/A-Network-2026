@@ -1,0 +1,14 @@
+{
+  "address": "bc1qyzdee7vhlcu87calyc4e00ez8l5gh2778tjvn7",
+  "note": "Every payment out of the official Bitcoin donation address, with its purpose. Amounts include the network fee. This file's Git history is public.",
+  "pre_launch": {
+    "received_sats": 4163,
+    "spent_sats": 4163,
+    "note": "Before this became the donation address: 4,163 sats arrived from a cross-chain swap on 20 Jun 2026 and were sent out the same day (3,946 sats plus a 217-sat network fee). Not donation money.",
+    "txids": [
+      "f2739c523a74fbbf2b768f70d427f1530b3aecd5786fd47ea0c32b9b502748ff",
+      "82bbe7c6ef10f689938e17838f30d2e715fc56b557bb9c7084e058a207444d13"
+    ]
+  },
+  "spending": []
+}

@@ -61,7 +61,7 @@ test('paymentsOpen fails closed unless payments_enabled is true and the amount a
 });
 
 test('checkout sends only the acceptance; the design and the signed claim are sent to /design and /create', () => {
-  const versions = { terms: 'nft-terms-2026-12-07', payment: 'nft-payment-2026-12-07', privacy: 'privacy-2026-12-03', badge: 'badge-2026-12-03' };
+  const versions = { terms: 'nft-terms-2026-12-07', payment: 'nft-payment-2026-12-07', privacy: 'privacy-2026-12-11', badge: 'badge-2026-12-03' };
   const accept = { terms: true, privacy: true, nft_ack: true };
   assert.deepEqual(plain(P.buildCheckoutBody({ accept, config: { policy_versions: versions }, locale: 'en-US' })), { accept, policy_versions: versions, locale: 'en-US' });
   assert.deepEqual(plain(P.buildCheckoutBody({ accept, config: null }).policy_versions), versions, 'falls back to the published versions');
@@ -233,7 +233,7 @@ test('badgeOptions: badges need a paid NFT Identity, Gold needs an active Blue b
 });
 
 test('buildBadgeCheckoutBody and txidOf send only valid requests', () => {
-  const versions = { terms: 'nft-terms-2026-12-07', payment: 'nft-payment-2026-12-07', privacy: 'privacy-2026-12-03', badge: 'badge-2026-12-03' };
+  const versions = { terms: 'nft-terms-2026-12-07', payment: 'nft-payment-2026-12-07', privacy: 'privacy-2026-12-11', badge: 'badge-2026-12-03' };
   assert.deepEqual(plain(P.buildBadgeCheckoutBody({ tier: 'gold', accept: true, config: null, locale: 'en-PH' })),
     { tier: 'gold', accept: { badge: true, payment: true }, policy_versions: versions, locale: 'en-PH' });
   assert.throws(() => P.buildBadgeCheckoutBody({ tier: 'blue', accept: false }), /Badge Policy/);

@@ -1,0 +1,52 @@
+/* Support page (fund/index.html) and transparency page (transparency/index.html), layered on anet-ui.css. */
+.fund { max-width: 720px; }
+.fund .card { margin-top: 16px; }
+.fund-form input[type="text"] { margin-bottom: 12px; }
+.fund-check { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-weight: 500; cursor: pointer; }
+.fund-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+.fund-center { text-align: center; }
+.fund-good { color: var(--green); }
+.fund-warn { color: var(--amber); }
+.fund-bad { color: var(--red); }
+.fund-amount { margin: 4px 0 0; font-size: 34px; font-weight: 750; text-align: center; letter-spacing: -0.02em; }
+.fund-amount .muted { font-size: 18px; font-weight: 600; }
+.fund-amount-row { display: grid; grid-template-columns: 1fr 110px; gap: 10px; }
+.fund-qr { display: grid; place-items: center; width: 232px; max-width: 100%; margin: 16px auto; padding: 12px; background: #fff; border: 1px solid var(--line-2); border-radius: var(--radius-sm); }
+.fund-qr:empty { display: none; }
+.fund-qr svg { display: block; width: 100%; height: auto; }
+.fund-mono { margin: 0 0 12px; padding: 12px 14px; font-family: var(--mono); font-size: 14px; word-break: break-all; background: var(--soft-2); border-radius: var(--radius-sm); }
+.fund-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.fund-actions .btn { flex: 1 1 auto; }
+.fund-status { margin-top: 12px; }
+.fund-more, .fund-faq { margin-top: 12px; border-top: 1px solid var(--line); }
+.fund-more > summary, .fund-faq > summary { padding: 14px 0 0; font-weight: 600; cursor: pointer; }
+.fund-more[open] > summary { margin-bottom: 12px; }
+.fund-more input { margin-bottom: 10px; }
+.fund-faq > p { margin: 8px 0 0; color: var(--muted); }
+.fund-faq:first-of-type { border-top: 0; }
+#sup-new { margin-top: 12px; }
+.fund-file { position: relative; overflow: hidden; }
+.fund-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.fund textarea { font-family: var(--mono); font-size: 13px; resize: vertical; }
+.fund-cert {
+  margin: 4px 0 0;
+  padding: 28px 20px;
+  text-align: center;
+  background: linear-gradient(160deg, #f6f9ff 0%, #fff 55%, #fffaf0 100%);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+}
+.fund-cert p { margin: 0; }
+.fund-cert-label { font-size: 13px; font-weight: 700; color: var(--blue-2); text-transform: uppercase; letter-spacing: 0.12em; }
+.fund-cert-title { margin-top: 6px !important; font-size: 26px; font-weight: 750; }
+.fund-cert-name { margin: 10px 0 6px !important; font-size: 20px; font-weight: 650; }
+.fund-cert-name:empty { display: none; }
+.fund-stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.fund-stat > li { padding: 14px; background: var(--soft-2); border-radius: var(--radius-sm); }
+.fund-stat b { display: block; font-size: 20px; font-weight: 750; }
+.fund-stat span { font-size: 13px; color: var(--muted); }
+
+@media print {
+  .appbar, .site-footer, .skip, .page-hero, .card:not(#supporter), #supporter .card-head, #supporter .fund-actions, #sup-msg { display: none !important; }
+  .fund .card { border: 0; box-shadow: none; }
+}
