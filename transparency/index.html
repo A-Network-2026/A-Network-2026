@@ -187,7 +187,7 @@
     <ul>
       <li>Received, spent and balance count confirmed Bitcoin transactions only.</li>
       <li>Supporters: $1 lifetime supporter licenses confirmed by the payment service, with the bitcoin they paid.</li>
-      <li>Donations: everything else received after launch, so received minus supporter payments minus the pre-launch amount shown under Spending.</li>
+      <li>Donations: everything else received after launch, so received minus supporter payments, minus the pre-launch amount shown under Spending, minus change from A Network's own payments.</li>
       <li>Payment processor fees are 0: payments go straight to the address, with no processor in between. Senders pay the Bitcoin network fee.</li>
     </ul>
   </div>
@@ -197,6 +197,7 @@
     <h3 id="tip-spending-title">Spending</h3>
     <ul>
       <li>Every payment out of the address, with its date, purpose and transaction. Amounts include the network fee.</li>
+      <li>When a payment sends change back to the address, the ledger records it. Block explorers count change as both spent and received; this page counts it as neither a donation nor spending.</li>
       <li>Money is used for development, infrastructure and independent security audits.</li>
       <li>If the blockchain shows spending that the list doesn’t explain, this page says so in red.</li>
     </ul>

@@ -1,6 +1,6 @@
 {
   "address": "bc1qyzdee7vhlcu87calyc4e00ez8l5gh2778tjvn7",
-  "note": "Every payment out of the official Bitcoin donation address, with its purpose. Amounts include the network fee. This file's Git history is public.",
+  "note": "Every payment out of the official Bitcoin donation address, with its purpose. sats: what left the address (amount sent plus network fee). change_sats: what came back to the address in the same transaction. This file's Git history is public.",
   "pre_launch": {
     "received_sats": 4163,
     "spent_sats": 4163,

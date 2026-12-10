@@ -34,12 +34,16 @@
   }
 
   // Donations and unexplained spending from the chain totals, the ledger and the service's supporter sum.
+  // A ledger entry's `sats` left the address (sent plus fee); its `change_sats` came back to the address
+  // in the same transaction, so explorers count it as both spent and received.
   function summary(chain, ledger, supporterSats) {
     const pre = (ledger && ledger.pre_launch) || {};
-    const listed = ((ledger && ledger.spending) || []).reduce((sum, entry) => sum + Number(entry.sats || 0), 0);
+    const spending = (ledger && ledger.spending) || [];
+    const listed = spending.reduce((sum, entry) => sum + Number(entry.sats || 0), 0);
+    const change = spending.reduce((sum, entry) => sum + Number(entry.change_sats || 0), 0);
     return {
-      donations: supporterSats == null ? null : Math.max(chain.received - Number(pre.received_sats || 0) - supporterSats, 0),
-      unexplained: Math.max(chain.spent - Number(pre.spent_sats || 0) - listed, 0),
+      donations: supporterSats == null ? null : Math.max(chain.received - Number(pre.received_sats || 0) - change - supporterSats, 0),
+      unexplained: Math.max(chain.spent - Number(pre.spent_sats || 0) - listed - change, 0),
     };
   }
 

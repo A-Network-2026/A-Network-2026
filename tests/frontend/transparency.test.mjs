@@ -32,4 +32,8 @@ test('summary: pre-launch activity is excluded and unlisted spending is flagged'
   const listed = { ...ledger, spending: [{ date: '2027-01-05', purpose: 'Audit', sats: 20000, txid: 'ab'.repeat(32) }] };
   assert.equal(T.summary({ ...chain, spent: 4163 + 20000 }, listed, 2110).unexplained, 0);
   assert.equal(T.summary(chain, ledger, null).donations, null, 'service unavailable');
+  // A spend of 20,000 sats (sent + fee) whose 30,000 sats of change came back to the address.
+  const spent = { ...listed, spending: [{ ...listed.spending[0], change_sats: 30000 }] };
+  const withChange = { received: chain.received + 30000, spent: 4163 + 20000 + 30000 };
+  assert.deepEqual(plain(T.summary(withChange, spent, 2110)), { donations: 50000, unexplained: 0 }, 'change is neither a donation nor unexplained');
 });
