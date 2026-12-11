@@ -130,7 +130,7 @@
         <li>Signed proofs are submitted to the Layer 1 blockchain validators, not to a central mining server. Validators independently verify the signature and proof difficulty.</li>
         <li>Accepted proofs are included in blockchain blocks and become part of the permanent, distributed ledger. This means proof data (miner address, proof hash, difficulty, and timestamp) becomes publicly visible on the blockchain.</li>
         <li>Proof nonce values are tracked persistently in the chain's database to prevent replay attacks. A miner cannot submit the same proof twice.</li>
-        <li>Only the signature is submitted with a proof; the private key is not sent with it. For wallets created in the A Network app, an encrypted backup of the recovery phrase is also kept in our seed vault (see section 5), so A Network wallets are not exclusively held on your device.</li>
+        <li>Only the signature is submitted with a proof; the private key is not sent with it. Wallets created by app versions before 1.0.137 have an encrypted backup of the recovery phrase in our seed vault (see section 5) until the user removes it. Wallets created in app version 1.0.137 or later, and wallets whose server copy was removed, are held only on the user's devices and in the user's written recovery phrase.</li>
       </ul>
     </section>
 
@@ -206,6 +206,8 @@
         <li>Scheduled account deletion may support a one-time restore flow through email OTP before final deletion completes.</li>
         <li>Wallet PIN set, change, and reset flows may require email-based verification.</li>
         <li>Seed phrase access controls may use encrypted server-side seed vault fields, email OTP verification, PIN checks, and audit logging.</li>
+        <li>Removing the server copy: in the app (More &gt; Remove server copy), after confirming words from your recovery phrase, you can have A Network delete every copy of your recovery phrase it holds (the server-key copy and the PIN copy). This cannot be undone: A Network can no longer show or recover your phrase, and only your devices and your written recovery phrase can restore the wallet. No ANET moves. We keep the time of the removal and your signing wallet address. Database backups made before the removal still contain the encrypted copies until they are deleted on our hosting provider's backup schedule.</li>
+        <li>Wallets created in app version 1.0.137 or later are created on your phone: A Network receives the wallet address and a signature from it, never the recovery phrase.</li>
         <li>Legacy local device fallback behavior may exist for users whose older seed backups were not migrated to newer encrypted storage flows.</li>
       </ul>
     </section>
