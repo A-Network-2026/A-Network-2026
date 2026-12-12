@@ -112,7 +112,7 @@ code, .mono { font-family: var(--mono); overflow-wrap: anywhere; }
   white-space: nowrap;
 }
 .appbar-brand:hover { text-decoration: none; }
-.appbar-brand img { display: block; border-radius: 8px; }
+.appbar-brand img { display: block; border-radius: 50%; }
 .appbar-nav { display: none; }
 .appbar-nav a {
   display: flex;

@@ -46,6 +46,7 @@ pre.fund-mono { white-space: pre-wrap; }
 .fund-stat > li { padding: 14px; background: var(--soft-2); border-radius: var(--radius-sm); }
 .fund-stat b { display: block; font-size: 20px; font-weight: 750; }
 .fund-stat span { font-size: 13px; color: var(--muted); }
+.fund-logo { display: block; width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 50%; box-shadow: 0 12px 28px rgba(5, 11, 18, 0.28); }
 
 @media print {
   .appbar, .site-footer, .skip, .page-hero, .card:not(#supporter), #supporter .card-head, #supporter .fund-actions, #sup-msg { display: none !important; }
