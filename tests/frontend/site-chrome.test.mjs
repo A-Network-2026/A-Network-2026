@@ -1,12 +1,15 @@
 // Site chrome: every page shares one app bar and one footer, and every (i) button has its tip.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import path from 'node:path';
 import { read, ROOT } from './harness.mjs';
 
-// nft-marketplace.html is a redirect stub. whitepaper.html is included: its bytes are sealed on Layer 1,
-// so a site-wide chrome change also needs a new whitepaper version.
+// nft-marketplace.html is a redirect stub. whitepaper.html is included, but its bytes are sealed on
+// Layer 1: footer links added after its last seal stay out of it until the next whitepaper version.
 const SKIP = new Set(['nft-marketplace.html']);
+const AFTER_WHITEPAPER_SEAL = ['<a href="node/">Run a node</a>', '<a href="wanet/">wANET</a>'];
 const pages = [
   ...fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && !SKIP.has(f)),
   'identity/index.html',
@@ -14,6 +17,8 @@ const pages = [
   'governance/index.html',
   'fund/index.html',
   'transparency/index.html',
+  'node/index.html',
+  'wanet/index.html',
 ];
 // Root-relative form of local links, so 'dex.html', '../dex.html' and '/dex.html' compare equal.
 const local = (html) => html.replace(/(href|src)="(?:\.\.\/|\/)?(?!https?:|mailto:|#)([^"]*)"/g, '$1="$2"');
@@ -30,7 +35,14 @@ test('every page has the same footer', () => {
   const footer = (p) => block(read(p), /<footer class="site-footer"[\s\S]*?<\/footer>/).replace(/\s*<p class="footer-page-note">[\s\S]*?<\/p>/, '');
   const expected = footer('index.html');
   assert.ok(expected);
-  for (const p of pages) assert.equal(footer(p), expected, p);
+  const sealed = AFTER_WHITEPAPER_SEAL.reduce((html, link) => html.replace(new RegExp(`\\s*${link}`), ''), expected);
+  for (const p of pages) assert.equal(footer(p), p === 'whitepaper.html' ? sealed : expected, p);
+});
+
+test('whitepaper.html is the exact document sealed on Layer 1', () => {
+  const seal = JSON.parse(read('whitepaper-seal.json')).versions[0];
+  const digest = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, 'whitepaper.html'))).digest('hex');
+  assert.equal(digest, seal.document_sha256, `whitepaper.html no longer matches sealed v${seal.version}`);
 });
 
 test('every tip button has its tip, and pages with a menu load its script', () => {

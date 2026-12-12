@@ -1,0 +1,17 @@
+{
+  "name": "A Network",
+  "timestamp": "2026-12-13T00:00:00.000Z",
+  "version": { "major": 1, "minor": 0, "patch": 0 },
+  "logoURI": "https://a-network.net/assets/img/tokens/anet-256.png",
+  "keywords": ["A Network", "ANET", "wANET"],
+  "tokens": [
+    {
+      "chainId": 56,
+      "address": "0x791055A7d52AA392eaE8De04250497f33807E46A",
+      "name": "A Network",
+      "symbol": "ANET",
+      "decimals": 18,
+      "logoURI": "https://a-network.net/assets/img/tokens/anet-256.png"
+    }
+  ]
+}

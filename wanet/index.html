@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.dexscreener.com https://explorer.a-network.net https://rpc.a-network.net https://1rpc.io https://bsc-dataseed.binance.org https://bsc-dataseed1.defibit.io https://bsc-dataseed1.ninicoin.io https://bsc-rpc.publicnode.com https://bsc.meowrpc.com; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>wANET | A Network on BNB Chain</title>
+  <meta name="description" content="wANET is A Network on BNB Chain: live price, the contract, add to wallet, and a live check that the supply can never pass 21 million.">
+  <link rel="canonical" href="https://a-network.net/wanet/">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
+  <link rel="stylesheet" href="../assets/css/fund.css?v=20261212">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page fund">
+    <section class="page-hero" aria-labelledby="wanet-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="38" height="38" fill="none"><path d="M8.5 16.2L12 7.6L15.5 16.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.7 13.6H14.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <h1 id="wanet-title">wANET</h1>
+      <p class="lead">A Network on BNB Chain. <button type="button" class="tip-btn" aria-label="What wANET is" aria-expanded="false" aria-controls="tip-what"></button></p>
+      <ul class="chips" aria-label="Summary">
+        <li>BEP-20</li>
+        <li class="good">21,000,000 max</li>
+        <li>Ownership renounced</li>
+        <li class="plain">One-way from L1</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="price-title">
+      <div class="card-head">
+        <h2 id="price-title">Price</h2>
+        <button type="button" class="tip-btn" aria-label="About the price" aria-expanded="false" aria-controls="tip-price"></button>
+      </div>
+      <p id="w-price" class="fund-amount num">$—</p>
+      <p id="w-change" class="hint fund-center"></p>
+      <ul class="fund-stat">
+        <li><b id="w-bnb" class="num">—</b><span>In BNB</span></li>
+        <li><b id="w-liq" class="num">—</b><span>Liquidity</span></li>
+        <li><b id="w-vol" class="num">—</b><span>24 h volume</span></li>
+      </ul>
+      <div class="fund-actions">
+        <a class="btn" href="https://pancakeswap.finance/swap?chain=bsc&amp;outputCurrency=0x791055A7d52AA392eaE8De04250497f33807E46A" target="_blank" rel="noopener noreferrer">Trade on PancakeSwap</a>
+        <a class="btn btn-alt" href="https://dexscreener.com/bsc/0xb90071e377a31a6ea2cfdebe19a4d5226c420b6b" target="_blank" rel="noopener noreferrer">Chart</a>
+      </div>
+      <p id="w-price-src" class="hint fund-center">PancakeSwap ANET/WBNB</p>
+    </section>
+
+    <section class="card" aria-labelledby="contract-title">
+      <div class="card-head">
+        <h2 id="contract-title">Contract</h2>
+        <button type="button" class="tip-btn" aria-label="About the contract" aria-expanded="false" aria-controls="tip-contract"></button>
+      </div>
+      <p class="fund-mono">0x791055A7d52AA392eaE8De04250497f33807E46A</p>
+      <div class="fund-actions">
+        <button type="button" id="w-copy" class="btn btn-alt btn-sm">Copy</button>
+        <button type="button" id="w-add" class="btn btn-sm">Add to wallet</button>
+        <a class="btn btn-alt btn-sm" href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A" target="_blank" rel="noopener noreferrer">BscScan</a>
+      </div>
+      <p id="w-add-note" class="hint" aria-live="polite"></p>
+      <ul class="list">
+        <li><span class="row-label">Network</span><span class="row-value">BNB Smart Chain</span></li>
+        <li><span class="row-label">Symbol</span><span class="row-value">ANET</span></li>
+        <li><span class="row-label">Decimals</span><span class="row-value">18</span></li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="supply-title">
+      <div class="card-head">
+        <h2 id="supply-title">Supply</h2>
+        <button type="button" class="tip-btn" aria-label="Why the supply can never pass 21 million" aria-expanded="false" aria-controls="tip-supply"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-label">Maximum</span><span class="row-value num">21,000,000</span></li>
+        <li><span class="row-label">On BNB Chain</span><span id="w-total" class="row-value num">21,000,000</span></li>
+        <li><span class="row-label">In the bridge vault</span><span id="w-vault" class="row-value num">—</span></li>
+        <li><span class="row-label">Outside the vault</span><span id="w-outside" class="row-value num">—</span></li>
+      </ul>
+      <p id="w-supply-src" class="hint">Read from BNB Chain</p>
+    </section>
+
+    <section class="card" aria-labelledby="get-title">
+      <h2 id="get-title">From mined ANET</h2>
+      <ul class="list">
+        <li><span class="row-main"><span>Wrap on L1</span><span class="row-sub">ANET ⇄ wANET, 1:1 both ways</span></span><button type="button" class="tip-btn" aria-label="About wrapping on Layer 1" aria-expanded="false" aria-controls="tip-l1"></button></li>
+        <li><span class="row-main"><span>Export to BNB Chain</span><span class="row-sub">One way · <span id="w-export">checking…</span></span></span><button type="button" class="tip-btn" aria-label="About exporting to BNB Chain" aria-expanded="false" aria-controls="tip-export"></button></li>
+      </ul>
+      <div class="fund-actions"><a class="btn btn-alt" href="../dex.html">Open the DEX</a></div>
+    </section>
+
+    <section class="card" aria-label="More">
+      <ul class="list links">
+        <li><a href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A#balances" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Holders</span><span class="row-sub">Every wallet, on BscScan</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="../tokenlist.json" target="_blank" rel="noopener"><span class="row-main"><span>Token list</span><span class="row-sub">Import in PancakeSwap and other DEXs</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="../reserves.html"><span class="row-main"><span>Proof of reserves</span><span class="row-sub">The bridge vault and treasuries, live</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="../whitepaper.html"><span class="row-main"><span>Whitepaper</span><span class="row-sub">The 21 million cap and the one-way bridge</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details class="fund-faq"><summary>Can I swap wANET back to ANET?</summary><p>On A Network L1, yes: unwrap wANET into ANET 1:1 on the DEX at any time. From BNB Chain, no: the bridge is one-way (whitepaper v4.4). Native ANET only comes from mining, so nothing bought or held on BNB Chain becomes native ANET. On BNB Chain, wANET trades freely.</p></details>
+      <details class="fund-faq"><summary>Can the supply grow past 21 million?</summary><p>No. Layer 1 caps ANET at 21,000,000 in consensus. On BNB Chain the token was minted once, 21,000,000, and its ownership is renounced, so no one can mint more. The bridge vault releases wANET only for ANET burned on Layer 1, one for one, so exporting moves coins between chains and never adds any.</p></details>
+      <details class="fund-faq"><summary>Why do wallets show ANET, not wANET?</summary><p>The contract’s name (A Network) and symbol (ANET) were set when it was deployed and can’t change. We call it wANET to tell it apart from native ANET on Layer 1.</p></details>
+      <details class="fund-faq"><summary>Where does the price come from?</summary><p>DexScreener’s reading of the PancakeSwap ANET/WBNB pool, refreshed every minute while this page is open. The pool is small, so small trades move the price a lot. It is the price of wANET on BNB Chain; mined ANET on Layer 1 is not traded there.</p></details>
+      <details class="fund-faq"><summary>How do I add it to my wallet?</summary><p>Tap Add to wallet in MetaMask or Trust Wallet’s browser. In any wallet, choose BNB Smart Chain, then Import token, and paste the contract address. In PancakeSwap, import the A Network token list: https://a-network.net/tokenlist.json.</p></details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-network">
+        <p id="ft-network" class="footer-title">Network</p>
+        <a href="../whitepaper.html">Whitepaper</a>
+        <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
+        <a href="../reserves.html">Proof of reserves</a>
+        <a href="../miners.html">Miners</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer">Chain archive</a>
+        <a href="../node/">Run a node</a>
+        <a href="../wanet/">wANET</a>
+      </nav>
+      <nav aria-labelledby="ft-apps">
+        <p id="ft-apps" class="footer-title">Apps</p>
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../nft.html">NFT gallery</a>
+        <a href="../portal.html">Member Portal</a>
+      </nav>
+      <nav aria-labelledby="ft-learn">
+        <p id="ft-learn" class="footer-title">Learn</p>
+        <a href="../ants-program.html">ANTS Program</a>
+        <a href="../web4.html">Web4</a>
+        <a href="../web5.html">Web5</a>
+        <a href="../support.html">Support</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <nav aria-labelledby="ft-legal">
+        <p id="ft-legal" class="footer-title">Legal</p>
+        <a href="../terms.html">Terms of Service</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../nft-identity-terms.html">NFT Identity Terms</a>
+        <a href="../nft-payment-policy.html">Payment Policy</a>
+        <a href="../badge-policy.html">Badge Policy</a>
+        <a href="../marketplace-terms.html">Marketplace Terms</a>
+        <a href="../wallet-extension-privacy.html">Wallet Extension Privacy</a>
+        <a href="../delete-account.html">Delete Account</a>
+      </nav>
+    </div>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">Prices are market data, not advice. Native ANET on Layer 1 comes only from mining.</p>
+  </footer>
+
+  <div id="tip-what" class="tip" role="dialog" aria-labelledby="tip-what-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-what-title">What wANET is</h3>
+    <ul>
+      <li>A Network’s token on BNB Smart Chain (BEP-20), contract <code>0x791055A7d52AA392eaE8De04250497f33807E46A</code>. Its on-chain name is A Network and its symbol ANET.</li>
+      <li>Native ANET lives on A Network Layer 1 and comes only from mining. wANET is how ANET reaches BNB Chain wallets, PancakeSwap and the wider Web3 market.</li>
+      <li>Fixed supply: 21,000,000, minted once when the contract was deployed. Ownership is renounced, so no one can mint more, pause it or change it.</li>
+      <li>On Layer 1, wANET is also ANET wrapped 1:1 on the A Network DEX; wrap and unwrap at any time.</li>
+      <li>Mined ANET moves from Layer 1 to BNB Chain one way only: native ANET is never created from anything bought or held elsewhere.</li>
+    </ul>
+  </div>
+
+  <div id="tip-price" class="tip" role="dialog" aria-labelledby="tip-price-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-price-title">The price</h3>
+    <ul>
+      <li>Live from DexScreener, which reads the PancakeSwap ANET/WBNB pool on BNB Chain. It refreshes every minute while this page is open.</li>
+      <li>In BNB is the pool’s own price; the dollar price is DexScreener’s conversion.</li>
+      <li>Liquidity is the value of both sides of the pool. 24 h volume is what traded in the last 24 hours.</li>
+      <li>The pool is small, so one trade can move the price a lot.</li>
+      <li>Market data only: not advice and not an offer. It is the price of wANET on BNB Chain; mined ANET on Layer 1 is not traded there.</li>
+    </ul>
+  </div>
+
+  <div id="tip-contract" class="tip" role="dialog" aria-labelledby="tip-contract-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-contract-title">The contract</h3>
+    <ul>
+      <li>BEP-20 on BNB Smart Chain (chain 56), 18 decimals, symbol ANET.</li>
+      <li>21,000,000 minted once, at deployment (blocks 88,423,050 and 88,424,212). Its owner is the zero address, so no one can mint, pause or upgrade it.</li>
+      <li>Anyone can create a token with the same name. The only A Network contract on BNB Chain is <code>0x791055A7d52AA392eaE8De04250497f33807E46A</code>: check the address before you trade.</li>
+      <li>Add to wallet switches your wallet to BNB Smart Chain, adding the network if needed, and asks it to show the token. Nothing is signed or sent.</li>
+    </ul>
+  </div>
+
+  <div id="tip-supply" class="tip" role="dialog" aria-labelledby="tip-supply-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-supply-title">Why the supply can never pass 21 million</h3>
+    <ul>
+      <li>Layer 1: consensus caps native ANET at 21,000,000, and every node checks it.</li>
+      <li>BNB Chain: the token was minted once, 21,000,000 in total, and ownership is renounced, so no more can ever be minted.</li>
+      <li>The bridge vault (AnetBridgeVault, <code>0x31438362a7667ce5559500023D025c7c14168B49</code>) releases wANET only for ANET burned on Layer 1, one for one. Each release needs 2 of its 3 signers, at most 10,000 per release and 250,000 a day. Exporting moves supply between chains; it never adds any.</li>
+      <li>Outside the vault: the co-founder’s 50% allocation from the token’s launch, planned for the vault (whitepaper), and about 1,100 holders.</li>
+      <li>These figures are read live from BNB Chain in your browser; check them on BscScan.</li>
+    </ul>
+  </div>
+
+  <div id="tip-l1" class="tip" role="dialog" aria-labelledby="tip-l1-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-l1-title">Wrapping on Layer 1</h3>
+    <ul>
+      <li>On the A Network DEX, wrap turns ANET into wANET 1:1 and unwrap turns it back, at any time.</li>
+      <li>Every node checks that wANET on Layer 1 equals the ANET wrapped minus the ANET unwrapped, so wrapping never creates supply.</li>
+      <li>Wrapping mined ANET follows the mined-coin schedule: locked for 6 months from your first activation, then 25% every 3 months, all of it after 15 months. Unwrapping is never locked.</li>
+      <li>Liquidity providers in an ANET/wANET pool earn its trading fee: 0.30% of every swap stays in the pool.</li>
+    </ul>
+  </div>
+
+  <div id="tip-export" class="tip" role="dialog" aria-labelledby="tip-export-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-export-title">Exporting to BNB Chain</h3>
+    <ul>
+      <li>An export burns mined ANET on Layer 1, and the bridge vault releases the same amount of wANET to your BNB Chain address.</li>
+      <li>One way: wANET never turns back into native ANET (whitepaper v4.4). On BNB Chain it trades freely.</li>
+      <li>Mined coins follow the same schedule: locked for 6 months from your first activation, then 25% every 3 months.</li>
+      <li>The status shows whether Layer 1 accepts exports right now. They open once the vault’s signers are ready.</li>
+    </ul>
+  </div>
+
+  <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
+  <script src="../assets/js/anet-rpc.js?v=20261203-relay"></script>
+  <script src="../assets/js/wanet.js?v=20261213"></script>
+</body>
+</html>
