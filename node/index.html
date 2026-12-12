@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>Run a node | A Network</title>
+  <meta name="description" content="Run an A Network node on Windows, Mac, Linux or in the A Network app. It checks every block itself. Free, no account, never mines.">
+  <link rel="canonical" href="https://a-network.net/node/">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
+  <link rel="stylesheet" href="../assets/css/fund.css?v=20261212">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page fund">
+    <section class="page-hero" aria-labelledby="node-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="38" height="38" fill="none"><path d="M8.5 16.2L12 7.6L15.5 16.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.7 13.6H14.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <h1 id="node-title">Run a node</h1>
+      <p class="lead">Check every block yourself. <button type="button" class="tip-btn" aria-label="What a node does" aria-expanded="false" aria-controls="tip-what"></button></p>
+      <ul class="chips" aria-label="Summary">
+        <li class="good">Free</li>
+        <li>Checks every block</li>
+        <li>No account</li>
+        <li class="plain">Never mines</li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="win-title">
+      <div class="card-head">
+        <h2 id="win-title">Windows</h2>
+        <button type="button" class="tip-btn" aria-label="About the Windows installer" aria-expanded="false" aria-controls="tip-windows"></button>
+      </div>
+      <a id="win-download" class="btn btn-block" href="https://github.com/A-Network-2026/anet-chain/releases/download/v0.8.1/anet-core-v0.8.1-windows-x86_64-setup.exe">Download for Windows</a>
+      <p id="win-version" class="hint fund-center">ANET Core v0.8.1 · Windows 10 and 11, 64-bit</p>
+    </section>
+
+    <section class="card" aria-labelledby="unix-title">
+      <div class="card-head">
+        <h2 id="unix-title">Mac and Linux</h2>
+        <button type="button" class="tip-btn" aria-label="About Mac and Linux" aria-expanded="false" aria-controls="tip-unix"></button>
+      </div>
+      <p class="field-label">Mac (Apple silicon)</p>
+      <pre class="fund-mono" data-node-cmd="macos-arm64">mkdir -p ~/anet-node &amp;&amp; cd ~/anet-node &amp;&amp; curl -fsSL https://github.com/A-Network-2026/anet-chain/releases/download/v0.8.1/anet-core-v0.8.1-macos-arm64.tar.gz | tar -xz &amp;&amp; ./anet-private-mainnet</pre>
+      <p class="field-label">Linux (x86-64)</p>
+      <pre class="fund-mono" data-node-cmd="linux-x86_64">mkdir -p ~/anet-node &amp;&amp; cd ~/anet-node &amp;&amp; curl -fsSL https://github.com/A-Network-2026/anet-chain/releases/download/v0.8.1/anet-core-v0.8.1-linux-x86_64.tar.gz | tar -xz &amp;&amp; ./anet-private-mainnet</pre>
+      <p class="hint">Paste in Terminal. Your node opens in the browser.</p>
+    </section>
+
+    <section class="card" aria-labelledby="phone-title">
+      <div class="card-head">
+        <h2 id="phone-title">Phone</h2>
+        <button type="button" class="tip-btn" aria-label="About the node in the app" aria-expanded="false" aria-controls="tip-phone"></button>
+      </div>
+      <p>A Network app → ANET DAPP → <b>Node</b></p>
+      <p id="phone-note" class="hint">Coming in the next app update.</p>
+      <div class="fund-actions">
+        <a class="btn btn-alt btn-sm" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer">App Store</a>
+        <a class="btn btn-alt btn-sm" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer">Google Play</a>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="dash-title">
+      <div class="card-head">
+        <h2 id="dash-title">Your node</h2>
+        <button type="button" class="tip-btn" aria-label="About your node's page" aria-expanded="false" aria-controls="tip-dashboard"></button>
+      </div>
+      <p class="fund-mono">http://127.0.0.1:9090</p>
+      <p class="hint">Opens by itself on the computer that runs the node.</p>
+    </section>
+
+    <section class="card" aria-label="More">
+      <ul class="list links">
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/NODE_OPERATOR_GUIDE.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Node guide</span><span class="row-sub">Services, Termux, peers and recovery</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/releases" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>All downloads</span><span class="row-sub">Every release, free and open source</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/RELEASE_VERIFICATION.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Check a download</span><span class="row-sub">Checksums and build provenance</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Chain archive</span><span class="row-sub">The full history, updated daily</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <details class="fund-faq"><summary>Does a node mine ANET or earn rewards?</summary><p>No. A node checks the chain and keeps a copy; it never creates ANET, and running one earns nothing. Mining stays the 6-hour session in the A Network app, and it is the same whether or not you run a node. Rewards per node would let anyone run thousands of copies on rented servers, so the protocol does not pay for nodes.</p></details>
+      <details class="fund-faq"><summary>Do I have to pay?</summary><p>No. The node, the app, mining and every update are free, with no subscription or trial. Optional support is on the <a href="../fund/">support page</a> and changes nothing.</p></details>
+      <details class="fund-faq"><summary>Why run one?</summary><p>Your node checks every block, signature and balance itself, so you don’t have to trust a server, ours included. More nodes also keep more independent copies of the chain.</p></details>
+      <details class="fund-faq"><summary>How much data and space does it use?</summary><p>The first sync downloads about 12 MB, the public chain archive from GitHub, and checks it block by block; then a few MB a day. It needs about 200 MB of disk space and about 150 MB of memory.</p></details>
+      <details class="fund-faq"><summary>Why does Windows warn me?</summary><p>The installer is not code-signed yet, so Windows SmartScreen shows “Windows protected your PC”. Choose More info, then Run anyway. To check the file first, compare its SHA-256 with the release’s SHA256SUMS and its signed build provenance.</p></details>
+      <details class="fund-faq"><summary>Can it run all the time?</summary><p>Yes. The Windows installer can start it when you sign in. For a server or a computer that is always on, the node guide installs it as a service on Windows, Mac and Linux.</p></details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-network">
+        <p id="ft-network" class="footer-title">Network</p>
+        <a href="../whitepaper.html">Whitepaper</a>
+        <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
+        <a href="../reserves.html">Proof of reserves</a>
+        <a href="../miners.html">Miners</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer">Chain archive</a>
+        <a href="../node/">Run a node</a>
+      </nav>
+      <nav aria-labelledby="ft-apps">
+        <p id="ft-apps" class="footer-title">Apps</p>
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../nft.html">NFT gallery</a>
+        <a href="../portal.html">Member Portal</a>
+      </nav>
+      <nav aria-labelledby="ft-learn">
+        <p id="ft-learn" class="footer-title">Learn</p>
+        <a href="../ants-program.html">ANTS Program</a>
+        <a href="../web4.html">Web4</a>
+        <a href="../web5.html">Web5</a>
+        <a href="../support.html">Support</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <nav aria-labelledby="ft-legal">
+        <p id="ft-legal" class="footer-title">Legal</p>
+        <a href="../terms.html">Terms of Service</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../nft-identity-terms.html">NFT Identity Terms</a>
+        <a href="../nft-payment-policy.html">Payment Policy</a>
+        <a href="../badge-policy.html">Badge Policy</a>
+        <a href="../marketplace-terms.html">Marketplace Terms</a>
+        <a href="../wallet-extension-privacy.html">Wallet Extension Privacy</a>
+        <a href="../delete-account.html">Delete Account</a>
+      </nav>
+    </div>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">A node never mines and earns nothing. Mining stays the 6-hour session in the A Network app.</p>
+  </footer>
+
+  <div id="tip-what" class="tip" role="dialog" aria-labelledby="tip-what-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-what-title">What a node does</h3>
+    <ul>
+      <li>Downloads every A Network block and checks it itself: the hash chain, the producer’s signatures, every transaction signature and every balance, with the same rules as every other node.</li>
+      <li>Keeps its own verified copy of the chain and shows it on a page only your computer can open.</li>
+      <li>Never produces blocks and has no way to create ANET. Running one earns nothing, and mining is the same with or without it.</li>
+      <li>Needs no account, wallet, key or database, and sends nothing about you anywhere.</li>
+      <li>Free and open source: ANET Core, the same software that runs A Network’s own nodes.</li>
+    </ul>
+  </div>
+
+  <div id="tip-windows" class="tip" role="dialog" aria-labelledby="tip-windows-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-windows-title">Windows installer</h3>
+    <ul>
+      <li>Installs for your Windows user only, with no administrator rights, and adds “A Network Node” to the Start menu.</li>
+      <li>Optional: start the node when you sign in, and a desktop icon.</li>
+      <li>Not code-signed yet: Windows SmartScreen shows “Windows protected your PC”. Choose More info, then Run anyway.</li>
+      <li>The node keeps its data in <code>%LOCALAPPDATA%\A Network\node</code>. Uninstalling removes the program and keeps that folder; delete it to remove everything.</li>
+      <li>Close the node’s window to stop it.</li>
+    </ul>
+  </div>
+
+  <div id="tip-unix" class="tip" role="dialog" aria-labelledby="tip-unix-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-unix-title">Mac and Linux</h3>
+    <ul>
+      <li>The command downloads ANET Core into <code>~/anet-node</code>, unpacks it and starts the node, which opens its page in your browser. Press Control-C in Terminal to stop it.</li>
+      <li>Next time, start it with <code>~/anet-node/anet-private-mainnet</code>.</li>
+      <li>Its data stays in <code>~/Library/Application Support/A Network/node</code> on a Mac and <code>~/.local/share/a-network/node</code> on Linux.</li>
+      <li>Mac builds are for Apple silicon (M1 and later). Intel Macs and other systems can build from source: see the node guide.</li>
+      <li>To run it all the time, as a background service, use the installers in the node guide.</li>
+    </ul>
+  </div>
+
+  <div id="tip-phone" class="tip" role="dialog" aria-labelledby="tip-phone-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-phone-title">Node in the app</h3>
+    <ul>
+      <li>Turn on Node in the A Network app on Android or iPhone. It is off until you turn it on.</li>
+      <li>Your phone checks every block itself while the app is open, and catches up when you open it again.</li>
+      <li>It does not mine and earns nothing; mining stays the 6-hour session.</li>
+      <li>About 12 MB the first time, then a few MB a day, and about 200 MB of storage. You can remove the node’s data at any time.</li>
+      <li>Advanced: Android phones can also run ANET Core in Termux (see the node guide).</li>
+    </ul>
+  </div>
+
+  <div id="tip-dashboard" class="tip" role="dialog" aria-labelledby="tip-dashboard-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-dashboard-title">Your node’s page</h3>
+    <ul>
+      <li>Shows whether your node is syncing or verified, how many blocks it has checked, the latest block, its peers and its version.</li>
+      <li>Tells you when a newer ANET Core is available.</li>
+      <li>Only the computer that runs the node can open it: the address <code>127.0.0.1</code> never leaves that computer.</li>
+    </ul>
+  </div>
+
+  <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
+  <script src="../assets/js/node.js?v=20261212"></script>
+</body>
+</html>
