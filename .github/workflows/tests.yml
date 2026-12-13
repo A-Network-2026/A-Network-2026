@@ -25,6 +25,11 @@ jobs:
         with:
           node-version: '22'
 
+      # The website tests use the contracts' ethers and compiled ABIs, so the contracts go first.
+      - name: Contracts
+        working-directory: contracts
+        run: npm ci --no-audit --no-fund && npx hardhat test
+
       - name: Website
         run: node --test tests/frontend/*.test.mjs tests/scripts/*.test.mjs
 
@@ -36,6 +41,3 @@ jobs:
         working-directory: bridge-relayer
         run: npm ci --no-audit --no-fund && npm test
 
-      - name: Contracts
-        working-directory: contracts
-        run: npm ci --no-audit --no-fund && npx hardhat test
