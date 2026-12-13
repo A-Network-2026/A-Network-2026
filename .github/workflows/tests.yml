@@ -25,10 +25,16 @@ jobs:
         with:
           node-version: '22'
 
-      # The website tests use the contracts' ethers and compiled ABIs, so the contracts go first.
+      # The contracts' end-to-end test runs the bridge relayer's code, and the website tests use the
+      # contracts' ethers and compiled ABIs, so both install first and the contracts test first.
+      - name: Install
+        run: |
+          npm ci --prefix contracts --no-audit --no-fund
+          npm ci --prefix bridge-relayer --no-audit --no-fund
+
       - name: Contracts
         working-directory: contracts
-        run: npm ci --no-audit --no-fund && npx hardhat test
+        run: npx hardhat test
 
       - name: Website
         run: node --test tests/frontend/*.test.mjs tests/scripts/*.test.mjs
@@ -39,5 +45,5 @@ jobs:
 
       - name: Bridge relayer
         working-directory: bridge-relayer
-        run: npm ci --no-audit --no-fund && npm test
+        run: npm test
 
