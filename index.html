@@ -281,8 +281,9 @@
             <button type="button" class="tip-btn" aria-label="About the decentralization roadmap" aria-expanded="false" aria-controls="tip-roadmap"></button>
           </div>
           <ol class="road">
-            <li class="is-active"><span class="road-label">Now · Active</span><span class="road-title">Participation decentralized</span></li>
-            <li><span class="road-label">Next · Transitioning</span><span class="road-title">Seed nodes open</span></li>
+            <li class="is-active"><span class="road-label">Live</span><span class="road-title">Participation decentralized</span></li>
+            <li class="is-active"><span class="road-label">Live · December 2026</span><span class="road-title">Seed nodes open</span></li>
+            <li><span class="road-label">Next · Transitioning</span><span class="road-title">Public validators</span></li>
             <li><span class="road-label">End goal · Target</span><span class="road-title">Both layers decentralized</span></li>
           </ol>
         </article>
@@ -648,15 +649,17 @@
   <div id="tip-seed-nodes" class="tip" role="dialog" aria-labelledby="tip-seed-nodes-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-seed-nodes-title">Seed nodes and the path forward</h3>
-    <p>The current ANTS Mainnet operates through coordinated seed nodes that enforce settlement blocks and session validation. These are the foundation that will progressively open to public validators as the network reaches the readiness thresholds defined in the roadmap. The end goal: no single authority decides the ledger.</p>
+    <p>Seed nodes are open. ANET Core is open source, and anyone can run a node that checks every block, signature and balance itself: on Windows, Mac or Linux, or in the A Network app. Three public seed nodes serve the chain and stay in sync, and the full chain is published as a daily archive.</p>
+    <p>Next, the seed nodes give way to public validators chosen by the chain’s own rules. The end goal: no single authority decides the ledger.</p>
   </div>
 
   <div id="tip-roadmap" class="tip" role="dialog" aria-labelledby="tip-roadmap-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-roadmap-title">Decentralization roadmap</h3>
     <ul>
-      <li><strong>Now — Active:</strong> TPoW mining open to all. Session validation enforced centrally for integrity. Seed nodes power ANTS Mainnet.</li>
-      <li><strong>Next — Transitioning:</strong> Seed nodes begin transitioning toward public validators. Verification rules become inspectable. Multiple independent parties participate in settlement.</li>
+      <li><strong>Live — Participation:</strong> TPoW mining open to all. Session validation enforced centrally for integrity: anti-bot protection and one person per account.</li>
+      <li><strong>Live — Seed nodes open (December 2026):</strong> ANET Core is open source and runs on Windows, Mac, Linux and in the A Network app; every node checks every block, signature and the 21,000,000 cap itself. Three public seed nodes serve the chain in sync, and the full chain is published daily.</li>
+      <li><strong>Next — Public validators:</strong> validators chosen by the chain’s rules from mined sessions (AIP-3, built into ANET Core and waiting for its activation height). The two bootstrap validators retire automatically once 21 public validators exist. Then every node also checks that each balance change was authorized by its owner (AIP-4), and BNB Chain bridge releases follow the validators.</li>
       <li><strong>End goal — Target:</strong> Decentralized validators, public consensus rules, independent verification, and no reliance on a central server. Participation and validation both fully distributed.</li>
     </ul>
   </div>

@@ -1,7 +1,23 @@
 # A-Network Development Roadmap 2026
 
-**Status:** Whitepaper v3.3 (Jun 2026) | App v1.0.100+162 | Live Backend  
-**Updated:** June 16, 2026 (Decentralization: on-chain self-verifying mining ledger + published consensus rules)
+**Updated:** December 13, 2026 (seed nodes open; bridge vault moving to a keyless governor)
+
+---
+
+## Status — December 13, 2026
+
+| Milestone | Status |
+|---|---|
+| Mining open to all (participation layer) | ✅ Live |
+| **Seed nodes open**: ANET Core 0.8.1 runs a verifying node on Windows, Mac, Linux and in the A Network app; three public seed nodes serve the chain in sync; the full chain is published as a daily archive | ✅ Live (December 2026) |
+| Every block signed by the producer key pinned in ANET Core (from chain position 44,684) | ✅ Live |
+| AIP-2: vesting becomes a consensus rule; unlocked ANET moves freely to any address | ⏳ Activates at block 48,000 (December 13–14) |
+| Genesis Unlock: first wallets reach 1,000 verified sessions | ⏳ Estimated from December 19, 2026 |
+| Bridge vault (BNB Chain): new signers and pauser, admin handed to `AnetVaultGovernor` `0x3D46f86eec39F14017E824e3533979B2c3618352` so that no admin key remains (2 of 3 signers govern; source verified on BscScan). The vault is paused until then | ⏳ Hand-over runs automatically after December 14, 19:25 UTC |
+| Automatic bridge releases: signer services that check each burn on their own node; anyone can submit a signed release | ⏳ Next |
+| AIP-3: public validators chosen from mined sessions; the two bootstrap validators retire at 21 | ⏳ Built into ANET Core; activation height to be set |
+| AIP-4: every node checks that each balance change was authorized by its owner | 📝 Draft |
+| Bridge releases proven from L1 blocks instead of signers, once public validators sign blocks | 📝 Planned |
 
 ---
 
