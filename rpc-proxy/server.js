@@ -363,10 +363,27 @@ async function readCapped(res, max) {
 /* ═══════════════════════════════════════════════════════════════════
    HTTP layer
    ═══════════════════════════════════════════════════════════════════ */
+// The visitor's address for rate limits (as rmp-site/backend/utils/clientIp.js). Render appends the
+// address that connected to it as the last X-Forwarded-For entry; earlier entries, and
+// CF-Connecting-IP on a request sent straight to onrender.com, can be forged. CF-Connecting-IP is
+// believed only when the request reached Render from Cloudflare (https://www.cloudflare.com/ips/).
+const CLOUDFLARE = new (require('node:net').BlockList)();
+for (const range of ['173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18',
+  '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15',
+  '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22', '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32',
+  '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32']) {
+  const [address, bits] = range.split('/');
+  CLOUDFLARE.addSubnet(address, Number(bits), address.includes(':') ? 'ipv6' : 'ipv4');
+}
+function plainIp(value) {
+  const text = String(value || '').trim().replace(/^::ffff:(?=\d+\.\d+\.\d+\.\d+$)/i, '');
+  return require('node:net').isIP(text) ? text : null;
+}
 function clientIp(req) {
-  const cf = req.headers['cf-connecting-ip']; if (cf) return String(cf).trim();
-  const xff = req.headers['x-forwarded-for']; if (xff) return String(xff).split(',')[0].trim();
-  return req.socket.remoteAddress || 'unknown';
+  const forwarded = String(req.headers['x-forwarded-for'] || '').split(',');
+  const edge = plainIp(forwarded[forwarded.length - 1]);
+  if (edge && CLOUDFLARE.check(edge, edge.includes(':') ? 'ipv6' : 'ipv4')) return plainIp(req.headers['cf-connecting-ip']) || edge;
+  return edge || plainIp(req.socket.remoteAddress) || 'unknown';
 }
 
 function readBody(req, max) {
@@ -473,4 +490,4 @@ if (require.main === module) {
   process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
-module.exports = { createProxy, createHandler, loadConfig, Relay, validateCall, cacheKeyFor, canonical, classifyRpcError, redact, hostOf, METHODS, CHAIN_ALIASES, MAX_BATCH };
+module.exports = { createProxy, createHandler, loadConfig, Relay, validateCall, cacheKeyFor, canonical, classifyRpcError, redact, hostOf, clientIp, METHODS, CHAIN_ALIASES, MAX_BATCH };

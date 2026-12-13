@@ -142,13 +142,13 @@ test('per-client rate limit counts batch entries and answers 429 with a JSON-RPC
   const up = await mockUpstream((b) => ({ body: Array.isArray(b) ? b.map((c) => reply(c.id, '0x1')) : reply(b.id, '0x1') }));
   const p = await startProxy({ UPSTREAMS_ETH: up.url, RATE_LIMIT_PER_MIN: '5' });
   try {
-    const batch = await p.post('/rpc/eth', [1, 2, 3].map((id) => ({ jsonrpc: '2.0', id, method: 'eth_getBlockByNumber', params: ['0x' + id.toString(16), false] })), { 'x-forwarded-for': '203.0.113.9, 10.0.0.1' });
+    const batch = await p.post('/rpc/eth', [1, 2, 3].map((id) => ({ jsonrpc: '2.0', id, method: 'eth_getBlockByNumber', params: ['0x' + id.toString(16), false] })), { 'x-forwarded-for': '10.0.0.1, 203.0.113.9' });
     assert.equal(batch.status, 200); assert.equal(batch.headers.get('x-anet-rpc-cache'), 'bypass'); assert.deepEqual(batch.json.map((r) => r.id), [1, 2, 3]);
     assert.equal((await p.post('/rpc/eth', { jsonrpc: '2.0', id: 4, method: 'eth_chainId' }, { 'x-forwarded-for': '203.0.113.9' })).status, 200);
     assert.equal((await p.post('/rpc/eth', { jsonrpc: '2.0', id: 5, method: 'eth_chainId' }, { 'x-forwarded-for': '203.0.113.9' })).status, 200);
     const limited = await p.post('/rpc/eth', { jsonrpc: '2.0', id: 6, method: 'eth_chainId' }, { 'x-forwarded-for': '203.0.113.9' });
     assert.equal(limited.status, 429); assert.equal(limited.json.error.code, -32005); assert.equal(limited.headers.get('retry-after'), '30');
-    const other = await p.post('/rpc/eth', { jsonrpc: '2.0', id: 7, method: 'eth_chainId' }, { 'cf-connecting-ip': '198.51.100.2' });
+    const other = await p.post('/rpc/eth', { jsonrpc: '2.0', id: 7, method: 'eth_chainId' }, { 'x-forwarded-for': '198.51.100.2' });
     assert.equal(other.status, 200, 'another client is unaffected');
     const tooBig = await p.post('/rpc/eth', Array.from({ length: 21 }, (_, i) => ({ jsonrpc: '2.0', id: i, method: 'eth_chainId' })), { 'x-forwarded-for': '198.51.100.3' });
     assert.equal(tooBig.status, 400);
@@ -234,4 +234,13 @@ test('pure helpers: validation, canonical form, error classification, redaction'
   assert.equal(redact('https://bsc-dataseed.binance.org'), 'bsc-dataseed.binance.org');
   assert.equal(redact('https://1rpc.io/bnb'), '1rpc.io/bnb');
   assert.equal(redact('https://eth-mainnet.g.alchemy.com/v2/abcdefghijkl'), 'eth-mainnet.g.alchemy.com/v2/***');
+});
+
+test('rate limits key on the address Render saw, not on forgeable headers', () => {
+  const { clientIp } = require('./server.js');
+  const req = (headers, remote = '10.0.0.1') => ({ headers, socket: { remoteAddress: remote } });
+  assert.equal(clientIp(req({ 'x-forwarded-for': '1.2.3.4, 203.0.113.9' })), '203.0.113.9');
+  assert.equal(clientIp(req({ 'x-forwarded-for': '203.0.113.9', 'cf-connecting-ip': '1.2.3.4' })), '203.0.113.9');
+  assert.equal(clientIp(req({ 'x-forwarded-for': '198.51.100.7, 162.158.1.2', 'cf-connecting-ip': '198.51.100.7' })), '198.51.100.7');
+  assert.equal(clientIp(req({ 'x-forwarded-for': 'junk' }, '::ffff:192.0.2.5')), '192.0.2.5');
 });
