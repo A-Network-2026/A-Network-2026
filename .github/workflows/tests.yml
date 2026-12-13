@@ -1,0 +1,41 @@
+name: Tests
+
+# Every push to main and every pull request runs the website, proxy, relayer and contract tests
+# before GitHub Pages publishes. Daily data snapshots skip it.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'data/**'
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Use Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Website
+        run: node --test tests/frontend/*.test.mjs tests/scripts/*.test.mjs
+
+      - name: RPC proxy
+        working-directory: rpc-proxy
+        run: npm test
+
+      - name: Bridge relayer
+        working-directory: bridge-relayer
+        run: npm ci --no-audit --no-fund && npm test
+
+      - name: Contracts
+        working-directory: contracts
+        run: npm ci --no-audit --no-fund && npx hardhat test

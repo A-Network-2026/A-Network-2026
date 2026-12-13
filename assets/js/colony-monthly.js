@@ -33,7 +33,8 @@
   const STATIC_PREFIX = 'data/colony-monthly-';   // canonical: written daily by GitHub Action
   const STATIC_LOOKBACK_MONTHS = 6;
   const MAX_ARCHIVES = 6;
-  const POLL_MS = 60_000;
+  // The published file changes daily and the API caches the live board, so a slow poll is enough.
+  const POLL_MS = 300_000;
   // Tracks which canonical month files we found, so the View dropdown can
   // surface them as selectable archives.
   const staticArchives = new Set();
@@ -603,7 +604,9 @@
       setStatus(label, tone);
       renderAll();
     } catch (err) {
-      setStatus(`Offline · ${err.message}`, 'err');
+      // The published daily file is the record; a failed live refresh only matters without it.
+      if (state.canonicalLoaded) setStatus(`Canonical · updated ${new Date().toLocaleTimeString()}`, 'ok');
+      else setStatus(`Offline · ${err.message}`, 'err');
       renderAll();
     }
   }
@@ -639,7 +642,9 @@
     bindControls();
     renderAll();
     tick();
-    setInterval(tick, POLL_MS);
+    setInterval(() => {
+      if (!document.hidden) tick();
+    }, POLL_MS);
     // Countdown refresh
     setInterval(() => {
       if (state.selectedPeriod === 'current' && els.countdown) {
