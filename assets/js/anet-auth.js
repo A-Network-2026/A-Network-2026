@@ -154,7 +154,8 @@
     var headers = Object.assign({ authorization: 'Bearer ' + s.accessToken }, opts.body ? { 'content-type': 'application/json' } : {});
     var res = await fetch(API + path, { method: opts.method || (opts.body ? 'POST' : 'GET'), headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
     var data = await res.json().catch(function () { return {}; });
-    if (res.status === 401) store().removeItem(sessionKey());
+    // An authenticator refusal is not a signed-out session.
+    if (res.status === 401 && !String((data && data.code) || '').startsWith('TOTP_')) store().removeItem(sessionKey());
     if (!res.ok) {
       var err = new Error(data.error_description || data.message || data.error || ('Request failed (' + res.status + ')'));
       err.status = res.status;

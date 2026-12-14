@@ -138,3 +138,14 @@ test('signOutEverywhere revokes the token, then ends the A Network session and r
   assert.equal(ctx.assigned, 'https://api.a-network.net/oauth/logout?post_logout_redirect_uri=https%3A%2F%2Fa-network.net%2Fportal.html');
   assert.equal(ctx.AnetAuth.session(), null);
 });
+
+test('an authenticator refusal keeps the session; any other 401 ends it', async () => {
+  const answers = [{ code: 'TOTP_REQUIRED', message: 'Enter the code from your authenticator app.' }, { error: 'invalid_token' }];
+  const ctx = loadAuth(async () => ({ ok: false, status: 401, json: async () => answers.shift() }));
+  ctx.AnetAuth.configure({ clientId: 'anet-portal' });
+  ctx.sessionStorage.setItem('anet_auth_session:anet-portal', JSON.stringify({ clientId: 'anet-portal', accessToken: 'tok', expiresAt: Date.now() + 60000 }));
+  await assert.rejects(ctx.AnetAuth.api('/nft-identity/pay/confirm', { body: { order_id: 1 } }), (e) => e.body.code === 'TOTP_REQUIRED');
+  assert.notEqual(ctx.AnetAuth.session(), null);
+  await assert.rejects(ctx.AnetAuth.api('/nft-identity/pay/confirm', { body: { order_id: 1 } }), (e) => e.status === 401);
+  assert.equal(ctx.AnetAuth.session(), null);
+});

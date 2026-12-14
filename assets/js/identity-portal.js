@@ -790,9 +790,33 @@
     try {
       return await Auth.api(path, opts);
     } catch (e) {
-      if (e && e.status === 401) showSignedOut();
+      const code = String((e && e.body && e.body.code) || '');
+      // Payments need the authenticator code when it is on: ask once and resend.
+      if ((code === 'TOTP_REQUIRED' || code === 'TOTP_INVALID') && opts && opts.body && !opts.body.totpCode) {
+        const totpCode = await askTotp();
+        if (totpCode) return call(path, Object.assign({}, opts, { body: Object.assign({}, opts.body, { totpCode }) }));
+      }
+      if (e && e.status === 401 && !code.startsWith('TOTP_')) showSignedOut();
       throw e;
     }
+  }
+
+  // The 6-digit authenticator code, or '' when the user cancels.
+  function askTotp() {
+    const dialog = $('totp-dialog');
+    const input = $('totp-code');
+    if (!dialog || typeof dialog.showModal !== 'function') return Promise.resolve('');
+    input.value = '';
+    dialog.returnValue = '';
+    return new Promise((resolve) => {
+      dialog.addEventListener('close', () => {
+        const value = input.value.replace(/\s+/g, '');
+        input.value = '';
+        resolve(dialog.returnValue === 'ok' && /^\d{6}$/.test(value) ? value : '');
+      }, { once: true });
+      dialog.showModal();
+      input.focus();
+    });
   }
 
   function setBadgeIcon(img, badge) {

@@ -19,7 +19,7 @@
   <link rel="icon" type="image/png" href="../logo.png">
   <link rel="manifest" href="../site.webmanifest">
   <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
-  <link rel="stylesheet" href="../assets/css/identity.css?v=20261206">
+  <link rel="stylesheet" href="../assets/css/identity.css?v=20261215">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -610,8 +610,20 @@
     </ul>
   </div>
 
-  <script src="../assets/js/anet-auth.js?v=20261202"></script>
+  <dialog id="totp-dialog" class="totp-dialog" aria-labelledby="totp-title">
+    <form method="dialog" class="totp-form">
+      <h2 id="totp-title">Authenticator code</h2>
+      <p id="totp-hint" class="hint">Enter the 6-digit code from your authenticator app. You turned it on in the A Network app.</p>
+      <input id="totp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" spellcheck="false" aria-labelledby="totp-title" aria-describedby="totp-hint">
+      <div class="totp-actions">
+        <button type="submit" class="btn btn-alt" value="cancel" formnovalidate>Cancel</button>
+        <button type="submit" class="btn" value="ok">Continue</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../assets/js/anet-auth.js?v=20261215"></script>
   <script src="../assets/js/anet-viewer.js?v=20261203"></script>
-  <script src="../assets/js/identity-portal.js?v=20261207"></script>
+  <script src="../assets/js/identity-portal.js?v=20261215"></script>
 </body>
 </html>

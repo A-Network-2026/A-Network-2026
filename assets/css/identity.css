@@ -545,3 +545,14 @@ html.viewer-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .btn { transition: none; }
 }
+
+/* Authenticator code prompt */
+.totp-dialog { width: min(380px, calc(100% - 32px)); padding: 0; color: var(--text); background: #fff; border: 0; border-radius: var(--radius); box-shadow: var(--shadow-pop); }
+.totp-dialog::backdrop { background: rgba(11, 18, 32, 0.55); }
+.totp-form { display: grid; gap: 12px; padding: 22px; }
+.totp-form h2 { margin: 0; font-size: 19px; font-weight: 750; }
+.totp-form .hint { margin: 0; }
+.totp-form input { font-size: 22px; letter-spacing: 0.3em; text-align: center; font-variant-numeric: tabular-nums; }
+.totp-actions { display: flex; gap: 8px; }
+.totp-actions .btn { flex: 1 1 0; }
+
