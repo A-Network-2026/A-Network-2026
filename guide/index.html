@@ -53,6 +53,7 @@
       <ul class="list links">
         <li><a href="#start"><span class="row-main"><span>First time</span><span class="row-sub">App, wallet, first session</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="#beginner"><span class="row-main"><span>Beginner</span><span class="row-sub">Sessions, Genesis Unlock, identity</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="#protect"><span class="row-main"><span>Protect your account</span><span class="row-sub">Authenticator, node in the app</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="#core"><span class="row-main"><span>ANET Core</span><span class="row-sub">Run your node first</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="#expert"><span class="row-main"><span>Expert</span><span class="row-sub">DEX, liquidity, wANET</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="#pro"><span class="row-main"><span>Pro</span><span class="row-sub">Verify, operate, build</span></span><span class="chev" aria-hidden="true">›</span></a></li>
@@ -93,6 +94,19 @@
         <a class="btn btn-alt btn-sm" href="../domains.html">Names</a>
         <a class="btn btn-alt btn-sm" href="../scan.html">Explorer</a>
       </div>
+    </section>
+
+    <section class="card" id="protect" aria-labelledby="protect-title">
+      <div class="card-head">
+        <h2 id="protect-title">Protect your account</h2>
+        <button type="button" class="tip-btn" aria-label="About the authenticator and the node in the app" aria-expanded="false" aria-controls="tip-protect"></button>
+      </div>
+      <ol class="list">
+        <li><span class="step-num">1</span><span class="row-main"><span>Turn on your authenticator</span><span class="row-sub">App: Wallet Management, Authenticator</span></span></li>
+        <li><span class="step-num">2</span><span class="row-main"><span>Turn on your node</span><span class="row-sub">App: Node, wait for Verified</span></span></li>
+        <li><span class="step-num">3</span><span class="row-main"><span>Send, swap, create tokens</span><span class="row-sub">Your code, then your signature</span></span></li>
+        <li><span class="step-num">4</span><span class="row-main"><span>See it in a block</span><span class="row-sub">Every action is recorded</span></span></li>
+      </ol>
     </section>
 
     <section class="card" id="core" aria-labelledby="core-title">
@@ -228,7 +242,7 @@
     <h3 id="tip-guide-title">About this guide</h3>
     <ul>
       <li>Pick the level that fits you. Each one builds on the one before, and every (i) holds the full detail.</li>
-      <li>First time: install the app, protect your wallet and mine. Beginner: sessions, the Genesis Unlock and your identity. ANET Core: run your own node and use its wallet. Expert: the DEX, liquidity and wANET. Pro: verify downloads, operate nodes and build. Investors: how supply and buying work.</li>
+      <li>First time: install the app, protect your wallet and mine. Beginner: sessions, the Genesis Unlock and your identity. Protect your account: the authenticator and the node in the app. ANET Core: run your own node and use its wallet. Expert: the DEX, liquidity and wANET. Pro: verify downloads, operate nodes and build. Investors: how supply and buying work.</li>
       <li>Everything here can be checked: the rules are in the whitepaper and the open source code, and every block is public.</li>
       <li>Mining, the app, the node and every update are free.</li>
     </ul>
@@ -257,6 +271,20 @@
       <li>.ant names give your wallet a readable name. Every block, transfer and name is public on the explorer.</li>
     </ul>
     <p><a href="../badge-policy.html">Badge Policy</a> · <a href="../whitepaper.html">Whitepaper</a></p>
+  </div>
+
+  <div id="tip-protect" class="tip" role="dialog" aria-labelledby="tip-protect-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-protect-title">Authenticator and your node</h3>
+    <ul>
+      <li>An authenticator app (Google Authenticator, Microsoft Authenticator, Authy or any TOTP app) shows a new 6-digit code every 30 seconds. Turn it on in the A Network app (1.0.139 or later) under Wallet Management, Authenticator: enter your wallet PIN, add the key to your authenticator app, then type its first code.</li>
+      <li>Once it is on, A Network asks for a code to log in on a new device, to show your recovery phrase or private key, to pay (Pi, NFT Identity, badges), and for every send, swap and token action. After a code is accepted, the next 2 minutes ask for none. Someone with your password or your email still cannot move your ANET without it.</li>
+      <li>Each code works once. Five wrong codes pause the authenticator for 15 minutes.</li>
+      <li>Lost your phone? Choose “Lost your authenticator?” when you log in, or on the Authenticator page (with your PIN). A code sent to your email removes it; then sends, payments and reveals wait 48 hours, so someone who took over your email cannot empty your wallet at once.</li>
+      <li>The app also runs a node on your phone that checks every block itself. Sends, the DEX, ANRC-20 tokens, exports and website signature requests wait until it shows Verified. The first sync downloads about 12 MB and the node keeps 100–200 MB. It runs while the app is open and never mines.</li>
+      <li>Every send, swap, liquidity change, wrap and token action is signed by your wallet, and its result is sealed in a block that nodes everywhere check: signatures, balances and the 21,000,000 cap.</li>
+      <li>Keep your 12 words on paper. The authenticator protects your account; the recovery phrase is your wallet.</li>
+    </ul>
   </div>
 
   <div id="tip-core" class="tip" role="dialog" aria-labelledby="tip-core-title" tabindex="-1" hidden>
