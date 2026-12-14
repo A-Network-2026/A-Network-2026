@@ -1,0 +1,4 @@
+/* Guide: numbered steps in the shared list rows. */
+.step-num { display: grid; flex: 0 0 auto; place-items: center; width: 28px; height: 28px; font-size: 13px; font-weight: 700; color: var(--label); background: #fff; border: 2px solid var(--line-2); border-radius: 50%; }
+.guide .row-main code { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+.guide .card { scroll-margin-top: 76px; }

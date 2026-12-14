@@ -9,7 +9,7 @@ import { read, ROOT } from './harness.mjs';
 // nft-marketplace.html is a redirect stub. whitepaper.html is included, but its bytes are sealed on
 // Layer 1: footer links added after its last seal stay out of it until the next whitepaper version.
 const SKIP = new Set(['nft-marketplace.html']);
-const AFTER_WHITEPAPER_SEAL = ['<a href="node/">Run a node</a>', '<a href="wanet/">wANET</a>'];
+const AFTER_WHITEPAPER_SEAL = ['<a href="node/">Run a node</a>', '<a href="wanet/">wANET</a>', '<a href="guide/">Guide</a>'];
 const pages = [
   ...fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && !SKIP.has(f)),
   'identity/index.html',
@@ -19,6 +19,7 @@ const pages = [
   'transparency/index.html',
   'node/index.html',
   'wanet/index.html',
+  'guide/index.html',
 ];
 // Root-relative form of local links, so 'dex.html', '../dex.html' and '/dex.html' compare equal.
 const local = (html) => html.replace(/(href|src)="(?:\.\.\/|\/)?(?!https?:|mailto:|#)([^"]*)"/g, '$1="$2"');
