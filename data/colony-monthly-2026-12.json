@@ -17254,13 +17254,13 @@
           "colonyName": "ANET5WW"
         },
         "ANET16IE": {
-          "mining": 573,
+          "mining": 574,
           "members": 1595,
           "rooms": 1473,
           "colonyName": "ANET16IE"
         },
         "ANETF4F": {
-          "mining": 516,
+          "mining": 517,
           "members": 1166,
           "rooms": 1149,
           "colonyName": "ANETF4F"
@@ -18424,8 +18424,8 @@
           "colonyName": "ANETFDX"
         }
       },
-      "sampleCount": 1,
-      "lastSampleAt": "2026-12-15T00:52:41.295Z"
+      "sampleCount": 2,
+      "lastSampleAt": "2026-12-15T06:48:20.639Z"
     }
   }
 }
