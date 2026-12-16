@@ -1216,3 +1216,17 @@ table.markets-table tr:hover td { background: transparent; }
 .rango-mount { display: flex; justify-content: center; }
 .rango-mount iframe { width: 100%; max-width: 480px; height: 720px; border: 0; border-radius: 18px; background: transparent; }
 #tab-crosschain .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* P2P tab (assets/js/dex-p2p.js). */
+#p2p-mount { display: grid; gap: 16px; min-width: 0; }
+#p2p-mount .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.p2p-buy-head { padding: 0; }
+#p2p-mount .token-studio-grid { align-items: start; }
+.p2p-assets { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.p2p-trades { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.p2p-trade { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); }
+.p2p-trade-main { flex: 1 1 180px; min-width: 0; }
+.p2p-import { cursor: pointer; }
+@media (min-width: 821px) {
+  .p2p-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

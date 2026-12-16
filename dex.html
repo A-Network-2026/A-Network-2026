@@ -21,7 +21,7 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://explorer.a-network.net" crossorigin>
   <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261206">
-  <link rel="stylesheet" href="assets/css/dex.css?v=20261211-aip2">
+  <link rel="stylesheet" href="assets/css/dex.css?v=20261216-p2p">
 </head>
 <body class="dex-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -107,6 +107,7 @@
       <button class="tab-btn" role="tab" data-tab="crosschain" onclick="setTab('crosschain')" aria-selected="false" aria-controls="tab-crosschain" hidden>Cross-chain</button>
       <button class="tab-btn" role="tab" data-tab="markets" onclick="setTab('markets')" aria-selected="false" aria-controls="tab-markets">L1 Markets</button>
       <button class="tab-btn" role="tab" data-tab="swap" onclick="setTab('swap')" aria-selected="false" aria-controls="tab-swap">L1 Swap</button>
+      <button class="tab-btn" role="tab" data-tab="p2p" onclick="setTab('p2p')" aria-selected="false" aria-controls="tab-p2p">P2P</button>
       <button class="tab-btn" role="tab" data-tab="tokens" onclick="setTab('tokens')" aria-selected="false" aria-controls="tab-tokens">Tokens</button>
       <button class="tab-btn" role="tab" data-tab="portfolio" onclick="setTab('portfolio')" aria-selected="false" aria-controls="tab-portfolio">Portfolio</button>
       <button class="tab-btn" role="tab" data-tab="bridge" onclick="setTab('bridge')" aria-selected="false" aria-controls="tab-bridge">Bridge <span class="tab-badge" id="bridge-tab-badge">Export</span></button>
@@ -223,6 +224,11 @@
 
       </div>
     </div><!-- /tab-swap -->
+
+    <!-- ════ TAB: P2P (mined ANET (L1) for USDT, USDC or wANET (BNB Chain); rendered by assets/js/dex-p2p.js) ════ -->
+    <div class="tab-panel" id="tab-p2p" role="tabpanel">
+      <div id="p2p-mount"><div class="card"><div class="card-body loading-row"><span class="spinner"></span> Loading P2P…</div></div></div>
+    </div><!-- /tab-p2p -->
 
     <!-- ════ TAB: PORTFOLIO ════ -->
     <div class="tab-panel" id="tab-portfolio" role="tabpanel">
@@ -1114,20 +1120,69 @@
     <p class="tip-links"><a href="whitepaper.html#v510-changelog" target="_blank" rel="noopener">AIP-2 in whitepaper 5.10</a></p>
   </div>
 
+  <div id="tip-p2p" class="tip" role="dialog" aria-labelledby="tip-p2p-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p2p-title">P2P</h3>
+    <ul>
+      <li>Wallets with 1,000 sessions on Layer 1 sell their mined ANET (L1) at their own price, for USDT, USDC or wANET (BNB Chain).</li>
+      <li>Every trade is an atomic swap: either both sides are paid or both get their funds back. Nobody holds the funds in between, A Network included.</li>
+      <li>The seller approves each sale in the A Network app, so the node-first and authenticator rules apply, and every step is recorded on Layer 1 and BNB Chain.</li>
+      <li>Until mined ANET (L1) unlocks (AIP-2), vesting coins can only go to buyers whose wallet also has 1,000 sessions, and they keep their unlock dates.</li>
+      <li>Trading opens at Layer 1 block 60,000 (AIP-5), once the swap contract is live on BNB Chain.</li>
+    </ul>
+  </div>
+
+  <div id="tip-p2p-price" class="tip" role="dialog" aria-labelledby="tip-p2p-price-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p2p-price-title">Reference price</h3>
+    <p>The live price of wANET (BNB Chain) in the PancakeSwap ANET/WBNB pool. Sellers start from it and set their own price; each offer shows how far it is from this price. BscScan, PancakeSwap and wallets show wANET (BNB Chain) under its contract symbol, ANET.</p>
+  </div>
+
+  <div id="tip-p2p-swap" class="tip" role="dialog" aria-labelledby="tip-p2p-swap-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p2p-swap-title">How the swap settles</h3>
+    <ol>
+      <li>You lock the payment on BNB Chain for 72 hours under a secret that only this browser knows. Save the secret file it gives you.</li>
+      <li>The seller has 36 hours to lock your ANET (L1) under the same secret's hash.</li>
+      <li>This page claims your ANET (L1) with the secret (keep it open, or come back within about 7 hours of the seller's lock). Claiming publishes the secret.</li>
+      <li>With that secret the seller is paid on BNB Chain, automatically by the keeper or from this page.</li>
+    </ol>
+    <p>If the seller does not lock, your payment refunds after 72 hours. If you do not claim, the seller's ANET (L1) returns when the Layer 1 lock expires.</p>
+  </div>
+
+  <div id="tip-p2p-sell" class="tip" role="dialog" aria-labelledby="tip-p2p-sell-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p2p-sell-title">Selling ANET (L1)</h3>
+    <ul>
+      <li>Only wallets with 1,000 sessions on Layer 1 can sell or set a price. You need no wANET; your ANET (L1) is enough.</li>
+      <li>Set a USD price for USDT and USDC, and a wANET (BNB Chain) price for wANET payments. Payment goes straight to your linked EVM wallet.</li>
+      <li>When a buyer locks a payment, accept it here and approve the lock in the A Network app. Each lock pays the 0.00025 ANET network fee.</li>
+      <li>Your ANET (L1) leaves your wallet only to the buyer, and only once their payment is locked for you.</li>
+    </ul>
+  </div>
+
+  <div id="tip-p2p-wallets" class="tip" role="dialog" aria-labelledby="tip-p2p-wallets-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p2p-wallets-title">Wallets with 1,000 sessions</h3>
+    <p>Every wallet with 1,000 sealed sessions on Layer 1, read live from the chain. These wallets can sell ANET (L1) here. Unlocked shows the ANET (L1) that is no longer vesting (AIP-2).</p>
+  </div>
+
   <script src="assets/js/anet-ui.js?v=20261211-aip2"></script>
   <script src="assets/js/vendor/anet-crypto.bundle.js?v=20260628"></script>
   <script src="assets/js/vendor/anet-solana.bundle.js?v=20260706"></script>
-  <script src="assets/js/anet-rpc.js?v=20261203-relay"></script>
+  <script src="assets/js/anet-rpc.js?v=20261216"></script>
   <script src="assets/js/app-download.js?v=20261104-app"></script>
   <script src="assets/js/anet-wallet.js?v=20261202-auth"></script>
-  <script src="assets/js/anet-auth.js?v=20261202"></script>
-  <script src="assets/js/dex.js?v=20261211-aip2"></script>
+  <script src="assets/js/anet-auth.js?v=20261215"></script>
+  <script src="assets/js/dex.js?v=20261216-p2p"></script>
   <!-- TradingView Lightweight Charts™ (Apache-2.0, self-hosted — see assets/js/vendor/README-crypto.md) -->
   <script src="assets/js/vendor/lightweight-charts.standalone.production.js?v=5.2.1"></script>
   <script src="assets/js/dex-terminal.js?v=20261205-batch20"></script>
   <script src="assets/js/dex-onchain.js?v=20261205-wdltx2"></script>
   <script src="assets/js/dex-bridge.js?v=20261211-aip2"></script>
   <script src="assets/js/dex-rango.js?v=20261204"></script>
+  <script src="assets/js/wanet.js?v=20261216"></script>
+  <script src="assets/js/dex-p2p.js?v=20261216"></script>
 
 </body>
 </html>

@@ -57,6 +57,7 @@
   border-radius: 999px;
 }
 .pill.good { color: var(--green); background: var(--green-soft); }
+a.pill:hover { text-decoration: none; filter: brightness(0.97); }
 
 @media (min-width: 600px) {
   .kv > li { grid-template-columns: 130px minmax(0, 1fr); }

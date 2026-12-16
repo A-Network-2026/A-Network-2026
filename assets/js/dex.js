@@ -755,6 +755,7 @@ const DEX_ACTION_LABELS = {
   anrc20_mint: 'Mint ANRC-20 tokens',
   anrc20_transfer: 'Send ANRC-20 tokens',
   bridge_burn: 'Export ANET to BNB Chain (burn on L1)',
+  htlc_lock: 'Lock ANET (L1) for a P2P swap',
 };
 
 function anetAuthRedirectUri() { return `${window.location.origin}/dex.html`; }
@@ -937,6 +938,8 @@ function describeAnetAction(actionType, payload) {
       text = `${DEX_ACTION_LABELS[actionType]}: ${anetPlain(p.anet_amount_ants)} ANET + ${formatTokenUnits(p.token_amount_units, tokenDecimals(sym))} ${sym}`;
     } else if (actionType === 'bridge_burn') {
       text = `Export ${anetPlain(p.amount_ants)} ANET to BNB Chain (${p.bsc_recipient})`;
+    } else if (actionType === 'htlc_lock') {
+      text = `Lock ${anetPlain(p.amount_ants)} ANET (L1) for ${p.recipient} (P2P swap, until block ${p.expiry_height})`;
     } else if (actionType === 'anrc20_transfer' || actionType === 'anrc20_mint') {
       text = `${DEX_ACTION_LABELS[actionType]}: ${formatTokenUnits(p.amount, tokenDecimals(sym))} ${sym} to ${p.to}`;
     } else if (sym) {
@@ -2004,6 +2007,7 @@ function setTab(name) {
   if (name === 'cashout')     initCashoutTab();
   if (name === 'portfolio')   refreshPortfolio();
   if (name === 'tokens')      renderAnrc20TokenStudio();
+  if (name === 'p2p' && window.AnetP2P) window.AnetP2P.open();
 }
 
 /* ── Cash Out tab ───────────────────────────── */
