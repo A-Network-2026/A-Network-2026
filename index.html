@@ -170,10 +170,10 @@
 
           <div class="ants-map-info">
             <article class="ants-map-kpi ants-map-total">
-              <h3>Estimated active miner units</h3>
-              <div class="ants-total" id="antsMapTotal">0</div>
-              <p class="tiny">Live from backend stats: active miners and verified user distribution snapshots.</p>
-              <span class="ants-updated-at" id="antsMapUpdatedAt">Last updated: pending...</span>
+              <h3>Miners online right now</h3>
+              <div class="ants-total" id="antsMapTotal">—</div>
+              <p class="tiny">Loading live stats…</p>
+              <span class="ants-updated-at" id="antsMapUpdatedAt">Last updated: —</span>
             </article>
 
             <article class="ants-map-kpi ants-map-zones">
@@ -252,7 +252,7 @@
         <h2 id="decentralization-title">Decentralization: participation first</h2>
         <button type="button" class="tip-btn" aria-label="About decentralization" aria-expanded="false" aria-controls="tip-decentral"></button>
       </div>
-      <p class="notice good milestone"><span><strong>Latest milestone · May 25, 2026</strong> Founder tokens custodied on-chain by AnetBridgeVault, a 2-of-3 multisig.</span> <button type="button" class="tip-btn" aria-label="About the latest milestone" aria-expanded="false" aria-controls="tip-milestone"></button></p>
+      <p class="notice good milestone"><span><strong>Latest milestone · December 2026</strong> Seed nodes open: ANET Core checks every block on Windows, Mac, Linux and in the app.</span> <button type="button" class="tip-btn" aria-label="About the latest milestone" aria-expanded="false" aria-controls="tip-milestone"></button></p>
       <div class="grid decent-grid">
         <article class="card area-layers">
           <h3 class="card-title">Participation and validation</h3>
@@ -315,13 +315,13 @@
 
         <article class="card area-consensus">
           <div class="card-head">
-            <h3>Consensus: hybrid TPoW + PoS</h3>
+            <h3>Consensus: TPoW, checked by every node</h3>
             <button type="button" class="tip-btn" aria-label="About consensus" aria-expanded="false" aria-controls="tip-consensus"></button>
           </div>
           <ul class="chips chips-start" aria-label="Consensus facts">
             <li class="good">Live Mainnet, no testnet stage</li>
             <li>TPoW for participation</li>
-            <li>PoS for block finality</li>
+            <li>Every node verifies every block</li>
             <li class="plain">No founder allocation on Layer 1</li>
           </ul>
         </article>
@@ -624,9 +624,10 @@
 
   <div id="tip-milestone" class="tip" role="dialog" aria-labelledby="tip-milestone-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-milestone-title">Latest milestone · May 25, 2026</h3>
-    <p>AnetBridgeVault (2-of-3 EIP-712 multisig) deployed on BNB Chain and funded with the entire <strong>@Joel_Dupalco</strong> 50% founder allocation (~10.5M wANET). Founder tokens are now custodied on-chain &mdash; no single signer (including the founder himself) can release them.</p>
-    <p class="tip-links"><a href="whitepaper.html#bridge-vault">Read details in whitepaper v3.4</a> &middot; <a href="https://bscscan.com/address/0x31438362a7667ce5559500023D025c7c14168B49" target="_blank" rel="noopener noreferrer">Verify on BscScan ↗</a></p>
+    <h3 id="tip-milestone-title">Latest milestone · December 2026</h3>
+    <p><strong>Seed nodes open.</strong> ANET Core is open source and runs on Windows, Mac, Linux and in the A Network app; every node checks every block, signature and the 21,000,000 cap itself. Three public seed nodes serve the chain in sync, and the full chain is published daily.</p>
+    <p><strong>Earlier · May 25, 2026.</strong> AnetBridgeVault (2-of-3 EIP-712 multisig) deployed on BNB Chain and funded with the entire <strong>@Joel_Dupalco</strong> 50% founder allocation (~10.5M wANET). Founder tokens are now custodied on-chain &mdash; no single signer (including the founder himself) can release them.</p>
+    <p class="tip-links"><a href="node/">Run ANET Core</a> &middot; <a href="whitepaper.html#bridge-vault">Vault details in the whitepaper</a> &middot; <a href="https://bscscan.com/address/0x31438362a7667ce5559500023D025c7c14168B49" target="_blank" rel="noopener noreferrer">Verify on BscScan ↗</a></p>
   </div>
 
   <div id="tip-participation" class="tip" role="dialog" aria-labelledby="tip-participation-title" tabindex="-1" hidden>
@@ -668,9 +669,10 @@
 
   <div id="tip-consensus" class="tip" role="dialog" aria-labelledby="tip-consensus-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-consensus-title">Consensus · Hybrid TPoW + PoS</h3>
-    <p>A Network follows the Bitcoin precedent: <strong>there is no testnet stage</strong>. The Layer 1 you can query at <a href="https://explorer.a-network.net" target="_blank" rel="noopener noreferrer">explorer.a-network.net</a> is the live <strong>Mainnet</strong>. Consensus is a hybrid of <strong>Time-Based Proof-of-Work (TPoW)</strong> for participation and <strong>Proof-of-Stake (PoS)</strong> for block finality &mdash; every block references both a TPoW participation root and a PoS signature set, so neither capital nor time can fork the chain alone.</p>
-    <p>There is no founder allocation on Layer 1. Every ANET on L1 originates from a mined ANTS session. The path to full decentralization is structural: capital cannot buy in without time, and time cannot ship blocks without stake.</p>
+    <h3 id="tip-consensus-title">Consensus · TPoW, checked by every node</h3>
+    <p>A Network follows the Bitcoin precedent: <strong>there is no testnet stage</strong>. The Layer 1 you can query at <a href="https://explorer.a-network.net" target="_blank" rel="noopener noreferrer">explorer.a-network.net</a> is the live <strong>Mainnet</strong>. Participation is <strong>Time-Based Proof-of-Work (TPoW)</strong>: verified 6-hour mining sessions, sealed into blocks as self-verifying proofs.</p>
+    <p>Today one producer seals the blocks, and every ANET Core node re-checks every block, signature, session proof and the 21,000,000 cap on its own; a block that breaks a rule is refused by every node. Next, public validators are chosen by the chain’s rules from mined sessions (AIP-3), and the two bootstrap validators retire automatically once 21 public validators exist.</p>
+    <p>There is no founder allocation on Layer 1. Every ANET on L1 originates from a mined ANTS session.</p>
   </div>
 
   <div id="tip-operators" class="tip" role="dialog" aria-labelledby="tip-operators-title" tabindex="-1" hidden>
@@ -726,7 +728,7 @@
   </div>
 
   <script src="assets/js/app-download.js?v=20261104-app"></script>
-  <script src="assets/js/home.js?v=20261203-sri"></script>
+  <script src="assets/js/home.js?v=20261216"></script>
   <script src="assets/js/anet-ui.js?v=20261203-frame"></script>
   <script src="assets/js/site-ai.js" defer></script>
 </body>

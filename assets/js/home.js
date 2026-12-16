@@ -1,5 +1,5 @@
-/* A Network home page (index.html): the ANTS bubbles map (live /stats/network and /stats/countries,
- * seeded fallback when the API is unreachable), the BNB Chain utility-token wallet, balance and price,
+/* A Network home page (index.html): the ANTS bubbles map (live /stats/network and /stats/countries;
+ * no numbers while they are unavailable), the BNB Chain utility-token wallet, balance and price,
  * and the ?ref= invite redirect. Moved out of the page's inline <script> unchanged; the buttons are
  * wired with data-home-action instead of inline onclick handlers. Loaded after app-download.js
  * (window.AnetApp is used by the invite redirect). Network data stays escaped (escapeHtml / textContent). */
@@ -70,7 +70,7 @@ async function initAntsBubbleMap() {
     countryStats = countriesPayload;
   } catch (err) {
     statsFetchError = err;
-    console.warn('Using fallback seeded stats for ANTS map:', err);
+    console.warn('Live stats for the ANTS map are unavailable:', err);
   }
 
   function seededRandom(seed) {
@@ -124,8 +124,7 @@ async function initAntsBubbleMap() {
   //   1. usersOnline           — miners currently online right now ("live")
   //   2. totalActiveMiners     — active in the current rolling window
   //   3. totalRealMiners       — cumulative real miner accounts
-  //   4. fallback synthetic    — only if the backend is unreachable
-  const fallbackTotalMiners = Math.round(25000 + seededRandom(99) * 10000);
+  // Without any of them the map shows no numbers ("—"), never invented ones.
   const usersOnlineLive = Number(
     networkStats?.usersOnline ?? networkStats?.users_online ?? 0,
   );
@@ -142,12 +141,13 @@ async function initAntsBubbleMap() {
     usersOnlineLive > 0 ? usersOnlineLive
     : totalActiveLive > 0 ? totalActiveLive
     : totalRealLive > 0 ? totalRealLive
-    : fallbackTotalMiners;
+    : 0;
+  const hasLive = totalActiveMiners > 0;
   const headlineLabel =
     usersOnlineLive > 0 ? 'Miners online right now'
     : totalActiveLive > 0 ? 'Active miners (rolling window)'
     : totalRealLive > 0 ? 'Total real miners'
-    : 'Estimated active miner units';
+    : 'Miners online right now';
 
   const zoneMeta = zones.map((zoneName, idx) => {
     const country = topCountries[idx];
@@ -167,7 +167,7 @@ async function initAntsBubbleMap() {
 
     return {
       zoneName,
-      country: 'Synthetic',
+      country: '',
       users: 0,
       share: 0,
       fromLive: false,
@@ -186,7 +186,7 @@ async function initAntsBubbleMap() {
       ? zoneInfo.share
       : (1 / zones.length);
     const weightJitter = 0.7 + (seededRandom(seed * 4.7) * 0.6);
-    const value = Math.max(1, Math.round(totalActiveMiners * zoneShare * weightJitter));
+    const value = hasLive ? Math.max(1, Math.round(totalActiveMiners * zoneShare * weightJitter)) : 0;
     const id = `${zoneName.toLowerCase().replace(/\s+/g, '-')}-${i + 1}`;
     bubblesData.push({
       id,
@@ -296,26 +296,32 @@ async function initAntsBubbleMap() {
     return `<li data-zoneid="${item.id}"><button type="button"><span>${escapeHtml(item.zoneName)}</span><span>${item.value.toLocaleString()}</span></button></li>`;
   }).join('');
 
-  totalEl.textContent = totalActiveMiners.toLocaleString();
+  totalEl.textContent = hasLive ? totalActiveMiners.toLocaleString() : '—';
   // Rename the headline so it reflects which backend signal we used.
   const headlineHeading = totalEl.parentElement && totalEl.parentElement.querySelector('h3');
   if (headlineHeading) headlineHeading.textContent = headlineLabel;
   // Surface additional real numbers under the headline so the page is
-  // honest about what's a live signal vs a fallback.
+  // honest about what's a live signal and what is unavailable.
   const headlineSub = totalEl.parentElement && totalEl.parentElement.querySelector('.tiny');
   if (headlineSub) {
     const parts = [];
     if (totalRealLive > 0) parts.push(`${totalRealLive.toLocaleString()} total real miners`);
     if (totalUsersLive > 0) parts.push(`${totalUsersLive.toLocaleString()} verified users`);
-    headlineSub.textContent = parts.length
-      ? `Live from /stats/network — ${parts.join(' · ')}.`
-      : 'Live from backend stats: active miners and verified user distribution snapshots.';
+    headlineSub.textContent = !hasLive
+      ? 'Live stats are unavailable right now.'
+      : parts.length
+        ? `Live from /stats/network — ${parts.join(' · ')}.`
+        : 'Live from backend stats: active miners and verified user distribution snapshots.';
   }
-  legend.innerHTML = legendHtml;
+  legend.innerHTML = hasLive ? legendHtml : '';
 
   const legendItems = Array.from(legend.querySelectorAll('li'));
 
   function setLastUpdatedLabel(dateValue) {
+    if (!hasLive) {
+      updatedAtEl.textContent = 'Last updated: —';
+      return;
+    }
     const date = dateValue ? new Date(dateValue) : new Date();
     updatedAtEl.textContent = `Last updated: ${date.toLocaleString()}`;
   }
@@ -340,11 +346,11 @@ async function initAntsBubbleMap() {
         <span class="avatar">${generateAntSvg(selected.colorIndex)}</span>
         <div>
           <div class="title">${escapeHtml(selected.zoneName)}</div>
-          <div class="sub">${escapeHtml(selected.country || 'Unknown')} | ${escapeHtml(selected.source === 'live' ? 'Live backend' : 'Fallback')}</div>
+          <div class="sub">${escapeHtml(selected.source === 'live' ? `${selected.country} | Live backend` : hasLive ? 'Even share of the live total' : 'Live stats unavailable')}</div>
         </div>
       </div>
       <div class="ants-hover-grid">
-        <div class="ants-hover-stat"><small>Active miners</small><strong>${Number(selected.value || 0).toLocaleString()}</strong></div>
+        <div class="ants-hover-stat"><small>Active miners</small><strong>${hasLive ? Number(selected.value || 0).toLocaleString() : '—'}</strong></div>
         <div class="ants-hover-stat"><small>Live links</small><strong>${connections.toLocaleString()}</strong></div>
       </div>
       <p>${escapeHtml(selected.inside)}</p>
@@ -389,11 +395,11 @@ async function initAntsBubbleMap() {
     }
     const role = zoneInsights[selected.zoneName] || `${selected.zoneName} colony`;
     const connections = linkEls.filter((line) => line.dataset.a === zoneId || line.dataset.b === zoneId).length;
-    const sourceLabel = selected.source === 'live' ? 'Live backend' : 'Fallback estimate';
+    const sourceLabel = selected.source === 'live' ? 'Live backend' : hasLive ? 'Even share of the live total' : 'Live stats unavailable';
     const countryLabel = selected.country ? ` | Country: ${selected.country}` : '';
 
     detailTitle.textContent = `${selected.zoneName} | Inside View`;
-    detailMeta.textContent = `${role} | Active miners: ${selected.value.toLocaleString()} | Live links: ${connections}${countryLabel} | Source: ${sourceLabel}`;
+    detailMeta.textContent = `${role} | Active miners: ${hasLive ? selected.value.toLocaleString() : '—'} | Live links: ${connections}${countryLabel} | Source: ${sourceLabel}`;
     detailBody.textContent = selected.inside;
     showHoverCard(selected);
   }
@@ -435,8 +441,8 @@ async function initAntsBubbleMap() {
   setActiveZone(bubbles[0]?.dataset.id || '');
   setLastUpdatedLabel(networkStats?.snapshotComputedAt || networkStats?.updatedAt || Date.now());
 
-  if (statsFetchError) {
-    detailMeta.textContent = 'Backend stats unavailable now. Showing fallback estimates.';
+  if (statsFetchError || !hasLive) {
+    detailMeta.textContent = 'Live stats are unavailable right now. No numbers are shown until they load.';
   } else if (liveShareCount === 0) {
     detailMeta.textContent = 'Live active miners loaded; country distribution unavailable, showing even zone weights.';
   }

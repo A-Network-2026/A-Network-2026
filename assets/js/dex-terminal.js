@@ -633,20 +633,22 @@
     }
   }
 
+  // Swap times are interpolated between the oldest and newest swap block: BSC blocks come at a steady
+  // pace, and looking up every block would spend one call of the RPC relay's per-visitor limit each.
   async function blockTimestamps(blocks) {
     const out = new Map();
-    const uniq = [...new Set(blocks)];
-    // 20 = the RPC proxy's MAX_BATCH (rpc-proxy/server.js); larger batches are rejected.
-    for (let i = 0; i < uniq.length; i += 20) {
-      const slice = uniq.slice(i, i + 20);
-      const calls = slice.map(b => ({ method: 'eth_getBlockByNumber', params: ['0x' + b.toString(16), false] }));
-      let results = null;
-      try { results = await provider.rpcBatch(56, calls); } catch (_) { results = null; }
-      if (!Array.isArray(results)) {
-        results = await Promise.all(calls.map(c => provider.evmRpc(56, c.method, c.params).catch(() => null)));
-      }
-      results.forEach((r, j) => { if (r && r.timestamp) out.set(slice[j], parseInt(r.timestamp, 16) * 1000); });
-    }
+    const uniq = [...new Set(blocks)].sort((a, b) => a - b);
+    if (!uniq.length) return out;
+    const lo = uniq[0];
+    const hi = uniq[uniq.length - 1];
+    const timeOf = async (b) => {
+      const r = await provider.evmRpc(56, 'eth_getBlockByNumber', ['0x' + b.toString(16), false]).catch(() => null);
+      return r && r.timestamp ? parseInt(r.timestamp, 16) * 1000 : null;
+    };
+    const [tLo, tHi] = await Promise.all([timeOf(lo), hi > lo ? timeOf(hi) : null]);
+    if (tLo == null) return out;
+    const msPerBlock = tHi != null && hi > lo ? (tHi - tLo) / (hi - lo) : 86_400_000 / BLOCKS_PER_DAY_BSC;
+    for (const b of uniq) out.set(b, Math.round(tLo + (b - lo) * msPerBlock));
     return out;
   }
 

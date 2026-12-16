@@ -330,9 +330,9 @@
       const sigBody = signersHex.replace(/^0x/, ''); const nSigners = parseInt(sigBody.slice(64, 128), 16);
       const publishedEscrowWei = BigInt(Math.round(PUB.founderAllocationWanet * 1e6)) * 10n ** 12n;
       // L1 side (gated unless ANET_BRIDGE_BURN_ENABLED)
-      let l1Note = '', l1Released = null;
-      try { await l1('/bridge/burns/by-sender/ANET000000000000000000000000000000000000'); l1Note = 'L1 export ledger is public: pending burns are compared with releases.'; }
-      catch (e) { l1Note = e.status === 404 ? 'L1 export ledger is behind the operator switch (ANET_BRIDGE_BURN_ENABLED is off); reconciliation uses the BNB Chain side only.' : `L1 export ledger unavailable: ${e.message}`; }
+      let l1Note = '', l1Released = null, exportOpen = null;
+      try { await l1('/bridge/burns/by-sender/ANET000000000000000000000000000000000000'); l1Note = 'L1 export ledger is public: pending burns are compared with releases.'; exportOpen = true; }
+      catch (e) { if (e.status === 404) exportOpen = false; l1Note = e.status === 404 ? 'L1 export ledger is behind the operator switch (ANET_BRIDGE_BURN_ENABLED is off); reconciliation uses the BNB Chain side only.' : `L1 export ledger unavailable: ${e.message}`; }
       const rec = reconcileVault({ balance, totalReleased, releasedEvents: releases || [], publishedEscrowWei, l1Released });
       const row = (k, v) => `<div class="price-row"><span>${k}</span><span class="val tm-mono">${v}</span></div>`;
       el.innerHTML = `
@@ -363,7 +363,13 @@
       if (releases && (rec.eventsMatchCounter || !releasesPartial)) check('vault-events', 'Release events reconcile with totalReleased', rec.eventsMatchCounter, `${releases.length} Released event(s) sum to the contract counter` + (releasesPartial ? ' (most recent blocks not yet scanned)' : ''));
       else if (releases) check('vault-events', 'Release events reconcile with totalReleased', null, `counter is ${fmtNum(fromUnits(totalReleased, 18), 6)} wANET but the ${releases.length} event(s) scanned sum to ${fmtNum(fromUnits(rec.eventSum, 18), 6)}; the difference may sit in blocks #${fmtNum(releasesPartialFrom, 0)}+ which could not be scanned yet`);
       else check('vault-events', 'Release events reconcile with totalReleased', null, 'source unavailable: ' + esc(logsUnavailableMsg(logsError)));
-      check('vault-paused', 'Vault is live (not paused)', BigInt(pausedHex) === 0n, `${threshold}-of-${nSigners} signer policy`);
+      // A paused vault releases nothing: that is the expected state while the L1 export is closed.
+      const paused = BigInt(pausedHex) !== 0n;
+      const policy = `${threshold}-of-${nSigners} signer policy`;
+      if (!paused) check('vault-paused', 'Vault is live (not paused)', true, policy);
+      else if (exportOpen === false) check('vault-paused', 'Vault paused until the L1 export opens', true, `${policy} · no release is possible while it is paused`);
+      else if (exportOpen) check('vault-paused', 'Vault is paused while the L1 export is open', false, `${policy} · exports are paid once it is unpaused`);
+      else check('vault-paused', 'Vault paused', null, `${policy} · L1 export status unavailable`);
       st.data.vault = { balance, totalReleased, releases };
     } catch (e) {
       el.innerHTML = `<div class="tm-empty">Vault unavailable: ${esc(e.message)}</div>`;
