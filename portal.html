@@ -7,7 +7,7 @@
   <title>Member Portal | A Network</title>
   <meta name="description" content="Your A Network account: see where you are signed in and sign out remotely, and link EVM wallets and Pi as extra sign-in methods.">
   <meta name="theme-color" content="#ffffff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.a-network.net; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.a-network.net https://explorer.a-network.net https://rpc.a-network.net https://1rpc.io https://bsc-dataseed.binance.org https://bsc-dataseed1.defibit.io https://bsc-dataseed1.ninicoin.io https://bsc-rpc.publicnode.com https://bsc.meowrpc.com; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network">
@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://api.a-network.net" crossorigin>
-  <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261206">
+  <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261216">
   <link rel="stylesheet" href="assets/css/portal.css?v=20261203d">
 </head>
 <body class="page-portal">
@@ -145,6 +145,20 @@
           <p class="pane-status" id="methodStatus" aria-live="polite"></p>
         </section>
 
+        <section class="card dash-wide" aria-labelledby="dash-portfolio-title">
+          <div class="card-head">
+            <h2 id="dash-portfolio-title">Portfolio</h2>
+            <button type="button" class="tip-btn" aria-label="About your portfolio" aria-expanded="false" aria-controls="tip-portfolio"></button>
+          </div>
+          <ul class="list kv">
+            <li><span class="row-label">ANET (L1)</span><span class="row-value"><span id="pfAnet">—</span><span class="row-sub" id="pfAnetSub"></span></span></li>
+            <li><span class="row-label">wANET (L1)</span><span class="row-value" id="pfWanetL1">—</span></li>
+            <li><span class="row-label">wANET (BNB Chain)</span><span class="row-value"><span id="pfWanetBsc">—</span><span class="row-sub" id="pfWanetBscSub"></span></span></li>
+            <li><span class="row-label">Sessions on Layer 1</span><span class="row-value"><span id="pfSessions">—</span> <span class="pill" id="pfP2p" hidden></span></span></li>
+          </ul>
+          <p class="pane-status" id="portfolioStatus" aria-live="polite"></p>
+        </section>
+
         <section class="card dash-wide" aria-labelledby="dash-sessions-title">
           <div class="card-head">
             <h2 id="dash-sessions-title">Signed-in devices</h2>
@@ -245,9 +259,22 @@
     <p>Signing a device out ends it on every A Network site at once. You can also do this in the A Network app under Website sign-in.</p>
   </div>
 
+  <div id="tip-portfolio" class="tip" role="dialog" aria-labelledby="tip-portfolio-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-portfolio-title">Your portfolio</h3>
+    <ul>
+      <li><strong>ANET (L1)</strong> is A Network’s own coin on Layer 1: mined in 6-hour sessions, never more than 21,000,000. Mined coins unlock 25% at 6, 9, 12 and 15 months after your first activation (AIP-2); locked coins can still go to a wallet with 1,000 sessions and keep their unlock dates.</li>
+      <li><strong>wANET (L1)</strong> is the same coin wrapped 1:1 on Layer 1 for the A Network DEX. You can unwrap it back to ANET (L1) at any time.</li>
+      <li><strong>wANET (BNB Chain)</strong> is a BEP-20 token on BNB Chain (contract 0x791055A7d52AA392eaE8De04250497f33807E46A). The vault releases it only for ANET (L1) burned on Layer 1, and it cannot come back. BscScan, PancakeSwap and wallets show it as ANET. Shown here for the EVM wallets linked to your account.</li>
+      <li>Selling ANET (L1) P2P needs 1,000 sessions on Layer 1.</li>
+      <li>Balances are read directly from Layer 1 (explorer.a-network.net) and from BNB Chain, not from A Network’s account servers. Your own node shows the same.</li>
+    </ul>
+  </div>
+
   <script src="assets/js/anet-ui.js?v=20261203-frame"></script>
-  <script src="assets/js/anet-auth.js?v=20261203d"></script>
-  <script src="assets/js/portal.js?v=20261203d"></script>
+  <script src="assets/js/anet-rpc.js?v=20261216"></script>
+  <script src="assets/js/anet-auth.js?v=20261215"></script>
+  <script src="assets/js/portal.js?v=20261216"></script>
   <script src="assets/js/app-download.js?v=20261104-app"></script>
 </body>
 </html>

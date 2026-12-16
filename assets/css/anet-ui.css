@@ -359,6 +359,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .row-main { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; }
 .row-main .row-label { font-size: 13px; color: var(--label); }
 .row-sub { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.row-value > .row-sub { display: block; }
 .tile { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; font-weight: 700; color: var(--blue-2); background: var(--soft); border-radius: 12px; }
 .links > li { padding: 0; }
 .links a { display: flex; flex: 1 1 auto; align-items: center; gap: 12px; padding: 10px 0; color: var(--text); }

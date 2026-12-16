@@ -15,6 +15,10 @@
   const SCOPE = 'openid wallet account';
   const REDIRECT = global.location.origin + '/portal.html';
   const METHOD_LABELS = { app: 'A Network app', password: 'Email and password', evm: 'EVM wallet', pi: 'Pi Network' };
+  const L1 = 'https://explorer.a-network.net';
+  // wANET (BNB Chain): BEP-20, 18 decimals; BscScan and wallets show it as ANET.
+  const WANET_BSC = '0x791055A7d52AA392eaE8De04250497f33807E46A';
+  const P2P_SESSIONS = 1000;
 
   const $ = (id) => document.getElementById(id);
   let account = null;
@@ -190,6 +194,56 @@
     $('revokeOthersBtn').hidden = data.sessions.length < 2;
   }
 
+  // Integer amounts as decimal text, without float rounding.
+  function units(value, decimals, shown) {
+    const scale = 10n ** BigInt(decimals);
+    const big = BigInt(value || 0);
+    const fraction = (big % scale).toString().padStart(decimals, '0').slice(0, shown).replace(/0+$/, '');
+    return (big / scale).toLocaleString('en-US') + (fraction ? '.' + fraction : '');
+  }
+
+  async function renderPortfolio(data) {
+    const wallet = data.wallet_address;
+    if (!wallet) {
+      show('portfolioStatus', 'This account has no wallet yet.');
+      return;
+    }
+    try {
+      const res = await fetch(L1 + '/accounts/' + encodeURIComponent(wallet));
+      if (!res.ok) throw new Error('Layer 1 answered ' + res.status);
+      const l1 = await res.json();
+      $('pfAnet').textContent = units(l1.ants_balance, 8, 8) + ' ANET';
+      $('pfAnetSub').textContent = 'Unlocked ' + units(l1.unlocked_ants, 8, 8) + ' · Locked ' + units(l1.locked_ants, 8, 8);
+      $('pfWanetL1').textContent = units((l1.asset_balances || {}).WANET, 8, 8) + ' wANET';
+      const sessions = Number(l1.sessions || 0);
+      $('pfSessions').textContent = sessions.toLocaleString('en-US');
+      const canSell = sessions >= P2P_SESSIONS;
+      $('pfP2p').textContent = canSell ? 'Can sell P2P' : '1,000 to sell P2P';
+      $('pfP2p').className = 'pill' + (canSell ? ' good' : '');
+      $('pfP2p').hidden = false;
+    } catch (err) {
+      show('portfolioStatus', 'Layer 1 could not be read right now. Try again later.', 'error');
+    }
+    const evm = data.identities
+      .filter((identity) => identity.provider === 'evm' && /^0x[0-9a-fA-F]{40}$/.test(identity.label || ''))
+      .map((identity) => identity.label);
+    if (!evm.length) {
+      $('pfWanetBscSub').textContent = 'Link an EVM wallet to see it';
+      return;
+    }
+    try {
+      const balances = await Promise.all(evm.map((address) => global.AnetRpc.call(56, 'eth_call', [
+        { to: WANET_BSC, data: '0x70a08231' + address.slice(2).toLowerCase().padStart(64, '0') },
+        'latest',
+      ])));
+      const total = balances.reduce((sum, hex) => sum + BigInt(hex && hex !== '0x' ? hex : '0x0'), 0n);
+      $('pfWanetBsc').textContent = units(total, 18, 8) + ' wANET';
+      $('pfWanetBscSub').textContent = evm.length === 1 ? 'In ' + shortAddress(evm[0]) : 'In ' + evm.length + ' linked EVM wallets';
+    } catch (err) {
+      $('pfWanetBscSub').textContent = 'BNB Chain could not be read right now';
+    }
+  }
+
   function render(data) {
     account = data;
     $('signInView').hidden = true;
@@ -204,6 +258,7 @@
     $('dashProfile').href = data.wallet_address ? 'profile.html?wallet=' + encodeURIComponent(data.wallet_address) : 'profile.html';
     renderMethods(data);
     renderSessions(data);
+    renderPortfolio(data);
   }
 
   async function load() {
@@ -294,6 +349,7 @@
     }
   }
 
+  global.AnetPortal = { units };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })(typeof window !== 'undefined' ? window : globalThis);
