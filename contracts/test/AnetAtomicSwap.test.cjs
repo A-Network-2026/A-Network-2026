@@ -16,6 +16,8 @@
 
 const { expect } = require("chai");
 const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
 const hre = require("hardhat");
 const { time, loadFixture } = require("@nomicfoundation/hardhat-network-helpers");
 
@@ -452,6 +454,31 @@ describe("AnetAtomicSwap", () => {
       expect((await swap.getLock(id)).state).to.equal(State.Open);
       expect(await ree.balanceOf(seller.address)).to.equal(0n);
       expect(await ree.balanceOf(swap)).to.equal(E(100));
+    });
+  });
+
+  // ── Deploy path ───────────────────────────────────────────────────────────
+
+  describe("deploy path", () => {
+    it("the MetaMask deploy page embeds exactly this compiled bytecode and the mainnet tokens", async () => {
+      const artifact = await hre.artifacts.readArtifact("AnetAtomicSwap");
+      const html = fs.readFileSync(path.join(__dirname, "..", "..", "tools", "deploy-atomic-swap.html"), "utf8");
+      const m = html.match(/<script type="application\/json" id="contract">([\s\S]*?)<\/script>/);
+      expect(m, "embedded contract JSON").to.not.equal(null);
+      const embedded = JSON.parse(m[1]);
+      expect(embedded.bytecode, "run: npm run build:atomicswap-page").to.equal(artifact.bytecode);
+
+      const { BSC_TOKENS } = require("../scripts/deploy-atomic-swap.js");
+      expect(Object.keys(BSC_TOKENS)).to.deep.equal(["USDT", "USDC", "WANET"]);
+      for (const [name, address] of Object.entries(BSC_TOKENS)) {
+        expect(ethers.getAddress(address)).to.equal(address);
+        expect(html, name).to.include(address);
+      }
+      expect(BSC_TOKENS).to.deep.equal({
+        USDT: "0x55d398326f99059fF775485246999027B3197955",
+        USDC: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
+        WANET: "0x791055A7d52AA392eaE8De04250497f33807E46A",
+      });
     });
   });
 });
