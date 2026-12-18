@@ -20854,13 +20854,13 @@
           "colonyName": "ANET2I5R"
         },
         "ANETBX7": {
-          "mining": 1774,
+          "mining": 1775,
           "members": 3176,
           "rooms": 2964,
           "colonyName": "ANETBX7"
         },
         "ANETWIH": {
-          "mining": 802,
+          "mining": 803,
           "members": 2841,
           "rooms": 2629,
           "colonyName": "ANETWIH"
@@ -20872,7 +20872,7 @@
           "colonyName": "ANET5WW"
         },
         "ANET16IE": {
-          "mining": 583,
+          "mining": 584,
           "members": 1595,
           "rooms": 1473,
           "colonyName": "ANET16IE"
@@ -20908,7 +20908,7 @@
           "colonyName": "ANETNIP"
         },
         "ANET101I": {
-          "mining": 268,
+          "mining": 270,
           "members": 850,
           "rooms": 792,
           "colonyName": "ANET101I"
@@ -20938,7 +20938,7 @@
           "colonyName": "ANETI53"
         },
         "ANET8J": {
-          "mining": 169,
+          "mining": 171,
           "members": 380,
           "rooms": 361,
           "colonyName": "ANET8J"
@@ -20974,7 +20974,7 @@
           "colonyName": "ANETB"
         },
         "ANETL5Q": {
-          "mining": 125,
+          "mining": 126,
           "members": 341,
           "rooms": 334,
           "colonyName": "ANETL5Q"
@@ -21034,7 +21034,7 @@
           "colonyName": "ANET75"
         },
         "ANET73G": {
-          "mining": 102,
+          "mining": 103,
           "members": 357,
           "rooms": 354,
           "colonyName": "ANET73G"
@@ -21208,7 +21208,7 @@
           "colonyName": "ANETI55"
         },
         "ANET153G": {
-          "mining": 74,
+          "mining": 75,
           "members": 248,
           "rooms": 240,
           "colonyName": "ANET153G"
@@ -21394,7 +21394,7 @@
           "colonyName": "ANET6H1"
         },
         "ANETRF8": {
-          "mining": 57,
+          "mining": 58,
           "members": 83,
           "rooms": 82,
           "colonyName": "ANETRF8"
@@ -21928,7 +21928,7 @@
           "colonyName": "ANETGRA"
         },
         "ANETOOD": {
-          "mining": 25,
+          "mining": 26,
           "members": 52,
           "rooms": 47,
           "colonyName": "ANETOOD"
@@ -21970,7 +21970,7 @@
           "colonyName": "ANETDWF"
         },
         "ANET8V": {
-          "mining": 23,
+          "mining": 24,
           "members": 116,
           "rooms": 110,
           "colonyName": "ANET8V"
@@ -22042,8 +22042,8 @@
           "colonyName": "ANETE7X"
         }
       },
-      "sampleCount": 1,
-      "lastSampleAt": "2026-12-18T00:41:49.243Z"
+      "sampleCount": 2,
+      "lastSampleAt": "2026-12-18T06:40:19.427Z"
     }
   }
 }
