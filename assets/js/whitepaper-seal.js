@@ -1,6 +1,7 @@
-/* Layer 1 seal check for whitepaper.html (Version 5.0, part E): hashes the exact bytes of this page in the
-   browser, finds the version in whitepaper-seal.json and compares the digest with the ProtocolUpdate event
-   recorded in that block on A Network Layer 1. */
+/* Layer 1 seal check for whitepaper.html and its archived versions whitepaper-v<version>.html (Version 5.0,
+   part E): hashes the exact bytes of the page it runs on in the browser, finds the version in
+   whitepaper-seal.json and compares the digest with the ProtocolUpdate event recorded in that block on A Network
+   Layer 1. */
 (function () {
   'use strict';
 
@@ -31,7 +32,7 @@
   say('Layer 1 seal', 'Checking this page against Layer 1…');
 
   Promise.all([
-    fetch('whitepaper.html', { cache: 'no-store' }).then(function (r) { return r.arrayBuffer(); })
+    fetch(location.href.split('#')[0], { cache: 'no-store' }).then(function (r) { return r.arrayBuffer(); })
       .then(function (bytes) { return crypto.subtle.digest('SHA-256', bytes); }).then(hex),
     fetch('whitepaper-seal.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { versions: [] }; }),
   ]).then(function (results) {
