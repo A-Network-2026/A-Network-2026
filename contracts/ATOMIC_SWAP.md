@@ -1,7 +1,8 @@
 # AnetAtomicSwap — BNB Chain side of the P2P ANET atomic swap
 
 `src/AnetAtomicSwap.sol` is a hashed-timelock contract (HTLC) for exactly three BEP-20 tokens,
-fixed at deployment. A buyer pays in it for Layer 1 ANET sold by a wallet with 1,000 sessions; the
+fixed at deployment. A buyer pays in it for Layer 1 ANET sold by any wallet that holds unlocked ANET
+(White Paper v6.0, AIP-7; ANET still vesting goes only to buyers with 1,000 sessions); the
 Layer 1 side (AIP-5, built separately) locks the ANET to the buyer under the **same sha256
 hashlock**. Either both sides settle, or both are refunded. Version 2 charges a fixed **0.25 % fee**,
 paid by the buyer on top of the price and kept only when a trade completes (see Fee).
