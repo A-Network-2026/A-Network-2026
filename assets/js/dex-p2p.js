@@ -20,6 +20,7 @@
   const BSC_LOCK_S = 72 * 3600; // the buyer's BNB Chain timelock
   const ACCEPT_WINDOW_S = 36 * 3600; // the seller locks only while this much BNB Chain time is left
   const DEADLINE_MARGIN_S = 12 * 3600; // Layer 1 takes no claim this close to the BNB Chain timelock
+  const CLAIM_MARGIN_MS = 10 * 60 * 1000; // the secret is revealed only this long before the lock's deadline
   const ASSETS = ['USDT', 'USDC', 'WANET'];
   const LABEL = { USDT: 'USDT', USDC: 'USDC', WANET: 'wANET (BNB Chain)' };
   const SEL = {
@@ -575,6 +576,10 @@
     try {
       setStatus('p2p-buy-status', 'Checking the offer…');
       const { quote } = await api('/quote', { offer_id: offer.id, ants: String(ants), asset });
+      if (quote.vesting && !root.confirm('Part of this ANET (L1) is still vesting (AIP-2). It stays locked in your wallet until its unlock dates, which the seller\'s Layer 1 lock will show. Pay for it?')) {
+        setStatus('p2p-buy-status', 'Not paid.');
+        return;
+      }
       const contract = String(quote.swap_contract).toLowerCase();
       const amount = BigInt(quote.amount);
       const from = await evmConnect();
@@ -666,7 +671,8 @@
 
   /* ── Buyer: claim the ANET (L1) with the secret ── */
 
-  async function claim(trade) {
+  /** `manual`: the buyer clicked Claim, so coins still vesting may be accepted after a confirmation. */
+  async function claim(trade, manual = false) {
     const record = secrets()[trade.hashlock];
     if (!record || !record.secret) throw new Error('This browser does not have the secret. Import your secret file.');
     const [htlc, health] = await Promise.all([l1Get(`/htlc/${trade.l1_lock_id}`), l1Get('/health')]);
@@ -676,6 +682,16 @@
       throw new Error('The Layer 1 lock does not match this trade.');
     }
     if (Number(health.latest_block_height) + 1 >= Number(htlc.expiry_height)) throw new Error('The Layer 1 lock has expired; your payment refunds after its timelock.');
+    // Layer 1 refuses a claim from the lock's deadline: revealing the secret then would pay the seller only.
+    if (htlc.deadline && Date.now() >= Date.parse(htlc.deadline) - CLAIM_MARGIN_MS) {
+      throw new Error('The Layer 1 lock is too close to its deadline to claim safely; your payment refunds after its timelock.');
+    }
+    const unlocks = Array.isArray(htlc.unlocks) ? htlc.unlocks : [];
+    if (unlocks.length) {
+      const dates = unlocks.map((u) => `${anet(u.ants, 4)} on ${new Date(Number(u.unlock_ms)).toISOString().slice(0, 10)}`).join(', ');
+      if (!manual) throw new Error(`This lock holds ANET (L1) still vesting (${dates}). Open the trade and press Claim to accept it.`);
+      if (!root.confirm(`This ANET (L1) is still vesting and keeps its unlock dates: ${dates}. Claim it?`)) return false;
+    }
     await apiFetch('/htlc/claim', { method: 'POST', body: JSON.stringify({ id: trade.l1_lock_id, preimage: record.secret }) });
     return true;
   }
@@ -702,7 +718,7 @@
       if (action === 'accept') {
         if (await accept(trade)) notify('ANET (L1) locked for the buyer', 'success');
       } else if (action === 'claim') {
-        notify((await claim(trade)) ? 'ANET (L1) claimed' : 'The seller\'s lock is not sealed yet. Try again in a minute.', 'info');
+        notify((await claim(trade, true)) ? 'ANET (L1) claimed' : 'Not claimed. Try again in a minute if the seller\'s lock is not sealed yet.', 'info');
       } else if (action === 'collect') {
         const from = await evmConnect();
         await sendTx(from, ui.trading.swap_contract, SEL.claim + word(trade.bsc_lock_id) + word(trade.preimage));
