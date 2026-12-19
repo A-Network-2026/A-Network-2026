@@ -970,6 +970,7 @@
     <ul>
       <li><strong>L1 Markets, L1 Swap, Liquidity and Tokens</strong> run on the native A Network Layer 1 AMM. Every action is signed in your wallet and recorded in a block (about 2-second settlement).</li>
       <li><strong>Trade</strong> is a self-custody terminal: swaps settle on PancakeSwap (BNB Chain), Uniswap (Ethereum) or Jupiter (Solana) from your own wallet, with a 0.875% interface fee (0.87% on Solana) paid to the A Network treasury. ANET here is <strong>wANET</strong>, the BEP-20 token on BNB Chain, not native L1 ANET.</li>
+      <li><strong>Total cost on BNB Chain:</strong> the 0.875% A Network fee, plus PancakeSwap V2's 0.25% LP fee per hop (about 1.123% in all for one hop, about 1.370% token to token via WBNB), plus price impact and BNB gas. The ticket shows the fee, the route and the price impact before you confirm.</li>
       <li><strong>wDLTX</strong>, Deltix's BEP-20 token, is listed once its ANET pool on PancakeSwap holds at least 10 ANET, and always trades through that pool. Deltix states that wDLTX is not linked to native DLTX.</li>
       <li><strong>Bridge</strong> exports native ANET one-way to BNB Chain as wANET. Nothing external can mint native ANET.</li>
       <li>A Network never holds your funds.</li>
@@ -1148,7 +1149,7 @@
       <li>This page claims your ANET (L1) with the secret (keep it open, or come back within about 7 hours of the seller's lock). Claiming publishes the secret.</li>
       <li>With that secret the seller is paid on BNB Chain, automatically by the keeper or from this page.</li>
     </ol>
-    <p>If the seller does not lock, your payment refunds after 72 hours. If you do not claim, the seller's ANET (L1) returns when the Layer 1 lock expires.</p>
+    <p>If the seller does not lock, your payment refunds after 72 hours. If you do not claim, the seller's ANET (L1) returns when the Layer 1 lock expires. A trade pays at least 1 USDT or USDC, or 0.1 wANET (BNB Chain).</p>
   </div>
 
   <div id="tip-p2p-fee" class="tip" role="dialog" aria-labelledby="tip-p2p-fee-title" tabindex="-1" hidden>
@@ -1158,6 +1159,7 @@
       <li>0.25% of the payment, paid by the buyer on top: the seller receives the full price.</li>
       <li>It is kept only when the trade completes and goes to A Network's EVM Reserve Treasury. A refund returns everything, fee included.</li>
       <li>It is fixed in the AnetAtomicSwap contract: no one can change it. This page checks it on-chain before you approve.</li>
+      <li><strong>Total cost:</strong> the buyer pays the price, the 0.25% fee on top (refunded with the payment on a refund) and BNB gas. The seller pays the 0.00025 ANET Layer 1 network fee for the lock.</li>
     </ul>
   </div>
 
@@ -1191,11 +1193,11 @@
   <!-- TradingView Lightweight Charts™ (Apache-2.0, self-hosted — see assets/js/vendor/README-crypto.md) -->
   <script src="assets/js/vendor/lightweight-charts.standalone.production.js?v=5.2.1"></script>
   <script src="assets/js/dex-terminal.js?v=20261216"></script>
-  <script src="assets/js/dex-onchain.js?v=20261219-router"></script>
+  <script src="assets/js/dex-onchain.js?v=20261220-router"></script>
   <script src="assets/js/dex-bridge.js?v=20261211-aip2"></script>
   <script src="assets/js/dex-rango.js?v=20261204"></script>
   <script src="assets/js/wanet.js?v=20261216"></script>
-  <script src="assets/js/dex-p2p.js?v=20261219c"></script>
+  <script src="assets/js/dex-p2p.js?v=20261220-p2p"></script>
 
 </body>
 </html>
