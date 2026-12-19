@@ -30,26 +30,48 @@ and trading opens at Layer 1 block 60,000 (AIP-5).
 from the EVM Reserve Treasury `0x9C7C1058fdc9b710f688ECb7562924D9AE771417` with the deploy page, and
 verified on BscScan. It was never used and is superseded by version 2: do not use it.
 
-Not yet audited and not part of the `AUDIT_PACKAGE.md` scope (frozen at `15a1920`).
+Reviewed internally only (19 December 2026); **not yet audited by an independent auditor**, and not part
+of the `AUDIT_PACKAGE.md` scope (frozen at `15a1920`). The package prepared for an external audit of
+this contract, AnetFeeRouter and the off-chain P2P code is [`AUDIT_PACKAGE_v6.1.md`](AUDIT_PACKAGE_v6.1.md);
+the router's deployment record is [`FEE_ROUTER.md`](FEE_ROUTER.md).
 
 ## Flow
 
-1. **Buyer** draws a secret `S` = 32 random bytes from a CSPRNG (never reused) and computes
-   `H = sha256(S)`.
-2. **Buyer** approves the token for `amount + feeOf(amount)`, then calls
-   `lock(token, seller, amount, H, T, ref)` with `T` = now + 48 h; the contract pulls
-   `amount + feeOf(amount)`. The lock id is in the `Locked` event (and the return value), which, like
-   `getLock`, shows `amount`: what the seller receives.
-3. **Seller** reads `getLock(id)` at a *finalized* BNB Chain block and checks: `state == 1` (Open),
-   `recipient` = own address, token and amount as agreed, `hashlock == H`, and `T` far enough out
-   (next section). Only then does the seller lock the ANET on Layer 1 to the buyer under `H`.
-4. **Buyer** checks the Layer 1 lock (amount, recipient, `H`, expiry, final) and claims it,
-   revealing `S` — early, never near its expiry.
-5. **Keeper** (anyone) takes `S` from the Layer 1 claim and calls `claim(id, S)` here: the seller is
-   paid the full `amount`, and the fee is added to `feesAccrued[token]`. The `Claimed(id, preimage)`
-   event publishes `S` on BNB Chain as well.
-6. If the seller never locks, or anything else stalls: from `T` on, anyone calls `refund(id)` and
-   the buyer is paid back `amount + fee`; the seller refunds the Layer 1 lock after its expiry height.
+As the website (`assets/js/dex-p2p.js`), the P2P API (rmp-site `backend/routes/p2p.js`) and the keeper
+(rmp-site `backend/services/p2pKeeper.js`) implement it. Trading opens at Layer 1 block 60,000 (AIP-5).
+
+1. **Buyer** (the page) draws a secret `S` = 32 random bytes (`crypto.getRandomValues`, never reused) and
+   computes `H = sha256(S)`. `S` stays in the browser (and the backup file it downloads).
+2. **Buyer** asks the API for a quote and checks it against what the page knows itself: the pinned
+   contract and its three tokens, the public offer's payout address, the price rule (`payment()`), the
+   buyer's own wallet and the `ref` built from it. The payment is at least **1 USDT, 1 USDC or 0.1 wANET**
+   (the API refuses smaller trades). The page approves `amount + feeOf(amount)` (checked against the
+   contract's `feeOf`), then calls `lock(token, seller, amount, H, T, ref)` with **`T` = now + 72 h**
+   (later only if the quote's `min_timelock` + 10 minutes is later; the page refuses any `T` beyond
+   now + 73 h). It saves the wallet, ANET (L1) amount, recipient and lock id with `S`, then registers the
+   lock. The API registers a lock only if it is open, matches the quote exactly and has
+   **now + 60 h ≤ `T` ≤ now + 73 h**.
+3. **Seller** (the page) reads `getLock(id)` from the pinned contract and checks: `state == 1` (Open), the
+   recipient, the token of the trade's asset, the amount and `hashlock == H`, and that **`T` − now ≥ 36 h**
+   (the accept window), all from the chain, not the API. The seller then signs the Layer 1 `htlc_lock`
+   for the buyer under `H` with `expiry_height` = tip + 1 + **72 blocks** and `deadline` = **`T` − 12 h**
+   (from the on-chain `T`), and pays the 0.00025 ANET network fee. Signing can take minutes, so right
+   before the lock is posted the page fetches the trade again and stops if it is no longer `paid` or the
+   window has closed.
+4. **Buyer** (the page) claims on Layer 1, revealing `S`, only for a lock that is sealed (not pending),
+   open, pays the wallet and ANET (L1) amount it saved when it paid, under `H`, for the lock id it saved,
+   before its expiry height and at least 10 minutes before its deadline.
+5. **Keeper** (A Network's, or anyone) takes `S` from the Layer 1 claim and calls `claim(id, S)` here
+   while `now < T`: the seller is paid the full `amount`, and the fee is added to `feesAccrued[token]`. The
+   `Claimed(id, preimage)` event publishes `S` on BNB Chain as well. The seller's page can send the same
+   claim itself, with `S` read from the API or straight from Layer 1 (`GET /htlc/{id}`), checked against
+   `H`.
+6. If the seller does not lock within the accept window, the keeper cancels the trade; from `T` on,
+   anyone calls `refund(id)` and the buyer is paid back **`amount` + fee**. Until `T` the keeper keeps
+   looking up the seller's Layer 1 locks for `H`, in any status: a lock that landed as the trade was
+   cancelled revives it while `T` − now ≥ 12 h (so does the API's `/l1-lock`), and a Layer 1 claim moves
+   it to claimed and pays the seller here. An unclaimed Layer 1 lock is refunded to the seller from its
+   expiry height (the keeper sends that unsigned refund).
 7. Anyone, at any time, calls `sweepFees(token)`: the accrued fees in that token go to the treasury.
 
 ## Fee
@@ -67,35 +89,57 @@ Not yet audited and not part of the `AUDIT_PACKAGE.md` scope (frozen at `15a1920
 - Per token, the contract holds at least the open locks' `amount + fee` plus `feesAccrued` (unless
   the token itself misbehaves, see Risks).
 
-## Timeout guidance
+## Timing and confirmations (as implemented)
 
-**`T` must be at least 36 hours later than the Layer 1 lock's expected expiry.** The buyer can
-claim on Layer 1, revealing `S`, until the very last Layer 1 block before expiry; the margin is the
-time the keeper then still has to claim here before the buyer could refund. It also absorbs a Layer 1
-expiry that comes later than estimated, BNB Chain congestion and keeper downtime.
+| Parameter | Value | Where |
+|---|---|---|
+| Buyer's timelock `T` | now + 72 h; never more than now + 73 h | `dex-p2p.js` `BSC_LOCK_S`, `MAX_LOCK_S`, `quoteTimelock` |
+| Registered `T` | now + 60 h ≤ `T` ≤ now + 73 h at registration | `routes/p2p.js` `PAY_WINDOW_S`, `MAX_LOCK_S` |
+| Smallest trade | 1 USDT, 1 USDC or 0.1 wANET | `routes/p2p.js` `MIN_PAYMENT_UNITS` |
+| Accept window | the seller locks only while `T` − now ≥ 36 h; the keeper cancels a paid trade without a lock after that | `ACCEPT_WINDOW_S` (page, API, keeper) |
+| Late lock | revives a cancelled trade while `T` − now ≥ 12 h and the BNB Chain lock is open | `/trades/:id/l1-lock`, keeper `step` |
+| Layer 1 lock | `expiry_height` = tip + 1 + 72 blocks (consensus allows 12 to 2,016); `deadline` = `T` − 12 h | `htlcPayload`; anet-chain `src/htlc.rs` |
+| Buyer's claim | sealed lock only, before its expiry height and 10 minutes before its deadline | `claimable` |
+| BNB Chain claim | the keeper claims from the first sweep after the Layer 1 claim (every 60 s), while `now < T` | keeper `step` |
 
-- With `T` = lock time + 48 h, the seller's Layer 1 lock must be expected to expire within
-  `T − 36 h − now`, i.e. at most about 12 h after the buyer's lock, less whatever time the seller
-  took. A late seller gets a shorter Layer 1 window, or must not lock at all.
-- Layer 1 expiry is a **block height**, and Layer 1 blocks are not a clock: they come only when
-  there is work (mainnet seals about 270 a day; AIP-3 records pauses of 7.8 and 10.7 days). Estimate
-  the expiry pessimistically, and do not start a swap while the Layer 1 tip is stale. If Layer 1
-  stalls past `T`, a dishonest buyer can refund here and still claim the ANET afterwards — see Risks.
-- The contract enforces `now + 1 h ≤ T ≤ now + 30 days`; the 36 h rule is for the UI and the seller
-  to enforce. Claims are accepted strictly before `T`, refunds from `T` on, so the two never overlap.
+- **Why 12 hours.** The producer refuses a Layer 1 claim at or after the deadline the seller signed
+  (`htlc::check_deadline`, producer policy, not a consensus rule), so `S` cannot appear later than `T` − 12 h
+  and the keeper (or the seller) has at least 12 hours to claim here before the buyer could refund.
+- **Layer 1 blocks are not a clock.** They come only when there is work (mainnet seals about 270 a day;
+  AIP-3 records pauses of 7.8 and 10.7 days). The deadline, not the expiry height, protects the seller
+  when Layer 1 is slow; an expiry height that comes after `T` only delays the seller's Layer 1 refund.
+- **Confirmations.** BNB Chain: the page waits for each transaction's receipt (status 1, one block); the
+  API, the keeper and both pages read `getLock` at the `latest` block, with no further confirmation depth.
+  Layer 1 (a single producer): the buyer reveals `S` only for a lock sealed in a block (`pending` false);
+  the keeper and the seller's page use a claim's `S` as soon as Layer 1 reports it (also while pending),
+  after checking `sha256(S) == H`; the keeper refunds a Layer 1 lock only once sealed and expired.
+- The contract itself only enforces `now + 1 h ≤ T ≤ now + 30 days`; every other rule above is enforced
+  by the pages, the API and the keeper. Claims are accepted strictly before `T`, refunds from `T` on, so the
+  two never overlap.
 
 ## Keeper
 
 A keeper is any process that settles locks; it needs no permission and no trust.
 
-- Watch Layer 1 for AIP-5 claims. For each revealed `S`, compute `sha256(S)`, find the open locks
+- **What it may do.** `claim(id, S)`, `refund(id)` and `sweepFees(token)` take no caller check and can only
+  pay the lock's recipient, the lock's sender or `TREASURY`. On Layer 1 the refund of an expired lock is
+  unsigned and fee-free. A keeper cannot redirect funds, sign for a trader or change any rule; the worst
+  it can do is not act, which the traders cover themselves (the website offers the claim and the refund).
+- **A Network's keeper** (rmp-site `backend/services/p2pKeeper.js`, every 60 seconds) checks every live
+  trade on every sweep, 200 at a time: locked and claimed trades first, then the nearest `T`. It moves
+  the API's trade states (paid → locked → claimed → done, paid → cancelled → refunded, and a cancelled
+  trade back to locked or claimed after a late lock) from what the two chains show, matching the
+  seller's Layer 1 locks by hashlock in any status; claims here for the seller, refunds expired locks on
+  both chains, and calls `sweepFees` once a token has at least 10 accrued. Until `T` a cancelled trade
+  needs no BNB Chain call; the keeper only watches Layer 1 for its hash. It logs a warning when a Layer 1
+  claim reaches its trade more than 5 minutes after the lock was last seen open.
+- **Its key** pays BNB gas only: `P2P_KEEPER_KEY`, or derived from the server secret (HKDF-SHA256,
+  keeper-only label), so no key is copied anywhere. Its address is published in `GET /p2p/offers`
+  (`trading.keeper`) and funded with a little BNB from the treasury. Lease columns stop two server
+  instances from sending the same transaction.
+- Anyone else can run a keeper: watch Layer 1 for AIP-5 claims, compute `sha256(S)`, find the open locks
   here with that hashlock (`Locked` events, then `getLock(id)`: Open and `now < T`) and call
-  `claim(id, S)`. The tokens can only go to each lock's recipient; a front-runner only settles it
-  sooner. Claim at once: the margin is for emergencies, not for waiting.
-- Optionally call `refund(id)` for expired open locks, so buyers are repaid without needing BNB.
-- The keeper pays its own BNB gas; the contract pays no reward (the fee goes only to the treasury).
-  The seller's app should run one, and A Network can run a public one; anyone may. Any keeper may
-  also call `sweepFees(token)` now and then.
+  `claim(id, S)`. A front-runner only settles a lock sooner. The contract pays no reward.
 - Log topics: `Locked` `0xf9b754496073b383de747c0af2dc6f65322f6aa6f55c39282298a74e52a94552`
   (indexed `id`, `sender`, `recipient`), `Claimed` `0x38d6042dbdae8e73a7f6afbabd3fbe0873f9f5ed3cd71294591c3908c2e65fee`,
   `Refunded` `0xfe509803c09416b28ff3d8f690c8b0c61462a892c46d5430c8fb20abe472daf0`,
@@ -186,11 +230,11 @@ After changing the contract, `npm run build:deploy-pages` refreshes the page's b
 
 ## Risks
 
-- **Layer 1 timing.** Height-based Layer 1 expiry against a timestamp here: if Layer 1 stops sealing
-  blocks for longer than the margin, the buyer can refund here at `T` and claim the ANET later. AIP-5
-  should also bound its locks by block time (claim only while height *and* time are before expiry).
-- **Preimage size.** AIP-5 must accept only 32-byte preimages, hashed with sha256 exactly as here.
-  Otherwise a buyer could claim on Layer 1 with a preimage this contract cannot take, and refund here.
+- **Layer 1 timing.** Layer 1 expiry is a block height against a timestamp here. The time bound is the
+  deadline the seller signs (`T` − 12 h), which the single producer applies as policy, not as a consensus
+  rule: a producer that ignored it could accept a claim the seller can no longer match here before `T`.
+- **Preimage size.** AIP-5 accepts only 32-byte preimages, hashed with sha256 exactly as here (rule R2);
+  otherwise a buyer could claim on Layer 1 with a preimage this contract cannot take, and refund here.
 - **Free option.** Until the Layer 1 expiry the buyer may choose not to complete; the seller's ANET is
   locked meanwhile. Keep Layer 1 windows short.
 - **Tokens.** USDC on BNB Chain is an upgradeable proxy and BSC-USD has an owner; if an issuer
@@ -199,5 +243,8 @@ After changing the contract, `npm run build:deploy-pages` refreshes the page's b
   claim or a refund. wANET's owner is renounced.
 - **No recovery.** Tokens sent to the contract other than through `lock` stay there forever
   (`sweepFees` pays only the accounted fees).
-- **Finality.** Sellers check the lock at a finalized BNB Chain block; buyers check the Layer 1 lock is
-  final before revealing `S`.
+- **Finality.** The pages, the API and the keeper read BNB Chain at the `latest` block, with no extra
+  confirmation depth, and the buyer reveals `S` only for a Layer 1 lock sealed by the single producer. A
+  BNB Chain reorganisation that dropped a buyer's lock after the seller's Layer 1 lock would leave the
+  seller exposed; BNB Chain's fast finality makes that unlikely, and the seller accepts long after the
+  lock was mined, but reading at a finalized block is not implemented.
