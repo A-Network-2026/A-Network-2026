@@ -6,9 +6,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { read, ROOT } from './harness.mjs';
 
-// nft-marketplace.html is a redirect stub. whitepaper.html is included, but its bytes are sealed on
+// nft-marketplace.html is a redirect stub, and whitepaper-v<version>.html are the exact bytes of each sealed
+// version, so they keep the chrome of their date. whitepaper.html is included, but its bytes are sealed on
 // Layer 1: footer links added after its last seal stay out of it until the next whitepaper version.
-const SKIP = new Set(['nft-marketplace.html']);
+const SKIP = new Set(['nft-marketplace.html', ...JSON.parse(read('whitepaper-seal.json')).versions.map((v) => `whitepaper-v${v.version}.html`)]);
 const AFTER_WHITEPAPER_SEAL = ['<a href="node/">Run a node</a>', '<a href="wanet/">wANET (BNB Chain)</a>', '<a href="guide/">Guide</a>', '<a href="tokenomics/">Tokenomics</a>'];
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const pages = [
