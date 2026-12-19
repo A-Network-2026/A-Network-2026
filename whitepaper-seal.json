@@ -3,6 +3,17 @@
   "how_to_verify": "SHA-256 of the exact bytes of the document must equal document_sha256, and the ProtocolUpdate event with that digest must be in block_height on A Network Layer 1 (https://explorer.a-network.net/blocks/height/<block_height>).",
   "versions": [
     {
+      "version": "6.1",
+      "title": "A Network White Paper v6.1: Platform Separation and Production Release",
+      "document_sha256": "d36bd8dda134be9fe452818d58612d81b1b6395bcc98c5cf0a446e146d450b02",
+      "block_height": 50121,
+      "block_hash": "da94aa56466bf57c5a0d3cd9b39aea3e2d38c0de29397a48ae5adf89f6b53f08",
+      "sealed_at": "2026-12-19T20:39:36Z",
+      "event": "ProtocolUpdate",
+      "block_url": "https://explorer.a-network.net/blocks/height/50121",
+      "explorer_url": "https://explorer.a-network.net/explorer/blocks/50121"
+    },
+    {
       "version": "6.0",
       "title": "A Network White Paper v6.0: Mining Rewards, Circulating ANET and One Mainnet Wallet",
       "document_sha256": "26c33727fdfcb4b68892652c9ff84ce8388456cf2e2191149abe2d2899a240d3",
