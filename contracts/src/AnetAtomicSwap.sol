@@ -11,22 +11,30 @@ pragma solidity ^0.8.20;
  * ║                                                                           ║
  * ║  FLOW                                                                     ║
  * ║   1. Buyer picks a random 32-byte secret S, H = sha256(S), and calls      ║
- * ║      lock(token, seller, amount, H, timelock, ref) — long timeout.        ║
+ * ║      lock(token, seller, amount, H, timelock, ref) — long timeout. The    ║
+ * ║      contract pulls amount + fee, fee = feeOf(amount) = amount * FEE_BPS  ║
+ * ║      / 10_000 rounded down (FEE_BPS 25 = 0.25 % on BNB Chain).            ║
  * ║   2. Seller checks getLock(id), then locks L1 ANET to the buyer under H   ║
  * ║      with an L1 expiry well before `timelock` (see ATOMIC_SWAP.md).       ║
  * ║   3. Buyer claims the ANET on L1 by revealing S.                          ║
- * ║   4. Anyone (a keeper) calls claim(id, S) here: the seller is paid.       ║
+ * ║   4. Anyone (a keeper) calls claim(id, S) here: the seller is paid the    ║
+ * ║      full `amount` and the fee is added to feesAccrued.                   ║
  * ║   5. Otherwise, from `timelock` on, anyone calls refund(id): the buyer    ║
- * ║      gets the payment back.                                               ║
+ * ║      gets amount + fee back. Refunds are fee-free.                        ║
+ * ║   6. Anyone calls sweepFees(token): the accrued fees go to TREASURY.      ║
  * ║                                                                           ║
  * ║  WHAT IT CAN NEVER DO                                                     ║
- * ║   • Pay anyone but the lock's recipient (claim) or its sender (refund).   ║
+ * ║   • Pay anyone but the lock's recipient (claim), its sender (refund) or,  ║
+ * ║     for accrued fees only, TREASURY (sweepFees).                          ║
  * ║   • Settle a lock twice, or both ways.                                    ║
  * ║   • Accept another token, BNB, or a token that delivers less (or more)    ║
- * ║     than `amount` (fee-on-transfer tokens are refused).                   ║
- * ║   • Be paused, upgraded, re-pointed or charge a fee: there is no owner,   ║
- * ║     no admin and no privileged function. Tokens sent here directly        ║
- * ║     (not through lock) cannot be recovered by anyone.                     ║
+ * ║     than amount + fee (fee-on-transfer tokens are refused).               ║
+ * ║   • Charge a fee on a refund, or more than MAX_FEE_BPS (1 %).             ║
+ * ║   • Let TREASURY block a claim: claim only accrues the fee; it is         ║
+ * ║     transferred by sweepFees alone.                                       ║
+ * ║   • Be paused, upgraded or re-pointed, or change its fee or treasury:     ║
+ * ║     there is no owner, no admin and no privileged function. Tokens sent   ║
+ * ║     here directly (not through lock) cannot be recovered by anyone.       ║
  * ║                                                                           ║
  * ║  Solidity 0.8.20, no external dependencies (vendored minimal SafeERC20    ║
  * ║  and ReentrancyGuard, same convention as the other A Network contracts,   ║
@@ -91,6 +99,10 @@ contract AnetAtomicSwap is ReentrancyGuard {
     /// @notice ... and at most this far.
     uint256 public constant MAX_TIMELOCK = 30 days;
 
+    /// @notice The fee can never be more than 1 % of a lock's amount.
+    uint256 public constant MAX_FEE_BPS = 100;
+    uint256 public constant BPS_DENOMINATOR = 10_000;
+
     /// @notice The only three tokens this contract accepts (fixed forever).
     ///         BNB Chain: USDT 0x55d398326f99059fF775485246999027B3197955,
     ///         USDC 0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d,
@@ -98,6 +110,15 @@ contract AnetAtomicSwap is ReentrancyGuard {
     address public immutable USDT;
     address public immutable USDC;
     address public immutable WANET;
+
+    /// @notice The only address sweepFees pays (fixed forever). BNB Chain: the
+    ///         EVM Reserve Treasury 0x9C7C1058fdc9b710f688ECb7562924D9AE771417.
+    address public immutable TREASURY;
+
+    /// @notice Fee in basis points of a lock's amount, paid by the sender on
+    ///         top of it and kept only if the lock is claimed (fixed forever).
+    ///         BNB Chain: 25 = 0.25 %.
+    uint256 public immutable FEE_BPS;
 
     // ─────────────────────────────────────────────────────────────────────────
     // State
@@ -123,6 +144,9 @@ contract AnetAtomicSwap is ReentrancyGuard {
     ///         value at its creation, so identical locks get distinct ids.
     uint256 public nonce;
 
+    /// @notice Fees of claimed locks, per token, not yet swept to TREASURY.
+    mapping(address => uint256) public feesAccrued;
+
     // ─────────────────────────────────────────────────────────────────────────
     // Events
     // ─────────────────────────────────────────────────────────────────────────
@@ -143,32 +167,41 @@ contract AnetAtomicSwap is ReentrancyGuard {
 
     event Refunded(bytes32 indexed id);
 
+    event FeesSwept(address indexed token, uint256 amount);
+
     // ─────────────────────────────────────────────────────────────────────────
     // Constructor
     // ─────────────────────────────────────────────────────────────────────────
 
-    constructor(address usdt_, address usdc_, address wanet_) {
+    constructor(address usdt_, address usdc_, address wanet_, address treasury_, uint256 feeBps_) {
         require(usdt_ != address(0) && usdc_ != address(0) && wanet_ != address(0), "AtomicSwap: token=0");
         require(usdt_ != usdc_ && usdt_ != wanet_ && usdc_ != wanet_, "AtomicSwap: duplicate token");
         require(
             usdt_.code.length > 0 && usdc_.code.length > 0 && wanet_.code.length > 0,
             "AtomicSwap: token is not a contract"
         );
+        require(treasury_ != address(0), "AtomicSwap: treasury=0");
+        require(treasury_ != usdt_ && treasury_ != usdc_ && treasury_ != wanet_, "AtomicSwap: treasury is a token");
+        require(feeBps_ <= MAX_FEE_BPS, "AtomicSwap: fee too high");
         USDT = usdt_;
         USDC = usdc_;
         WANET = wanet_;
+        TREASURY = treasury_;
+        FEE_BPS = feeBps_;
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    // Lock / claim / refund
+    // Lock / claim / refund / sweepFees
     // ─────────────────────────────────────────────────────────────────────────
 
     /**
      * @notice Lock `amount` of `token` for `recipient` under `hashlock` until
-     *         `timelock`. The caller (sender) must have approved this contract.
+     *         `timelock`. The caller (sender) must have approved this contract
+     *         for `amount + feeOf(amount)`: the fee is paid on top.
      * @param token     USDT, USDC or WANET.
      * @param recipient Paid on claim. Not zero, not the sender, not this contract.
-     * @param amount    Exactly this much must arrive (fee-on-transfer refused).
+     * @param amount    What the recipient receives on claim. Exactly
+     *                  `amount + feeOf(amount)` must arrive (fee-on-transfer refused).
      * @param hashlock  sha256 of the 32-byte secret. Not zero.
      * @param timelock  Unix seconds, in [now + MIN_TIMELOCK, now + MAX_TIMELOCK].
      * @param ref       Opaque reference (e.g. the L1 lock binding); not checked.
@@ -212,13 +245,14 @@ contract AnetAtomicSwap is ReentrancyGuard {
         });
         emit Locked(id, msg.sender, recipient, token, amount, hashlock, timelock, ref);
 
-        // Interaction: pull exactly `amount`, measured by this contract's balance.
+        // Interaction: pull exactly amount + fee, measured by this contract's balance.
+        uint256 total = amount + feeOf(amount);
         IERC20 t = IERC20(token);
         uint256 balanceBefore = t.balanceOf(address(this));
-        t.safeTransferFrom(msg.sender, address(this), amount);
+        t.safeTransferFrom(msg.sender, address(this), total);
         uint256 balanceAfter = t.balanceOf(address(this));
         require(
-            balanceAfter >= balanceBefore && balanceAfter - balanceBefore == amount,
+            balanceAfter >= balanceBefore && balanceAfter - balanceBefore == total,
             "AtomicSwap: received != amount"
         );
     }
@@ -226,6 +260,8 @@ contract AnetAtomicSwap is ReentrancyGuard {
     /**
      * @notice Pay an open lock to its recipient. Anyone may call: what matters
      *         is the preimage, and the funds can only go to the recipient.
+     *         The fee is only accrued here (see sweepFees), so a token that
+     *         refuses TREASURY can never block a claim.
      * @param preimage The 32-byte secret S with sha256(S) == hashlock.
      */
     function claim(bytes32 id, bytes32 preimage) external nonReentrant {
@@ -235,14 +271,15 @@ contract AnetAtomicSwap is ReentrancyGuard {
         require(sha256(abi.encodePacked(preimage)) == l.hashlock,     "AtomicSwap: wrong preimage");
 
         l.state = State.Claimed;
+        feesAccrued[l.token] += feeOf(l.amount);
         emit Claimed(id, preimage);
 
         IERC20(l.token).safeTransfer(l.recipient, l.amount);
     }
 
     /**
-     * @notice From `timelock` on, return an open lock to its sender. Anyone may
-     *         call; the funds can only go to the sender.
+     * @notice From `timelock` on, return an open lock to its sender, fee
+     *         included. Anyone may call; the funds can only go to the sender.
      */
     function refund(bytes32 id) external nonReentrant {
         Lock storage l = _locks[id];
@@ -252,7 +289,21 @@ contract AnetAtomicSwap is ReentrancyGuard {
         l.state = State.Refunded;
         emit Refunded(id);
 
-        IERC20(l.token).safeTransfer(l.sender, l.amount);
+        IERC20(l.token).safeTransfer(l.sender, l.amount + feeOf(l.amount));
+    }
+
+    /**
+     * @notice Send the fees accrued in `token` to TREASURY. Anyone may call;
+     *         the fees can only go to TREASURY.
+     */
+    function sweepFees(address token) external nonReentrant {
+        uint256 amount = feesAccrued[token];
+        require(amount > 0, "AtomicSwap: no fees");
+
+        feesAccrued[token] = 0;
+        emit FeesSwept(token, amount);
+
+        IERC20(token).safeTransfer(TREASURY, amount);
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -276,6 +327,11 @@ contract AnetAtomicSwap is ReentrancyGuard {
     {
         Lock storage l = _locks[id];
         return (l.sender, l.recipient, l.token, l.amount, l.hashlock, l.timelock, l.ref, l.state);
+    }
+
+    /// @notice The fee a lock of `amount` pays on top: amount * FEE_BPS / 10_000, rounded down.
+    function feeOf(uint256 amount) public view returns (uint256) {
+        return amount * FEE_BPS / BPS_DENOMINATOR;
     }
 
     function isAllowedToken(address token) public view returns (bool) {

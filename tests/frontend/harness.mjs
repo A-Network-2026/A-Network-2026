@@ -1,6 +1,7 @@
 // Loads the browser modules (anet-ui.js, anet-rpc.js, dex-terminal.js, dex-onchain.js and the vendored
 // Solana bundle) into a Node `vm` sandbox with minimal DOM/network stubs so
-// their pure functions can be unit-tested with `node --test`.
+// their pure functions can be unit-tested with `node --test`; deployPage() does the same for the MetaMask
+// deploy pages under tools/.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -90,4 +91,102 @@ export function feeRouterAbi() {
   }
   const art = JSON.parse(read(rel));
   return art.abi;
+}
+
+/* ── tools/deploy-*.html: the MetaMask deploy pages ─────────────────────────── */
+
+class FakeNode {
+  constructor(tag, attrs = '') {
+    this.tagName = tag.toUpperCase();
+    this.className = (attrs.match(/\sclass="([^"]*)"/) || [])[1] || '';
+    this.readOnly = /\sreadonly\b/.test(attrs);
+    this.disabled = /\sdisabled\b/.test(attrs);
+    this.value = '';
+    this.placeholder = '';
+    this.children = [];
+    this.text = '';
+    this.handlers = {};
+  }
+  get textContent() { return this.children.length ? this.children.map((c) => c.textContent).join('') : this.text; }
+  set textContent(v) { this.children = []; this.text = String(v); }
+  replaceChildren(...nodes) { this.children = nodes; this.text = ''; }
+  addEventListener(type, fn) { (this.handlers[type] ||= []).push(fn); }
+  async fire(type) { for (const fn of this.handlers[type] || []) await fn(); }
+  click() { return this.fire('click'); }
+  type(value) { this.value = value; return this.fire('input'); }
+}
+
+export const DEPLOYER = '0x' + 'ab'.repeat(20);
+export const CREATED = '0x' + 'cd'.repeat(20);
+const DEPLOY_TX = '0x' + '11'.repeat(32);
+
+/**
+ * A deploy page: its HTML, inline script and embedded contract JSON, plus
+ * - fakeWallet(opts): an EIP-1193 stand-in that answers like MetaMask; the "deployed" contract's getters
+ *   (contract.selectors, in constructor order) return its constructor arguments, or what
+ *   opts.readBack(getter, word) makes of them;
+ * - load(wallet, { dom }): runs the script against a fake DOM made of the page's id'd elements → { doc, ctx }.
+ */
+export function deployPage(rel) {
+  const html = read(rel);
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const contractJson = html.match(/<script type="application\/json" id="contract">([\s\S]*?)<\/script>/)[1];
+  const contract = JSON.parse(contractJson);
+  const getters = Object.keys(contract.selectors);
+
+  function fakeDocument() {
+    const byId = {};
+    for (const [, tag, before, id, after] of html.matchAll(/<(\w+)([^>]*?)\sid="([^"]+)"([^>]*)>/g)) {
+      const node = new FakeNode(tag, before + after);
+      node.id = id;
+      node.text = (html.match(new RegExp(`id="${id}"[^>]*>([^<]*)</${tag}>`)) || ['', ''])[1];
+      byId[id] = node;
+    }
+    byId.contract.text = contractJson;
+    return {
+      el: (id) => byId[id],
+      getElementById: (id) => byId[id] || null,
+      createElement: (tag) => new FakeNode(tag),
+      createTextNode: (text) => ({ textContent: text }),
+    };
+  }
+
+  function fakeWallet({ chainId = '0x38', send, switchable = false, readBack } = {}) {
+    return {
+      chainId, listeners: {}, calls: [], sent: [],
+      on(event, fn) { this.listeners[event] = fn; },
+      async request({ method, params }) {
+        this.calls.push(method);
+        if (method === 'eth_requestAccounts') return [DEPLOYER];
+        if (method === 'eth_chainId') return this.chainId;
+        if (method === 'wallet_switchEthereumChain' && switchable) {
+          this.chainId = params[0].chainId;
+          return null;
+        }
+        if (method === 'eth_sendTransaction') {
+          if (send) return send(params[0]);
+          this.sent.push(params[0]);
+          return DEPLOY_TX;
+        }
+        if (method === 'eth_getTransactionReceipt') return { status: '0x1', contractAddress: CREATED };
+        if (method === 'eth_call') {
+          const words = this.sent.at(-1).data.slice(-64 * getters.length).match(/.{64}/g);
+          const i = getters.findIndex((n) => contract.selectors[n] === params[0].data);
+          return readBack ? readBack(getters[i], '0x' + words[i]) : '0x' + words[i];
+        }
+        throw new Error(`unexpected ${method}`);
+      },
+    };
+  }
+
+  function load(wallet, { dom = true } = {}) {
+    const doc = dom ? fakeDocument() : undefined;
+    const ctx = { console, setTimeout, document: doc, ethereum: wallet };
+    ctx.window = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(script, ctx, { filename: path.basename(rel) });
+    return { doc, ctx };
+  }
+
+  return { html, script, contract, fakeWallet, load };
 }

@@ -1,106 +1,32 @@
 // tools/deploy-atomic-swap.html — the owner's MetaMask deploy page for AnetAtomicSwap. It must send
-// exactly one contract creation (embedded bytecode + abi.encode of the three tokens, no `to`, no value),
-// only on BNB Smart Chain (fixed tokens) or BNB Smart Chain Testnet (typed-in test tokens), show the
-// network, the constructor arguments and the resulting address, and load nothing from the network.
+// exactly one contract creation (embedded bytecode + abi.encode of the three tokens, the treasury and the
+// fee, no `to`, no value), only on BNB Smart Chain (fixed tokens) or BNB Smart Chain Testnet (typed-in test
+// tokens), show the network, the constructor arguments and the resulting address, read all five back, and
+// load nothing from the network.
 // That the embedded bytecode is the compiled contract is checked in contracts/test/AnetAtomicSwap.test.cjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import { read, loadEthers } from './harness.mjs';
+import { loadEthers, deployPage, DEPLOYER as ACCOUNT, CREATED } from './harness.mjs';
 
-const html = read('tools/deploy-atomic-swap.html');
-const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-const contractJson = html.match(/<script type="application\/json" id="contract">([\s\S]*?)<\/script>/)[1];
-const contract = JSON.parse(contractJson);
-const NAMES = ['USDT', 'USDC', 'WANET'];
+const { html, script, contract, fakeWallet, load: loadPage } = deployPage('tools/deploy-atomic-swap.html');
+const TOKENS = ['USDT', 'USDC', 'WANET'];
+const NAMES = [...TOKENS, 'TREASURY', 'FEE_BPS'];
 const MAINNET = {
   USDT: '0x55d398326f99059fF775485246999027B3197955',
   USDC: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d',
   WANET: '0x791055A7d52AA392eaE8De04250497f33807E46A',
 };
-const ACCOUNT = '0x' + 'ab'.repeat(20);
-const CREATED = '0x' + 'cd'.repeat(20);
-const TX = '0x' + '11'.repeat(32);
+const TREASURY = '0x9C7C1058fdc9b710f688ECb7562924D9AE771417';
+const FEE_BPS = 25;
 
-class Node {
-  constructor(tag, attrs = '') {
-    this.tagName = tag.toUpperCase();
-    this.className = (attrs.match(/\sclass="([^"]*)"/) || [])[1] || '';
-    this.readOnly = /\sreadonly\b/.test(attrs);
-    this.disabled = /\sdisabled\b/.test(attrs);
-    this.value = '';
-    this.placeholder = '';
-    this.children = [];
-    this.text = '';
-    this.handlers = {};
-  }
-  get textContent() { return this.children.length ? this.children.map((c) => c.textContent).join('') : this.text; }
-  set textContent(v) { this.children = []; this.text = String(v); }
-  replaceChildren(...nodes) { this.children = nodes; this.text = ''; }
-  addEventListener(type, fn) { (this.handlers[type] ||= []).push(fn); }
-  async fire(type) { for (const fn of this.handlers[type] || []) await fn(); }
-  click() { return this.fire('click'); }
-  type(value) { this.value = value; return this.fire('input'); }
-}
-
-function fakeDocument() {
-  const byId = {};
-  for (const [, tag, before, id, after] of html.matchAll(/<(\w+)([^>]*?)\sid="([^"]+)"([^>]*)>/g)) {
-    const node = new Node(tag, before + after);
-    node.id = id;
-    node.text = (html.match(new RegExp(`id="${id}"[^>]*>([^<]*)</${tag}>`)) || ['', ''])[1];
-    byId[id] = node;
-  }
-  byId.contract.text = contractJson;
-  return {
-    el: (id) => byId[id],
-    getElementById: (id) => byId[id] || null,
-    createElement: (tag) => new Node(tag),
-    createTextNode: (text) => ({ textContent: text }),
-  };
-}
-
-/** EIP-1193 stand-in: answers like MetaMask, and the "deployed" contract returns its constructor args. */
-function fakeWallet({ chainId = '0x38', send, switchable = false } = {}) {
-  const wallet = {
-    chainId, listeners: {}, calls: [], sent: [],
-    on(event, fn) { this.listeners[event] = fn; },
-    async request({ method, params }) {
-      this.calls.push(method);
-      if (method === 'eth_requestAccounts') return [ACCOUNT];
-      if (method === 'eth_chainId') return this.chainId;
-      if (method === 'wallet_switchEthereumChain' && switchable) {
-        this.chainId = params[0].chainId;
-        return null;
-      }
-      if (method === 'eth_sendTransaction') {
-        if (send) return send(params[0]);
-        this.sent.push(params[0]);
-        return TX;
-      }
-      if (method === 'eth_getTransactionReceipt') return { status: '0x1', contractAddress: CREATED };
-      if (method === 'eth_call') {
-        const words = this.sent.at(-1).data.slice(-192).match(/.{64}/g);
-        return '0x' + words[NAMES.findIndex((n) => contract.selectors[n] === params[0].data)];
-      }
-      throw new Error(`unexpected ${method}`);
-    },
-  };
-  return wallet;
-}
-
-function load(wallet, { dom = true } = {}) {
-  const doc = dom ? fakeDocument() : undefined;
-  const ctx = { console, setTimeout, document: doc, ethereum: wallet };
-  ctx.window = ctx;
-  vm.createContext(ctx);
-  vm.runInContext(script, ctx, { filename: 'deploy-atomic-swap.html' });
+function load(wallet, opts) {
+  const { doc, ctx } = loadPage(wallet, opts);
   return { doc, api: ctx.AnetAtomicSwapDeploy };
 }
 
 const args = (doc) => NAMES.map((n) => doc.el('arg-' + n).value);
 
-test('BNB Smart Chain: fixed tokens, one contract creation encoded exactly like ethers, then the address', async () => {
+test('BNB Smart Chain: fixed tokens, treasury and fee, one contract creation encoded exactly like ethers, then the address', async () => {
   const { ethers } = await loadEthers();
   const wallet = fakeWallet({ chainId: '0x38' });
   const { doc } = load(wallet);
@@ -110,21 +36,23 @@ test('BNB Smart Chain: fixed tokens, one contract creation encoded exactly like 
 
   await doc.el('connect').click();
   assert.equal(doc.el('network').textContent, `BNB Smart Chain, chainId 56. Account ${ACCOUNT}`);
-  assert.deepEqual(args(doc), NAMES.map((n) => MAINNET[n]));
+  const values = [...TOKENS.map((n) => MAINNET[n]), TREASURY, FEE_BPS];
+  assert.deepEqual(args(doc), values.map(String));
   assert.ok(NAMES.every((n) => doc.el('arg-' + n).readOnly), 'mainnet arguments cannot be edited');
-  const tokens = NAMES.map((n) => MAINNET[n]);
-  assert.equal('0x' + doc.el('args-encoded').textContent, ethers.AbiCoder.defaultAbiCoder().encode(['address', 'address', 'address'], tokens));
+  const types = ['address', 'address', 'address', 'address', 'uint256'];
+  assert.equal('0x' + doc.el('args-encoded').textContent, ethers.AbiCoder.defaultAbiCoder().encode(types, values));
   assert.equal(doc.el('deploy').disabled, false);
 
   await doc.el('deploy').click();
-  const factory = new ethers.ContractFactory(['constructor(address usdt_, address usdc_, address wanet_)'], contract.bytecode);
+  const factory = new ethers.ContractFactory(
+    ['constructor(address usdt_, address usdc_, address wanet_, address treasury_, uint256 feeBps_)'], contract.bytecode);
   assert.equal(wallet.sent.length, 1);
   assert.deepEqual(Object.keys(wallet.sent[0]).sort(), ['data', 'from'], 'no `to`, no `value`, nothing else');
   assert.equal(wallet.sent[0].from, ACCOUNT);
-  assert.equal(wallet.sent[0].data, (await factory.getDeployTransaction(...tokens)).data);
+  assert.equal(wallet.sent[0].data, (await factory.getDeployTransaction(...values)).data);
   assert.equal(doc.el('result').textContent, CREATED);
   assert.equal(doc.el('result').children[0].href, `https://bscscan.com/address/${CREATED}`);
-  assert.match(doc.el('status').textContent, /USDT\(\), USDC\(\) and WANET\(\) read back from the new contract match/);
+  assert.match(doc.el('status').textContent, /USDT\(\), USDC\(\), WANET\(\), TREASURY\(\) and FEE_BPS\(\) read back from the new contract match/);
   assert.equal(doc.el('status').className, 'wrap ok');
   assert.equal(doc.el('deploy').disabled, true, 'one deployment per page load');
   assert.deepEqual(wallet.calls.filter((m) => m === 'eth_sendTransaction'), ['eth_sendTransaction']);
@@ -135,8 +63,9 @@ test('BNB Smart Chain Testnet rehearsal: the three test tokens are typed in and 
   const { doc } = load(wallet);
   await doc.el('connect').click();
   assert.match(doc.el('network').textContent, /^BNB Smart Chain Testnet \(rehearsal\), chainId 97\./);
-  assert.deepEqual(args(doc), ['', '', ''], 'the mainnet tokens do not exist on testnet');
-  assert.ok(NAMES.every((n) => !doc.el('arg-' + n).readOnly));
+  assert.deepEqual(args(doc), ['', '', '', TREASURY, '25'], 'the mainnet tokens do not exist on testnet; treasury and fee stay');
+  assert.ok(TOKENS.every((n) => !doc.el('arg-' + n).readOnly));
+  assert.ok(doc.el('arg-TREASURY').readOnly && doc.el('arg-FEE_BPS').readOnly);
   assert.equal(doc.el('deploy').disabled, true);
 
   const [a, b, c] = ['0x' + '01'.repeat(20), '0x' + '02'.repeat(20), '0x' + '03'.repeat(20)];
@@ -151,9 +80,23 @@ test('BNB Smart Chain Testnet rehearsal: the three test tokens are typed in and 
   assert.equal(doc.el('deploy').disabled, false);
 
   await doc.el('deploy').click();
-  assert.equal(wallet.sent[0].data, contract.bytecode + [a, b, c].map((x) => x.slice(2).padStart(64, '0')).join(''));
+  assert.equal(wallet.sent[0].data, contract.bytecode +
+    [a, b, c, TREASURY.toLowerCase()].map((x) => x.slice(2).padStart(64, '0')).join('') + FEE_BPS.toString(16).padStart(64, '0'));
   assert.equal(doc.el('result').textContent, CREATED);
   assert.equal(doc.el('result').children[0].href, `https://testnet.bscscan.com/address/${CREATED}`);
+  assert.equal(doc.el('status').className, 'wrap ok');
+});
+
+test('a read-back that differs in the treasury or the fee is reported, not passed', async () => {
+  for (const name of ['TREASURY', 'FEE_BPS']) {
+    const wallet = fakeWallet({ readBack: (getter, word) => (getter === name ? '0x' + '0'.repeat(63) + '1' : word) });
+    const { doc } = load(wallet);
+    await doc.el('connect').click();
+    await doc.el('deploy').click();
+    assert.equal(doc.el('result').textContent, CREATED);
+    assert.match(doc.el('status').textContent, /^Deployed, but the read-back does not match the constructor arguments: .* Do not use it\.$/);
+    assert.equal(doc.el('status').className, 'wrap err', name);
+  }
 });
 
 test('connect asks a wallet on another network to switch to BNB Smart Chain', async () => {
@@ -201,7 +144,10 @@ test('helpers: argument checks and chains', () => {
   assert.equal(api.checkTokens([ok[0], '0x' + '0'.repeat(40), ok[2]]), 'USDC: the zero address.');
   assert.equal(api.checkTokens([ok[0], ok[1], ok[0].toUpperCase().replace('0X', '0x')]), 'The three tokens must be different.');
   assert.equal(api.checkTokens(['0x12', ok[1], ok[2]]), 'USDT: not an address.');
+  assert.equal(api.checkTokens([ok[0], TREASURY.toLowerCase(), ok[2]]), 'A token cannot be the treasury.');
   assert.deepEqual(JSON.parse(JSON.stringify(api.BSC_TOKENS)), MAINNET);
+  assert.equal(api.TREASURY, TREASURY);
+  assert.equal(api.FEE_BPS, FEE_BPS);
   assert.equal(api.chainOf('0x38').fixed, true);
   assert.equal(api.chainOf('0x61').fixed, false);
   assert.equal(api.chainOf(56).id, 56);

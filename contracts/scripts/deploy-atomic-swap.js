@@ -1,14 +1,17 @@
 /**
  * deploy-atomic-swap.js — Deploy AnetAtomicSwap, the BNB Chain side of the P2P ANET atomic swap.
  *
- * The contract has no owner, admin, pause, upgrade or fee. Its only constructor arguments are the
- * three BEP-20 tokens it will ever accept, fixed forever at deployment:
+ * The contract has no owner, admin, pause or upgrade. Its constructor arguments, fixed forever at
+ * deployment, are the three BEP-20 tokens it will ever accept, the treasury its fees are swept to and
+ * the fee in basis points (25 = 0.25 %, paid by the buyer on top, kept only when a lock is claimed):
  *
  *   bsc          USDT  0x55d398326f99059fF775485246999027B3197955   (fixed here; env overrides refused)
  *                USDC  0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d
  *                wANET 0x791055A7d52AA392eaE8De04250497f33807E46A
+ *                treasury 0x9C7C1058fdc9b710f688ECb7562924D9AE771417 (EVM Reserve Treasury), fee 25
  *   bsc_testnet  ATOMIC_SWAP_USDT / ATOMIC_SWAP_USDC / ATOMIC_SWAP_WANET = three test BEP-20s, or
- *                ATOMIC_SWAP_DEPLOY_MOCKS=true to deploy three MockERC20 test tokens first
+ *                ATOMIC_SWAP_DEPLOY_MOCKS=true to deploy three MockERC20 test tokens first;
+ *                ATOMIC_SWAP_TREASURY optional (default: the same treasury), fee 25
  *   hardhat      local dry run (deploys mocks in memory; nothing leaves this machine)
  *
  * Deployer key: hardhat.config.cjs reads DEPLOYER_PRIVATE_KEY_BSC / DEPLOYER_PRIVATE_KEY_BSC_TESTNET
@@ -31,6 +34,8 @@ const BSC_TOKENS = Object.freeze({
   USDC:  "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
   WANET: "0x791055A7d52AA392eaE8De04250497f33807E46A",
 });
+const TREASURY = "0x9C7C1058fdc9b710f688ECb7562924D9AE771417"; // EVM Reserve Treasury
+const FEE_BPS = 25n; // 0.25 %
 const NAMES = Object.keys(BSC_TOKENS);
 const NETWORKS = { bsc: 56n, bsc_testnet: 97n, hardhat: 31337n, localhost: 31337n };
 const EXPLORERS = { 56: "https://bscscan.com", 97: "https://testnet.bscscan.com" };
@@ -82,6 +87,14 @@ async function resolveTokens(chainId) {
   return tokens;
 }
 
+function resolveTreasury(chainId) {
+  const v = envAddress("ATOMIC_SWAP_TREASURY");
+  if (chainId === 56n && v && v !== TREASURY) {
+    throw new Error(`ATOMIC_SWAP_TREASURY=${v} differs from the EVM Reserve Treasury ${TREASURY}; refusing to deploy`);
+  }
+  return v || TREASURY;
+}
+
 async function describeToken(address) {
   const code = await hre.ethers.provider.getCode(address);
   if (code === "0x") throw new Error(`${address} has no contract code on ${hre.network.name}`);
@@ -118,10 +131,13 @@ async function main() {
   console.log(`Balance     : ${hre.ethers.formatEther(await hre.ethers.provider.getBalance(deployer.address))} BNB`);
 
   const tokens = await resolveTokens(chainId);
-  const args = NAMES.map((n) => tokens[n]);
-  if (new Set(args.map((a) => a.toLowerCase())).size !== args.length) throw new Error("the three tokens must be distinct");
+  const treasury = resolveTreasury(chainId);
+  const args = [...NAMES.map((n) => tokens[n]), treasury, FEE_BPS];
+  if (new Set(args.slice(0, 4).map((a) => a.toLowerCase())).size !== 4) throw new Error("the three tokens and the treasury must be distinct");
   for (const name of NAMES) console.log(`${name.padEnd(12)}: ${tokens[name]}  (${await describeToken(tokens[name])})`);
-  const encoded = hre.ethers.AbiCoder.defaultAbiCoder().encode(["address", "address", "address"], args);
+  console.log(`TREASURY    : ${treasury}`);
+  console.log(`FEE_BPS     : ${FEE_BPS} (${Number(FEE_BPS) / 100} %, paid by the buyer on top, only on claim)`);
+  const encoded = hre.ethers.AbiCoder.defaultAbiCoder().encode(["address", "address", "address", "address", "uint256"], args);
   console.log(`Constructor : (${args.join(", ")})`);
   console.log(`ABI-encoded : ${encoded.slice(2)}`);
   console.log(`───────────────────────────────────────────────────────\n`);
@@ -133,9 +149,9 @@ async function main() {
   console.log(`✓ AnetAtomicSwap deployed: ${address}`);
   console.log(`  Tx hash               : ${swap.deploymentTransaction()?.hash}`);
 
-  const readBack = [await swap.USDT(), await swap.USDC(), await swap.WANET()];
+  const readBack = [await swap.USDT(), await swap.USDC(), await swap.WANET(), await swap.TREASURY(), await swap.FEE_BPS()];
   if (readBack.some((a, i) => a !== args[i])) throw new Error(`read-back mismatch: ${readBack.join(", ")}`);
-  console.log(`  USDT/USDC/WANET()     : match the constructor arguments`);
+  console.log(`  USDT/USDC/WANET/TREASURY/FEE_BPS(): match the constructor arguments`);
 
   const explorer = EXPLORERS[Number(chainId)];
   if (explorer) console.log(`  Explorer              : ${explorer}/address/${address}`);
@@ -163,7 +179,7 @@ async function main() {
   return address;
 }
 
-module.exports = { BSC_TOKENS };
+module.exports = { BSC_TOKENS, TREASURY, FEE_BPS };
 
 if (require.main === module) {
   main().catch((err) => {

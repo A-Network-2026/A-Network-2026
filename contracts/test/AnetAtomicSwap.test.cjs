@@ -3,12 +3,15 @@
 // AnetAtomicSwap.test.cjs
 // ─────────────────────────────────────────────────────────────────────────────
 // BNB Chain side of the P2P ANET atomic swap (hashed timelock). Proves:
-//   • lock() pulls exactly `amount` of an allowlisted token under a
+//   • lock() pulls exactly `amount` (+ the fee) of an allowlisted token under a
 //     deterministic id, and refuses everything else (other tokens,
 //     fee-on-transfer tokens, bad parameters, BNB);
 //   • claim() with the sha256 preimage before the timelock pays the recipient,
 //     whoever calls it, and publishes the preimage in the Claimed event;
 //   • refund() from the timelock on pays the sender, whoever calls it;
+//   • the fee (FEE_BPS on top of `amount`) is kept only on claim, accrued, and
+//     swept by anyone to the immutable treasury; a token that refuses the
+//     treasury never blocks a claim; refunds are fee-free;
 //   • every lock settles exactly once, re-entrancy is blocked, and there is no
 //     privileged function at all;
 //   • the hashlock is sha256 over the 32-byte secret, byte-identical to Node's
@@ -34,6 +37,7 @@ const GAS = { gasLimit: 500_000 };
 const sha256 = (hex) => "0x" + crypto.createHash("sha256").update(Buffer.from(hex.slice(2), "hex")).digest("hex");
 const secret = () => "0x" + crypto.randomBytes(32).toString("hex");
 const REF = ethers.id("l1-lock:example");
+const TREASURY = "0x9C7C1058fdc9b710f688ECb7562924D9AE771417"; // EVM Reserve Treasury
 
 // Fixed vector: S = 0x01 0x02 … 0x20, H = sha256(S) as computed by Node's crypto.
 const VECTOR_S = "0x0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20";
@@ -44,9 +48,10 @@ function revertReason(data) {
   return ethers.AbiCoder.defaultAbiCoder().decode(["string"], ethers.dataSlice(data, 4))[0];
 }
 
-async function deploySwap(tokens) {
+/** Fee 0 by default, so the HTLC tests keep round numbers; the fee has its own section. */
+async function deploySwap(tokens, feeBps = 0n) {
   const Swap = await ethers.getContractFactory("AnetAtomicSwap");
-  const swap = await Swap.deploy(...tokens);
+  const swap = await Swap.deploy(...tokens, TREASURY, feeBps);
   await swap.waitForDeployment();
   return swap;
 }
@@ -119,17 +124,30 @@ describe("AnetAtomicSwap", () => {
     it("rejects a zero, duplicate or code-less token", async () => {
       const { usdt, usdc, other } = await loadFixture(baseFixture);
       const Swap = await ethers.getContractFactory("AnetAtomicSwap");
-      await expect(Swap.deploy(ethers.ZeroAddress, usdc, usdt)).to.be.revertedWith("AtomicSwap: token=0");
-      await expect(Swap.deploy(usdt, usdc, usdt)).to.be.revertedWith("AtomicSwap: duplicate token");
-      await expect(Swap.deploy(usdt, usdc, other.address)).to.be.revertedWith("AtomicSwap: token is not a contract");
+      await expect(Swap.deploy(ethers.ZeroAddress, usdc, usdt, TREASURY, 0n)).to.be.revertedWith("AtomicSwap: token=0");
+      await expect(Swap.deploy(usdt, usdc, usdt, TREASURY, 0n)).to.be.revertedWith("AtomicSwap: duplicate token");
+      await expect(Swap.deploy(usdt, usdc, other.address, TREASURY, 0n)).to.be.revertedWith("AtomicSwap: token is not a contract");
     });
 
-    it("has no owner, admin, pause, upgrade, fee or withdraw function, and refuses BNB", async () => {
+    it("rejects a zero treasury, a token as treasury and a fee above MAX_FEE_BPS (1 %)", async () => {
+      const { usdt, usdc, wanet } = await loadFixture(baseFixture);
+      const Swap = await ethers.getContractFactory("AnetAtomicSwap");
+      await expect(Swap.deploy(usdt, usdc, wanet, ethers.ZeroAddress, 25n)).to.be.revertedWith("AtomicSwap: treasury=0");
+      for (const t of [usdt, usdc, wanet]) {
+        await expect(Swap.deploy(usdt, usdc, wanet, t, 25n)).to.be.revertedWith("AtomicSwap: treasury is a token");
+      }
+      await expect(Swap.deploy(usdt, usdc, wanet, TREASURY, 101n)).to.be.revertedWith("AtomicSwap: fee too high");
+      const max = await Swap.deploy(usdt, usdc, wanet, TREASURY, 100n);
+      expect(await max.TREASURY()).to.equal(TREASURY);
+      expect(await max.FEE_BPS()).to.equal(100n);
+    });
+
+    it("has no owner, admin, pause, upgrade or withdraw function, and refuses BNB", async () => {
       const { swap, buyer, seller, usdt } = await loadFixture(baseFixture);
       const names = swap.interface.fragments.filter((f) => f.type === "function").map((f) => f.name).sort();
       expect(names).to.deep.equal([
-        "MAX_TIMELOCK", "MIN_TIMELOCK", "USDC", "USDT", "WANET",
-        "allowedTokens", "claim", "getLock", "isAllowedToken", "lock", "nonce", "refund",
+        "BPS_DENOMINATOR", "FEE_BPS", "MAX_FEE_BPS", "MAX_TIMELOCK", "MIN_TIMELOCK", "TREASURY", "USDC", "USDT", "WANET",
+        "allowedTokens", "claim", "feeOf", "feesAccrued", "getLock", "isAllowedToken", "lock", "nonce", "refund", "sweepFees",
       ]);
       const payable = swap.interface.fragments.filter((f) => f.payable);
       expect(payable, "payable functions").to.deep.equal([]);
@@ -362,6 +380,95 @@ describe("AnetAtomicSwap", () => {
     });
   });
 
+  // ── Fee ───────────────────────────────────────────────────────────────────
+
+  describe("fee (25 bps on top of the amount, kept only on claim)", () => {
+    async function feeFixture() {
+      const f = await baseFixture();
+      const swap = await deploySwap([f.usdt, f.usdc, f.wanet], 25n);
+      await f.usdt.connect(f.buyer).approve(swap, ethers.MaxUint256);
+      return { ...f, swap };
+    }
+
+    /** The buyer locks `amount` of `token` for the seller for 48 h. */
+    async function lockFor(f, token, amount, swap = f.swap) {
+      const S = secret();
+      const timelock = BigInt(await time.latest()) + BigInt(48 * HOUR);
+      const tx = await swap.connect(f.buyer).lock(token, f.seller.address, amount, sha256(S), timelock, REF);
+      return { tx, S, timelock, id: await lockedId(swap, tx) };
+    }
+
+    it("lock pulls amount + fee; claim pays the recipient exactly amount and accrues the fee; anyone sweeps it to the treasury, once", async () => {
+      const f = await loadFixture(feeFixture);
+      const { swap, usdt, buyer, seller, keeper, other } = f;
+      const amount = E(250);
+      const fee = E("0.625"); // 250 * 25 / 10_000
+      expect(await swap.feeOf(amount)).to.equal(fee);
+
+      const { tx, S, timelock, id } = await lockFor(f, usdt, amount);
+      await expect(tx).to.changeTokenBalances(usdt, [buyer, swap], [-(amount + fee), amount + fee]);
+      await expect(tx).to.emit(swap, "Locked")
+        .withArgs(id, buyer.address, seller.address, await usdt.getAddress(), amount, sha256(S), timelock, REF);
+      expect((await swap.getLock(id)).amount).to.equal(amount);
+
+      await expect(swap.connect(keeper).claim(id, S))
+        .to.changeTokenBalances(usdt, [seller, swap, TREASURY], [amount, -amount, 0n]);
+      expect(await swap.feesAccrued(usdt)).to.equal(fee);
+
+      const sweep = swap.connect(other).sweepFees(usdt);
+      await expect(sweep).to.emit(swap, "FeesSwept").withArgs(await usdt.getAddress(), fee);
+      await expect(sweep).to.changeTokenBalances(usdt, [TREASURY, swap, other], [fee, -fee, 0n]);
+      expect(await swap.feesAccrued(usdt)).to.equal(0n);
+      await expect(swap.connect(other).sweepFees(usdt)).to.be.revertedWith("AtomicSwap: no fees");
+    });
+
+    it("a refund returns amount + fee, and a sweep never touches an open lock", async () => {
+      const f = await loadFixture(feeFixture);
+      const { swap, usdt, buyer, keeper } = f;
+      const claimed = await lockFor(f, usdt, E(250));
+      const open = await lockFor(f, usdt, E(40));
+      await swap.connect(keeper).claim(claimed.id, claimed.S);
+      await swap.sweepFees(usdt);
+      const total = E(40) + E("0.1"); // amount + fee of the open lock
+      expect(await usdt.balanceOf(swap)).to.equal(total);
+
+      await time.increaseTo(open.timelock);
+      await expect(swap.connect(keeper).refund(open.id))
+        .to.changeTokenBalances(usdt, [buyer, swap, TREASURY], [total, -total, 0n]);
+      expect(await swap.feesAccrued(usdt)).to.equal(0n);
+    });
+
+    it("a token that refuses the treasury never blocks a claim; the fee stays accrued until a sweep can pay it", async () => {
+      const f = await loadFixture(feeFixture);
+      const bl = await (await ethers.getContractFactory("MockSwapBlacklistToken")).deploy();
+      const swap = await deploySwap([bl, f.usdc, f.wanet], 25n);
+      await bl.mint(f.buyer.address, E(1_000));
+      await bl.connect(f.buyer).approve(swap, ethers.MaxUint256);
+      const { S, id } = await lockFor(f, bl, E(100), swap);
+      await bl.setBlocked(TREASURY);
+
+      await expect(swap.connect(f.keeper).claim(id, S)).to.changeTokenBalances(bl, [f.seller], [E(100)]);
+      await expect(swap.sweepFees(bl)).to.be.revertedWith("blacklisted");
+      expect(await swap.feesAccrued(bl)).to.equal(E("0.25"));
+
+      await bl.setBlocked(ethers.ZeroAddress);
+      await expect(swap.sweepFees(bl)).to.changeTokenBalances(bl, [TREASURY, swap], [E("0.25"), -E("0.25")]);
+    });
+
+    it("rounds the fee down: below 400 base units it is zero and nothing accrues", async () => {
+      const f = await loadFixture(feeFixture);
+      const { swap, usdt, buyer, seller, keeper } = f;
+      expect(await swap.feeOf(399n)).to.equal(0n);
+      expect(await swap.feeOf(400n)).to.equal(1n);
+      expect(await swap.feeOf(799n)).to.equal(1n);
+
+      const { tx, S, id } = await lockFor(f, usdt, 399n);
+      await expect(tx).to.changeTokenBalances(usdt, [buyer, swap], [-399n, 399n]);
+      await expect(swap.connect(keeper).claim(id, S)).to.changeTokenBalances(usdt, [seller, swap], [399n, -399n]);
+      expect(await swap.feesAccrued(usdt)).to.equal(0n);
+    });
+  });
+
   // ── sha256 compatibility with the Layer 1 ─────────────────────────────────
 
   describe("sha256 hashlock (Layer 1 compatibility)", () => {
@@ -460,17 +567,17 @@ describe("AnetAtomicSwap", () => {
   // ── Deploy path ───────────────────────────────────────────────────────────
 
   describe("deploy path", () => {
-    it("the MetaMask deploy page embeds exactly this compiled bytecode and the mainnet tokens", async () => {
+    it("the MetaMask deploy page embeds exactly this compiled bytecode, the mainnet tokens and the treasury", async () => {
       const artifact = await hre.artifacts.readArtifact("AnetAtomicSwap");
       const html = fs.readFileSync(path.join(__dirname, "..", "..", "tools", "deploy-atomic-swap.html"), "utf8");
       const m = html.match(/<script type="application\/json" id="contract">([\s\S]*?)<\/script>/);
       expect(m, "embedded contract JSON").to.not.equal(null);
       const embedded = JSON.parse(m[1]);
-      expect(embedded.bytecode, "run: npm run build:atomicswap-page").to.equal(artifact.bytecode);
+      expect(embedded.bytecode, "run: npm run build:deploy-pages").to.equal(artifact.bytecode);
 
-      const { BSC_TOKENS } = require("../scripts/deploy-atomic-swap.js");
+      const { BSC_TOKENS, TREASURY: BSC_TREASURY, FEE_BPS } = require("../scripts/deploy-atomic-swap.js");
       expect(Object.keys(BSC_TOKENS)).to.deep.equal(["USDT", "USDC", "WANET"]);
-      for (const [name, address] of Object.entries(BSC_TOKENS)) {
+      for (const [name, address] of Object.entries({ ...BSC_TOKENS, TREASURY: BSC_TREASURY })) {
         expect(ethers.getAddress(address)).to.equal(address);
         expect(html, name).to.include(address);
       }
@@ -479,6 +586,8 @@ describe("AnetAtomicSwap", () => {
         USDC: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
         WANET: "0x791055A7d52AA392eaE8De04250497f33807E46A",
       });
+      expect(BSC_TREASURY).to.equal(TREASURY);
+      expect(FEE_BPS).to.equal(25n);
     });
   });
 });

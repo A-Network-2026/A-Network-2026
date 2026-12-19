@@ -23,7 +23,8 @@
     "deploy:mintburn:sepolia": "hardhat run scripts/deploy-mint-burn-portal.js --network sepolia",
     "deploy:atomicswap:bsc": "hardhat run scripts/deploy-atomic-swap.js --network bsc",
     "deploy:atomicswap:bsc-testnet": "hardhat run scripts/deploy-atomic-swap.js --network bsc_testnet",
-    "build:atomicswap-page": "hardhat run scripts/build-atomic-swap-page.js",
+    "build:deploy-pages": "hardhat run scripts/build-deploy-pages.js",
+    "build:atomicswap-page": "hardhat run scripts/build-deploy-pages.js",
     "setup:bsc": "hardhat run scripts/setup-tokens.js --network bsc",
     "verify:bsc": "hardhat verify --network bsc"
   },
