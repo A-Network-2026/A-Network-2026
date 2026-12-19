@@ -25,6 +25,8 @@
   const PRICE_PI = 20;
   // Published prices in PI: NFT Identity once, badges per 30 days. Orders for other amounts are never shown.
   const PRICES = { nft: '20', blue: '5', gold: '10' };
+  // NFT Identity: 20 PI for accounts registered before 1 January 2027 (UTC), 40 PI from then on.
+  const NFT_PRICES = ['20', '40'];
   const BADGE_LABELS = { blue: 'Premium (Blue)', gold: 'Business (Gold)' };
   const PERMANENT_SESSIONS = 1000;
   const RECEIVING_WALLET = 'GCXTRFKVR6M4YCALE2IZABF6BUT22IXECK2GKTOMVCC2C5IIXTXEH5N5';
@@ -33,7 +35,7 @@
   const CLAIM_KEYS = ['artwork_hash', 'identity_id', 'metadata_hash', 'owner', 'route'];
   const THEMES = ['sapphire', 'emerald', 'ruby', 'pearl'];
   const FRAMES = ['classic', 'hex', 'circle'];
-  const POLICY_VERSIONS = { terms: 'nft-terms-2026-12-07', payment: 'nft-payment-2026-12-07', privacy: 'privacy-2026-12-11', badge: 'badge-2026-12-03' };
+  const POLICY_VERSIONS = { terms: 'nft-terms-2026-12-19', payment: 'nft-payment-2026-12-19', privacy: 'privacy-2026-12-11', badge: 'badge-2026-12-03' };
   const STEPS = ['signin', 'pay', 'create', 'done'];
   // Own artwork as the server accepts it (rmp-site utils/nftUpload.js), checked here before it is sent.
   const UPLOAD_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -460,7 +462,8 @@
     const exact = o.pay_amount == null ? null : stroopsOf(o.pay_amount);
     const received = o.received == null ? 0n : stroopsOf(o.received);
     if (!kind || (kind === 'badge' && !tier) || !ORDER_RE.test(id) || !MEMO_RE.test(memo) || received == null) return null;
-    if (amount == null || amount !== stroopsOf(PRICES[tier || kind])) return null;
+    const prices = kind === 'nft' ? NFT_PRICES : [PRICES[tier]];
+    if (amount == null || !prices.some((p) => amount === stroopsOf(p))) return null;
     if (o.pay_amount != null && (exact == null || exact <= amount || exact - amount >= STROOPS / 10n)) return null;
     if (o.to_address !== RECEIVING_WALLET || (o.currency != null && o.currency !== 'PI')) return null;
     const status = str(o.status).trim().toLowerCase();
@@ -564,6 +567,7 @@
       sessions: countOf(data.verified_sessions),
       permanentSessions: countOf(data.permanent_sessions) || PERMANENT_SESSIONS,
       issuance,
+      nftPrice: NFT_PRICES.includes(str(data.nft_price)) ? str(data.nft_price) : PRICES.nft,
       canPay: key === 'none',
       canDesign: key === 'design',
       showBadges: key === 'design' || key === 'processing' || key === 'issued',
@@ -722,7 +726,7 @@
   }
 
   global.AnetIdentityPortal = {
-    CLIENT_ID, SCOPE, PRICE_PI, PRICES, RECEIVING_WALLET, POLICY_VERSIONS, CLOSED_MESSAGE, REVOKED_TEXT,
+    CLIENT_ID, SCOPE, PRICE_PI, PRICES, NFT_PRICES, RECEIVING_WALLET, POLICY_VERSIONS, CLOSED_MESSAGE, REVOKED_TEXT,
     MAX_UPLOAD_BYTES, MIN_UPLOAD_SIDE,
     normalizeDisplayName, identityIdFor, canonicalJson, checkClaimAuth, isPortalSession, paymentsOpen,
     stepOf, checkoutGate, createGate, buildCheckoutBody, designRequest, buildCreateBody, buildBadgeCheckoutBody,
@@ -1140,6 +1144,7 @@
     const show = view.canPay && Boolean(state.wallet);
     const opening = show && $('nid-start').hidden;
     $('nid-start').hidden = !show;
+    $('nid-start-title').textContent = 'Pay ' + view.nftPrice + ' PI';
     if (opening) {
       AGREEMENT_IDS.forEach((id) => { $(id).checked = false; });
       setMsg('nid-start-msg', '');

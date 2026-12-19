@@ -61,7 +61,7 @@ test('paymentsOpen fails closed unless payments_enabled is true and the amount a
 });
 
 test('checkout sends only the acceptance; the design and the signed claim are sent to /design and /create', () => {
-  const versions = { terms: 'nft-terms-2026-12-07', payment: 'nft-payment-2026-12-07', privacy: 'privacy-2026-12-11', badge: 'badge-2026-12-03' };
+  const versions = { terms: 'nft-terms-2026-12-19', payment: 'nft-payment-2026-12-19', privacy: 'privacy-2026-12-11', badge: 'badge-2026-12-03' };
   const accept = { terms: true, privacy: true, nft_ack: true };
   assert.deepEqual(plain(P.buildCheckoutBody({ accept, config: { policy_versions: versions }, locale: 'en-US' })), { accept, policy_versions: versions, locale: 'en-US' });
   assert.deepEqual(plain(P.buildCheckoutBody({ accept, config: null }).policy_versions), versions, 'falls back to the published versions');
@@ -103,6 +103,14 @@ test('stroopsOf and formatPi keep exact stroop precision (1 PI = 10^7) and refus
   assert.equal(P.formatPi(199000000n), '19.9');
   assert.equal(P.formatPi(1n), '0.0000001');
   assert.equal(P.formatPi(P.stroopsOf('20') - P.stroopsOf('19.9999999')), '0.0000001', 'no float rounding');
+});
+
+test('NFT orders are shown at 20 or 40 PI only, and the Pay step shows the account\'s price', () => {
+  assert.equal(P.orderView(order({ amount: '40', pay_amount: '40.0048210' })).amount, '40');
+  assert.equal(P.orderView(order({ amount: '30' })), null);
+  assert.equal(P.orderView(order({ kind: 'badge', tier: 'blue', amount: '40' })), null, 'badges keep their own price');
+  assert.equal(P.statusView({ status: 'none', nft_price: '40' }).nftPrice, '40');
+  assert.equal(P.statusView({ status: 'none', nft_price: '35' }).nftPrice, '20', 'unpublished prices fall back');
 });
 
 test('orderView maps an order to awaiting, underpaid, confirming or paid, with the amount still due', () => {
@@ -233,7 +241,7 @@ test('badgeOptions: badges need a paid NFT Identity, Gold needs an active Blue b
 });
 
 test('buildBadgeCheckoutBody and txidOf send only valid requests', () => {
-  const versions = { terms: 'nft-terms-2026-12-07', payment: 'nft-payment-2026-12-07', privacy: 'privacy-2026-12-11', badge: 'badge-2026-12-03' };
+  const versions = { terms: 'nft-terms-2026-12-19', payment: 'nft-payment-2026-12-19', privacy: 'privacy-2026-12-11', badge: 'badge-2026-12-03' };
   assert.deepEqual(plain(P.buildBadgeCheckoutBody({ tier: 'gold', accept: true, config: null, locale: 'en-PH' })),
     { tier: 'gold', accept: { badge: true, payment: true }, policy_versions: versions, locale: 'en-PH' });
   assert.throws(() => P.buildBadgeCheckoutBody({ tier: 'blue', accept: false }), /Badge Policy/);
