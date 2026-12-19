@@ -7,7 +7,10 @@
  *   3. The buyer's page claims the ANET (L1) with the secret, which publishes it on Layer 1.
  *   4. The seller is paid on BNB Chain with that secret: the keeper sends it, or the seller from here.
  * Each side gets its funds back after its lock's timeout. Offers and trade references come from
- * api.a-network.net/p2p; every transfer is on-chain. Uses dex.js: state, anetSignAction, apiFetch,
+ * api.a-network.net/p2p; every transfer is on-chain. The page never trusts that data with funds: it pays
+ * only into the pinned contract and tokens, checks each quote against the public offer and its own price
+ * rule, reads the seller's side of a lock from BNB Chain, and reveals the secret only for the Layer 1 lock
+ * that pays the wallet and amount it saved when it paid. Uses dex.js: state, anetSignAction, apiFetch,
  * toast, continueWithAnetwork, ensureAnetSigner.
  */
 (function (root) {
@@ -18,10 +21,17 @@
   const AIP5_HEIGHT = 60000;
   // AnetAtomicSwap, verified on BscScan; the page never pays into another contract, whatever the API says.
   const SWAP_CONTRACT = '0x674b4843193178e9b449aebdddd86b43eab763a5';
+  // The only tokens it takes (its allowedTokens(), fixed at deployment), by P2P asset.
+  const TOKENS = Object.freeze({
+    USDT: '0x55d398326f99059ff775485246999027b3197955',
+    USDC: '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d',
+    WANET: '0x791055a7d52aa392eae8de04250497f33807e46a',
+  });
   // Its fixed fee: the buyer pays 0.25% on top, kept only when the trade completes (refunds are fee-free).
   const FEE_BPS = 25n;
   const L1_WINDOW = 72; // blocks the buyer has to claim (about 7 to 12 hours)
   const BSC_LOCK_S = 72 * 3600; // the buyer's BNB Chain timelock
+  const MAX_LOCK_S = 73 * 3600; // never longer, whatever a quote asks (the API registers locks up to 73 hours)
   const ACCEPT_WINDOW_S = 36 * 3600; // the seller locks only while this much BNB Chain time is left
   const DEADLINE_MARGIN_S = 12 * 3600; // Layer 1 takes no claim this close to the BNB Chain timelock
   const CLAIM_MARGIN_MS = 10 * 60 * 1000; // the secret is revealed only this long before the lock's deadline
@@ -109,7 +119,86 @@
     };
   }
 
-  root.AnetP2P = { toUnits, fromUnits, payment, withFee, lockCall, lockIdOf, decodeLock, htlcPayload, open: () => {} };
+  /** The lock's 32-byte ref: the buyer's L1 wallet (18 bytes) and the offer id (14 bytes); same rule as the backend. */
+  const swapRef = (wallet, offerId) => `${String(wallet).slice(4).toLowerCase()}${BigInt(offerId).toString(16).padStart(28, '0')}`;
+
+  /**
+   * The BNB Chain timelock to lock `quote` with, once every field matches what this page knows itself: the
+   * pinned contract and token, the public offer's payout address, the payment computed here and the
+   * buyer's own wallet. A quote may move the timelock past 72 hours (the server's clock), never past 73.
+   */
+  function quoteTimelock(quote, offer, asset, ants, wallet, now) {
+    const units = payment(offer, asset, ants);
+    const expected = {
+      swap_contract: SWAP_CONTRACT,
+      offer_id: String(offer.id),
+      asset,
+      ants: String(ants),
+      token: TOKENS[asset],
+      recipient: offer.payout_address,
+      amount: units == null ? '' : String(units),
+      buyer_wallet: wallet,
+      ref: wallet ? `0x${swapRef(wallet, offer.id)}` : '',
+    };
+    for (const [field, value] of Object.entries(expected)) {
+      if (!value || String(quote[field] == null ? '' : quote[field]).toLowerCase() !== String(value).toLowerCase()) {
+        throw new Error(`The quote's ${field.replace('_', ' ')} does not match the offer. Nothing was sent.`);
+      }
+    }
+    const timelock = Math.max(now + BSC_LOCK_S, Number(quote.min_timelock) + 600);
+    if (!(timelock <= now + MAX_LOCK_S)) throw new Error('The quote asks for a lock longer than 73 hours. Nothing was sent.');
+    return timelock;
+  }
+
+  /**
+   * Whether the buyer may reveal the secret for `htlc` now. Only for a sealed, open Layer 1 lock paying the
+   * wallet and the ANET (L1) this browser saved when it paid, under its hash, for the BNB Chain lock it
+   * saved, and not too close to the lock's expiry or deadline. False while the lock is not sealed and open;
+   * throws when it does not match.
+   */
+  function claimable(record, trade, htlc, height, nowMs) {
+    if (!htlc || htlc.status !== 'open' || htlc.pending) return false;
+    if (!record.wallet || htlc.recipient !== record.wallet || String(htlc.amount_ants) !== String(record.ants)
+      || htlc.hashlock !== record.hashlock || trade.hashlock !== record.hashlock
+      || !record.bsc_lock_id || trade.bsc_lock_id !== record.bsc_lock_id
+      || String(trade.payout_address).toLowerCase() !== String(record.recipient).toLowerCase()) {
+      throw new Error('The Layer 1 lock does not match the trade this browser paid for.');
+    }
+    if (height + 1 >= Number(htlc.expiry_height)) throw new Error('The Layer 1 lock has expired; your payment refunds after its timelock.');
+    // Layer 1 refuses a claim from the lock's deadline: revealing the secret then would pay the seller only.
+    if (htlc.deadline && nowMs >= Date.parse(htlc.deadline) - CLAIM_MARGIN_MS) {
+      throw new Error('The Layer 1 lock is too close to its deadline to claim safely; your payment refunds after its timelock.');
+    }
+    return true;
+  }
+
+  /**
+   * The seller's check of the buyer's lock as BNB Chain shows it (`lock` from the pinned contract): open,
+   * paying this trade's payout address its amount in its asset's token under its hash, with the accept
+   * window still open by the lock's own timelock, which it returns.
+   */
+  function acceptTimelock(trade, lock, now) {
+    if (!lock || lock.state !== 'open' || lock.recipient !== String(trade.payout_address).toLowerCase() || lock.hashlock !== trade.hashlock
+      || lock.amount !== BigInt(trade.token_amount) || !TOKENS[trade.asset] || lock.token !== TOKENS[trade.asset]) {
+      throw new Error('The buyer\'s BNB Chain lock is not open or does not match.');
+    }
+    if (lock.timelock - now < ACCEPT_WINDOW_S) throw new Error('Too little time is left on the buyer\'s lock; it refunds to the buyer.');
+    return lock.timelock;
+  }
+
+  const hexOf = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  const sha256Hex = async (hex) => hexOf(new Uint8Array(await root.crypto.subtle.digest('SHA-256', new Uint8Array(hex.match(/../g).map((h) => parseInt(h, 16))))));
+
+  /** The secret a claimed Layer 1 lock published, if its sha256 is `hashlock`; otherwise null. */
+  async function revealedSecret(htlc, hashlock) {
+    const secret = htlc && htlc.status === 'claimed' ? String(htlc.preimage || '').toLowerCase() : '';
+    return /^[0-9a-f]{64}$/.test(secret) && (await sha256Hex(secret)) === hashlock ? secret : null;
+  }
+
+  root.AnetP2P = {
+    SWAP_CONTRACT, TOKENS, toUnits, fromUnits, payment, withFee, lockCall, lockIdOf, decodeLock, htlcPayload,
+    swapRef, quoteTimelock, claimable, acceptTimelock, revealedSecret, open: () => {},
+  };
 
   const doc = root.document;
   if (!doc || !doc.getElementById('p2p-mount')) return;
@@ -130,6 +219,7 @@
   const ui = {
     mounted: false, offers: [], trading: null, height: 0, price: null, me: null, trades: [],
     wallets: [], walletsTotal: 0, buying: null, busy: false, tried: new Set(), timer: null,
+    l1Secrets: {}, // seller: trade id → the secret its Layer 1 lock published, before the API shows the claim
   };
 
   function setStatus(id, text, kind) {
@@ -164,7 +254,6 @@
     all[hashlock] = { ...(all[hashlock] || {}), ...fields, hashlock };
     localStorage.setItem(SECRETS_KEY, JSON.stringify(all));
   }
-  const hexOf = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
   async function newSecret() {
     const bytes = root.crypto.getRandomValues(new Uint8Array(32));
     const hashlock = hexOf(new Uint8Array(await root.crypto.subtle.digest('SHA-256', bytes)));
@@ -218,7 +307,7 @@
   }
 
   async function getLock(id) {
-    return decodeLock(await rpc('eth_call', [{ to: ui.trading.swap_contract, data: SEL.getLock + word(id) }, 'latest']));
+    return decodeLock(await rpc('eth_call', [{ to: SWAP_CONTRACT, data: SEL.getLock + word(id) }, 'latest']));
   }
 
   /* ── Layout ── */
@@ -381,12 +470,26 @@
       const [me, trades] = await Promise.all([api('/me'), api('/trades/mine')]);
       ui.me = me;
       ui.trades = trades.trades || [];
+      await readL1Secrets();
     } catch (err) {
       notify(err.message || 'Could not load your P2P account.', 'error', 5000);
     }
     renderSell();
     renderTrades();
     autoClaim();
+  }
+
+  /**
+   * Seller: the secret of each of my locked trades whose Layer 1 lock the buyer has claimed, read from
+   * Layer 1 itself, so the payment can be collected here even before the API shows the claim.
+   */
+  async function readL1Secrets() {
+    const waiting = ui.trades.filter((t) => t.role === 'seller' && t.status === 'locked' && t.l1_lock_id
+      && nowS() < t.bsc_timelock && !ui.l1Secrets[t.id]);
+    await Promise.all(waiting.map(async (t) => {
+      const secret = await revealedSecret(await l1Get(`/htlc/${encodeURIComponent(t.l1_lock_id)}`).catch(() => null), t.hashlock);
+      if (secret) ui.l1Secrets[t.id] = secret;
+    }));
   }
 
   async function refresh() {
@@ -519,7 +622,7 @@
       return '';
     }
     if (t.status === 'paid') return t.bsc_timelock - nowS() >= ACCEPT_WINDOW_S ? btn('accept', 'Accept', true) : '';
-    if (t.status === 'claimed') return btn('collect', 'Collect payment', true);
+    if (t.status === 'claimed' || ui.l1Secrets[t.id]) return btn('collect', 'Collect payment', true);
     return '';
   }
 
@@ -584,12 +687,14 @@
     try {
       setStatus('p2p-buy-status', 'Checking the offer…');
       const { quote } = await api('/quote', { offer_id: offer.id, ants: String(ants), asset });
+      const wallet = ui.me && ui.me.wallet;
+      if (!wallet) throw new Error('Your ANET wallet did not load. Refresh the page and try again.');
+      quoteTimelock(quote, offer, asset, ants, wallet, nowS());
       if (quote.vesting && !root.confirm('Part of this ANET (L1) is still vesting (AIP-2). It stays locked in your wallet until its unlock dates, which the seller\'s Layer 1 lock will show. Pay for it?')) {
         setStatus('p2p-buy-status', 'Not paid.');
         return;
       }
-      const contract = String(quote.swap_contract).toLowerCase();
-      if (contract !== SWAP_CONTRACT) throw new Error('The quote names a different swap contract than the published AnetAtomicSwap. Nothing was sent.');
+      const contract = SWAP_CONTRACT;
       const amount = BigInt(quote.amount);
       const total = withFee(amount);
       const fee = BigInt(await rpc('eth_call', [{ to: contract, data: SEL.feeOf + uint(amount) }, 'latest']));
@@ -598,9 +703,9 @@
       const balance = BigInt(await rpc('eth_call', [{ to: quote.token, data: SEL.balanceOf + word(from) }, 'latest']));
       if (balance < total) throw new Error(`This wallet has ${fromUnits(balance, 18, 4)} ${LABEL[asset]}; the payment with its 0.25% fee is ${fromUnits(total, 18, 6)}.`);
       const { secret, hashlock } = await newSecret();
-      const timelock = Math.max(nowS() + BSC_LOCK_S, Number(quote.min_timelock) + 600);
-      // Saved before any transaction, so the secret survives a closed tab.
-      saveSecret(hashlock, { secret, offer_id: offer.id, ants: String(ants), asset, amount: quote.amount, token: quote.token, recipient: quote.recipient, ref: quote.ref, contract, timelock, from, created_at: Date.now() });
+      const timelock = quoteTimelock(quote, offer, asset, ants, wallet, nowS());
+      // Saved before any transaction, so the secret survives a closed tab; claims are checked against it.
+      saveSecret(hashlock, { secret, offer_id: offer.id, ants: String(ants), asset, amount: quote.amount, token: quote.token, recipient: quote.recipient, ref: quote.ref, contract, timelock, from, wallet, created_at: Date.now() });
       const allowance = BigInt(await rpc('eth_call', [{ to: quote.token, data: SEL.allowance + word(from) + word(contract) }, 'latest']));
       if (allowance < total) {
         setStatus('p2p-buy-status', `Approve ${fromUnits(total, 18, 6)} ${LABEL[asset]} in your wallet…`);
@@ -666,15 +771,16 @@
 
   async function accept(trade) {
     if (typeof ensureAnetSigner === 'function' && !ensureAnetSigner()) return false;
-    if (trade.bsc_timelock - nowS() < ACCEPT_WINDOW_S) throw new Error('Too little time is left on the buyer\'s lock; it refunds to the buyer.');
-    const lock = await getLock(trade.bsc_lock_id);
-    if (!lock || lock.state !== 'open' || lock.recipient !== trade.payout_address || lock.hashlock !== trade.hashlock
-      || lock.amount !== BigInt(trade.token_amount)) {
-      throw new Error('The buyer\'s BNB Chain lock is not open or does not match.');
-    }
+    // The buyer's lock as BNB Chain shows it: its token and timelock, not the API's copy, set the Layer 1 lock.
+    const timelock = acceptTimelock(trade, await getLock(trade.bsc_lock_id), nowS());
     const health = await l1Get('/health');
-    const payload = htlcPayload(ui.me.wallet, trade, Number(health.latest_block_height), ui.trading.swap_contract);
+    const payload = htlcPayload(ui.me.wallet, { ...trade, bsc_timelock: timelock }, Number(health.latest_block_height), SWAP_CONTRACT);
     const signed = await anetSignAction('htlc_lock', payload);
+    // Approving can take minutes: lock only if the trade still waits for this lock and the window is still open.
+    const fresh = ((await api('/trades/mine')).trades || []).find((t) => t.id === trade.id);
+    if (!fresh || fresh.status !== 'paid' || timelock - nowS() < ACCEPT_WINDOW_S) {
+      throw new Error('This trade no longer takes your lock: it was cancelled or too little time is left on the buyer\'s lock. Nothing was locked.');
+    }
     const { route, ...body } = payload;
     const view = await apiFetch('/htlc/lock', { method: 'POST', body: JSON.stringify({ ...body, auth: signed }) });
     await api(`/trades/${encodeURIComponent(trade.id)}/l1-lock`, { l1_lock_id: (view && view.id) || signed.action_hash });
@@ -687,17 +793,9 @@
   async function claim(trade, manual = false) {
     const record = secrets()[trade.hashlock];
     if (!record || !record.secret) throw new Error('This browser does not have the secret. Import your secret file.');
-    const [htlc, health] = await Promise.all([l1Get(`/htlc/${trade.l1_lock_id}`), l1Get('/health')]);
-    // The secret is revealed only for a sealed lock that pays this wallet exactly what was bought.
-    if (!htlc || htlc.status !== 'open' || htlc.pending) return false;
-    if (htlc.recipient !== trade.buyer_wallet || String(htlc.amount_ants) !== String(trade.ants) || htlc.hashlock !== trade.hashlock) {
-      throw new Error('The Layer 1 lock does not match this trade.');
-    }
-    if (Number(health.latest_block_height) + 1 >= Number(htlc.expiry_height)) throw new Error('The Layer 1 lock has expired; your payment refunds after its timelock.');
-    // Layer 1 refuses a claim from the lock's deadline: revealing the secret then would pay the seller only.
-    if (htlc.deadline && Date.now() >= Date.parse(htlc.deadline) - CLAIM_MARGIN_MS) {
-      throw new Error('The Layer 1 lock is too close to its deadline to claim safely; your payment refunds after its timelock.');
-    }
+    const [htlc, health] = await Promise.all([l1Get(`/htlc/${encodeURIComponent(trade.l1_lock_id)}`), l1Get('/health')]);
+    // The secret is revealed only for a sealed lock that pays this browser's wallet exactly what it paid for.
+    if (!claimable(record, trade, htlc, Number(health.latest_block_height), Date.now())) return false;
     const unlocks = Array.isArray(htlc.unlocks) ? htlc.unlocks : [];
     if (unlocks.length) {
       const dates = unlocks.map((u) => `${anet(u.ants, 4)} on ${new Date(Number(u.unlock_ms)).toISOString().slice(0, 10)}`).join(', ');
@@ -732,12 +830,15 @@
       } else if (action === 'claim') {
         notify((await claim(trade, true)) ? 'ANET (L1) claimed' : 'Not claimed. Try again in a minute if the seller\'s lock is not sealed yet.', 'info');
       } else if (action === 'collect') {
+        // The secret from the API's claimed trade or straight from Layer 1, checked against the trade's hash.
+        const secret = (await revealedSecret({ status: 'claimed', preimage: trade.preimage }, trade.hashlock)) || ui.l1Secrets[trade.id];
+        if (!secret) throw new Error('The buyer has not claimed the ANET (L1) yet.');
         const from = await evmConnect();
-        await sendTx(from, ui.trading.swap_contract, SEL.claim + word(trade.bsc_lock_id) + word(trade.preimage));
+        await sendTx(from, SWAP_CONTRACT, SEL.claim + word(trade.bsc_lock_id) + word(secret));
         notify('Payment collected', 'success');
       } else if (action === 'refund') {
         const from = await evmConnect();
-        await sendTx(from, ui.trading.swap_contract, SEL.refund + word(trade.bsc_lock_id));
+        await sendTx(from, SWAP_CONTRACT, SEL.refund + word(trade.bsc_lock_id));
         notify('Payment refunded', 'success');
       }
       await refresh();

@@ -3,9 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 import { read, loadEthers } from './harness.mjs';
 
-const ctx = { console };
+const ctx = { console, crypto: globalThis.crypto };
 ctx.window = ctx;
 vm.createContext(ctx);
 vm.runInContext(read('assets/js/dex-p2p.js'), ctx, { filename: 'dex-p2p.js' });
@@ -68,4 +69,227 @@ test('htlc_lock: every field Layer 1 compares, expiring 72 blocks out and 12 hou
     counter: { chain: 'bnb-56', contract: CONTRACT, lock: `0x${'ef'.repeat(32)}`, trade: '7' },
   });
   assert.equal(Date.parse(payload.deadline) / 1000, trade.bsc_timelock - 12 * 3600);
+});
+
+const sha256 = (hex) => createHash('sha256').update(Buffer.from(hex, 'hex')).digest('hex');
+const WALLET = 'ANETE53B24FD164529753D5B2CEA1251D616C923';
+const SELLER = 'ANET0F4BD255A4B665F4E702DA3508AB2C0FCA44';
+const NOW = 1_800_000_000;
+
+test('the pinned contract and tokens are the deployed AnetAtomicSwap and its constructor tokens', () => {
+  const block = /BSC_TOKENS = Object\.freeze\(\{([\s\S]*?)\}\)/.exec(read('tools/deploy-atomic-swap.html'))[1];
+  const deployed = Object.fromEntries([...block.matchAll(/(\w+): '(0x[0-9a-fA-F]{40})'/g)].map(([, k, v]) => [k, v.toLowerCase()]));
+  assert.deepEqual({ ...P.TOKENS }, deployed);
+  assert.match(read('contracts/ATOMIC_SWAP.md'), new RegExp(`\\[\`${P.SWAP_CONTRACT}\``));
+});
+
+test('a quote is used only if it matches the public offer, the pinned contract and tokens, and locks for 73 hours at most', () => {
+  const offer = { id: '7', payout_address: SELLER_EVM, price_usd: '10.18', price_wanet: '1.05' };
+  const quote = {
+    offer_id: '7', ants: '100000000', asset: 'USDT', swap_contract: P.SWAP_CONTRACT, token: P.TOKENS.USDT, amount: '10180000000000000000',
+    recipient: SELLER_EVM, buyer_wallet: WALLET, ref: `0x${WALLET.slice(4).toLowerCase()}${'7'.padStart(28, '0')}`, min_timelock: NOW + 60 * 3600,
+  };
+  assert.equal(P.swapRef(WALLET, '7'), quote.ref.slice(2), 'the backend\'s ref rule');
+  assert.equal(P.quoteTimelock(quote, offer, 'USDT', ANET, WALLET, NOW), NOW + 72 * 3600);
+  const wrong = {
+    swap_contract: CONTRACT, token: P.TOKENS.USDC, recipient: BUYER_EVM, amount: '10180000000000000001', buyer_wallet: SELLER,
+    ref: `0x${'ab'.repeat(32)}`, offer_id: '8', ants: '1', asset: 'USDC',
+  };
+  for (const [field, value] of Object.entries(wrong)) {
+    assert.throws(() => P.quoteTimelock({ ...quote, [field]: value }, offer, 'USDT', ANET, WALLET, NOW), /does not match the offer\. Nothing was sent/, field);
+  }
+  // The server's clock may move the timelock a little past 72 hours, never past 73.
+  assert.equal(P.quoteTimelock({ ...quote, min_timelock: NOW + 72 * 3600 }, offer, 'USDT', ANET, WALLET, NOW), NOW + 72 * 3600 + 600);
+  assert.throws(() => P.quoteTimelock({ ...quote, min_timelock: NOW + 29 * 86400 }, offer, 'USDT', ANET, WALLET, NOW), /longer than 73 hours/);
+  assert.throws(() => P.quoteTimelock({ ...quote, min_timelock: undefined }, offer, 'USDT', ANET, WALLET, NOW), /longer than 73 hours/);
+});
+
+test('the buyer reveals the secret only for the Layer 1 lock paying what this browser saved when it paid', () => {
+  const secret = '11'.repeat(32);
+  const hashlock = sha256(secret);
+  const record = { secret, hashlock, wallet: WALLET, ants: '100000000', bsc_lock_id: 'ef'.repeat(32), recipient: SELLER_EVM };
+  const trade = { hashlock, bsc_lock_id: 'ef'.repeat(32), payout_address: SELLER_EVM, buyer_wallet: WALLET, ants: '100000000' };
+  const htlc = { status: 'open', pending: false, recipient: WALLET, amount_ants: 100000000, hashlock, expiry_height: 60_100, deadline: '2027-01-14T20:00:00Z' };
+  const at = Date.parse('2027-01-14T10:00:00Z');
+  assert.equal(P.claimable(record, trade, htlc, 60_000, at), true);
+  assert.equal(P.claimable(record, trade, { ...htlc, pending: true }, 60_000, at), false, 'not sealed yet');
+  // The API names another wallet and amount, with a Layer 1 lock to match: this browser's record wins.
+  assert.throws(() => P.claimable(record, { ...trade, buyer_wallet: SELLER, ants: '1' }, { ...htlc, recipient: SELLER, amount_ants: 1 }, 60_000, at), /does not match/);
+  assert.throws(() => P.claimable(record, trade, { ...htlc, amount_ants: 99_999_999 }, 60_000, at), /does not match/);
+  assert.throws(() => P.claimable(record, { ...trade, bsc_lock_id: '12'.repeat(32) }, htlc, 60_000, at), /does not match/);
+  assert.throws(() => P.claimable(record, { ...trade, payout_address: BUYER_EVM }, htlc, 60_000, at), /does not match/);
+  assert.throws(() => P.claimable({ ...record, wallet: undefined }, trade, htlc, 60_000, at), /does not match/);
+  assert.throws(() => P.claimable(record, trade, htlc, 60_099, at), /expired/);
+  assert.throws(() => P.claimable(record, trade, htlc, 60_000, Date.parse('2027-01-14T19:51:00Z')), /deadline/);
+});
+
+test('the seller locks against the buyer\'s lock as BNB Chain shows it: its token and its own timelock', () => {
+  const trade = { asset: 'USDT', payout_address: SELLER_EVM, hashlock: 'cd'.repeat(32), token_amount: '10180000000000000000', bsc_timelock: NOW + 72 * 3600 };
+  const lock = { state: 'open', recipient: SELLER_EVM, token: P.TOKENS.USDT, amount: 10_180_000_000_000_000_000n, hashlock: 'cd'.repeat(32), timelock: NOW + 50 * 3600 };
+  assert.equal(P.acceptTimelock(trade, lock, NOW), NOW + 50 * 3600, 'the chain\'s timelock, not the API\'s');
+  assert.throws(() => P.acceptTimelock(trade, { ...lock, token: P.TOKENS.USDC }, NOW), /does not match/);
+  assert.throws(() => P.acceptTimelock(trade, { ...lock, recipient: BUYER_EVM }, NOW), /does not match/);
+  assert.throws(() => P.acceptTimelock(trade, { ...lock, timelock: NOW + 36 * 3600 - 1 }, NOW), /Too little time/);
+});
+
+test('a secret read from Layer 1 is used only if it opens the trade\'s hash', async () => {
+  const secret = '11'.repeat(32);
+  assert.equal(await P.revealedSecret({ status: 'claimed', preimage: secret.toUpperCase() }, sha256(secret)), secret);
+  assert.equal(await P.revealedSecret({ status: 'claimed', preimage: '22'.repeat(32) }, sha256(secret)), null);
+  assert.equal(await P.revealedSecret({ status: 'open', preimage: secret }, sha256(secret)), null);
+  assert.equal(await P.revealedSecret(null, sha256(secret)), null);
+});
+
+/* ── The page itself, against stubbed APIs: a minimal DOM, Layer 1, BNB Chain, the P2P API and the signer ── */
+
+function loadPage({ trades = [], htlcs = {}, apiContract = CONTRACT, offers = [], wallet = SELLER, quote = null }) {
+  const els = new Map();
+  const el = (id) => {
+    if (!els.has(id)) {
+      els.set(id, {
+        id, innerHTML: '', textContent: '', value: '', hidden: false, disabled: false, className: '', handlers: {},
+        addEventListener(type, fn) { (this.handlers[type] ||= []).push(fn); },
+        focus() {},
+      });
+    }
+    return els.get(id);
+  };
+  const log = { rpc: [], sent: [], apiFetch: [], api: [], signed: [], toasts: [] };
+  const store = new Map();
+  const reply = (status, body) => ({ status, ok: status < 400, json: async () => body });
+  const page = {
+    console, crypto: globalThis.crypto, setTimeout, clearTimeout, setInterval: () => 1, URL, Blob,
+    location: { hash: '' },
+    document: { getElementById: el, querySelectorAll: () => [], hidden: false, createElement: () => ({ click() {} }) },
+    localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
+    fetch: async (url) => {
+      if (url.endsWith('/p2p/offers')) return reply(200, { offers, trading: { open: true, swap_contract: apiContract } });
+      const path = url.replace('https://explorer.a-network.net', '');
+      if (path === '/health') return reply(200, { latest_block_height: 60_010 });
+      const htlc = path.startsWith('/htlc/') && htlcs[path.slice(6)];
+      return htlc ? reply(200, htlc) : reply(404, {});
+    },
+    AnetAuth: {
+      session: () => ({ accessToken: 'token' }),
+      api: async (path, opts) => {
+        log.api.push([path, opts && opts.body]);
+        if (path === '/p2p/me') return { wallet, sessions: 0, unlocked_ants: '0', can_sell: true, payout_addresses: [SELLER_EVM], offer: null };
+        if (path === '/p2p/trades/mine') return { trades: trades.map((t) => ({ ...t })) };
+        if (path === '/p2p/quote') return { quote };
+        return { trade: {} };
+      },
+    },
+    AnetRpc: {
+      call: async (chain, method, params) => {
+        log.rpc.push([method, params[0]]);
+        if (method === 'eth_getTransactionReceipt') return { status: '0x1', logs: page.receiptLogs || [] };
+        if (page.rpcAnswer) { const answer = page.rpcAnswer(params[0]); if (answer) return answer; }
+        return page.getLockResult && params[0].data.startsWith('0xd6f27b58') ? page.getLockResult : '0x';
+      },
+    },
+    ethereum: {
+      request: async ({ method, params }) => {
+        if (method === 'eth_requestAccounts') return [SELLER_EVM];
+        if (method === 'eth_chainId') return '0x38';
+        if (method === 'eth_sendTransaction') { log.sent.push(params[0]); return `0x${'99'.repeat(32)}`; }
+        throw new Error(`unexpected ${method}`);
+      },
+    },
+    ensureAnetSigner: () => true,
+    anetSignAction: async (type, payload) => { log.signed.push(payload); if (page.onSign) page.onSign(); return { action_hash: 'bb'.repeat(32) }; },
+    apiFetch: async (path, opts) => { log.apiFetch.push([path, JSON.parse(opts.body)]); return { id: 'aa'.repeat(32) }; },
+    toast: (message, type) => log.toasts.push([type, message]),
+  };
+  page.window = page;
+  vm.createContext(page);
+  vm.runInContext(read('assets/js/dex-p2p.js'), page, { filename: 'dex-p2p.js' });
+  const settle = async () => { for (let i = 0; i < 50; i++) await new Promise((r) => setImmediate(r)); };
+  const click = async (act, id) => {
+    for (const fn of el('p2p-trades').handlers.click) fn({ target: { closest: () => ({ dataset: { act, id }, disabled: false }) } });
+    await settle();
+  };
+  const buy = async (offerId, amount, asset) => {
+    for (const fn of el('p2p-offers').handlers.click) fn({ target: { closest: () => ({ dataset: { buy: offerId } }) } });
+    Object.assign(el('p2p-buy-amount'), { value: amount });
+    Object.assign(el('p2p-buy-asset'), { value: asset });
+    for (const fn of el('p2p-buy').handlers.submit) fn({ preventDefault() {} });
+    await settle();
+  };
+  const records = () => JSON.parse(store.get('anet:p2p:secrets') || '{}');
+  return { page, el, log, click, buy, records, open: async () => { await page.AnetP2P.open(); await settle(); } };
+}
+
+test('page: the seller\'s lock uses the pinned contract and the chain\'s timelock, and is not posted once the trade was cancelled meanwhile', async () => {
+  const hashlock = 'cd'.repeat(32);
+  const onChain = Math.floor(Date.now() / 1000) + 50 * 3600;
+  const trade = {
+    id: '7', offer_id: '3', role: 'seller', seller_wallet: SELLER, payout_address: SELLER_EVM, buyer_wallet: WALLET, buyer_evm: BUYER_EVM, asset: 'USDT',
+    token_amount: '10180000000000000000', ants: '100000000', hashlock, bsc_lock_id: 'ef'.repeat(32), bsc_timelock: onChain + 22 * 3600, l1_lock_id: null, status: 'paid',
+  };
+  const t = loadPage({ trades: [trade] });
+  t.page.getLockResult = swap.encodeFunctionResult('getLock', [BUYER_EVM, SELLER_EVM, USDT, trade.token_amount, `0x${hashlock}`, onChain, `0x${'ab'.repeat(32)}`, 1]);
+  await t.open();
+  assert.match(t.el('p2p-trades').innerHTML, /data-act="accept"/);
+
+  await t.click('accept', '7');
+  assert.deepEqual(t.log.rpc.filter(([, call]) => call.data.startsWith('0xd6f27b58')).map(([, call]) => call.to), [P.SWAP_CONTRACT], 'getLock reads the pinned contract, not the API\'s');
+  assert.equal(t.log.signed[0].counter.contract, P.SWAP_CONTRACT);
+  assert.equal(Date.parse(t.log.signed[0].deadline) / 1000, onChain - 12 * 3600, 'the deadline follows the on-chain timelock');
+  assert.deepEqual(t.log.apiFetch.map(([path]) => path), ['/htlc/lock']);
+  assert.ok(t.log.api.some(([path, body]) => path === '/p2p/trades/7/l1-lock' && body.l1_lock_id === 'aa'.repeat(32)));
+
+  // The keeper cancels the trade while the seller approves the lock: nothing is posted to Layer 1.
+  t.page.onSign = () => { trade.status = 'cancelled'; };
+  await t.click('accept', '7');
+  assert.equal(t.log.signed.length, 2);
+  assert.deepEqual(t.log.apiFetch.map(([path]) => path), ['/htlc/lock'], 'no second Layer 1 lock');
+  assert.match(t.log.toasts.at(-1)[1], /no longer takes your lock[\s\S]*Nothing was locked/);
+});
+
+test('page: the seller collects with the secret read from Layer 1 before the API shows the claim', async () => {
+  const secret = '11'.repeat(32);
+  const trade = {
+    id: '8', offer_id: '3', role: 'seller', seller_wallet: SELLER, payout_address: SELLER_EVM, buyer_wallet: WALLET, buyer_evm: BUYER_EVM, asset: 'USDT',
+    token_amount: '10180000000000000000', ants: '100000000', hashlock: sha256(secret), bsc_lock_id: 'ef'.repeat(32),
+    bsc_timelock: Math.floor(Date.now() / 1000) + 40 * 3600, l1_lock_id: '56'.repeat(32), status: 'locked', preimage: null,
+  };
+  const t = loadPage({ trades: [trade], htlcs: { ['56'.repeat(32)]: { id: '56'.repeat(32), status: 'claimed', preimage: secret } } });
+  await t.open();
+  assert.match(t.el('p2p-trades').innerHTML, /data-act="collect"/);
+  await t.click('collect', '8');
+  assert.deepEqual(t.log.sent.map(({ to, data }) => [to, data]), [[P.SWAP_CONTRACT, `0x84cc9dfb${'ef'.repeat(32)}${secret}`]]);
+});
+
+test('page: the buyer pays only a quote that matches the public offer, and saves its own wallet for the claim', async () => {
+  const offer = { id: '3', seller_wallet: SELLER, payout_address: SELLER_EVM, amount_ants: '1000000000', min_ants: '100000000', price_usd: '10.18', price_wanet: null, assets: ['USDT'], sessions: 0 };
+  const quote = {
+    offer_id: '3', ants: '100000000', asset: 'USDT', swap_contract: P.SWAP_CONTRACT, token: P.TOKENS.USDT, amount: '10180000000000000000', recipient: SELLER_EVM,
+    ref: `0x${WALLET.slice(4).toLowerCase()}${'3'.padStart(28, '0')}`, buyer_wallet: WALLET, vesting: false, min_timelock: Math.floor(Date.now() / 1000) + 60 * 3600,
+  };
+  const lockId = `0x${'ef'.repeat(32)}`;
+  const answers = (call) => {
+    if (call.data.startsWith('0xaf9e3a36')) return `0x${(BigInt(quote.amount) * 25n / 10000n).toString(16).padStart(64, '0')}`; // feeOf
+    if (call.data.startsWith('0x70a08231') || call.data.startsWith('0xdd62ed3e')) return `0x${'ff'.repeat(32)}`; // balanceOf, allowance
+    return null;
+  };
+  const lockedLog = swap.encodeEventLog('Locked', [lockId, SELLER_EVM, SELLER_EVM, USDT, quote.amount, `0x${'cd'.repeat(32)}`, 1, quote.ref]);
+
+  // The API's quote pays another address than the public offer: nothing is sent, nothing is saved.
+  const bad = loadPage({ offers: [offer], wallet: WALLET, apiContract: P.SWAP_CONTRACT, quote: { ...quote, recipient: BUYER_EVM } });
+  bad.page.rpcAnswer = answers;
+  await bad.open();
+  await bad.buy('3', '1', 'USDT');
+  assert.match(bad.el('p2p-buy-status').textContent, /recipient does not match the offer\. Nothing was sent/);
+  assert.deepEqual([bad.log.sent, bad.records()], [[], {}]);
+
+  const t = loadPage({ offers: [offer], wallet: WALLET, apiContract: P.SWAP_CONTRACT, quote });
+  t.page.rpcAnswer = answers;
+  t.page.receiptLogs = [{ address: P.SWAP_CONTRACT, topics: lockedLog.topics, data: lockedLog.data }];
+  await t.open();
+  await t.buy('3', '1', 'USDT');
+  assert.equal(t.log.sent.length, 1, 'one transaction: the lock');
+  assert.equal(t.log.sent[0].to, P.SWAP_CONTRACT);
+  const [record] = Object.values(t.records());
+  assert.deepEqual([record.wallet, record.ants, record.recipient, record.bsc_lock_id], [WALLET, '100000000', SELLER_EVM, 'ef'.repeat(32)]);
+  assert.ok(record.timelock - Math.floor(Date.now() / 1000) <= 72 * 3600);
 });
