@@ -219,10 +219,9 @@ test('reserves: Solana SPL balances fall back to the associated token accounts w
 
 test('dex-onchain reads go through the shared client when it is loaded', async () => {
   const net = fakeNetwork({ 'ethereum-rpc.publicnode.com': (b) => okJson(reply(b.id, '0x' + (5n * 10n ** 18n).toString(16))) });
-  const ctx = loadModules({ solana: false, bridge: false, fetch: net.fetchImpl });
-  // boot() registers its RPC helpers with the terminal after an await; capture that registration.
+  // boot() registers its RPC helpers with the terminal; capture that registration.
   let provider = null;
-  ctx.AnetTerminal.registerProvider = (p) => { provider = p; };
+  const ctx = loadModules({ solana: false, bridge: false, fetch: net.fetchImpl, beforeOnchain: (c) => { c.AnetTerminal.registerProvider = (p) => { provider = p; }; } });
   await new Promise((r) => setTimeout(r, 20));
   assert.ok(provider && typeof provider.evmRpc === 'function', 'provider registered');
   assert.equal(await provider.evmRpc(1, 'eth_getBalance', ['0x9C7C1058fdc9b710f688ECb7562924D9AE771417', 'latest']), '0x' + (5n * 10n ** 18n).toString(16));

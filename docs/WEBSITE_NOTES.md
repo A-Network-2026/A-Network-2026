@@ -177,7 +177,9 @@ Code: `assets/js/dex-bridge.js`; tests: `tests/frontend/dex-bridge.test.mjs`.
    Paste the new addresses into `FEE_ROUTER` in `assets/js/dex-onchain.js`, bump the
    `?v=` cache-buster on the three DEX assets in `dex.html`, and redeploy. On boot the page
    reads `feeNumerator()` / `treasury()` from the router and refuses to use it if either
-   differs from the UI config (it falls back to the two-step flow and logs the reason).
+   differs from the UI config. A check that gets no answer is retried with back-off (3 attempts),
+   and a swap checks again first; while a published router cannot be verified, swaps on its chain
+   are blocked with a message (never the two-step flow) and the reason is logged.
    **Done on BNB Smart Chain (19 December 2026):** `0x3eb86b47c570773f55476432ac8fdf9ec9cc9774`
    (block 140,321,303, transaction `0xd96648baad3c772556f815b54825479f00357276db04bdbc66ec0ed7af89f553`),
    deployed from the treasury with the page, verified on BscScan, runtime code identical to the artifact,

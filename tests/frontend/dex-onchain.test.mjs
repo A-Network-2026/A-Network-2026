@@ -169,13 +169,13 @@ test('cleanRevert extracts the venue revert reason', () => {
   assert.equal(T.cleanRevert('some RPC error'), 'some RPC error');
 });
 
-test('feeInfo reports the two-step fallback until the published router is verified on-chain, and in-swap on Solana', () => {
+test('feeInfo: atomic only once the published router is verified on-chain (never a separate tx on BNB Chain), two-step where none is published, in-swap on Solana', () => {
   assert.equal(api.FEE_ROUTER[56], '0x3eb86b47c570773f55476432ac8fdf9ec9cc9774');
   const bsc = api.feeInfo(56);
   assert.equal(bsc.atomic, false);
-  assert.match(bsc.label, /0\.875%/);
-  assert.match(bsc.label, /separate tx/);
+  assert.match(bsc.label, /^0\.875% · (checking router|router unverified)$/);
   assert.equal(bsc.treasury, api.FEE.evmTreasury);
+  assert.equal(api.feeInfo(1).label, '0.875% · separate tx');
   const sol = api.feeInfo('solana');
   assert.equal(sol.atomic, true);
   assert.match(sol.label, /0\.87%/);
@@ -207,7 +207,49 @@ test('verifyFeeRouter refuses a router whose on-chain parameters differ from the
     const wrongTreasury = loadModules({ fetch: mkFetch(875n, '0x3333333333333333333333333333333333333333') });
     wrongTreasury.AnetDexOnchain.FEE_ROUTER[56] = addr;
     assert.equal(await wrongTreasury.AnetDexOnchain.__test.verifyFeeRouter(56), false);
-    assert.equal(wrongTreasury.AnetDexOnchain.feeInfo(56).atomic, false, 'must fall back to the two-step flow');
+    assert.equal(wrongTreasury.AnetDexOnchain.feeInfo(56).atomic, false);
+    assert.equal(wrongTreasury.AnetDexOnchain.feeInfo(56).blocked, true, 'blocked, never the two-step flow');
+  } finally { console.error = origErr; }
+});
+
+test('verifyFeeRouter retries an unanswered check with back-off; a router it cannot verify blocks BNB Chain swaps', async () => {
+  const addr = '0x2222222222222222222222222222222222222222';
+  const net = { calls: 0, failures: 0, answering: true };
+  const word = (hex) => '0x' + hex.padStart(64, '0');
+  const fetchImpl = async (_url, init) => {
+    const body = init && init.body ? JSON.parse(init.body) : null;
+    if (!body || body.method !== 'eth_call') throw new Error('offline');
+    if (body.params[0].to === addr) net.calls++;
+    if (!net.answering || (body.params[0].to === addr && net.failures-- > 0)) throw new Error('fetch failed');
+    const result = body.params[0].data === T.SELECTORS['feeNumerator()'] ? word((875n).toString(16)) : word(api.FEE.evmTreasury.slice(2).toLowerCase());
+    return { json: async () => ({ jsonrpc: '2.0', id: body.id, result }) };
+  };
+  const c = loadModules({ fetch: fetchImpl, rpc: false });
+  const D = c.AnetDexOnchain;
+  for (let i = 0; i < 10; i++) await new Promise((r) => setImmediate(r)); // the boot check passes at once
+  assert.equal(D.feeInfo(56).atomic, true);
+
+  // Two unanswered attempts, then an answer.
+  D.FEE_ROUTER[56] = addr;
+  net.failures = 4;
+  assert.equal(await D.__test.verifyFeeRouter(56, 1), true);
+  assert.equal(net.calls, 6, 'three attempts of two reads');
+  assert.equal(await D.__test.swapRouter(56, 1), addr);
+
+  // Never answering: no fallback to a separate fee transfer; BNB Chain swaps are refused with a clear message.
+  const origErr = console.error; console.error = () => {};
+  try {
+    net.answering = false;
+    assert.equal(await D.__test.verifyFeeRouter(56, 1), false);
+    assert.equal(D.__test.routerBlocked(56), true);
+    looseDeepEqual([D.feeInfo(56).atomic, D.feeInfo(56).blocked, D.feeInfo(56).label], [false, true, '0.875% · router unverified']);
+    await assert.rejects(D.__test.swapRouter(56, 1), /Swaps on this network are paused[\s\S]*Nothing was sent/);
+    // ... and are allowed again once the router answers.
+    net.answering = true;
+    assert.equal(await D.__test.swapRouter(56, 1), addr);
+    // A chain without a configured router keeps the two-step fee flow.
+    assert.equal(await D.__test.swapRouter(1, 1), '');
+    assert.equal(D.__test.routerBlocked(1), false);
   } finally { console.error = origErr; }
 });
 

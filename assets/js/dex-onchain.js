@@ -19,7 +19,9 @@
  *  • EVM, fallback: until the router is deployed on a chain, the fee is a
  *                    separate transfer that is only sent AFTER the swap has been
  *                    simulated successfully (eth_call), and the swap is only
- *                    sent once the fee transfer is confirmed.
+ *                    sent once the fee transfer is confirmed. A chain WITH a
+ *                    configured router never falls back: if the router cannot
+ *                    be verified on-chain (after retries), its swaps are blocked.
  *  • Solana:        Jupiter `platformFeeBps` + `feeAccount` (the treasury's
  *                    token account for the output mint): the fee is settled
  *                    inside the swap transaction itself. Jupiter only accepts
@@ -64,8 +66,9 @@
    * AnetFeeRouter deployments (atomic fee + swap). Deploy with
    *   cd contracts && npm run deploy:feerouter:bsc   (and :eth)
    * then paste the printed address here. Leave '' to use the fallback flow.
-   * On boot the module verifies treasury()/feeNumerator() on-chain and refuses
-   * to use a router whose parameters differ from FEE above.
+   * On boot the module verifies treasury()/feeNumerator() on-chain (retrying with
+   * back-off when the chain does not answer) and refuses to use a router whose
+   * parameters differ from FEE above; swaps on that chain are then blocked.
    */
   const FEE_ROUTER = {
     56: '0x3eb86b47c570773f55476432ac8fdf9ec9cc9774', // AnetFeeRouter, verified on BscScan (19 Dec 2026)
@@ -404,37 +407,67 @@
   /* ═══════════════════════════════════════════════════════════════════
      Fee router status (atomic path), verified on-chain at boot
      ═══════════════════════════════════════════════════════════════════ */
-  const feeRouterState = { 56: { verified: false, address: '' }, 1: { verified: false, address: '' } };
+  const feeRouterState = { 56: { verified: false, address: '', failed: false }, 1: { verified: false, address: '', failed: false } };
+  const ROUTER_CHECKS = 3;          // attempts before a configured router counts as unverifiable
+  const ROUTER_RETRY_MS = 1000;     // the first back-off; it doubles after each failed attempt
 
-  async function verifyFeeRouter(chainId) {
+  /**
+   * Reads feeNumerator() and treasury() from FEE_ROUTER[chainId]; an unanswered read is retried with
+   * back-off, wrong parameters are refused at once. A configured router that is not verified blocks swaps
+   * on its chain (swapRouter): the page never falls back to a separate fee transfer there.
+   */
+  async function verifyFeeRouter(chainId, retryMs = ROUTER_RETRY_MS) {
     const addr = FEE_ROUTER[chainId];
     const s = feeRouterState[chainId];
-    s.verified = false; s.address = '';
+    s.verified = false; s.address = ''; s.failed = false;
     if (!addr || !/^0x[0-9a-fA-F]{40}$/.test(addr)) return false;
-    try {
-      const [numHex, treasHex] = await Promise.all([
-        evmCall(chainId, addr, sel('feeNumerator()')),
-        evmCall(chainId, addr, sel('treasury()')),
-      ]);
-      const num = BigInt(numHex);
-      const treasury = '0x' + treasHex.replace(/^0x/, '').slice(24);
-      if (num !== FEE.numerator) throw new Error(`feeNumerator ${num} ≠ ${FEE.numerator}`);
-      if (treasury.toLowerCase() !== FEE.evmTreasury.toLowerCase()) throw new Error(`treasury ${treasury} ≠ ${FEE.evmTreasury}`);
-      s.verified = true; s.address = addr;
-      return true;
-    } catch (e) {
-      console.error(`[fee-router] chain ${chainId}: refusing to use ${addr}: ${e.message}. Falling back to two-step fee flow.`);
-      return false;
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const [numHex, treasHex] = await Promise.all([
+          evmCall(chainId, addr, sel('feeNumerator()')),
+          evmCall(chainId, addr, sel('treasury()')),
+        ]);
+        const num = BigInt(numHex);
+        const treasury = '0x' + treasHex.replace(/^0x/, '').slice(24);
+        const wrong = num !== FEE.numerator ? `feeNumerator ${num} ≠ ${FEE.numerator}`
+          : treasury.toLowerCase() !== FEE.evmTreasury.toLowerCase() ? `treasury ${treasury} ≠ ${FEE.evmTreasury}` : '';
+        if (wrong) throw Object.assign(new Error(wrong), { final: true });
+        s.verified = true; s.address = addr;
+        return true;
+      } catch (e) {
+        if (!e.final && attempt < ROUTER_CHECKS) {
+          await new Promise(r => setTimeout(r, retryMs * 2 ** (attempt - 1)));
+          continue;
+        }
+        s.failed = true;
+        console.error(`[fee-router] chain ${chainId}: ${addr} is not verified (${e.message}). Swaps on this chain are blocked; there is no two-step fallback.`);
+        return false;
+      }
     }
   }
   const atomicRouter = (chainId) => feeRouterState[chainId]?.verified ? feeRouterState[chainId].address : '';
+  /** A chain with a configured AnetFeeRouter whose on-chain check failed: its swaps stop instead of falling back. */
+  const routerBlocked = (chainId) => !!FEE_ROUTER[chainId] && !!feeRouterState[chainId]?.failed;
+  const ROUTER_BLOCKED_MSG = 'Swaps on this network are paused: this page could not verify the A Network fee router on-chain, so it will not take the fee as a separate transfer. Nothing was sent. Reload the page to try again.';
+
+  /**
+   * The router a swap on `chainId` goes through: the verified AnetFeeRouter, or '' on a chain without one
+   * (two-step fee). A configured router is checked again if needed; while it cannot be verified this throws.
+   */
+  async function swapRouter(chainId, retryMs = ROUTER_RETRY_MS) {
+    if (FEE_ROUTER[chainId] && !atomicRouter(chainId)) await verifyFeeRouter(chainId, retryMs);
+    if (FEE_ROUTER[chainId] && !atomicRouter(chainId)) throw new Error(ROUTER_BLOCKED_MSG);
+    return atomicRouter(chainId);
+  }
 
   function feeInfo(chain) {
     if (chain === 'solana') {
       return { pct: FEE.solanaBps / 100, label: `${FEE_PCT_LABEL('solana')} · in-swap`, atomic: true, treasury: FEE.solTreasury };
     }
     const atomic = !!atomicRouter(chain);
-    return { pct: FEE.pct, label: `${FEE.pct}% · ${atomic ? 'atomic' : 'separate tx'}`, atomic, treasury: FEE.evmTreasury, router: atomicRouter(chain) };
+    const blocked = routerBlocked(chain);
+    const mode = atomic ? 'atomic' : blocked ? 'router unverified' : FEE_ROUTER[chain] ? 'checking router' : 'separate tx';
+    return { pct: FEE.pct, label: `${FEE.pct}% · ${mode}`, mode, atomic, blocked, treasury: FEE.evmTreasury, router: atomicRouter(chain) };
   }
 
   /* ═══════════════════════════════════════════════════════════════════
@@ -768,10 +801,16 @@
       el.innerHTML = `<span class="pill green">in-swap fee</span> ${FEE_PCT_LABEL('solana')} settled inside the Jupiter transaction to the treasury token account.`;
     } else if (f.atomic) {
       el.innerHTML = `<span class="pill green">atomic fee</span> ${FEE.pct}% collected by the <a href="${EVM_DEX[ui.chain].explorer}/address/${f.router}" target="_blank" rel="noopener">AnetFeeRouter ↗</a> in the same transaction as your swap; a failed swap pays no fee.`;
+    } else if (f.blocked) {
+      el.innerHTML = `<span class="pill red">swaps paused</span> The AnetFeeRouter could not be verified on-chain, so swaps on this network are paused; this page does not take the fee as a separate transfer instead. Reload to try again.`;
+    } else if (FEE_ROUTER[ui.chain]) {
+      el.innerHTML = `<span class="pill amber">checking</span> Verifying the AnetFeeRouter on-chain; swaps wait for it.`;
     } else {
       el.innerHTML = `<span class="pill amber">two-step fee</span> ${FEE.pct}% is sent to the treasury as a separate transfer right before the swap (the swap is simulated first; the atomic fee router is not deployed on this network yet).`;
     }
   }
+
+  const routerText = (chainId) => (routerBlocked(chainId) ? 'not verified → swaps paused' : FEE_ROUTER[chainId] ? 'checking on-chain…' : 'not deployed → two-step fee');
 
   function renderPolicyPanel() {
     const el = $('oc-bottom-policy'); if (!el) return;
@@ -789,8 +828,8 @@
           ${row('Solana', `${FEE_PCT_LABEL('solana')} of the output (Jupiter integer bps)`)}
           ${row('EVM treasury', `<a href="https://bscscan.com/address/${FEE.evmTreasury}" target="_blank" rel="noopener">${shortId(FEE.evmTreasury)} ↗</a>`)}
           ${row('Solana treasury', `<a href="https://solscan.io/account/${FEE.solTreasury}" target="_blank" rel="noopener">${shortId(FEE.solTreasury)} ↗</a>`)}
-          ${row('Fee router · BSC', r56 ? `<a href="https://bscscan.com/address/${r56}" target="_blank" rel="noopener">${shortId(r56)} ↗</a>` : 'not deployed → two-step fee')}
-          ${row('Fee router · ETH', r1 ? `<a href="https://etherscan.io/address/${r1}" target="_blank" rel="noopener">${shortId(r1)} ↗</a>` : 'not deployed → two-step fee')}
+          ${row('Fee router · BSC', r56 ? `<a href="https://bscscan.com/address/${r56}" target="_blank" rel="noopener">${shortId(r56)} ↗</a>` : routerText(56))}
+          ${row('Fee router · ETH', r1 ? `<a href="https://etherscan.io/address/${r1}" target="_blank" rel="noopener">${shortId(r1)} ↗</a>` : routerText(1))}
           ${row('Live proof', '<a href="reserves.html">Proof of Reserves and fee revenue ledger</a>')}
         </div>
         <div>
@@ -923,7 +962,7 @@
       if (q.feeWaived) {
         feeLine = `<div class="price-row warn"><span>Interface fee</span><span class="val">waived · treasury fee account not initialized</span></div>`;
       } else {
-        feeLine = `<div class="price-row"><span>Fee ${FEE_PCT_LABEL(ui.chain)} → treasury${ui.chain === 'solana' ? '' : (f.atomic ? ' (atomic)' : ' (separate tx)')}</span><span class="val">${fmtNum(q.feeHuman, 6)} ${esc(q.feeSym)}${feeUsd}</span></div>`;
+        feeLine = `<div class="price-row"><span>Fee ${FEE_PCT_LABEL(ui.chain)} → treasury${ui.chain === 'solana' ? '' : ` (${f.mode})`}</span><span class="val">${fmtNum(q.feeHuman, 6)} ${esc(q.feeSym)}${feeUsd}</span></div>`;
       }
       infoEl.style.display = 'flex';
       infoEl.innerHTML = `
@@ -1179,7 +1218,18 @@
     const dex = EVM_DEX[ui.chain];
     const deadline = BigInt(Math.floor(Date.now() / 1000) + 1200);
     const from = walletState.evm;
-    const feeRouter = atomicRouter(ui.chain);
+    // A configured fee router must be verified on-chain first; if it cannot be, the swap stops here.
+    let feeRouter;
+    try {
+      if (FEE_ROUTER[ui.chain] && !atomicRouter(ui.chain)) setStatus('<span class="spinner"></span> Checking the A Network fee router…');
+      feeRouter = await swapRouter(ui.chain);
+    } catch (e) {
+      renderFeeMode(); renderPolicyPanel();
+      setStatus('✕ ' + esc(e.message), 'error');
+      notify(e.message, 'error');
+      btn.disabled = false;
+      return;
+    }
     let feeTx = null, swapSent = false;
 
     try {
@@ -1764,8 +1814,10 @@
      ═══════════════════════════════════════════════════════════════════ */
   async function boot() {
     mount();
-    // Verify atomic fee routers (if configured) before the first quote renders a fee mode.
-    await Promise.all(Object.keys(FEE_ROUTER).map(c => verifyFeeRouter(parseInt(c, 10))));
+    // Verify the atomic fee routers (if configured) without holding up the page: until a check ends, the fee
+    // mode reads "checking", and a swap checks its router itself first (swapRouter).
+    Promise.all(Object.keys(FEE_ROUTER).map(c => verifyFeeRouter(parseInt(c, 10))))
+      .then(() => { renderFeeMode(); renderPolicyPanel(); renderOnchainQuote(); });
     renderFeeMode(); renderPolicyPanel();
     listAnetPairedTokens().catch(() => {});
 
@@ -1807,7 +1859,7 @@
       toUnits, fromUnits, splitFee, slipFloor, encAddrArray, encAddr, encUint,
       buildDexRouterCalldata, buildFeeRouterCalldata, evmPath, routeVia, listAnetPairedTokens, cleanRevert, deriveAta, ataCreateIdempotentIx,
       SELECTORS, SOL_TOKEN_PROGRAM, SOL_ATA_PROGRAM,
-      verifyFeeRouter, feeRouterState,
+      verifyFeeRouter, feeRouterState, routerBlocked, swapRouter,
       ensureAllowance, assertFunds, gasReserve,
     },
   };

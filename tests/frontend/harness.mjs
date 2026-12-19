@@ -28,6 +28,7 @@ function memoryStorage() {
  * @param {boolean} [opts.rpc]     load the shared failover RPC client anet-rpc.js (default true)
  * @param {boolean} [opts.dex]     load dex-terminal.js / dex-onchain.js (default true; they fetch prices on boot)
  * @param {Function} [opts.fetch]  fetch stub; defaults to "network disabled"
+ * @param {Function} [opts.beforeOnchain]  called with the sandbox after dex-terminal.js, before dex-onchain.js boots
  */
 export function loadModules(opts = {}) {
   const fetchImpl = opts.fetch || (async () => { throw new Error('network disabled in tests'); });
@@ -70,6 +71,7 @@ export function loadModules(opts = {}) {
   }
   if (opts.dex !== false) {
     vm.runInContext(read('assets/js/dex-terminal.js'), ctx, { filename: 'dex-terminal.js' });
+    if (opts.beforeOnchain) opts.beforeOnchain(ctx);
     vm.runInContext(read('assets/js/dex-onchain.js'), ctx, { filename: 'dex-onchain.js' });
   }
   if (opts.bridge !== false && opts.dex !== false) vm.runInContext(read('assets/js/dex-bridge.js'), ctx, { filename: 'dex-bridge.js' });
