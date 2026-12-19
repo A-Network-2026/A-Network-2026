@@ -14,6 +14,9 @@
  * Optional:
  *   DEX_ROUTER=0x...   override the underlying V2 router (defaults below per chain)
  *
+ * No key on this machine? On BNB Smart Chain, deploy from your own MetaMask with
+ * tools/deploy-fee-router.html instead (same bytecode, the default arguments below).
+ *
  * Underlying V2 routers:
  *   BSC mainnet     PancakeSwap V2  0x10ED43C718714eb63d5aA57B78B54704E256024E
  *   BSC testnet     PancakeSwap V2  0xD99D1c33F9fC3444f8101754aBC46c52416550D1

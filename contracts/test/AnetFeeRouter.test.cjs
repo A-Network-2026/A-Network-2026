@@ -10,6 +10,8 @@
 //   • there is no privileged path: sweep() can only pay the treasury.
 
 const { expect } = require("chai");
+const fs         = require("node:fs");
+const path       = require("node:path");
 const hre        = require("hardhat");
 
 const ETH = (n) => hre.ethers.parseEther(String(n));
@@ -288,6 +290,18 @@ describe("AnetFeeRouter", () => {
       // nothing left → reverts
       await expect(feeRouter.sweep(await anet.getAddress())).to.be.revertedWith("FeeRouter: nothing to sweep");
       await expect(feeRouter.sweep(ZERO)).to.be.revertedWith("FeeRouter: nothing to sweep");
+    });
+  });
+
+  // ── Deploy path ───────────────────────────────────────────────────────────
+
+  describe("deploy path", () => {
+    it("the MetaMask deploy page embeds exactly this compiled bytecode", async () => {
+      const artifact = await hre.artifacts.readArtifact("AnetFeeRouter");
+      const html = fs.readFileSync(path.join(__dirname, "..", "..", "tools", "deploy-fee-router.html"), "utf8");
+      const m = html.match(/<script type="application\/json" id="contract">([\s\S]*?)<\/script>/);
+      expect(m, "embedded contract JSON").to.not.equal(null);
+      expect(JSON.parse(m[1]).bytecode, "run: npm run build:deploy-pages").to.equal(artifact.bytecode);
     });
   });
 });

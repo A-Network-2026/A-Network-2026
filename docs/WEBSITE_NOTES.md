@@ -168,7 +168,13 @@ Code: `assets/js/dex-bridge.js`; tests: `tests/frontend/dex-bridge.test.mjs`.
    FEE_ROUTER_TREASURY=0x9C7C1058fdc9b710f688ECb7562924D9AE771417 FEE_ROUTER_NUMERATOR=875 npm run deploy:feerouter:bsc
    FEE_ROUTER_TREASURY=0x9C7C1058fdc9b710f688ECb7562924D9AE771417 FEE_ROUTER_NUMERATOR=875 npm run deploy:feerouter:eth
    ```
-   Paste the printed addresses into `FEE_ROUTER` in `assets/js/dex-onchain.js`, bump the
+   No key on any machine, BNB Smart Chain only: from the repository root run
+   `python3 -m http.server 8000 --bind 127.0.0.1`, open `http://127.0.0.1:8000/tools/deploy-fee-router.html`
+   with MetaMask, **Connect wallet**, **Deploy**. The page fixes the arguments (PancakeSwap V2 router
+   `0x10ED43C718714eb63d5aA57B78B54704E256024E`, the treasury above, 875), shows them ABI-encoded for
+   BscScan verification (single file `contracts/src/AnetFeeRouter.sol`, `v0.8.20+commit.a1b79de6`,
+   200 runs, EVM paris, MIT) and reads `router()`, `treasury()`, `feeNumerator()` back from the new contract.
+   Paste the new addresses into `FEE_ROUTER` in `assets/js/dex-onchain.js`, bump the
    `?v=` cache-buster on the three DEX assets in `dex.html`, and redeploy. On boot the page
    reads `feeNumerator()` / `treasury()` from the router and refuses to use it if either
    differs from the UI config (it falls back to the two-step flow and logs the reason).

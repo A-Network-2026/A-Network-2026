@@ -2,8 +2,10 @@
  * build-deploy-pages.js — Embed the compiled creation bytecode (and the compiler settings BscScan
  * verification needs) in the MetaMask deploy pages:
  *   tools/deploy-atomic-swap.html   AnetAtomicSwap
+ *   tools/deploy-fee-router.html    AnetFeeRouter
  *
- * Run after any change to the contract; test/AnetAtomicSwap.test.cjs fails until you do:
+ * Run after any change to either contract; test/AnetAtomicSwap.test.cjs and test/AnetFeeRouter.test.cjs
+ * fail until you do:
  *   npm run build:deploy-pages          (npm run build:atomicswap-page is the same command)
  * Compiles, then rewrites only each page's <script type="application/json" id="contract"> block.
  * Deploys nothing and contacts no network.
@@ -18,6 +20,7 @@ const BLOCK = /(<script type="application\/json" id="contract">)[\s\S]*?(<\/scri
 // `getters`: what the page reads back after deploying, one per constructor argument, in order.
 const PAGES = [
   { page: "deploy-atomic-swap.html", fqn: "src/AnetAtomicSwap.sol:AnetAtomicSwap", getters: ["USDT", "USDC", "WANET", "TREASURY", "FEE_BPS"] },
+  { page: "deploy-fee-router.html", fqn: "src/AnetFeeRouter.sol:AnetFeeRouter", getters: ["router", "treasury", "feeNumerator"] },
 ];
 
 async function build({ page, fqn, getters }) {
