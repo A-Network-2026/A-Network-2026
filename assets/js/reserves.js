@@ -87,6 +87,12 @@
   const topicAddr = (a) => '0x' + pad32(a);
   const addrFromTopic = (t) => '0x' + String(t).slice(26);
   const fromUnits = (v, d) => Number(BigInt(v)) / Math.pow(10, d);
+  /** Exact decimal text of a token amount, never rounded (a non-zero amount never shows as 0): fmtUnits(10n ** 10n, 18) → '0.00000001'. */
+  const fmtUnits = (v, d) => {
+    const x = BigInt(v), scale = 10n ** BigInt(d);
+    const frac = (x % scale).toString().padStart(d, '0').replace(/0+$/, '');
+    return (x / scale).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (frac ? '.' + frac : '');
+  };
   const fmtNum = (n, dp = 2) => (n == null || !isFinite(n)) ? '—' : Number(n).toLocaleString('en-US', { maximumFractionDigits: dp });
   const fmtUsd = (n) => (n == null || !isFinite(n)) ? '—' : '$' + fmtNum(n, Math.abs(n) >= 100 ? 0 : 2);
   const short = (a) => a ? `${a.slice(0, 8)}…${a.slice(-6)}` : '—';
@@ -340,12 +346,12 @@
           <div>
             ${row('Vault contract', link(`https://bscscan.com/address/${PUB.vault}`, short(PUB.vault)))}
             ${row('wANET in vault (vaultBalance)', fmtNum(fromUnits(balance, 18), 6) + ' wANET')}
-            ${row('Released to date (totalReleased)', fmtNum(fromUnits(totalReleased, 18), 6) + ' wANET')}
+            ${row('Released to date (totalReleased)', fmtUnits(totalReleased, 18) + ' wANET')}
             ${row('Escrowed = balance + released', fmtNum(fromUnits(rec.escrowed, 18), 6) + ' wANET')}
             ${row('Published escrow (whitepaper v3.3)', fmtNum(PUB.founderAllocationWanet, 6) + ' wANET')}
           </div>
           <div>
-            ${row('Release events on BNB Chain', releases ? `${releases.length} (sum ${fmtNum(fromUnits(rec.eventSum, 18), 6)} wANET)` : `unavailable · ${link(`https://bscscan.com/address/${PUB.vault}#events`, 'BscScan events')}`)}
+            ${row('Release events on BNB Chain', releases ? `${releases.length} (sum ${fmtUnits(rec.eventSum, 18)} wANET)` : `unavailable · ${link(`https://bscscan.com/address/${PUB.vault}#events`, 'BscScan events')}`)}
             ${row('Signer policy', `${threshold} of ${nSigners} (EIP-712)`)}
             ${row('Caps', `${fmtNum(fromUnits(BigInt(maxTxHex), 18), 0)} / tx · ${fmtNum(fromUnits(BigInt(maxDayHex), 18), 0)} / 24h`)}
             ${row('Paused', BigInt(pausedHex) === 0n ? 'no' : 'YES')}
@@ -355,13 +361,13 @@
         <p class="por-note">${esc(l1Note)}</p>
         ${logsError ? `<p class="por-note">Release ${esc(logsUnavailableMsg(logsError))}. The balance, counter and policy above were read from a public node; only the per-event list is missing.</p>` : ''}
         ${releasesPartial ? `<p class="por-note">${esc(releasesPartial)} The counter above is live, so a release in that window would still show up as a mismatch below.</p>` : ''}
-        ${releases && releases.length ? `<div class="por-rel-head"><span>Burn ID</span><span>Amount</span><span>Recipient</span><span>BNB tx</span></div>${releases.slice(-10).reverse().map(r => `<div class="por-rel-row tm-mono"><span>#${r.burnId}</span><span>${fmtNum(fromUnits(r.amount, 18), 6)} wANET</span><span>${esc(short(r.recipient))}</span><span>${link(`https://bscscan.com/tx/${r.tx}`, short(r.tx))}</span></div>`).join('')}` : ''}`;
+        ${releases && releases.length ? `<div class="por-rel-head"><span>Burn ID</span><span>Amount</span><span>Recipient</span><span>BNB tx</span></div>${releases.slice(-10).reverse().map(r => `<div class="por-rel-row tm-mono"><span>#${r.burnId}</span><span>${fmtUnits(r.amount, 18)} wANET</span><span>${esc(short(r.recipient))}</span><span>${link(`https://bscscan.com/tx/${r.tx}`, short(r.tx))}</span></div>`).join('')}` : ''}`;
       const v = $('por-stat-vault'); if (v) v.textContent = fmtNum(fromUnits(balance, 18), 0);
       check('vault-escrow', 'Vault holds at least the published founder allocation', rec.escrowMatchesPublished,
         `balance + released = ${fmtNum(fromUnits(rec.escrowed, 18), 6)} wANET vs published ${fmtNum(PUB.founderAllocationWanet, 6)}` +
         (rec.shortfall > 0n ? ` (SHORTFALL ${fmtNum(fromUnits(rec.shortfall, 18), 6)} wANET)` : rec.surplus > 0n ? ` (+${fmtNum(fromUnits(rec.surplus, 18), 6)} wANET above the published figure)` : ''));
       if (releases && (rec.eventsMatchCounter || !releasesPartial)) check('vault-events', 'Release events reconcile with totalReleased', rec.eventsMatchCounter, `${releases.length} Released event(s) sum to the contract counter` + (releasesPartial ? ' (most recent blocks not yet scanned)' : ''));
-      else if (releases) check('vault-events', 'Release events reconcile with totalReleased', null, `counter is ${fmtNum(fromUnits(totalReleased, 18), 6)} wANET but the ${releases.length} event(s) scanned sum to ${fmtNum(fromUnits(rec.eventSum, 18), 6)}; the difference may sit in blocks #${fmtNum(releasesPartialFrom, 0)}+ which could not be scanned yet`);
+      else if (releases) check('vault-events', 'Release events reconcile with totalReleased', null, `counter is ${fmtUnits(totalReleased, 18)} wANET but the ${releases.length} event(s) scanned sum to ${fmtUnits(rec.eventSum, 18)}; the difference may sit in blocks #${fmtNum(releasesPartialFrom, 0)}+ which could not be scanned yet`);
       else check('vault-events', 'Release events reconcile with totalReleased', null, 'source unavailable: ' + esc(logsUnavailableMsg(logsError)));
       // A paused vault releases nothing: that is the expected state while the L1 export is closed.
       const paused = BigInt(pausedHex) !== 0n;
@@ -499,7 +505,7 @@
     setInterval(refreshAll, 5 * 60_000);
   }
 
-  window.AnetReserves = { PUB, __test: { decodeTransfers, decodeReleased, aggregateBySender, reconcileVault, supplyChecks, isBech32Btc, topicAddr, addrFromTopic, fromUnits, SEL, SEL_SIG, TOPIC_TRANSFER, TOPIC_RELEASED, sha256Hex, deriveAta, solTokenBalances, getLogs, partialNote, SOL_MINTS, SOL_TOKEN_PROGRAM, SOL_ATA_PROGRAM } };
+  window.AnetReserves = { PUB, __test: { decodeTransfers, decodeReleased, aggregateBySender, reconcileVault, supplyChecks, isBech32Btc, topicAddr, addrFromTopic, fromUnits, fmtUnits, SEL, SEL_SIG, TOPIC_TRANSFER, TOPIC_RELEASED, sha256Hex, deriveAta, solTokenBalances, getLogs, partialNote, SOL_MINTS, SOL_TOKEN_PROGRAM, SOL_ATA_PROGRAM } };
 
   if (typeof document !== 'undefined' && document.getElementById('por-checks')) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

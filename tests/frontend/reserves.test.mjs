@@ -68,6 +68,14 @@ test('reconcileVault: the vault may never hold less than the published escrow; a
   assert.equal(dust.escrowMatchesPublished, true);
 });
 
+test('fmtUnits: exact 18-decimal text, so the 0.00000001 wANET canary release does not show as 0', () => {
+  assert.equal(T.fmtUnits(10_000_000_000n, 18), '0.00000001');
+  assert.equal(T.fmtUnits(1n, 18), '0.000000000000000001');
+  assert.equal(T.fmtUnits(10_499_898_020_348_679_198_304_077n, 18), '10,499,898.020348679198304077');
+  assert.equal(T.fmtUnits(100n * WEI, 18), '100');
+  assert.equal(T.fmtUnits(0n, 18), '0');
+});
+
 test('supplyChecks enforces the 21,000,000 cap on both assets', () => {
   const s = T.supplyChecks({ activatedAnts: 23_959_021_715, bep20SupplyWei: 21_000_000n * WEI, maxSupplyAnet: 21_000_000 });
   assert.equal(s.activatedAnet, 239.59021715); assert.equal(s.activatedUnderCap, true); assert.equal(s.bep20EqualsCap, true);

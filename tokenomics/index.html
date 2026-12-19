@@ -61,7 +61,7 @@
       </div>
       <div class="tok-chart">
         <figure class="tok-donut">
-          <svg viewBox="0 0 42 42" role="img" aria-label="ANET (L1) allocation: mining issuance 100%; founder, developer, private sale, exchange and administrative 0%">
+          <svg viewBox="0 0 42 42" role="img" aria-label="ANET (L1) allocation under the issuance rules since the 28 June 2026 checkpoint: mining issuance 100%; founder, developer, private sale, exchange and administrative 0%">
             <circle class="tok-track" cx="21" cy="21" r="15.91549"/>
             <g transform="rotate(-90 21 21)"><circle cx="21" cy="21" r="15.91549" stroke="#2f6bff" stroke-dasharray="100 0"/></g>
           </svg>
@@ -76,7 +76,7 @@
           <li class="tok-zero"><span class="tok-swatch"></span><span>Administrative</span><span class="tok-val"><b>0%</b></span></li>
         </ul>
       </div>
-      <p class="hint tok-foot">The issuance model, not what circulates today. <button type="button" class="tip-btn" aria-label="What 100% mining issuance means" aria-expanded="false" aria-controls="tip-alloc-model"></button></p>
+      <p class="hint tok-foot">Issuance rules since the 28 June 2026 checkpoint, not what circulates today. <button type="button" class="tip-btn" aria-label="What 100% mining issuance means" aria-expanded="false" aria-controls="tip-alloc-model"></button></p>
     </section>
 
     <section class="card" id="supply" aria-labelledby="supply-title" aria-busy="true">
@@ -106,8 +106,8 @@
             <tr><th scope="row">Cumulative burns <button type="button" class="tip-btn" aria-label="About cumulative burns" aria-expanded="false" aria-controls="tip-burned"></button></th><td id="tk-burned">…</td></tr>
             <tr><th scope="row">Outstanding supply <button type="button" class="tip-btn" aria-label="About the outstanding supply" aria-expanded="false" aria-controls="tip-outstanding"></button></th><td id="tk-outstanding">…</td></tr>
             <tr><th scope="row">Locked (vesting) <button type="button" class="tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="tip-locked"></button></th><td id="tk-locked">…</td></tr>
-            <tr><th scope="row">Circulating <button type="button" class="tip-btn" aria-label="How circulating is defined" aria-expanded="false" aria-controls="tip-circulating"></button></th><td id="tk-circulating">…</td></tr>
-            <tr><th scope="row">Remaining issuance capacity <button type="button" class="tip-btn" aria-label="About the remaining issuance capacity" aria-expanded="false" aria-controls="tip-remaining"></button></th><td id="tk-remaining">…</td></tr>
+            <tr><th scope="row">Unlocked (not vesting) <button type="button" class="tip-btn" aria-label="About unlocked ANET" aria-expanded="false" aria-controls="tip-circulating"></button></th><td id="tk-circulating">…</td></tr>
+            <tr><th scope="row">Remaining under the cap <button type="button" class="tip-btn" aria-label="About the room left under the cap" aria-expanded="false" aria-controls="tip-remaining"></button></th><td id="tk-remaining">…</td></tr>
             <tr><th scope="row">Current emission stage <button type="button" class="tip-btn" aria-label="About emission stages" aria-expanded="false" aria-controls="tip-stage"></button></th><td id="tk-stage">…</td></tr>
             <tr><th scope="row">Current reward per session <button type="button" class="tip-btn" aria-label="About the reward per session" aria-expanded="false" aria-controls="tip-reward"></button></th><td id="tk-reward">…</td></tr>
             <tr><th scope="row">Verified network sessions <button type="button" class="tip-btn" aria-label="About verified network sessions" aria-expanded="false" aria-controls="tip-sessions"></button></th><td id="tk-sessions">…</td></tr>
@@ -115,6 +115,7 @@
           </tbody>
         </table>
       </div>
+      <p class="hint tok-foot">Entitlements, activated, locked, unlocked: the four balance terms. <button type="button" class="tip-btn" aria-label="About the four balance terms" aria-expanded="false" aria-controls="tip-terms"></button></p>
       <details class="tok-more">
         <summary>Legacy-era issuance, itemized</summary>
         <div class="table-scroll">
@@ -122,21 +123,21 @@
             <caption class="sr">Native ANET that entered Layer 1 before the issuance checkpoint</caption>
             <thead><tr><th scope="col">Block position</th><th scope="col">Origin</th><th scope="col">ANET</th></tr></thead>
             <tbody>
-              <tr><td>169, 1809, 1813, 1816</td><td>EVM bridge credits before the one-way policy (purchases), including fees</td><td class="num">241.89019714</td></tr>
+              <tr><td>169, 1809, 1813, 1816</td><td>EVM bridge credits before the one-way policy: wANET (BNB Chain) converted 1:1, and 11 USDC; including fees</td><td class="num">241.89019714</td></tr>
               <tr><td>44</td><td>Operator bootstrap reserve in the ANET-USDC pool (no wallet debit; excluded from markets by the Version 3.9 pool audit)</td><td class="num">10.00000000</td></tr>
               <tr><td>1, 10</td><td>Integration-test transfer and Pi settlement</td><td class="num">0.00002001</td></tr>
               <tr class="tok-total"><td colspan="2">Total, fixed since the issuance checkpoint (block position 4,777, 28 June 2026)</td><td class="num">251.89021715</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="hint">Not mining issuance. Disclosed in whitepaper 5.10 (issuance checkpoint).</p>
+        <p class="hint">Not mining issuance. Disclosed in whitepaper 5.10 (issuance checkpoint); every follower lists the items in <code>GET /node/status</code> (<code>ledger.legacy_issuance</code>).</p>
       </details>
     </section>
 
     <section class="card tok-pending" id="pending" aria-labelledby="pending-title">
       <div class="card-head">
-        <h2 id="pending-title">Pending mining entitlements</h2>
-        <button type="button" class="tip-btn" aria-label="About pending mining entitlements" aria-expanded="false" aria-controls="tip-pending"></button>
+        <h2 id="pending-title">Mining-ledger total</h2>
+        <button type="button" class="tip-btn" aria-label="About the mining-ledger total" aria-expanded="false" aria-controls="tip-pending"></button>
       </div>
       <p class="tok-big num" id="tk-pending">…</p>
       <ul class="chips tok-chips" aria-label="Status">
@@ -198,7 +199,7 @@
             <tr><th scope="row">Liquidity pool <button type="button" class="tip-btn" aria-label="About the liquidity pool" aria-expanded="false" aria-controls="tip-pool"></button></th><td id="tk-w-pool">…</td></tr>
             <tr><th scope="row">External circulating <button type="button" class="tip-btn" aria-label="How external circulating is defined" aria-expanded="false" aria-controls="tip-external"></button></th><td id="tk-w-external">…</td></tr>
             <tr><th scope="row">@Joel_Dupalco half</th><td>Deposited in the bridge vault<small>25 May 2026</small></td></tr>
-            <tr><th scope="row">@Digitalgold1979 half <button type="button" class="tip-btn" aria-label="Why this is unavailable" aria-expanded="false" aria-controls="tip-steward"></button></th><td class="tok-na">Data unavailable</td></tr>
+            <tr><th scope="row">@Digitalgold1979 half <button type="button" class="tip-btn" aria-label="About the @Digitalgold1979 half" aria-expanded="false" aria-controls="tip-steward"></button></th><td>Sent to 0x5a7a89…070582 at deployment<small>5,140,587.39 wANET there on 19 Dec 2026</small></td></tr>
           </tbody>
         </table>
       </div>
@@ -325,9 +326,11 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-alloc-title">ANET (L1) allocation</h3>
     <ul>
+      <li>These are the issuance rules in force since the issuance checkpoint (block position 4,777, 28 June 2026).</li>
       <li>100% of ANET (L1) is issued through mining: verified 6-hour sessions in the A Network app, credited on Layer 1 at each miner’s Genesis Unlock (1,000 verified sessions).</li>
       <li>0% founder, 0% developer, 0% private sale, 0% exchange and 0% administrative allocation. There is no premine and no admin mint path: <code>/network/consensus</code> reports <code>issuance_sources: ["session_mining_activation"]</code> and <code>admin_mint_path: "none_removed"</code>.</li>
       <li>Every ANET Core node rejects a block that creates ANET (L1) any other way or goes past 21,000,000.</li>
+      <li>Before the checkpoint, 251.89021715 ANET entered Layer 1 outside mining, including 102.30797006 ANET credited to a founder-operated validator wallet and a 10 ANET operator pool reserve. It is itemized under Native supply status, in every follower’s <code>GET /node/status</code> (<code>ledger.legacy_issuance</code>) and in whitepaper Section 30.</li>
       <li>Buying, creating a wallet, installing ANET Core, P2P transfers, deposits of other assets and wANET (BNB Chain) never create ANET (L1).</li>
     </ul>
   </div>
@@ -338,7 +341,7 @@
     <ul>
       <li>100% describes the allocation and issuance model: how ANET (L1) may come into existence. It is not the share already issued or circulating; that is under Native supply status.</li>
       <li>Most of the 21,000,000 has not been issued yet. Mining issues it over many years, as the emission schedule shows.</li>
-      <li>Before the issuance checkpoint (block position 4,777, 28 June 2026), 251.89021715 ANET entered Layer 1 without an activation receipt, mostly purchases through the old EVM bridge. It is not mining issuance: it is itemized under Native supply status and in whitepaper 5.10, and it counts against the 21,000,000 cap. Since the checkpoint every node rejects a block that adds ANET (L1) beyond its sealed activation credits.</li>
+      <li>Before the issuance checkpoint (block position 4,777, 28 June 2026), 251.89021715 ANET entered Layer 1 without an activation receipt, mostly wANET (BNB Chain) converted 1:1 through the old AnetSwap bridge. It includes 102.30797006 ANET credited to a founder-operated validator wallet and a 10 ANET operator pool reserve. It is not mining issuance: it is itemized under Native supply status, in every follower’s <code>GET /node/status</code> (<code>ledger.legacy_issuance</code>) and in whitepaper 5.10, and it counts against the 21,000,000 cap. Since the checkpoint every node rejects a block that adds ANET (L1) beyond its sealed activation credits.</li>
     </ul>
   </div>
 
@@ -346,11 +349,11 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-supply-title">Native supply status</h3>
     <ul>
-      <li>Four categories that never overlap and always add up to the 21,000,000 ANET maximum: remaining unissued, issued and locked (vesting), issued and spendable, and burned.</li>
-      <li>Outstanding supply = legacy-era issuance + mining activation − burns = locked + spendable. Remaining = maximum − mining activation − legacy-era issuance.</li>
+      <li>Four categories that never overlap and always add up to the 21,000,000 ANET maximum: remaining unissued, issued and locked (vesting), issued and unlocked, and burned.</li>
+      <li>Outstanding supply = legacy-era issuance + mining activation − burns = locked + unlocked. Remaining = maximum − mining activation − legacy-era issuance.</li>
       <li>Sources, best first: a public ANET Core follower’s <code>GET /supply</code> (ANET Core 0.10.0 and later), where every figure comes from blocks that node verified; the same follower’s <code>GET /node/status</code> ledger (0.9.0: no burns or locked coins); the explorer’s <code>GET /stats/investor</code> (outstanding supply only). Figures a source does not give show “Data unavailable”, and the chart is drawn only when every category is known and the accounts reconcile.</li>
       <li>Limit: activation credits are read by the operator’s block producer from the app’s session ledger. Followers bound them (1,000 sessions, at most 4,882,812 ANTS per session, running totals from block 58,000 under AIP-4) but cannot see the app’s rewards themselves.</li>
-      <li>Pending off-chain mining entitlements are not native supply; they are shown separately below.</li>
+      <li>The off-chain mining-ledger total (mining entitlements) is not native supply; it is shown separately below.</li>
       <li>Every amount is an exact integer in ANTS (1 ANET = 100,000,000 ANTS), shown in ANET.</li>
     </ul>
   </div>
@@ -381,10 +384,10 @@
     <h3 id="tip-legacy-title">Legacy-era issuance (before the issuance checkpoint)</h3>
     <ul>
       <li>Native ANET that entered Layer 1 before block position 4,777 (28 June 2026) without an activation receipt.</li>
-      <li>241.89019714 ANET: EVM bridge credits before the one-way policy (purchases), including fees; block positions 169, 1809, 1813 and 1816.</li>
+      <li>241.89019714 ANET: EVM bridge credits before the one-way policy, including fees; block positions 169, 1809, 1813 and 1816. Of this, 241.87930965 ANET was credited 1:1 for 244.322535 wANET (BNB Chain) deposited to AnetSwap, after its 1% fee; 0.01084749 ANET was bought with 11 USDC; 0.00004 ANET is fees. The credits include 102.30797006 ANET to a founder-operated validator wallet.</li>
       <li>10.00000000 ANET: operator bootstrap reserve in the ANET-USDC pool (no wallet debit; excluded from markets by the Version 3.9 pool audit); block position 44.</li>
       <li>0.00002001 ANET: integration-test transfer and Pi settlement; block positions 1 and 10.</li>
-      <li>It is not mining issuance. It is fixed history, disclosed in whitepaper 5.10, and it counts against the 21,000,000 cap.</li>
+      <li>It is not mining issuance. It is fixed history, disclosed in whitepaper 5.10 and itemized in whitepaper Section 30 and in every follower’s <code>GET /node/status</code> (<code>ledger.legacy_issuance</code>), and it counts against the 21,000,000 cap.</li>
     </ul>
   </div>
 
@@ -405,6 +408,8 @@
     <h3 id="tip-locked-title">Locked (vesting)</h3>
     <ul>
       <li>Mined ANET (L1) still inside its vesting schedule: locked for 6 months (6 × 30 days) from the wallet’s first activation, then 25% unlocks every 3 months (3 × 30 days). Unlock times are rounded up to the next 00:00 UTC.</li>
+      <li>Rewards credited later use the same four dates; an installment already due unlocks at once.</li>
+      <li>As of block 50,134 the figure also includes 1,000 ANTS of legacy test coins in the founder-operated validator wallet <a href="../scan.html?q=ANETE53B24FD164529753D5B2CEA1251D616C923">ANETE53B…C923</a> (whitepaper Section 9).</li>
       <li>Locked coins can move only to a wallet with 1,000 sessions, where they keep their unlock times.</li>
       <li>The 25,000 ANTS network fee may be paid from locked coins. Those coins stay locked, with their original unlock times, in the fee recipients’ wallets: nothing unlocks early. A wallet with unlocked coins pays from them first.</li>
       <li>Every node enforces this (AIP-2, since block 48,000), not just the app.</li>
@@ -413,14 +418,19 @@
 
   <div id="tip-circulating" class="tip" role="dialog" aria-labelledby="tip-circulating-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-circulating-title">Circulating</h3>
-    <p>Defined here as issued and spendable: outstanding ANET (L1) that is not locked (outstanding − locked). It includes unlocked coins in wallets, DEX pools and the escrow behind wANET (L1). Any wallet can receive, hold and send these coins, even one with 0 mining sessions (since AIP-2, block 48,000).</p>
+    <h3 id="tip-circulating-title">Unlocked (not vesting)</h3>
+    <ul>
+      <li>Issued ANET (L1) that is not locked: outstanding − locked. The whitepaper calls it issued and spendable, or circulating.</li>
+      <li>It is held in wallets, in DEX pool reserves and as the ANET (L1) backing wANET (L1). Pool and escrow coins are not in any wallet.</li>
+      <li>As of block 50,134: 137.30 ANET in wallets, 113.59 ANET in DEX pool reserves (including the 10 ANET operator reserve, which is excluded from markets) and 1.00 ANET backing wANET (L1).</li>
+      <li>Unlocked coins in a wallet can be sent to any wallet, even one with 0 mining sessions (since AIP-2, block 48,000).</li>
+    </ul>
   </div>
 
   <div id="tip-remaining" class="tip" role="dialog" aria-labelledby="tip-remaining-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-remaining-title">Remaining issuance capacity</h3>
-    <p>Maximum supply − mining activation − legacy-era issuance: what mining may still issue. Burns do not add room. The emission schedule itself converges to 20,995,894.06 ANET, just under the cap.</p>
+    <h3 id="tip-remaining-title">Remaining under the cap</h3>
+    <p>Maximum supply − mining activation − legacy-era issuance: the headroom under the 21,000,000 cap. Burns do not add room. The emission schedule itself converges to 20,995,894.06 ANET, just under the cap, so it can add at most 20,995,887.09 ANET more (as of block 50,134, after 6.96748963 ANET of mining activation).</p>
   </div>
 
   <div id="tip-stage" class="tip" role="dialog" aria-labelledby="tip-stage-title" tabindex="-1" hidden>
@@ -447,11 +457,22 @@
     <p>The cumulative network session count at which the next stage begins and the reward halves. There is no date: when it is reached depends on how many people mine.</p>
   </div>
 
+  <div id="tip-terms" class="tip" role="dialog" aria-labelledby="tip-terms-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-terms-title">Four balance terms</h3>
+    <ul>
+      <li><strong>Mining entitlements:</strong> rewards the app records off-chain for each verified session. They are not coins and not native supply: they cannot be sent, traded or spent.</li>
+      <li><strong>Activated:</strong> credited on Layer 1 at the Genesis Unlock, when a miner reaches 1,000 counted sessions: the rewards recorded on the counted sessions become ANET (L1) in the miner’s Mainnet Wallet (a sealed <code>SessionActivation</code> event). Rewards mined after that are activated as they are counted.</li>
+      <li><strong>Locked (vesting):</strong> activated coins unlock in four parts: nothing for 6 months (6 × 30 days) from the wallet’s first activation, then 25% every 3 months. Rewards activated later use the same four dates; an installment already due unlocks at once.</li>
+      <li><strong>Unlocked (spendable):</strong> issued ANET (L1) that is not locked. In a wallet it can be sent to any wallet, miner or not.</li>
+    </ul>
+  </div>
+
   <div id="tip-pending" class="tip" role="dialog" aria-labelledby="tip-pending-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-pending-title">Pending mining entitlements</h3>
+    <h3 id="tip-pending-title">Mining-ledger total (off-chain)</h3>
     <ul>
-      <li>Mining rewards recorded off-chain in the app’s mining ledger (<code>metrics.total_accumulated_ants</code> in <code>/stats/investor</code>).</li>
+      <li>The total of mining rewards the app has recorded off-chain in its mining ledger (<code>metrics.total_accumulated_ants</code> in <code>/stats/investor</code>), less those of accounts removed by its inactivity cleanup. It includes rewards already activated and rewards of accounts that may never reach 1,000 sessions: activation does not reduce it.</li>
       <li>They are entitlements, not coins. They become ANET (L1) only at each miner’s Genesis Unlock (1,000 verified sessions), capped at the rewards recorded on counted sessions, and then vest.</li>
       <li>They are never counted as native supply, and they are not part of the chart or the table above.</li>
     </ul>
@@ -478,7 +499,7 @@
     <h3 id="tip-separate-title">Separate from ANET (L1)</h3>
     <ul>
       <li>wANET (BNB Chain) and ANET (L1) are distinct assets on different blockchains, each with its own supply accounting. Never add them: there is no 42,000,000 supply.</li>
-      <li>One-way bridge (whitepaper v4.4): an export burns ANET (L1) on Layer 1, and AnetBridgeVault releases the same amount of wANET (BNB Chain). It needs an eligible miner wallet, and exports are currently closed.</li>
+      <li>One-way bridge (whitepaper v4.4): an export burns ANET (L1) on Layer 1, and AnetBridgeVault releases the same amount of wANET (BNB Chain). It needs a wallet with 1,000 sessions or a historical bridge-funded wallet, and exports are currently closed.</li>
       <li>Nothing comes back: purchased wANET (BNB Chain) can never become ANET (L1), and no deposit on BNB Chain mints native ANET. Every node refuses a block that carries a bridge credit.</li>
       <li>Proposed, not live: AIP-6 draft, a reversible bridge for eligible miners, limited to what each miner exported. Purchased wANET earns no bridge-back right.</li>
     </ul>
@@ -516,7 +537,7 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-vault-title">Bridge vault</h3>
     <ul>
-      <li>wANET held by AnetBridgeVault (<code>0x31438362a7667ce5559500023D025c7c14168B49</code>), a 2-of-3 EIP-712 multisig. It releases wANET only against ANET (L1) burned on Layer 1, one for one.</li>
+      <li>wANET held by AnetBridgeVault (<code>0x31438362a7667ce5559500023D025c7c14168B49</code>), a 2-of-3 EIP-712 multisig. It releases wANET only against ANET (L1) burned on Layer 1, one for one. One canary release of 0.00000001 wANET (November 2026) had no mainnet burn.</li>
       <li>The @Joel_Dupalco half (10,499,798.020348 wANET) was deposited here on 25 May 2026 (whitepaper v3.3).</li>
       <li>Proof of reserves reconciles it live against everything ever released.</li>
     </ul>
@@ -537,7 +558,12 @@
   <div id="tip-steward" class="tip" role="dialog" aria-labelledby="tip-steward-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-steward-title">The @Digitalgold1979 half</h3>
-    <p>This half was not deposited in the vault: the vault holds about one half. The whitepaper does not publish the address that holds it today, so its current balance cannot be verified here. It is counted inside external circulating.</p>
+    <ul>
+      <li>This half was not deposited in the vault: the vault holds about one half. At BNB Chain block 88,424,978 the deployer sent it, 10,500,000 wANET, to <code>0x5a7a8911c054eeedf366ae1ae4813ac99f070582</code> (whitepaper Section 24).</li>
+      <li>At BNB Chain block 140,329,587 (19 December 2026) that address held 5,140,587.39 wANET (<code>balanceOf</code>); the rest of that half has moved to other addresses. <a href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A?a=0x5a7a8911c054eeedf366ae1ae4813ac99f070582" target="_blank" rel="noopener noreferrer">Live balance on BscScan ↗</a></li>
+      <li>That this half is held in stewardship by @Digitalgold1979 is the project’s statement (whitepaper Section 24); addresses do not show their owners.</li>
+      <li>It is counted inside external circulating.</li>
+    </ul>
   </div>
 
   <div id="tip-emission" class="tip" role="dialog" aria-labelledby="tip-emission-title" tabindex="-1" hidden>
@@ -564,6 +590,6 @@
   </div>
 
   <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
-  <script src="../assets/js/tokenomics.js?v=20261219"></script>
+  <script src="../assets/js/tokenomics.js?v=20261220"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@
   const CATEGORIES = [
     { key: 'remaining', label: 'Remaining unissued', color: '#7b8599' },
     { key: 'locked', label: 'Issued & locked (vesting)', color: '#b54708' },
-    { key: 'spendable', label: 'Issued & spendable', color: '#067647' },
+    { key: 'spendable', label: 'Issued & unlocked', color: '#067647' },
     { key: 'burned', label: 'Burned', color: '#b42318' },
   ];
   const HOLDINGS = [
@@ -286,7 +286,7 @@
     cell('tk-burned', r.burned == null ? null : anet(r.burned));
     cell('tk-outstanding', r.outstanding == null ? null : anet(r.outstanding));
     cell('tk-locked', r.locked == null ? null : anet(r.locked));
-    cell('tk-circulating', r.spendable == null ? null : anet(r.spendable), r.spendable == null ? '' : 'Issued & spendable');
+    cell('tk-circulating', r.spendable == null ? null : anet(r.spendable), r.spendable == null ? '' : 'Includes DEX pools and escrow');
     cell('tk-remaining', r.remaining == null ? null : anet(r.remaining));
     cell('tk-stage', m.stage == null ? null : `Stage ${m.stage} of ${m.maxStage == null ? SCHEDULE.maxStage : m.maxStage}`);
     cell('tk-reward', m.reward == null ? null : `${n(m.reward)} ANTS`, m.reward == null ? '' : `${units(m.reward, 8)} ANET` + (m.nextReward == null ? '' : ` · next ${n(m.nextReward)} ANTS`));
@@ -306,7 +306,7 @@
     note.textContent = model.categories ? '' : model.source === 'supply'
       ? (model.check === false ? 'The figures from the source do not add up, so the chart is not drawn. Check them on your own node.' : 'The source did not report every category, so the chart is not drawn.')
       : model.source
-        ? 'Burned, locked and spendable figures need a node on ANET Core 0.10.0; until one answers, they show Data unavailable.'
+        ? 'Burned, locked and unlocked figures need a node on ANET Core 0.10.0; until one answers, they show Data unavailable.'
         : 'Layer 1 could not be reached, so live figures show Data unavailable and the chart is not drawn.';
 
     if (!model.source) {
