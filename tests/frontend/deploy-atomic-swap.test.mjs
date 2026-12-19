@@ -61,7 +61,7 @@ function fakeDocument() {
 }
 
 /** EIP-1193 stand-in: answers like MetaMask, and the "deployed" contract returns its constructor args. */
-function fakeWallet({ chainId = '0x38', send } = {}) {
+function fakeWallet({ chainId = '0x38', send, switchable = false } = {}) {
   const wallet = {
     chainId, listeners: {}, calls: [], sent: [],
     on(event, fn) { this.listeners[event] = fn; },
@@ -69,6 +69,10 @@ function fakeWallet({ chainId = '0x38', send } = {}) {
       this.calls.push(method);
       if (method === 'eth_requestAccounts') return [ACCOUNT];
       if (method === 'eth_chainId') return this.chainId;
+      if (method === 'wallet_switchEthereumChain' && switchable) {
+        this.chainId = params[0].chainId;
+        return null;
+      }
       if (method === 'eth_sendTransaction') {
         if (send) return send(params[0]);
         this.sent.push(params[0]);
@@ -150,6 +154,15 @@ test('BNB Smart Chain Testnet rehearsal: the three test tokens are typed in and 
   assert.equal(wallet.sent[0].data, contract.bytecode + [a, b, c].map((x) => x.slice(2).padStart(64, '0')).join(''));
   assert.equal(doc.el('result').textContent, CREATED);
   assert.equal(doc.el('result').children[0].href, `https://testnet.bscscan.com/address/${CREATED}`);
+});
+
+test('connect asks a wallet on another network to switch to BNB Smart Chain', async () => {
+  const wallet = fakeWallet({ chainId: '0x1', switchable: true });
+  const { doc } = load(wallet);
+  await doc.el('connect').click();
+  assert.ok(wallet.calls.includes('wallet_switchEthereumChain'));
+  assert.equal(doc.el('network').textContent, `BNB Smart Chain, chainId 56. Account ${ACCOUNT}`);
+  assert.equal(doc.el('deploy').disabled, false);
 });
 
 test('other networks, a network switch before sending and a wallet rejection send nothing', async () => {

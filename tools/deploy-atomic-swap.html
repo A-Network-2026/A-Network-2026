@@ -182,6 +182,10 @@ first, and verify the new contract on BscScan before anyone uses it.</p>
         const accounts = await wallet().request({ method: 'eth_requestAccounts' });
         state.account = (accounts && accounts[0]) || null;
         state.chain = chainOf(await wallet().request({ method: 'eth_chainId' }));
+        if (state.chain.unsupported) {
+          await wallet().request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] });
+          state.chain = chainOf(await wallet().request({ method: 'eth_chainId' }));
+        }
         show($('status'), '');
       } catch (e) {
         show($('status'), errorText(e), 'err');

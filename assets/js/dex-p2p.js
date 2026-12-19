@@ -16,6 +16,8 @@
   const L1 = 'https://explorer.a-network.net';
   const P2P_API = 'https://api.a-network.net/p2p';
   const AIP5_HEIGHT = 60000;
+  // AnetAtomicSwap, verified on BscScan; the page never pays into another contract, whatever the API says.
+  const SWAP_CONTRACT = '0xe3a4898d6a0e92e9f3c1017ed8874e565340d3e5';
   const L1_WINDOW = 72; // blocks the buyer has to claim (about 7 to 12 hours)
   const BSC_LOCK_S = 72 * 3600; // the buyer's BNB Chain timelock
   const ACCEPT_WINDOW_S = 36 * 3600; // the seller locks only while this much BNB Chain time is left
@@ -144,7 +146,8 @@
     return root.AnetAuth.api(`/p2p${path}`, body ? { body } : undefined);
   }
 
-  const live = () => Boolean(ui.trading && ui.trading.open) && ui.height + 1 >= AIP5_HEIGHT;
+  const live = () => Boolean(ui.trading && ui.trading.open)
+    && String(ui.trading.swap_contract).toLowerCase() === SWAP_CONTRACT && ui.height + 1 >= AIP5_HEIGHT;
 
   /* ── Secrets: kept in this browser until the claim ── */
 
@@ -581,6 +584,7 @@
         return;
       }
       const contract = String(quote.swap_contract).toLowerCase();
+      if (contract !== SWAP_CONTRACT) throw new Error('The quote names a different swap contract than the published AnetAtomicSwap. Nothing was sent.');
       const amount = BigInt(quote.amount);
       const from = await evmConnect();
       const balance = BigInt(await rpc('eth_call', [{ to: quote.token, data: SEL.balanceOf + word(from) }, 'latest']));

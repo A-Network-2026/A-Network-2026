@@ -11,6 +11,15 @@ hashlock**. Either both sides settle, or both are refunded.
 | USDC (Binance-Peg) | `0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d` | 18 |
 | wANET | `0x791055A7d52AA392eaE8De04250497f33807E46A` | 18 |
 
+**Deployed on BNB Smart Chain (56)** on 19 December 2026 at
+[`0xe3a4898d6a0e92e9f3c1017ed8874e565340d3e5`](https://bscscan.com/address/0xe3a4898d6a0e92e9f3c1017ed8874e565340d3e5#code)
+(block 140,305,941, transaction
+[`0x19d367ce…44e0`](https://bscscan.com/tx/0x19d367ce7589d7890907f736c38a4a03136c1378b43d5ce29a4372b8037e44e0)),
+from the EVM Reserve Treasury `0x9C7C1058fdc9b710f688ECb7562924D9AE771417` with the deploy page.
+The source is verified on BscScan; the runtime code is byte-identical to `artifacts/` (the three
+immutables are the tokens above), and `MIN_TIMELOCK` 3600 and `MAX_TIMELOCK` 2592000 read back.
+The website's P2P tab pays only into this address, and trading opens at Layer 1 block 60,000 (AIP-5).
+
 Not yet audited and not part of the `AUDIT_PACKAGE.md` scope (frozen at `15a1920`).
 
 ## Flow
