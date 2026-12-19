@@ -1701,7 +1701,7 @@ function renderAnetWalletModal() {
         ${lockedAnetHtml(acct)}
         <div style="margin-top:4px;font-size:12px;">${sessions >= 1000
           ? '✓ Eligible: 1,000+ verified sessions.'
-          : `Native DEX swaps need <strong>1,000 verified sessions</strong> (${fmt(sessions, 0)} so far) until block 60,000; from then, if approved (ANET Core 0.10.0), any wallet’s unlocked ANET (L1). Sending unlocked ANET (L1) needs no sessions.`}</div>
+          : `Native DEX swaps need <strong>1,000 verified sessions</strong> (${fmt(sessions, 0)} so far) until block 60,000; from then (ANET Core 0.10.0), any wallet’s unlocked ANET (L1). Sending unlocked ANET (L1) needs no sessions.`}</div>
         <a href="${escapeHtml(CHAIN_API)}/explorer/accounts/${encodeURIComponent(wallet)}" target="_blank" rel="noopener" style="font-size:11.5px;">View on Explorer ↗</a>`
       : 'This account has no ANET wallet yet. Create one in the A Network app, then continue with A Network again.';
     const proofHtml = !wallet ? '' : a.proven

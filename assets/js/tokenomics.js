@@ -306,7 +306,7 @@
     note.textContent = model.categories ? '' : model.source === 'supply'
       ? (model.check === false ? 'The figures from the source do not add up, so the chart is not drawn. Check them on your own node.' : 'The source did not report every category, so the chart is not drawn.')
       : model.source
-        ? 'Burned, locked and spendable ANET (L1) come from GET /supply, which ships with ANET Core 0.10.0 (release candidate). Until a node serves it to this page they show Data unavailable and the chart is not drawn.'
+        ? 'Burned, locked and spendable figures need a node on ANET Core 0.10.0; until one answers, they show Data unavailable.'
         : 'Layer 1 could not be reached, so live figures show Data unavailable and the chart is not drawn.';
 
     if (!model.source) {

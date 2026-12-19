@@ -106,14 +106,14 @@
 
       <h3 class="guide-level" id="v6-pro">Pro</h3>
       <ul class="list">
-        <li><span class="row-main"><span>Upgrade your node</span><span class="row-sub">0.10.0 · release candidate</span></span><button type="button" class="tip-btn" aria-label="About the node upgrade" aria-expanded="false" aria-controls="tip-v6-upgrade"></button></li>
+        <li><span class="row-main"><span>Upgrade your node</span><span class="row-sub">0.10.0 · before block 60,000</span></span><button type="button" class="tip-btn" aria-label="About the node upgrade" aria-expanded="false" aria-controls="tip-v6-upgrade"></button></li>
         <li><span class="row-main"><span>Integrate ANET (L1)</span><span class="row-sub">RPC, signing, fees</span></span><button type="button" class="tip-btn" aria-label="About developer integration" aria-expanded="false" aria-controls="tip-v6-dev"></button></li>
         <li><span class="row-main"><span>Release notes</span><span class="row-sub">Live, scheduled, proposed</span></span><button type="button" class="tip-btn" aria-label="About the release notes" aria-expanded="false" aria-controls="tip-v6-notes"></button></li>
       </ul>
 
       <h3 class="guide-level" id="v6-investors">Investors</h3>
       <details class="fund-faq"><summary>Do I need a mining account to hold ANET (L1)?</summary><p>No. Install ANET Core and create a wallet: you can receive, hold and send unlocked ANET (L1) with no email, no app account and no sessions. Holding gives no mining, validator or governance rights.</p></details>
-      <details class="fund-faq"><summary>Where can I buy ANET (L1)?</summary><p>Only from holders who choose to sell; a holder can simply send it to you. Selling from any wallet on the native DEX and through P2P atomic swaps comes with ANET Core 0.10.0, a release candidate whose activation (proposed at block 60,000) awaits the owner’s approval. Nobody, A Network included, can create ANET (L1) for a buyer.</p></details>
+      <details class="fund-faq"><summary>Where can I buy ANET (L1)?</summary><p>Only from holders who choose to sell; a holder can simply send it to you. Selling from any wallet on the native DEX and through P2P atomic swaps comes with ANET Core 0.10.0 and opens at Layer 1 block 60,000 (about mid-January 2027, a projection). Nobody, A Network included, can create ANET (L1) for a buyer.</p></details>
       <details class="fund-faq"><summary>How much is there to buy?</summary><p>Very little today. Unlocked ANET (L1) is mostly the 251.89 ANET issued before the issuance checkpoint, and on 19 December 2026 no miner had reached the Genesis Unlock yet. Mined coins unlock at the earliest 6 months after their first activation, then 25% every 3 months. No price is promised.</p></details>
       <details class="fund-faq"><summary>Is wANET (BNB Chain) the same thing?</summary><p>No. It is a separate BEP-20 token with its own 21,000,000 supply. Buying it never gives you ANET (L1), and it can never be converted into ANET (L1).</p></details>
       <details class="fund-faq"><summary>Can the supply grow?</summary><p>Never past 21,000,000 ANET (L1), and only through mining: every node rejects a block that creates ANET (L1) any other way. Live figures are on the tokenomics page.</p></details>
@@ -396,7 +396,7 @@
     <h3 id="tip-investors-title">Supply and buying</h3>
     <ul>
       <li>Layer 1 ANET comes only from mining. There is no founder allocation on Layer 1, and every node rejects a block that creates ANET outside sealed mining activation or goes past 21,000,000.</li>
-      <li>To get ANET (L1) you mine it, or a holder sends it to you: any wallet can receive it, no mining account needed. Selling from any wallet on the native DEX and through P2P swaps comes with ANET Core 0.10.0 (a release candidate, activation proposed at block 60,000, awaiting approval); today the native DEX needs a wallet with 1,000 sessions. Nobody, A Network included, can create coins for a buyer.</li>
+      <li>To get ANET (L1) you mine it, or a holder sends it to you: any wallet can receive it, no mining account needed. Selling from any wallet on the native DEX and through P2P swaps comes with ANET Core 0.10.0 and opens at block 60,000; until then the native DEX needs a wallet with 1,000 sessions. Nobody, A Network included, can create coins for a buyer.</li>
       <li>On PancakeSwap you buy wANET (BNB Chain), a separate token that never becomes ANET (L1).</li>
       <li>A market fills only what sellers offer. If nobody sells, nothing fills and you keep your USDT, BNB or other assets.</li>
       <li>On BNB Chain, wANET (BEP-20) was minted once, 21,000,000, and its ownership is renounced. One co-founder’s half (about 10.5M) is locked in the 2-of-3 bridge vault and is released only against mined ANET burned on Layer 1; the other half is held by the second co-founder as an ordinary holder (whitepaper).</li>
@@ -412,7 +412,7 @@
     <ul>
       <li>White Paper v6.0 was published on 19 December 2026. This card sorts what changed by level; every (i) holds the full detail.</li>
       <li><strong>Live:</strong> any wallet sends and receives unlocked ANET (L1) (AIP-2, since block 48,000), and each account has one Mainnet Wallet (the Migration Wallet is retired).</li>
-      <li><strong>Release candidate, not live:</strong> ANET Core 0.10.0 (AIP-5 and AIP-7), with activation proposed at block 60,000 and awaiting the owner’s approval.</li>
+      <li><strong>Released, activates at block 60,000:</strong> ANET Core 0.10.0 (AIP-5 and AIP-7), approved by the owner on 19 December 2026.</li>
       <li><strong>Proposed:</strong> AIP-6 draft, a reversible bridge for miners.</li>
     </ul>
   </div>
@@ -426,7 +426,7 @@
       <li><strong>Your mining rewards keep their rules.</strong> They become ANET (L1) at 1,000 verified sessions (Genesis Unlock) and then vest: nothing for 6 months, then 25% every 3 months. Importing your wallet elsewhere, changing addresses or creating more wallets never unlocks them sooner or adds mining rights.</li>
       <li><strong>One Mainnet Wallet.</strong> The separate Migration Wallet is retired: nothing is moved, and existing addresses and keys stay valid.</li>
       <li><strong>ANET Core</strong> is a self-custodial wallet and node: no email or mining account is needed to create a wallet, receive or send.</li>
-      <li><strong>Coming, not live:</strong> ANET Core 0.10.0, a release candidate, lets any wallet sell its unlocked ANET (L1) through atomic swaps and on the native DEX. Activation is proposed at block 60,000 (about mid-January 2027, a projection) and awaits the owner’s approval.</li>
+      <li><strong>From block 60,000:</strong> ANET Core 0.10.0 lets any wallet sell its unlocked ANET (L1) through atomic swaps and on the native DEX. Block 60,000 is about mid-January 2027 (a projection).</li>
       <li><strong>Proposed:</strong> AIP-6 draft, a reversible bridge for eligible miners, limited to what each miner exported. Purchased wANET earns no bridge-back right.</li>
       <li><strong>Unchanged:</strong> 21,000,000 ANET (L1) maximum, 100% mining issuance, the 25,000 ANTS network fee, the halving schedule, and wANET (BNB Chain) as a separate asset that never becomes ANET (L1).</li>
     </ul>
@@ -481,7 +481,7 @@
       <li><strong>A native transfer</strong> moves ANET (L1) from one wallet to another on Layer 1. You sign it in your wallet, it is sealed in a block within seconds, and every node checks it. Miner or not, in the app or in ANET Core, any wallet can send its unlocked ANET (L1) to any address.</li>
       <li><strong>Fee:</strong> exactly 25,000 ANTS (0.00025 ANET) per transfer since block 44,650. It goes to the block’s fee-recipient validators, and any remainder to the system fee reserve. <code>/network/fee</code> shows it.</li>
       <li><strong>A P2P trade</strong> is an exchange between two people: ANET (L1) for another asset. Fiat payments happen outside the blockchain, which cannot verify them.</li>
-      <li><strong>The P2P market</strong> on the A Network DEX settles each trade as an atomic swap: either both sides are paid or both get their funds back. Any wallet can sell the ANET (L1) it holds; coins still vesting sell only to buyers with 1,000 sessions. It opens at Layer 1 block 60,000 (AIP-5, ANET Core 0.10.0, a release candidate awaiting the owner’s approval), once the swap contract is live on BNB Chain.</li>
+      <li><strong>The P2P market</strong> on the A Network DEX settles each trade as an atomic swap: either both sides are paid or both get their funds back. Any wallet can sell the ANET (L1) it holds; coins still vesting sell only to buyers with 1,000 sessions. It opens at Layer 1 block 60,000 (AIP-5, ANET Core 0.10.0), once the swap contract is live on BNB Chain.</li>
       <li><strong>Native DEX:</strong> today swaps need a wallet with 1,000 sessions. From the same block, if approved, they take the unlocked ANET (L1) of any wallet; coins still vesting stay out.</li>
       <li>Transfers cannot be reversed. Check the address, the amount and the fee before you sign.</li>
     </ul>
@@ -505,8 +505,8 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-v6-upgrade-title">Upgrade your node</h3>
     <ul>
-      <li>ANET Core 0.10.0 is a release candidate and is not released yet. It carries AIP-5 (hash time-locked ANET (L1) for atomic swaps) and AIP-7 (White Paper v6.0: swap locks and the native DEX for the unlocked ANET (L1) of any wallet).</li>
-      <li>Proposed activation: Layer 1 block 60,000, about mid-January 2027 (a projection: blocks come only when there is work). It awaits the owner’s approval.</li>
+      <li>ANET Core 0.10.0 is released (19 December 2026). It carries AIP-5 (hash time-locked ANET (L1) for atomic swaps) and AIP-7 (White Paper v6.0: swap locks and the native DEX for the unlocked ANET (L1) of any wallet).</li>
+      <li>Activation: Layer 1 block 60,000, about mid-January 2027 (a projection: blocks come only when there is work). Every node must run 0.10.0 before then; a 0.9.0 node stops at the first atomic-swap record.</li>
       <li>Once it is approved and released, install it before the activation block. AIP-5 is not a soft fork: a 0.9.0 node rejects the first block with a swap lock and stops following. It does not fork, and it resumes once upgraded.</li>
       <li>Until then keep ANET Core 0.9.0, which enforces AIP-3 (block 53,000) and AIP-4 (block 58,000).</li>
       <li>Check every download (SHA256SUMS and build provenance), keep automatic network time on, and watch your node’s <code>/node/status</code>.</li>
@@ -533,7 +533,7 @@
     <h3 id="tip-v6-notes-title">Release notes</h3>
     <ul>
       <li><strong>19 December 2026 · White Paper v6.0:</strong> published. The Migration Wallet is retired (app 1.0.140; records kept read-only), legacy addresses are re-pointed to the signing address of the same recovery phrase, and the email stays fixed as the account’s identity. App 1.0.141 shows Spendable, Vesting, Mining rewards (restricted) and Pending, and opens Send for any wallet with unlocked ANET (L1). The DEX P2P tab lets any wallet sell its ANET (L1) once trading opens.</li>
-      <li><strong>Release candidate · ANET Core 0.10.0:</strong> AIP-5 (atomic swaps) and AIP-7 (the unlocked ANET (L1) of any wallet in swaps and on the native DEX; <code>GET /supply</code>). Activation proposed at block 60,000, awaiting approval. In testing, the v6.0 scenarios A to F pass on the producer and a verifying follower, the devnet suite passes 78 of 78, and a 0.10.0 follower re-verified all 49,922 mainnet blocks.</li>
+      <li><strong>ANET Core 0.10.0 (19 Dec 2026):</strong> AIP-5 (atomic swaps) and AIP-7 (the unlocked ANET (L1) of any wallet in swaps and on the native DEX; <code>GET /supply</code>). Activates at block 60,000 (owner approval 19 Dec 2026). In testing, the v6.0 scenarios A to F pass on the producer and a verifying follower, the devnet suite passes 78 of 78, and a 0.10.0 follower re-verified all 49,922 mainnet blocks.</li>
       <li><strong>Scheduled · ANET Core 0.9.0 (14 December 2026):</strong> AIP-3 at block 53,000 (followers derive the fee-recipient validators) and AIP-4 at block 58,000 (followers attribute every balance change; the legacy migration path closes).</li>
       <li><strong>Live since block 48,000 · ANET Core 0.7.1:</strong> AIP-2, vesting follows the coins, and any wallet sends and receives unlocked ANET (L1).</li>
       <li><strong>Live:</strong> 4.9 fixed network fee and NFT Identity (block 44,650), 5.1 Creator NFTs (block 45,000), 5.3 block signing authority.</li>
