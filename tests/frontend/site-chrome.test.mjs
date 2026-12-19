@@ -8,9 +8,9 @@ import { read, ROOT } from './harness.mjs';
 
 // nft-marketplace.html is a redirect stub, and whitepaper-v<version>.html are the exact bytes of each sealed
 // version, so they keep the chrome of their date. whitepaper.html is included, but its bytes are sealed on
-// Layer 1: footer links added after its last seal stay out of it until the next whitepaper version.
+// Layer 1: a footer link in this list may be on one side only until the next whitepaper version.
 const SKIP = new Set(['nft-marketplace.html', ...JSON.parse(read('whitepaper-seal.json')).versions.map((v) => `whitepaper-v${v.version}.html`)]);
-const AFTER_WHITEPAPER_SEAL = ['<a href="node/">Run a node</a>', '<a href="wanet/">wANET (BNB Chain)</a>', '<a href="guide/">Guide</a>', '<a href="tokenomics/">Tokenomics</a>'];
+const AFTER_WHITEPAPER_SEAL = [];
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const pages = [
   ...fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && !SKIP.has(f)),
@@ -39,8 +39,11 @@ test('every page has the same footer', () => {
   const footer = (p) => block(read(p), /<footer class="site-footer"[\s\S]*?<\/footer>/).replace(/\s*<p class="footer-page-note">[\s\S]*?<\/p>/, '');
   const expected = footer('index.html');
   assert.ok(expected);
-  const sealed = AFTER_WHITEPAPER_SEAL.reduce((html, link) => html.replace(new RegExp(`\\s*${escapeRe(link)}`), ''), expected);
-  for (const p of pages) assert.equal(footer(p), p === 'whitepaper.html' ? sealed : expected, p);
+  const sealed = (html) => AFTER_WHITEPAPER_SEAL.reduce((h, link) => h.replace(new RegExp(`\\s*${escapeRe(link)}`), ''), html);
+  for (const p of pages) {
+    if (p === 'whitepaper.html') assert.equal(sealed(footer(p)), sealed(expected), p);
+    else assert.equal(footer(p), expected, p);
+  }
 });
 
 test('whitepaper.html is the exact document sealed on Layer 1', () => {
