@@ -178,6 +178,10 @@ Code: `assets/js/dex-bridge.js`; tests: `tests/frontend/dex-bridge.test.mjs`.
    `?v=` cache-buster on the three DEX assets in `dex.html`, and redeploy. On boot the page
    reads `feeNumerator()` / `treasury()` from the router and refuses to use it if either
    differs from the UI config (it falls back to the two-step flow and logs the reason).
+   **Done on BNB Smart Chain (19 December 2026):** `0x3eb86b47c570773f55476432ac8fdf9ec9cc9774`
+   (block 140,321,303, transaction `0xd96648baad3c772556f815b54825479f00357276db04bdbc66ec0ed7af89f553`),
+   deployed from the treasury with the page, verified on BscScan, runtime code identical to the artifact,
+   and published in `FEE_ROUTER[56]`. Ethereum has no router yet (two-step fee).
 2. **Initialize the Solana treasury fee accounts** (one-time, ~0.002 SOL rent each; any payer):
    open `dex.html` → Trade → Solana, connect Phantom **with the treasury wallet** and click
    *Initialize fee accounts*, or run `AnetDexOnchain.setupSolanaFeeAccounts()` in the console

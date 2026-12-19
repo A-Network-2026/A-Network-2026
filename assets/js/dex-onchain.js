@@ -68,7 +68,7 @@
    * to use a router whose parameters differ from FEE above.
    */
   const FEE_ROUTER = {
-    56: '',
+    56: '0x3eb86b47c570773f55476432ac8fdf9ec9cc9774', // AnetFeeRouter, verified on BscScan (19 Dec 2026)
     1:  '',
   };
 

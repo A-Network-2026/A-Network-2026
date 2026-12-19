@@ -169,8 +169,8 @@ test('cleanRevert extracts the venue revert reason', () => {
   assert.equal(T.cleanRevert('some RPC error'), 'some RPC error');
 });
 
-test('feeInfo reports the two-step fallback while no router is deployed, and in-swap on Solana', () => {
-  assert.equal(api.FEE_ROUTER[56], '', 'router not deployed yet in this release');
+test('feeInfo reports the two-step fallback until the published router is verified on-chain, and in-swap on Solana', () => {
+  assert.equal(api.FEE_ROUTER[56], '0x3eb86b47c570773f55476432ac8fdf9ec9cc9774');
   const bsc = api.feeInfo(56);
   assert.equal(bsc.atomic, false);
   assert.match(bsc.label, /0\.875%/);
