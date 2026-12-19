@@ -46,7 +46,7 @@
         <li>Checks every block</li>
         <li>No account</li>
         <li class="plain">Never mines</li>
-        <li class="warn">Update to v0.9.0 by block 53,000</li>
+        <li class="warn">Update to v0.10.0 by block 60,000</li>
       </ul>
     </section>
 
@@ -55,8 +55,8 @@
         <h2 id="win-title">Windows</h2>
         <button type="button" class="tip-btn" aria-label="About the Windows installer" aria-expanded="false" aria-controls="tip-windows"></button>
       </div>
-      <a id="win-download" class="btn btn-block" href="https://github.com/A-Network-2026/anet-chain/releases/download/v0.9.0/anet-core-v0.9.0-windows-x86_64-setup.exe">Download for Windows</a>
-      <p id="win-version" class="hint fund-center">ANET Core v0.9.0 · Windows 10 and 11, 64-bit</p>
+      <a id="win-download" class="btn btn-block" href="https://github.com/A-Network-2026/anet-chain/releases/download/v0.10.0/anet-core-v0.10.0-windows-x86_64-setup.exe">Download for Windows</a>
+      <p id="win-version" class="hint fund-center">ANET Core v0.10.0 · Windows 10 and 11, 64-bit</p>
     </section>
 
     <section class="card" aria-labelledby="unix-title">
@@ -65,9 +65,9 @@
         <button type="button" class="tip-btn" aria-label="About Mac and Linux" aria-expanded="false" aria-controls="tip-unix"></button>
       </div>
       <p class="field-label">Mac (Apple silicon)</p>
-      <pre class="fund-mono" data-node-cmd="macos-arm64">mkdir -p ~/anet-node &amp;&amp; cd ~/anet-node &amp;&amp; curl -fsSL https://github.com/A-Network-2026/anet-chain/releases/download/v0.9.0/anet-core-v0.9.0-macos-arm64.tar.gz | tar -xz &amp;&amp; ./anet-private-mainnet</pre>
+      <pre class="fund-mono" data-node-cmd="macos-arm64">mkdir -p ~/anet-node &amp;&amp; cd ~/anet-node &amp;&amp; curl -fsSL https://github.com/A-Network-2026/anet-chain/releases/download/v0.10.0/anet-core-v0.10.0-macos-arm64.tar.gz | tar -xz &amp;&amp; ./anet-private-mainnet</pre>
       <p class="field-label">Linux (x86-64)</p>
-      <pre class="fund-mono" data-node-cmd="linux-x86_64">mkdir -p ~/anet-node &amp;&amp; cd ~/anet-node &amp;&amp; curl -fsSL https://github.com/A-Network-2026/anet-chain/releases/download/v0.9.0/anet-core-v0.9.0-linux-x86_64.tar.gz | tar -xz &amp;&amp; ./anet-private-mainnet</pre>
+      <pre class="fund-mono" data-node-cmd="linux-x86_64">mkdir -p ~/anet-node &amp;&amp; cd ~/anet-node &amp;&amp; curl -fsSL https://github.com/A-Network-2026/anet-chain/releases/download/v0.10.0/anet-core-v0.10.0-linux-x86_64.tar.gz | tar -xz &amp;&amp; ./anet-private-mainnet</pre>
       <p class="hint">Paste in Terminal. Your node opens in the browser.</p>
     </section>
 
@@ -173,7 +173,7 @@
       <li>Never produces blocks and has no way to create ANET. Running one earns nothing, and mining is the same with or without it.</li>
       <li>Needs no account, wallet, key or database, and sends nothing about you anywhere.</li>
       <li>Free and open source: ANET Core, the same software that runs A Network’s own nodes.</li>
-      <li>Update to v0.9.0 before block 53,000 (about 28 December 2026) by downloading it again. It checks two new rules: from block 53,000 the validators that share the network fees must come from the session counts sealed on Layer 1 (AIP-3), and from block 58,000 (about 11 January 2027) every DEX, wrap, unwrap and export record must carry the wallet’s own signed request (AIP-4). An older node keeps following the chain but does not check these rules.</li>
+      <li>Update to v0.10.0 before block 60,000 (about mid-January 2027, a projection) by downloading it again. From that block Layer&nbsp;1 accepts atomic swaps (AIP-5), any wallet may trade its unlocked ANET (L1) on the native DEX (AIP-7), and a node older than 0.10.0 stops following the chain at the first atomic-swap record. 0.10.0 also checks the rules of blocks 53,000 (AIP-3) and 58,000 (AIP-4), and serves <code>GET /supply</code>, the native supply as your node verified it.</li>
     </ul>
   </div>
 
