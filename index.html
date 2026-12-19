@@ -73,6 +73,8 @@
       </div>
       <p class="home-risk">Not a guaranteed-return product <button type="button" class="tip-btn" aria-label="About risk and the two economic layers" aria-expanded="false" aria-controls="tip-risk"></button></p>
       <p class="home-risk">AIP-2 is active since block 48,000 <button type="button" class="tip-btn" aria-label="About AIP-2 activation" aria-expanded="false" aria-controls="tip-aip2"></button></p>
+      <p class="home-risk">One Mainnet Wallet per account <button type="button" class="tip-btn" aria-label="About your Mainnet Wallet and email" aria-expanded="false" aria-controls="tip-wallet-one"></button></p>
+      <p class="home-risk">Upcoming: White Paper v6.0 <button type="button" class="tip-btn" aria-label="About White Paper v6.0" aria-expanded="false" aria-controls="tip-v6"></button></p>
     </section>
 
     <nav class="sec" aria-label="Explore A Network">
@@ -494,7 +496,7 @@
       <li>A fixed-supply <strong>21,000,000 ANET</strong> utility token on BNB Chain.</li>
       <li>A separate Web4/Web5 Layer 1 mining economy where miners accumulate ANTS first and convert to spendable Layer 1 ANET after the <strong>1,000-session</strong> genesis threshold.</li>
       <li>The ANTS Program is the gateway for contributors: developers, aligned investors, and community builders are expected to participate as miners and organize through colony groups rather than remain passive observers.</li>
-      <li>The current release also includes a Live Layer 1 Mainnet with event-driven settlement blocks, optional migration wallet mapping, one-time account restore by email OTP, wallet PIN protection, and seed phrase continuity controls.</li>
+      <li>The current release also includes a Live Layer 1 Mainnet with event-driven settlement blocks, one Mainnet Wallet per account, one-time account restore by email OTP, wallet PIN protection, and seed phrase continuity controls.</li>
     </ul>
   </div>
 
@@ -502,6 +504,38 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-risk-title">Two separate economic layers</h3>
     <p>A Network is not a guaranteed-return product. The BNB Chain utility token and the Layer 1 mining coin are separate economic layers, and any future Layer 1 launch pricing or release timing remains subject to readiness and open market discovery.</p>
+  </div>
+
+  <div id="tip-wallet-one" class="tip" role="dialog" aria-labelledby="tip-wallet-one-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-wallet-one-title">One Mainnet Wallet</h3>
+    <ul>
+      <li>Your account has one wallet: the Mainnet Wallet, the address that receives your mined ANET (L1) once you reach 1,000 sessions.</li>
+      <li>The migration wallet some app versions showed was an optional address from before mainnet. For upgraded wallets it is the old address of the same 12 words: one recovery phrase controls both, as one Bitcoin key controls its addresses.</li>
+      <li>Wallets created before December 2026 used an older address format that cannot sign on Layer 1. They are moved automatically to the signing address of the same 12 words before any ANET is credited, and your sessions stay with your account. The app shows only the Mainnet Wallet from version 1.0.140.</li>
+      <li>Your email is your account’s identity: sign-in, recovery, authenticator resets and support rely on it, so it cannot be changed.</li>
+      <li>A Network never asks for your 12 words, private key, password or PIN.</li>
+    </ul>
+    <p class="tip-links"><a href="guide/#faq-title">Questions in the guide</a></p>
+  </div>
+
+  <div id="tip-v6" class="tip" role="dialog" aria-labelledby="tip-v6-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v6-title">Upcoming White Paper v6.0</h3>
+    <p>In the upcoming White Paper v6.0, we are proposing an amendment to the Version 4.4 bridge policy: a reversible bridge exclusively for eligible miners.</p>
+    <p>Instead of permanently burning native ANET (L1) when bridging to wANET (BNB Chain), the protocol will lock it, allowing eligible miners to bridge back to Layer 1, limited to the amount they previously bridged out.</p>
+    <p>Investors who purchase external wANET will not automatically qualify for bridge-back rights. The 1,000 mining session requirement and the existing vesting schedule remain unchanged.</p>
+    <p>Our fundamental monetary principles remain the same:</p>
+    <ul>
+      <li>21 million maximum native supply</li>
+      <li>Zero native premine</li>
+      <li>Zero native founder allocation</li>
+      <li>100% mining-based native issuance</li>
+      <li>Unchanged mining and halving mechanisms</li>
+      <li>No supply duplication or additional issuance through bridging</li>
+    </ul>
+    <p>This proposed upgrade aims to protect the interests of genuine miners while providing greater flexibility without compromising the scarcity and integrity of A Network’s economy. Further technical details will be published in White Paper v6.0 following technical validation, security auditing and formal protocol approval. Until then the bridge stays one-way (v4.4).</p>
+    <p><strong>Mining earns redemption rights. Purchasing wANET does not.</strong></p>
   </div>
 
   <div id="tip-aip2" class="tip" role="dialog" aria-labelledby="tip-aip2-title" tabindex="-1" hidden>
