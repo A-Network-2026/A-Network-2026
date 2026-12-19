@@ -572,9 +572,9 @@
       ["Sessions", esc(fmt(sessions))],
       ["Referrals", esc(fmt(acc.referrals))],
       ["Validator", acc.is_validator ? '<span class="tag good">Validator</span>' : "Not a validator"],
-      ["Eligibility", acc.is_eligible
+      ["Mining eligibility", acc.is_eligible
         ? '<span class="tag good">Eligible</span>'
-        : `${esc(fmt(Math.max(0, 1000 - sessions)))} sessions to eligibility`]
+        : `${esc(fmt(Math.max(0, 1000 - sessions)))} sessions to the Genesis Unlock`]
     ]) + (acc.status === "ACTIVATED"
       ? actionLink(`${NODE_UI}/accounts/${encodeURIComponent(acc.address)}`, "Open on the chain node ↗", true)
       : "");

@@ -104,7 +104,7 @@
       <ul class="list">
         <li><span class="row-main"><span>Wrap on L1</span><span class="row-sub">ANET ⇄ wANET, 1:1 both ways</span></span><button type="button" class="tip-btn" aria-label="About wrapping on Layer 1" aria-expanded="false" aria-controls="tip-l1"></button></li>
         <li><span class="row-main"><span>Export to BNB Chain</span><span class="row-sub">One way · <span id="w-export">checking…</span></span></span><button type="button" class="tip-btn" aria-label="About exporting to BNB Chain" aria-expanded="false" aria-controls="tip-export"></button></li>
-        <li><span class="row-main"><span>Bridge back to L1</span><span class="row-sub">Proposed · White Paper v6.0 · miners only</span></span><button type="button" class="tip-btn" aria-label="About the proposed reversible bridge" aria-expanded="false" aria-controls="tip-v6"></button></li>
+        <li><span class="row-main"><span>Bridge back to L1</span><span class="row-sub">Proposed · AIP-6 draft · miners only</span></span><button type="button" class="tip-btn" aria-label="About the proposed reversible bridge" aria-expanded="false" aria-controls="tip-v6"></button></li>
       </ul>
       <div class="fund-actions"><a class="btn btn-alt" href="../dex.html">Open the DEX</a></div>
     </section>
@@ -120,7 +120,7 @@
 
     <section class="card" aria-labelledby="faq-title">
       <h2 id="faq-title">Questions</h2>
-      <details class="fund-faq"><summary>Can I swap wANET back to ANET?</summary><p>On A Network L1, yes: unwrap wANET into ANET 1:1 on the DEX at any time. From BNB Chain, not today: the bridge is one-way (whitepaper v4.4). White Paper v6.0 proposes a reversible bridge for eligible miners only, limited to the ANET (L1) they bridged out; wANET bought on the market earns no bridge-back right. Native ANET only comes from mining. On BNB Chain, wANET trades freely.</p></details>
+      <details class="fund-faq"><summary>Can I swap wANET back to ANET?</summary><p>On A Network L1, yes: unwrap wANET into ANET 1:1 on the DEX at any time. From BNB Chain, not today: the bridge is one-way (whitepaper v4.4). White Paper v6.0 proposes a reversible bridge for eligible miners only (AIP-6 draft, not live), limited to the ANET (L1) they bridged out; wANET bought on the market earns no bridge-back right. Native ANET only comes from mining. On BNB Chain, wANET trades freely.</p></details>
       <details class="fund-faq"><summary>Can the supply grow past 21 million?</summary><p>No. Layer 1 caps ANET at 21,000,000 in consensus. On BNB Chain the token was minted once, 21,000,000, and its ownership is renounced, so no one can mint more. The bridge vault releases wANET only for ANET burned on Layer 1, one for one, so exporting moves coins between chains and never adds any.</p></details>
       <details class="fund-faq"><summary>Why do wallets show ANET, not wANET?</summary><p>The contract’s name (A Network) and symbol (ANET) were set when it was deployed and can’t change. We call it wANET to tell it apart from native ANET on Layer 1.</p></details>
       <details class="fund-faq"><summary>Where does the price come from?</summary><p>DexScreener’s reading of the PancakeSwap ANET/WBNB pool, refreshed every minute while this page is open. The pool is small, so small trades move the price a lot. It is the price of wANET on BNB Chain; mined ANET on Layer 1 is not traded there.</p></details>
@@ -133,6 +133,7 @@
       <nav aria-labelledby="ft-network">
         <p id="ft-network" class="footer-title">Network</p>
         <a href="../whitepaper.html">Whitepaper</a>
+        <a href="../tokenomics/">Tokenomics</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="../reserves.html">Proof of reserves</a>
         <a href="../miners.html">Miners</a>
@@ -221,7 +222,7 @@
       <li>Layer 1: consensus caps native ANET at 21,000,000, and every node checks it.</li>
       <li>BNB Chain: the token was minted once, 21,000,000 in total, and ownership is renounced, so no more can ever be minted.</li>
       <li>The bridge vault (AnetBridgeVault, <code>0x31438362a7667ce5559500023D025c7c14168B49</code>) releases wANET only for ANET burned on Layer 1, one for one. Each release needs 2 of its 3 signers, at most 10,000 per release and 250,000 a day. Each signer runs on a different machine and provider and signs only an export it has checked itself: the block holding it, signed by the Layer 1 producer and served the same by several nodes, and the wallet’s own signature over the burn. Exporting moves supply between chains; it never adds any.</li>
-      <li>Outside the vault: the co-founder’s 50% allocation from the token’s launch, which he holds himself, and about 1,100 holders.</li>
+      <li>Outside the vault: the second co-founder’s 50% stewardship from the token’s launch (it was not deposited in the vault), the PancakeSwap pool and every other holder. The <a href="../tokenomics/#wanet">tokenomics page</a> separates the original allocation from today’s holdings.</li>
       <li>These figures are read live from BNB Chain in your browser; check them on BscScan.</li>
     </ul>
   </div>
@@ -239,8 +240,8 @@
 
   <div id="tip-v6" class="tip" role="dialog" aria-labelledby="tip-v6-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-v6-title">Upcoming White Paper v6.0</h3>
-    <p>In the upcoming White Paper v6.0, we are proposing an amendment to the Version 4.4 bridge policy: a reversible bridge exclusively for eligible miners.</p>
+    <h3 id="tip-v6-title">Proposed — AIP-6 draft: a reversible bridge for miners</h3>
+    <p>In White Paper v6.0, published on 19 December 2026, we are proposing an amendment to the Version 4.4 bridge policy: a reversible bridge exclusively for eligible miners.</p>
     <p>Instead of permanently burning native ANET (L1) when bridging to wANET (BNB Chain), the protocol will lock it, allowing eligible miners to bridge back to Layer 1, limited to the amount they previously bridged out.</p>
     <p>Investors who purchase external wANET will not automatically qualify for bridge-back rights. The 1,000 mining session requirement and the existing vesting schedule remain unchanged.</p>
     <p>Our fundamental monetary principles remain the same:</p>
@@ -252,7 +253,7 @@
       <li>Unchanged mining and halving mechanisms</li>
       <li>No supply duplication or additional issuance through bridging</li>
     </ul>
-    <p>This proposed upgrade aims to protect the interests of genuine miners while providing greater flexibility without compromising the scarcity and integrity of A Network’s economy. Further technical details will be published in White Paper v6.0 following technical validation, security auditing and formal protocol approval. Until then the bridge stays one-way (v4.4).</p>
+    <p>This proposed upgrade aims to protect the interests of genuine miners while providing greater flexibility without compromising the scarcity and integrity of A Network’s economy. Further technical details will follow technical validation, security auditing and formal protocol approval. Until then the bridge stays one-way (v4.4).</p>
     <p><strong>Mining earns redemption rights. Purchasing wANET does not.</strong></p>
   </div>
 
@@ -262,7 +263,7 @@
     <ul>
       <li>An export burns mined ANET on Layer 1, and the bridge vault releases the same amount of wANET to your BNB Chain address.</li>
       <li>One way today: wANET does not turn back into native ANET (whitepaper v4.4). On BNB Chain it trades freely.</li>
-      <li>Proposed in White Paper v6.0: exports lock ANET (L1) instead of burning it, so eligible miners can bridge back up to what they exported. Not active until it is validated, audited and approved.</li>
+      <li>Proposed in White Paper v6.0 (AIP-6 draft): exports lock ANET (L1) instead of burning it, so eligible miners can bridge back up to what they exported. Not active until it is validated, audited and approved.</li>
       <li>Mined coins follow the same schedule: locked for 6 months from your first activation, then 25% every 3 months.</li>
       <li>The status shows whether Layer 1 accepts exports right now. They open once the vault’s signers are ready.</li>
     </ul>

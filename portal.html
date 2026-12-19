@@ -181,6 +181,7 @@
       <nav aria-labelledby="ft-network">
         <p id="ft-network" class="footer-title">Network</p>
         <a href="whitepaper.html">Whitepaper</a>
+        <a href="tokenomics/">Tokenomics</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="reserves.html">Proof of reserves</a>
         <a href="miners.html">Miners</a>
@@ -263,10 +264,10 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-portfolio-title">Your portfolio</h3>
     <ul>
-      <li><strong>ANET (L1)</strong> is A Network’s own coin on Layer 1: mined in 6-hour sessions, never more than 21,000,000. Mined coins unlock 25% at 6, 9, 12 and 15 months after your first activation (AIP-2); locked coins can still go to a wallet with 1,000 sessions and keep their unlock dates.</li>
+      <li><strong>ANET (L1)</strong> is A Network’s own coin on Layer 1: mined in 6-hour sessions, never more than 21,000,000. Mined coins unlock 25% at 6, 9, 12 and 15 months after your first activation (AIP-2); locked coins can still go to a wallet with 1,000 sessions and keep their unlock dates. Unlocked ANET (L1) can go to any wallet, even one with 0 sessions.</li>
       <li><strong>wANET (L1)</strong> is the same coin wrapped 1:1 on Layer 1 for the A Network DEX. You can unwrap it back to ANET (L1) at any time.</li>
       <li><strong>wANET (BNB Chain)</strong> is a BEP-20 token on BNB Chain (contract 0x791055A7d52AA392eaE8De04250497f33807E46A). The vault releases it only for ANET (L1) burned on Layer 1, and it cannot come back. BscScan, PancakeSwap and wallets show it as ANET. Shown here for the EVM wallets linked to your account.</li>
-      <li>Selling ANET (L1) P2P needs 1,000 sessions on Layer 1.</li>
+      <li>Selling ANET (L1) P2P needs no sessions: any wallet sells the ANET (L1) it holds (White Paper v6.0). Coins still vesting sell only to buyers with 1,000 sessions. Trading opens at Layer 1 block 60,000 (AIP-5, ANET Core 0.10.0, a release candidate awaiting approval), once the swap contract is live on BNB Chain.</li>
       <li>Balances are read directly from Layer 1 (explorer.a-network.net) and from BNB Chain, not from A Network’s account servers. Your own node shows the same.</li>
     </ul>
   </div>
@@ -274,7 +275,7 @@
   <script src="assets/js/anet-ui.js?v=20261203-frame"></script>
   <script src="assets/js/anet-rpc.js?v=20261216"></script>
   <script src="assets/js/anet-auth.js?v=20261215"></script>
-  <script src="assets/js/portal.js?v=20261216"></script>
+  <script src="assets/js/portal.js?v=20261219"></script>
   <script src="assets/js/app-download.js?v=20261104-app"></script>
 </body>
 </html>

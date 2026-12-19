@@ -183,7 +183,7 @@
   function feeBlock(me) {
     if (!me || !me.wallet) return 'Sign in with A Network first.';
     if (!(me.balance + (me.locked || 0) >= (me.feeAnts || 0))) {
-      return 'Each action pays the 0.00025 ANET network fee. Your mined ANET reaches Layer 1 at 1,000 completed mining sessions.';
+      return 'Each action pays the 0.00025 ANET network fee, and this wallet has no ANET to pay it. Mined ANET reaches Layer 1 at 1,000 completed mining sessions; any wallet can also receive ANET from another wallet.';
     }
     return '';
   }

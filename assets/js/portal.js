@@ -18,7 +18,6 @@
   const L1 = 'https://explorer.a-network.net';
   // wANET (BNB Chain): BEP-20, 18 decimals; BscScan and wallets show it as ANET.
   const WANET_BSC = '0x791055A7d52AA392eaE8De04250497f33807E46A';
-  const P2P_SESSIONS = 1000;
 
   const $ = (id) => document.getElementById(id);
   let account = null;
@@ -217,10 +216,10 @@
       $('pfWanetL1').textContent = units((l1.asset_balances || {}).WANET, 8, 8) + ' wANET';
       const sessions = Number(l1.sessions || 0);
       $('pfSessions').textContent = sessions.toLocaleString('en-US');
-      const canSell = sessions >= P2P_SESSIONS;
-      $('pfP2p').textContent = canSell ? 'Can sell P2P' : '1,000 to sell P2P';
-      $('pfP2p').className = 'pill' + (canSell ? ' good' : '');
-      $('pfP2p').hidden = false;
+      // White Paper v6.0: any wallet sells the ANET (L1) it holds; sessions do not matter.
+      $('pfP2p').textContent = 'Sell P2P';
+      $('pfP2p').className = 'pill';
+      $('pfP2p').hidden = !(Number(l1.ants_balance) > 0);
     } catch (err) {
       show('portfolioStatus', 'Layer 1 could not be read right now. Try again later.', 'error');
     }

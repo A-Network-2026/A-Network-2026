@@ -2,3 +2,7 @@
 .step-num { display: grid; flex: 0 0 auto; place-items: center; width: 28px; height: 28px; font-size: 13px; font-weight: 700; color: var(--label); background: #fff; border: 2px solid var(--line-2); border-radius: 50%; }
 .guide .row-main code { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
 .guide .card { scroll-margin-top: 76px; }
+.guide-jump { justify-content: flex-start; margin: 0 0 4px; }
+.guide-jump a { color: inherit; }
+.guide-level { margin: 22px 0 2px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--label); scroll-margin-top: 76px; }
+.guide-faq-title { margin: 14px 0 0; font-size: 14px; font-weight: 650; color: var(--text); }

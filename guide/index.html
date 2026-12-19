@@ -13,7 +13,7 @@
   <link rel="manifest" href="../site.webmanifest">
   <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
   <link rel="stylesheet" href="../assets/css/fund.css?v=20261213">
-  <link rel="stylesheet" href="../assets/css/guide.css?v=20261215">
+  <link rel="stylesheet" href="../assets/css/guide.css?v=20261219">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -51,6 +51,7 @@
 
     <nav class="card" aria-label="Choose your level">
       <ul class="list links">
+        <li><a href="#v6"><span class="row-main"><span>Version 6.0</span><span class="row-sub">What changed, at every level</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="#start"><span class="row-main"><span>First time</span><span class="row-sub">App, wallet, first session</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="#beginner"><span class="row-main"><span>Beginner</span><span class="row-sub">Sessions, Genesis Unlock, identity</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="#protect"><span class="row-main"><span>Protect your account</span><span class="row-sub">Authenticator, node in the app</span></span><span class="chev" aria-hidden="true">›</span></a></li>
@@ -60,6 +61,67 @@
         <li><a href="#investors"><span class="row-main"><span>Investors</span><span class="row-sub">Supply, buying, records</span></span><span class="chev" aria-hidden="true">›</span></a></li>
       </ul>
     </nav>
+
+    <section class="card" id="v6" aria-labelledby="v6-title">
+      <div class="card-head">
+        <h2 id="v6-title">Version 6.0</h2>
+        <button type="button" class="tip-btn" aria-label="About Version 6.0" aria-expanded="false" aria-controls="tip-v6-guide"></button>
+      </div>
+      <ul class="chips guide-jump" aria-label="Version 6.0 by level">
+        <li><a href="#v6-first">First time</a></li>
+        <li><a href="#v6-beginner">Beginner</a></li>
+        <li><a href="#v6-expert">Expert</a></li>
+        <li><a href="#v6-pro">Pro</a></li>
+        <li><a href="#v6-investors">Investors</a></li>
+      </ul>
+
+      <h3 class="guide-level" id="v6-first">First time</h3>
+      <ul class="list">
+        <li><span class="row-main"><span>What changed</span><span class="row-sub">Own and send ANET (L1) without mining</span></span><button type="button" class="tip-btn" aria-label="About the Version 6.0 announcement" aria-expanded="false" aria-controls="tip-v6-news"></button></li>
+        <li><span class="row-main"><span>Keep your wallet safe</span><span class="row-sub">App wallet or ANET Core</span></span><button type="button" class="tip-btn" aria-label="About wallet security" aria-expanded="false" aria-controls="tip-v6-security"></button></li>
+      </ul>
+
+      <h3 class="guide-level" id="v6-beginner">Beginner</h3>
+      <ul class="list">
+        <li><span class="row-main"><span>Migration Wallet retired</span><span class="row-sub">Nothing moves · one Mainnet Wallet</span></span><button type="button" class="tip-btn" aria-label="About the Migration Wallet retirement" aria-expanded="false" aria-controls="tip-v6-migration"></button></li>
+        <li><span class="row-main"><span>ANET (L1) and wANET</span><span class="row-sub">Three names, two supplies</span></span><button type="button" class="tip-btn" aria-label="About ANET (L1) and wANET" aria-expanded="false" aria-controls="tip-v6-assets"></button></li>
+      </ul>
+      <p class="guide-faq-title">Mining rewards and vesting</p>
+      <details class="fund-faq"><summary>When do my mined ANTS become ANET (L1)?</summary><p>At 1,000 verified sessions, the Genesis Unlock. The chain then credits the rewards recorded on your counted sessions to your Mainnet Wallet as ANET (L1). Every node checks each credit: never below 1,000 sessions and never more than 4,882,812 ANTS per session.</p></details>
+      <details class="fund-faq"><summary>When can I spend them?</summary><p>They vest. Nothing unlocks for 6 months (6 × 30 days) after your first activation; then 25% unlocks every 3 months (3 × 30 days): 25% at 6 months, 50% at 9, 75% at 12 and 100% at 15. Unlock times are rounded up to the next 00:00 UTC, and every node enforces them.</p></details>
+      <details class="fund-faq"><summary>What can coins still vesting do?</summary><p>Move by transfer to a wallet with 1,000 sessions, where they keep their unlock dates, and pay the 25,000 ANTS network fee. Fee coins stay locked, with their unlock dates, in the fee recipients’ wallets, so nothing unlocks early; a wallet with unlocked coins pays from them first. Swaps, the bridge, liquidity, tokens, .ant names and Creator NFTs use unlocked ANET (L1) only.</p></details>
+      <details class="fund-faq"><summary>Can ANET Core or a new wallet unlock them sooner?</summary><p>No. Importing your wallet into ANET Core, changing addresses or creating more wallets changes neither your sessions nor your vesting. Sessions belong to your account, so a miner with 500 sessions still needs 1,000.</p></details>
+      <details class="fund-faq"><summary>Does ANET (L1) I receive count as mining?</summary><p>No. Coins you receive are separate from your mining rewards, and unlocked coins you receive can be spent at once. Receiving ANET (L1) gives no sessions, mining rewards, validator seat or governance rights.</p></details>
+      <details class="fund-faq"><summary>What does my wallet show?</summary><p>Your total is spendable plus vesting. From app version 1.0.141 the wallet shows Spendable, Vesting, Mining rewards (restricted) and Pending, each with an (i). Every node also reports them at <code>/accounts/&lt;address&gt;</code>: <code>locked_ants</code>, <code>unlocked_ants</code> and the coming <code>unlocks</code>.</p></details>
+
+      <h3 class="guide-level" id="v6-expert">Expert</h3>
+      <ul class="list">
+        <li><span class="row-main"><span>Send or trade P2P</span><span class="row-sub">Transfer or trade · 25,000 ANTS fee</span></span><button type="button" class="tip-btn" aria-label="About P2P transfers and trades" aria-expanded="false" aria-controls="tip-v6-p2p"></button></li>
+        <li><span class="row-main"><span>Install ANET Core</span><span class="row-sub">Windows, Mac or Linux · free</span></span><button type="button" class="tip-btn" aria-label="About installing ANET Core" aria-expanded="false" aria-controls="tip-v6-install"></button></li>
+      </ul>
+      <div class="fund-actions">
+        <a class="btn btn-alt btn-sm" href="../node/">Run a node</a>
+        <a class="btn btn-alt btn-sm" href="https://github.com/A-Network-2026/anet-chain/releases" target="_blank" rel="noopener noreferrer">All releases</a>
+      </div>
+
+      <h3 class="guide-level" id="v6-pro">Pro</h3>
+      <ul class="list">
+        <li><span class="row-main"><span>Upgrade your node</span><span class="row-sub">0.10.0 · release candidate</span></span><button type="button" class="tip-btn" aria-label="About the node upgrade" aria-expanded="false" aria-controls="tip-v6-upgrade"></button></li>
+        <li><span class="row-main"><span>Integrate ANET (L1)</span><span class="row-sub">RPC, signing, fees</span></span><button type="button" class="tip-btn" aria-label="About developer integration" aria-expanded="false" aria-controls="tip-v6-dev"></button></li>
+        <li><span class="row-main"><span>Release notes</span><span class="row-sub">Live, scheduled, proposed</span></span><button type="button" class="tip-btn" aria-label="About the release notes" aria-expanded="false" aria-controls="tip-v6-notes"></button></li>
+      </ul>
+
+      <h3 class="guide-level" id="v6-investors">Investors</h3>
+      <details class="fund-faq"><summary>Do I need a mining account to hold ANET (L1)?</summary><p>No. Install ANET Core and create a wallet: you can receive, hold and send unlocked ANET (L1) with no email, no app account and no sessions. Holding gives no mining, validator or governance rights.</p></details>
+      <details class="fund-faq"><summary>Where can I buy ANET (L1)?</summary><p>Only from holders who choose to sell; a holder can simply send it to you. Selling from any wallet on the native DEX and through P2P atomic swaps comes with ANET Core 0.10.0, a release candidate whose activation (proposed at block 60,000) awaits the owner’s approval. Nobody, A Network included, can create ANET (L1) for a buyer.</p></details>
+      <details class="fund-faq"><summary>How much is there to buy?</summary><p>Very little today. Unlocked ANET (L1) is mostly the 251.89 ANET issued before the issuance checkpoint, and on 19 December 2026 no miner had reached the Genesis Unlock yet. Mined coins unlock at the earliest 6 months after their first activation, then 25% every 3 months. No price is promised.</p></details>
+      <details class="fund-faq"><summary>Is wANET (BNB Chain) the same thing?</summary><p>No. It is a separate BEP-20 token with its own 21,000,000 supply. Buying it never gives you ANET (L1), and it can never be converted into ANET (L1).</p></details>
+      <details class="fund-faq"><summary>Can the supply grow?</summary><p>Never past 21,000,000 ANET (L1), and only through mining: every node rejects a block that creates ANET (L1) any other way. Live figures are on the tokenomics page.</p></details>
+      <div class="fund-actions">
+        <a class="btn btn-alt btn-sm" href="../tokenomics/">Tokenomics</a>
+        <a class="btn btn-alt btn-sm" href="../whitepaper.html">Whitepaper</a>
+      </div>
+    </section>
 
     <section class="card" id="start" aria-labelledby="start-title">
       <div class="card-head">
@@ -184,7 +246,7 @@
       <details class="fund-faq"><summary>Do I need a node to mine?</summary><p>No. Mining is the 6-hour session in the app, the same with or without a node. A node checks the chain for you; the ANET Core wallet works only through it.</p></details>
       <details class="fund-faq"><summary>Is my activity recorded?</summary><p>Yes. Every transfer, swap, name and NFT on Layer 1 is sealed in a public block that every node checks, and wANET trades are recorded on BNB Chain. Nobody can change a block after it is sealed without every node rejecting it.</p></details>
       <details class="fund-faq"><summary>Who will ask for my 12 words?</summary><p>Only scammers. A Network never asks for your recovery phrase, private key, password or PIN, in the app, by email, in chat or anywhere else.</p></details>
-      <details class="fund-faq"><summary>My migration wallet and Mainnet Wallet are different. Is my ANET safe?</summary><p>Yes. Your account has one wallet: the Mainnet Wallet, the address that receives your mined ANET (L1) once you reach 1,000 sessions. The migration wallet was an optional address from before mainnet; for upgraded wallets it shows the old address of the same 12 words. Like a Bitcoin key behind several addresses, one recovery phrase controls both, and whoever holds the 12 words holds the coins. Wallets created before December 2026 used an older address format that cannot sign on Layer 1; they are moved automatically to the signing address of the same 12 words before any ANET is credited, and the app now shows only the Mainnet Wallet. Your sessions stay with your account.</p></details>
+      <details class="fund-faq"><summary>My migration wallet and Mainnet Wallet are different. Is my ANET safe?</summary><p>Yes. The separate Migration Wallet feature was retired on 19 December 2026: nothing was moved, and existing addresses and keys stay valid. Your account has one wallet: the Mainnet Wallet, the address that receives your mined ANET (L1) once you reach 1,000 sessions. The migration wallet was an optional address from before mainnet; for upgraded wallets it shows the old address of the same 12 words. Like a Bitcoin key behind several addresses, one recovery phrase controls both, and whoever holds the 12 words holds the coins. Wallets created before December 2026 used an older address format that cannot sign on Layer 1; they are moved automatically to the signing address of the same 12 words before any ANET is credited, and the app now shows only the Mainnet Wallet. Your sessions stay with your account.</p></details>
       <details class="fund-faq"><summary>Can I change my email?</summary><p>No. Your email is your account’s identity: sign-in, account recovery, authenticator resets and support all rely on it, so it cannot be changed in the app or by support. Keep access to it, and protect it with its own strong password.</p></details>
     </section>
   </main>
@@ -194,6 +256,7 @@
       <nav aria-labelledby="ft-network">
         <p id="ft-network" class="footer-title">Network</p>
         <a href="../whitepaper.html">Whitepaper</a>
+        <a href="../tokenomics/">Tokenomics</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="../reserves.html">Proof of reserves</a>
         <a href="../miners.html">Miners</a>
@@ -244,6 +307,7 @@
     <h3 id="tip-guide-title">About this guide</h3>
     <ul>
       <li>Pick the level that fits you. Each one builds on the one before, and every (i) holds the full detail.</li>
+      <li>Version 6.0: what White Paper v6.0 changed, sorted by level.</li>
       <li>First time: install the app, protect your wallet and mine. Beginner: sessions, the Genesis Unlock and your identity. Protect your account: the authenticator and the node in the app. ANET Core: run your own node and use its wallet. Expert: the DEX, liquidity and wANET. Pro: verify downloads, operate nodes and build. Investors: how supply and buying work.</li>
       <li>Everything here can be checked: the rules are in the whitepaper and the open source code, and every block is public.</li>
       <li>Mining, the app, the node and every update are free.</li>
@@ -259,6 +323,7 @@
       <li>A Network never asks for your recovery phrase, private key, password or PIN. Anyone who asks is a scammer.</li>
       <li>Mining is a 6-hour session that you start in the app. Your phone does no heavy work: the session proves time, not computing power. When it ends, start the next one.</li>
       <li>Every completed session is counted on your account. At 1,000 sessions your mined ANTS become Layer 1 ANET (Beginner).</li>
+      <li>You don’t need to mine to hold ANET (L1): any wallet can receive, hold and send unlocked ANET (L1).</li>
     </ul>
   </div>
 
@@ -307,6 +372,7 @@
     <h3 id="tip-expert-title">DEX and wANET</h3>
     <ul>
       <li>Layer 1 swaps run on the A Network AMM, signed in your wallet and sealed in a block within seconds. The 0.30% pool fee goes entirely to liquidity providers; there is no platform fee.</li>
+      <li>Today the native DEX needs a wallet with 1,000 sessions. From block 60,000, if the owner approves ANET Core 0.10.0, it takes the unlocked ANET (L1) of any wallet; coins still vesting stay out of it.</li>
       <li>Adding liquidity puts ANET and the paired token into a pool at the current ratio. You get LP units, and the pool fee accrues to them.</li>
       <li>On Layer 1, ANET and wANET wrap 1:1 both ways. Export to BNB Chain is one way and opens in phases: the status is on the wANET page.</li>
       <li>On BNB Chain, wANET trades on PancakeSwap (ANET/WBNB). The A Network DEX terminal swaps from your own wallet with a 0.875% interface fee to the A Network treasury.</li>
@@ -330,13 +396,150 @@
     <h3 id="tip-investors-title">Supply and buying</h3>
     <ul>
       <li>Layer 1 ANET comes only from mining. There is no founder allocation on Layer 1, and every node rejects a block that creates ANET outside sealed mining activation or goes past 21,000,000.</li>
-      <li>To get ANET you mine it, or buy it from holders who choose to sell: on the A Network DEX or on PancakeSwap. Nobody, A Network included, can create coins for a buyer.</li>
+      <li>To get ANET (L1) you mine it, or a holder sends it to you: any wallet can receive it, no mining account needed. Selling from any wallet on the native DEX and through P2P swaps comes with ANET Core 0.10.0 (a release candidate, activation proposed at block 60,000, awaiting approval); today the native DEX needs a wallet with 1,000 sessions. Nobody, A Network included, can create coins for a buyer.</li>
+      <li>On PancakeSwap you buy wANET (BNB Chain), a separate token that never becomes ANET (L1).</li>
       <li>A market fills only what sellers offer. If nobody sells, nothing fills and you keep your USDT, BNB or other assets.</li>
       <li>On BNB Chain, wANET (BEP-20) was minted once, 21,000,000, and its ownership is renounced. One co-founder’s half (about 10.5M) is locked in the 2-of-3 bridge vault and is released only against mined ANET burned on Layer 1; the other half is held by the second co-founder as an ordinary holder (whitepaper).</li>
       <li>Locked ANET cannot be swapped, bridged or added to a pool before it unlocks.</li>
       <li>Every trade is recorded: on Layer 1 in blocks that every node checks, and on BNB Chain in transactions anyone can read on BscScan. Run your own node to check the supply yourself.</li>
       <li>Not financial advice and no guaranteed returns. Prices come only from the market.</li>
     </ul>
+  </div>
+
+  <div id="tip-v6-guide" class="tip" role="dialog" aria-labelledby="tip-v6-guide-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v6-guide-title">Version 6.0</h3>
+    <ul>
+      <li>White Paper v6.0 was published on 19 December 2026. This card sorts what changed by level; every (i) holds the full detail.</li>
+      <li><strong>Live:</strong> any wallet sends and receives unlocked ANET (L1) (AIP-2, since block 48,000), and each account has one Mainnet Wallet (the Migration Wallet is retired).</li>
+      <li><strong>Release candidate, not live:</strong> ANET Core 0.10.0 (AIP-5 and AIP-7), with activation proposed at block 60,000 and awaiting the owner’s approval.</li>
+      <li><strong>Proposed:</strong> AIP-6 draft, a reversible bridge for miners.</li>
+    </ul>
+  </div>
+
+  <div id="tip-v6-news" class="tip" role="dialog" aria-labelledby="tip-v6-news-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v6-news-title">What changed in Version 6.0</h3>
+    <ul>
+      <li>White Paper v6.0 was published on 19 December 2026.</li>
+      <li><strong>Every wallet can own ANET (L1).</strong> Since AIP-2 (block 48,000, 13 December 2026), any wallet, even one with 0 mining sessions, can receive, hold and send unlocked ANET (L1). One wallet with 0 sessions already holds 137.27 unlocked ANET (L1), bought before the one-way bridge policy (<a href="../scan.html?q=ANETB7D253831AFBB32891FB29F9A18860F5C508">check it in the explorer</a>). Receiving ANET (L1) gives no sessions, mining rewards, validator seat or governance rights.</li>
+      <li><strong>Your mining rewards keep their rules.</strong> They become ANET (L1) at 1,000 verified sessions (Genesis Unlock) and then vest: nothing for 6 months, then 25% every 3 months. Importing your wallet elsewhere, changing addresses or creating more wallets never unlocks them sooner or adds mining rights.</li>
+      <li><strong>One Mainnet Wallet.</strong> The separate Migration Wallet is retired: nothing is moved, and existing addresses and keys stay valid.</li>
+      <li><strong>ANET Core</strong> is a self-custodial wallet and node: no email or mining account is needed to create a wallet, receive or send.</li>
+      <li><strong>Coming, not live:</strong> ANET Core 0.10.0, a release candidate, lets any wallet sell its unlocked ANET (L1) through atomic swaps and on the native DEX. Activation is proposed at block 60,000 (about mid-January 2027, a projection) and awaits the owner’s approval.</li>
+      <li><strong>Proposed:</strong> AIP-6 draft, a reversible bridge for eligible miners, limited to what each miner exported. Purchased wANET earns no bridge-back right.</li>
+      <li><strong>Unchanged:</strong> 21,000,000 ANET (L1) maximum, 100% mining issuance, the 25,000 ANTS network fee, the halving schedule, and wANET (BNB Chain) as a separate asset that never becomes ANET (L1).</li>
+    </ul>
+    <p class="tip-links"><a href="../whitepaper.html">Whitepaper</a> · <a href="../tokenomics/">Tokenomics</a></p>
+  </div>
+
+  <div id="tip-v6-security" class="tip" role="dialog" aria-labelledby="tip-v6-security-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v6-security-title">Keep your wallet safe</h3>
+    <ul>
+      <li><strong>App wallet (hosted):</strong> A Network creates your 12-word recovery phrase and keeps an encrypted copy on its servers so your account can be restored; some accounts keep it on the device only. You can view and back up the phrase in the app. It is convenient, but it is not exclusively yours.</li>
+      <li><strong>ANET Core wallet (self-custody):</strong> created on your own computer. Its keys are encrypted there (Argon2id and AES-256-GCM) and never reach A Network. Nobody can restore it for you: the phrase on paper is the only backup.</li>
+      <li><strong>Never share</strong> your 12 words, private key, password or PIN. A Network never asks for them, in the app, by email, in chat or anywhere else.</li>
+      <li>Importing the app’s phrase into ANET Core does not make it self-custodial: a copy still exists where it was created.</li>
+      <li><strong>To move to a wallet only you control:</strong> 1. Install ANET Core and wait until your node says Verified. 2. Create a new wallet with <code>anet-node wallet new NAME</code> and write its phrase on paper. 3. In the app, send your <strong>unlocked</strong> ANET (L1) to the new address (network fee 25,000 ANTS). Coins still vesting can go only to a wallet with 1,000 sessions, so move them once they unlock. 4. Check the balance with <code>anet-node balance NAME</code>.</li>
+      <li>Moving coins never moves your mining sessions: they stay with your account, and your mining rewards still arrive at your Mainnet Wallet.</li>
+      <li>Transfers cannot be reversed: check the address before you send.</li>
+    </ul>
+  </div>
+
+  <div id="tip-v6-migration" class="tip" role="dialog" aria-labelledby="tip-v6-migration-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v6-migration-title">Migration Wallet retired</h3>
+    <ul>
+      <li>The separate Migration Wallet feature was retired on 19 December 2026. New users no longer set one up: your Mainnet Wallet receives your mined ANET (L1) at the Genesis Unlock.</li>
+      <li>Nothing is moved, deleted or confiscated. Existing addresses, keys and balances stay valid, previously migrated assets stay where they are, and old migration records are kept read-only.</li>
+      <li>From app version 1.0.140 the app shows only the Mainnet Wallet, and the screen for setting a migration address is gone.</li>
+      <li>For upgraded wallets, the old migration address is an older address of the same 12 words: one recovery phrase controls both.</li>
+      <li>Wallets created before December 2026 used a legacy address format that cannot sign on Layer 1. They were re-pointed to the signing address of the same recovery phrase, and the old address stays on record. The on-chain legacy migration path closes at block 58,000 (AIP-4).</li>
+      <li>Your recovery phrase keeps controlling your coins: use it in the app or in ANET Core to send what is spendable.</li>
+      <li>Your sessions stay with your account. Creating more wallets never adds mining rights.</li>
+    </ul>
+  </div>
+
+  <div id="tip-v6-assets" class="tip" role="dialog" aria-labelledby="tip-v6-assets-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v6-assets-title">ANET (L1) and wANET</h3>
+    <ul>
+      <li><strong>ANET (L1):</strong> the native coin of A Network Layer 1. 21,000,000 maximum, issued only by mining; 1 ANET = 100,000,000 ANTS.</li>
+      <li><strong>wANET (L1):</strong> ANET (L1) wrapped 1:1 on the Layer 1 DEX and backed by ANET (L1) held in escrow. Unwrap it at any time; it is part of the native supply, not extra.</li>
+      <li><strong>wANET (BNB Chain):</strong> a separate BEP-20 token (contract <code>0x791055A7d52AA392eaE8De04250497f33807E46A</code>) with its own fixed 21,000,000 supply. Wallets show its on-chain symbol, ANET. It trades on BNB Chain, for example on PancakeSwap.</li>
+      <li>Two separate supplies: never add them together. There is no 42,000,000.</li>
+      <li><strong>One-way bridge (v4.4):</strong> an export burns ANET (L1), and the vault releases the same amount of wANET (BNB Chain). Exports need an eligible miner wallet and are currently closed. wANET (BNB Chain) never becomes ANET (L1), and buying it never creates native ANET. A reversible bridge for miners is only proposed (AIP-6 draft).</li>
+    </ul>
+    <p class="tip-links"><a href="../tokenomics/">Tokenomics</a> · <a href="../wanet/">wANET (BNB Chain)</a></p>
+  </div>
+
+  <div id="tip-v6-p2p" class="tip" role="dialog" aria-labelledby="tip-v6-p2p-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v6-p2p-title">Send or trade P2P</h3>
+    <ul>
+      <li><strong>A native transfer</strong> moves ANET (L1) from one wallet to another on Layer 1. You sign it in your wallet, it is sealed in a block within seconds, and every node checks it. Miner or not, in the app or in ANET Core, any wallet can send its unlocked ANET (L1) to any address.</li>
+      <li><strong>Fee:</strong> exactly 25,000 ANTS (0.00025 ANET) per transfer since block 44,650. It goes to the block’s fee-recipient validators, and any remainder to the system fee reserve. <code>/network/fee</code> shows it.</li>
+      <li><strong>A P2P trade</strong> is an exchange between two people: ANET (L1) for another asset. Fiat payments happen outside the blockchain, which cannot verify them.</li>
+      <li><strong>The P2P market</strong> on the A Network DEX settles each trade as an atomic swap: either both sides are paid or both get their funds back. Any wallet can sell the ANET (L1) it holds; coins still vesting sell only to buyers with 1,000 sessions. It opens at Layer 1 block 60,000 (AIP-5, ANET Core 0.10.0, a release candidate awaiting the owner’s approval), once the swap contract is live on BNB Chain.</li>
+      <li><strong>Native DEX:</strong> today swaps need a wallet with 1,000 sessions. From the same block, if approved, they take the unlocked ANET (L1) of any wallet; coins still vesting stay out.</li>
+      <li>Transfers cannot be reversed. Check the address, the amount and the fee before you sign.</li>
+    </ul>
+    <p class="tip-links"><a href="../dex.html">DEX</a></p>
+  </div>
+
+  <div id="tip-v6-install" class="tip" role="dialog" aria-labelledby="tip-v6-install-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v6-install-title">Install ANET Core</h3>
+    <ul>
+      <li>Download the current release (0.9.0) from Run a node or from the GitHub releases of ANET Core. It is free and open source.</li>
+      <li>Windows: run the installer. It is not code-signed yet, so choose More info, then Run anyway. Mac and Linux: paste the command from Run a node into Terminal.</li>
+      <li>Check the download first: compare its SHA-256 with the release’s SHA256SUMS and its signed build provenance.</li>
+      <li>Your node’s page opens at <code>http://127.0.0.1:9090</code>. Wait for Verified: the node checks every block itself.</li>
+      <li>Create a wallet: <code>anet-node wallet new NAME</code>. Back it up: <code>anet-node wallet export NAME --show-secret</code>, and keep the phrase on paper. Check it: <code>anet-node balance NAME</code>.</li>
+      <li>No email, app account or mining sessions are needed to create a wallet, receive or send. A node never mines and earns nothing.</li>
+    </ul>
+  </div>
+
+  <div id="tip-v6-upgrade" class="tip" role="dialog" aria-labelledby="tip-v6-upgrade-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v6-upgrade-title">Upgrade your node</h3>
+    <ul>
+      <li>ANET Core 0.10.0 is a release candidate and is not released yet. It carries AIP-5 (hash time-locked ANET (L1) for atomic swaps) and AIP-7 (White Paper v6.0: swap locks and the native DEX for the unlocked ANET (L1) of any wallet).</li>
+      <li>Proposed activation: Layer 1 block 60,000, about mid-January 2027 (a projection: blocks come only when there is work). It awaits the owner’s approval.</li>
+      <li>Once it is approved and released, install it before the activation block. AIP-5 is not a soft fork: a 0.9.0 node rejects the first block with a swap lock and stops following. It does not fork, and it resumes once upgraded.</li>
+      <li>Until then keep ANET Core 0.9.0, which enforces AIP-3 (block 53,000) and AIP-4 (block 58,000).</li>
+      <li>Check every download (SHA256SUMS and build provenance), keep automatic network time on, and watch your node’s <code>/node/status</code>.</li>
+      <li>Nothing else changes: fee, cap, vesting, issuance, validators, .ant names and bridge exports.</li>
+    </ul>
+    <p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/AIP.md" target="_blank" rel="noopener noreferrer">Rule changes (AIPs) ↗</a></p>
+  </div>
+
+  <div id="tip-v6-dev" class="tip" role="dialog" aria-labelledby="tip-v6-dev-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v6-dev-title">Integrate ANET (L1)</h3>
+    <ul>
+      <li><strong>RPC:</strong> <code>https://explorer.a-network.net</code> (chain <code>anet-private-mainnet-1</code>) or your own follower node. Amounts are integer ANTS (1 ANET = 100,000,000 ANTS); never use floating point.</li>
+      <li><code>GET /health</code>: liveness and tip. <code>GET /accounts/&lt;addr&gt;</code>: balance, sessions, <code>locked_ants</code>, <code>unlocked_ants</code> and <code>unlocks</code>. <code>GET /accounts/&lt;addr&gt;/unlock-status</code>: what the wallet can do now. <code>GET /network/fee</code>: the fixed fee. <code>GET /blocks?limit=N</code>: the latest blocks.</li>
+      <li><strong>Signing:</strong> keep a 32-byte secp256k1 key encrypted on the client; the address is ANET plus the first 36 hex characters of RIPEMD160 of the compressed public key. Read <code>next_nonce</code> from <code>/accounts/&lt;addr&gt;/activity</code>, sign the transfer locally (<code>signTransfer</code> in the TypeScript SDK, <code>@a-network/anet-sdk</code>), then <code>POST /transactions</code>. Nonces are strictly sequential and the fee is exactly 25,000 ANTS. Keys never leave the client.</li>
+      <li>Show locked and unlocked balances: unlocked ANET (L1) can go to any address, locked ANET only to wallets with 1,000 sessions.</li>
+      <li>Credit deposits only from blocks your own node verified. Follower nodes serve <code>/node/status</code>, and from 0.10.0 also <code>GET /supply</code>.</li>
+    </ul>
+    <p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/DEVELOPER_GUIDE.md" target="_blank" rel="noopener noreferrer">Developer guide ↗</a> · <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/EXCHANGE_INTEGRATION_KIT.md" target="_blank" rel="noopener noreferrer">Exchange kit ↗</a></p>
+  </div>
+
+  <div id="tip-v6-notes" class="tip" role="dialog" aria-labelledby="tip-v6-notes-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v6-notes-title">Release notes</h3>
+    <ul>
+      <li><strong>19 December 2026 · White Paper v6.0:</strong> published. The Migration Wallet is retired (app 1.0.140; records kept read-only), legacy addresses are re-pointed to the signing address of the same recovery phrase, and the email stays fixed as the account’s identity. App 1.0.141 shows Spendable, Vesting, Mining rewards (restricted) and Pending, and opens Send for any wallet with unlocked ANET (L1). The DEX P2P tab lets any wallet sell its ANET (L1) once trading opens.</li>
+      <li><strong>Release candidate · ANET Core 0.10.0:</strong> AIP-5 (atomic swaps) and AIP-7 (the unlocked ANET (L1) of any wallet in swaps and on the native DEX; <code>GET /supply</code>). Activation proposed at block 60,000, awaiting approval. In testing, the v6.0 scenarios A to F pass on the producer and a verifying follower, the devnet suite passes 78 of 78, and a 0.10.0 follower re-verified all 49,922 mainnet blocks.</li>
+      <li><strong>Scheduled · ANET Core 0.9.0 (14 December 2026):</strong> AIP-3 at block 53,000 (followers derive the fee-recipient validators) and AIP-4 at block 58,000 (followers attribute every balance change; the legacy migration path closes).</li>
+      <li><strong>Live since block 48,000 · ANET Core 0.7.1:</strong> AIP-2, vesting follows the coins, and any wallet sends and receives unlocked ANET (L1).</li>
+      <li><strong>Live:</strong> 4.9 fixed network fee and NFT Identity (block 44,650), 5.1 Creator NFTs (block 45,000), 5.3 block signing authority.</li>
+      <li><strong>Proposed · AIP-6 draft:</strong> a reversible bridge for miners. Not live.</li>
+    </ul>
+    <p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/releases" target="_blank" rel="noopener noreferrer">Releases ↗</a></p>
   </div>
 
   <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>

@@ -1,0 +1,86 @@
+/* Tokenomics page (tokenomics/), layered on anet-ui.css: doughnuts, key/value tables and the emission chart.
+   Phone first; two columns from 720px. */
+.tok .card { margin-top: 16px; scroll-margin-top: 76px; }
+.tok-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.tok-jump a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; font-size: 14px; font-weight: 600; color: var(--text); background: #fff; border: 1px solid var(--line-2); border-radius: 999px; }
+.tok-jump a:hover { text-decoration: none; background: var(--soft-2); }
+.tok-status { margin: -4px 0 12px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.tok-foot { margin: 12px 0 0; }
+.tok .notice .tip-btn { color: inherit; }
+
+/* ── Doughnuts: 42×42 viewBox, circumference 100 so dash lengths are percentages ── */
+.tok-chart { display: grid; gap: 16px; justify-items: center; }
+.tok-donut { position: relative; width: min(240px, 72vw); margin: 0; }
+.tok-donut svg { display: block; width: 100%; height: auto; }
+.tok-donut circle { fill: none; stroke-width: 4.6; }
+.tok-donut .tok-track { stroke: var(--soft); }
+.tok-center { position: absolute; inset: 0; display: grid; place-content: center; gap: 2px; padding: 0 17%; text-align: center; pointer-events: none; }
+.tok-center b { font-size: 16px; font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tok-center span { font-size: 12px; line-height: 1.25; color: var(--muted); }
+.tok-legend { width: 100%; margin: 0; padding: 0; list-style: none; }
+.tok-legend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 6px 0; border-top: 1px solid var(--line); }
+.tok-legend li:first-child { border-top: 0; }
+.tok-swatch { width: 12px; height: 12px; background: var(--line-2); border-radius: 4px; }
+.tok-val { display: grid; justify-items: end; text-align: right; font-variant-numeric: tabular-nums; }
+.tok-val b { font-weight: 700; }
+.tok-val small { font-size: 12.5px; color: var(--muted); }
+.tok-zero { color: var(--muted); }
+.tok-zero .tok-swatch { background: none; border: 1.5px solid var(--line-2); }
+.tok-pair { display: grid; gap: 22px; margin-top: 14px; }
+.tok-h3 { display: flex; align-items: center; gap: 4px; margin: 0 0 10px; font-size: 16px; font-weight: 700; }
+
+/* ── Key/value tables: the label left, the value right ── */
+.tok-kv { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tok-kv th, .tok-kv td { padding: 11px 0; vertical-align: middle; border-top: 1px solid var(--line); }
+.tok-kv tr:first-child > * { border-top: 0; }
+.tok-kv th { width: 46%; padding-right: 12px; font-weight: 500; color: var(--muted); text-align: left; }
+.tok-kv td { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.tok-kv td small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.tok-kv .tok-sub th { padding-left: 18px; font-size: 14px; }
+.tok-kv .tok-na, .tok-na { font-weight: 500; color: var(--muted); }
+.tok-more { margin-top: 14px; border-top: 1px solid var(--line); }
+.tok-more > summary { padding: 14px 0 4px; font-weight: 600; cursor: pointer; }
+.tok-more[open] > summary { margin-bottom: 10px; }
+.tok-more .hint { margin: 10px 0 0; }
+.tok-total td { font-weight: 700; }
+.tok-links { margin-top: 10px; }
+.tok-links .row-sub { font-size: 12.5px; }
+
+/* ── Pending entitlements: informational, kept apart from the supply ── */
+.tok-pending { background: var(--soft-2); border-style: dashed; border-color: var(--line-2); box-shadow: none; }
+.tok-big { margin: 0; font-size: 26px; font-weight: 750; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.tok-big.tok-na { font-size: 18px; }
+.tok-chips { justify-content: flex-start; margin-top: 10px; }
+
+/* ── Emission chart (drawn at the container's width by tokenomics.js) ── */
+.tok-emission { margin: 0; }
+.tok-emission-chart { width: 100%; min-height: 240px; }
+.tok-emission-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.tok-emission-chart text { font: 11px var(--font); fill: var(--muted); }
+.tok-emission-chart .tok-cap-label { fill: #b42318; }
+.tok-emission-chart .tok-axis-c { fill: #067647; }
+.tok-emission-chart .tok-now-label { font-weight: 650; fill: #b54708; }
+.tok-grid { stroke: var(--line); stroke-width: 1; }
+.tok-reward { fill: none; stroke: #2f6bff; stroke-width: 2.4; stroke-linejoin: round; }
+.tok-capacity { fill: none; stroke: #067647; stroke-width: 2; stroke-linejoin: round; }
+.tok-cap { stroke: #b42318; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.tok-now { stroke: #b54708; stroke-width: 1.6; stroke-dasharray: 3 3; }
+.tok-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; font-size: 13px; color: var(--muted); list-style: none; }
+.tok-key li { display: inline-flex; align-items: center; gap: 7px; }
+.tok-line { width: 18px; border-top: 2.5px solid; }
+.tok-line-reward { border-color: #2f6bff; }
+.tok-line-capacity { border-color: #067647; }
+.tok-line-cap { border-top: 2px dashed #b42318; }
+.tok-line-now { border-top: 2.5px dotted #b54708; }
+.tok-emission figcaption .hint { margin: 6px 0 0; }
+.tok-stages th, .tok-stages td { white-space: nowrap; }
+.tok-stages td:not(:first-child), .tok-stages th:not(:first-child) { text-align: right; }
+.tok-stages .tok-done td { color: var(--muted); }
+.tok-stages .tok-current td { font-weight: 650; background: var(--blue-soft); }
+
+@media (min-width: 720px) {
+  .tok-chart { grid-template-columns: 240px minmax(0, 1fr); gap: 32px; align-items: center; justify-items: stretch; }
+  .tok-chart.tok-chart-col { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .tok-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  .tok-center b { font-size: 17px; }
+}
