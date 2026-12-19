@@ -12,8 +12,15 @@ paid by the buyer on top of the price and kept only when a trade completes (see 
 | USDC (Binance-Peg) | `0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d` | 18 |
 | wANET | `0x791055A7d52AA392eaE8De04250497f33807E46A` | 18 |
 
-**Version 2 (with the fee)** is not deployed yet; its BNB Smart Chain address will be recorded here
-after deployment and BscScan verification. Trading opens at Layer 1 block 60,000 (AIP-5).
+**Version 2 (with the fee), in use.** Deployed on BNB Smart Chain (56) on 19 December 2026 at
+[`0x674b4843193178e9b449aebdddd86b43eab763a5`](https://bscscan.com/address/0x674b4843193178e9b449aebdddd86b43eab763a5#code)
+(block 140,319,987, transaction
+[`0x0e280678…d197`](https://bscscan.com/tx/0x0e2806785cd9120b331a2b1f1d0466c38e6b9499ae73aa9b2947f5c1ef8ad197)),
+from the EVM Reserve Treasury with the deploy page; treasury `0x9C7C1058fdc9b710f688ECb7562924D9AE771417`,
+fee 25 basis points (0.25 %). The source is verified on BscScan, the runtime code is byte-identical to
+the compiled artifact (immutables: the three tokens, the treasury and the fee), and `USDT`, `USDC`,
+`WANET`, `TREASURY`, `FEE_BPS` read back as above. The website's P2P tab pays only into this address,
+and trading opens at Layer 1 block 60,000 (AIP-5).
 
 **Version 1 (no fee), superseded and never used.** Deployed on BNB Smart Chain (56) on 19 December
 2026 at

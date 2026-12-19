@@ -218,11 +218,15 @@ first, and verify the new contract on BscScan before anyone uses it.</p>
 
     /** The raw 32-byte words the new contract returns for USDT() … FEE_BPS(). */
     async function readBack(address) {
-      const out = [];
-      for (const n of ARGS) {
-        out.push(await wallet().request({ method: 'eth_call', params: [{ to: address, data: art.selectors[n] }, 'latest'] }));
+      // A node that has not seen the new block yet answers '0x'; ask again for up to ~30 s.
+      for (let attempt = 0; ; attempt++) {
+        const out = [];
+        for (const n of ARGS) {
+          out.push(await wallet().request({ method: 'eth_call', params: [{ to: address, data: art.selectors[n] }, 'latest'] }));
+        }
+        if (attempt >= 11 || out.every((w) => typeof w === 'string' && w.length > 2)) return out;
+        await sleep(2500);
       }
-      return out;
     }
 
     async function deploy() {

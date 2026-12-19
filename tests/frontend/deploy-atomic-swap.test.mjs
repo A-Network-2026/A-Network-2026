@@ -99,6 +99,16 @@ test('a read-back that differs in the treasury or the fee is reported, not passe
   }
 });
 
+test('a read-back from a node that has not seen the new contract yet is asked again', async () => {
+  let lagging = 5; // the first round of the five getters answers '0x'
+  const wallet = fakeWallet({ readBack: (getter, word) => (lagging-- > 0 ? '0x' : word) });
+  const { doc } = load(wallet);
+  await doc.el('connect').click();
+  await doc.el('deploy').click();
+  assert.equal(doc.el('status').className, 'wrap ok');
+  assert.match(doc.el('status').textContent, /read back from the new contract match/);
+});
+
 test('connect asks a wallet on another network to switch to BNB Smart Chain', async () => {
   const wallet = fakeWallet({ chainId: '0x1', switchable: true });
   const { doc } = load(wallet);

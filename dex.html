@@ -1151,6 +1151,16 @@
     <p>If the seller does not lock, your payment refunds after 72 hours. If you do not claim, the seller's ANET (L1) returns when the Layer 1 lock expires.</p>
   </div>
 
+  <div id="tip-p2p-fee" class="tip" role="dialog" aria-labelledby="tip-p2p-fee-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p2p-fee-title">P2P fee</h3>
+    <ul>
+      <li>0.25% of the payment, paid by the buyer on top: the seller receives the full price.</li>
+      <li>It is kept only when the trade completes and goes to A Network's EVM Reserve Treasury. A refund returns everything, fee included.</li>
+      <li>It is fixed in the AnetAtomicSwap contract: no one can change it. This page checks it on-chain before you approve.</li>
+    </ul>
+  </div>
+
   <div id="tip-p2p-sell" class="tip" role="dialog" aria-labelledby="tip-p2p-sell-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-p2p-sell-title">Selling ANET (L1)</h3>
@@ -1158,6 +1168,7 @@
       <li>Any wallet with ANET (L1) can sell and set a price (White Paper v6.0). You need no wANET; your ANET (L1) is enough.</li>
       <li>Coins still vesting sell only to buyers with 1,000 sessions; unlocked coins sell to anyone.</li>
       <li>Set a USD price for USDT and USDC, and a wANET (BNB Chain) price for wANET payments. Payment goes straight to your linked EVM wallet.</li>
+      <li>You receive your full price: the buyer pays the 0.25% P2P fee on top.</li>
       <li>When a buyer locks a payment, accept it here and approve the lock in the A Network app. Each lock pays the 0.00025 ANET network fee.</li>
       <li>Your ANET (L1) leaves your wallet only to the buyer, and only once their payment is locked for you.</li>
     </ul>

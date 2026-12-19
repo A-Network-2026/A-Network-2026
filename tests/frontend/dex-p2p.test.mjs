@@ -31,6 +31,12 @@ test('payment: exact token units at the offer price, the same rule as the backen
   assert.equal(P.fromUnits(123456789n, 8), '1.23456789');
 });
 
+test('withFee: the buyer locks the amount plus the contract\'s 0.25% fee, floored like feeOf', () => {
+  assert.equal(P.withFee(10_180_000_000_000_000_000n), 10_205_450_000_000_000_000n);
+  assert.equal(P.withFee(399n), 399n);
+  assert.equal(P.withFee(400n), 401n);
+});
+
 test('lock call, Locked id and getLock match the AnetAtomicSwap ABI', () => {
   const quote = { token: USDT, recipient: SELLER_EVM, amount: '20360000000000000000', ref: `0x${'ab'.repeat(32)}` };
   const hashlock = 'cd'.repeat(32);

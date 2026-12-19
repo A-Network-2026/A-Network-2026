@@ -17,7 +17,9 @@
   const P2P_API = 'https://api.a-network.net/p2p';
   const AIP5_HEIGHT = 60000;
   // AnetAtomicSwap, verified on BscScan; the page never pays into another contract, whatever the API says.
-  const SWAP_CONTRACT = '0xe3a4898d6a0e92e9f3c1017ed8874e565340d3e5';
+  const SWAP_CONTRACT = '0x674b4843193178e9b449aebdddd86b43eab763a5';
+  // Its fixed fee: the buyer pays 0.25% on top, kept only when the trade completes (refunds are fee-free).
+  const FEE_BPS = 25n;
   const L1_WINDOW = 72; // blocks the buyer has to claim (about 7 to 12 hours)
   const BSC_LOCK_S = 72 * 3600; // the buyer's BNB Chain timelock
   const ACCEPT_WINDOW_S = 36 * 3600; // the seller locks only while this much BNB Chain time is left
@@ -26,7 +28,7 @@
   const ASSETS = ['USDT', 'USDC', 'WANET'];
   const LABEL = { USDT: 'USDT', USDC: 'USDC', WANET: 'wANET (BNB Chain)' };
   const SEL = {
-    lock: '0x56764e14', claim: '0x84cc9dfb', refund: '0x7249fbb6', getLock: '0xd6f27b58',
+    lock: '0x56764e14', claim: '0x84cc9dfb', refund: '0x7249fbb6', getLock: '0xd6f27b58', feeOf: '0xaf9e3a36',
     approve: '0x095ea7b3', allowance: '0xdd62ed3e', balanceOf: '0x70a08231',
   };
   const LOCKED_TOPIC = '0xf9b754496073b383de747c0af2dc6f65322f6aa6f55c39282298a74e52a94552';
@@ -34,6 +36,9 @@
   const PAGE = 50;
 
   /* ── Pure helpers (also used by tests/frontend/dex-p2p.test.mjs) ── */
+
+  /** What the buyer locks for a payment: the seller's amount plus the contract's fee (feeOf, floored). */
+  const withFee = (units) => units + units * FEE_BPS / 10000n;
 
   /** "1.5" → 150000000n for decimals = 8; null unless a plain non-negative decimal within `decimals`. */
   function toUnits(text, decimals) {
@@ -104,7 +109,7 @@
     };
   }
 
-  root.AnetP2P = { toUnits, fromUnits, payment, lockCall, lockIdOf, decodeLock, htlcPayload, open: () => {} };
+  root.AnetP2P = { toUnits, fromUnits, payment, withFee, lockCall, lockIdOf, decodeLock, htlcPayload, open: () => {} };
 
   const doc = root.document;
   if (!doc || !doc.getElementById('p2p-mount')) return;
@@ -252,7 +257,7 @@
             <label class="form-group"><span class="form-label">ANET (L1)</span><input class="form-input" id="p2p-buy-amount" inputmode="decimal" autocomplete="off" required></label>
             <label class="form-group"><span class="form-label">Pay with</span><select class="form-input" id="p2p-buy-asset"></select></label>
           </div>
-          <p class="token-form-note" id="p2p-buy-total">—</p>
+          <p class="token-form-note"><span id="p2p-buy-total">—</span> ${tip('tip-p2p-fee', 'About the P2P fee')}</p>
           <div class="swap-status" id="p2p-buy-status" role="status" aria-live="polite"></div>
           <button class="btn btn-primary btn-full" type="submit" id="p2p-buy-btn">Lock payment</button>
           <p class="token-form-note">Atomic swap ${tip('tip-p2p-swap', 'How the swap settles')}</p>
@@ -463,7 +468,7 @@
     const inRange = ants && ants >= BigInt(offer.min_ants) && ants <= BigInt(offer.amount_ants);
     $('p2p-buy-total').textContent = units == null
       ? 'Enter an amount.'
-      : `You pay ${fromUnits(units, 18, 6)} ${LABEL[asset]}${inRange ? '' : ` · between ${anet(offer.min_ants, 4)} and ${anet(offer.amount_ants, 4)} ANET (L1)`}`;
+      : `You pay ${fromUnits(withFee(units), 18, 6)} ${LABEL[asset]} · incl. 0.25% fee${inRange ? '' : ` · between ${anet(offer.min_ants, 4)} and ${anet(offer.amount_ants, 4)} ANET (L1)`}`;
     $('p2p-buy-btn').disabled = !inRange || !live() || ui.busy;
   }
 
@@ -586,17 +591,20 @@
       const contract = String(quote.swap_contract).toLowerCase();
       if (contract !== SWAP_CONTRACT) throw new Error('The quote names a different swap contract than the published AnetAtomicSwap. Nothing was sent.');
       const amount = BigInt(quote.amount);
+      const total = withFee(amount);
+      const fee = BigInt(await rpc('eth_call', [{ to: contract, data: SEL.feeOf + uint(amount) }, 'latest']));
+      if (amount + fee !== total) throw new Error('The swap contract\'s fee differs from the published 0.25%. Nothing was sent.');
       const from = await evmConnect();
       const balance = BigInt(await rpc('eth_call', [{ to: quote.token, data: SEL.balanceOf + word(from) }, 'latest']));
-      if (balance < amount) throw new Error(`This wallet has ${fromUnits(balance, 18, 4)} ${LABEL[asset]}; the payment is ${fromUnits(amount, 18, 6)}.`);
+      if (balance < total) throw new Error(`This wallet has ${fromUnits(balance, 18, 4)} ${LABEL[asset]}; the payment with its 0.25% fee is ${fromUnits(total, 18, 6)}.`);
       const { secret, hashlock } = await newSecret();
       const timelock = Math.max(nowS() + BSC_LOCK_S, Number(quote.min_timelock) + 600);
       // Saved before any transaction, so the secret survives a closed tab.
       saveSecret(hashlock, { secret, offer_id: offer.id, ants: String(ants), asset, amount: quote.amount, token: quote.token, recipient: quote.recipient, ref: quote.ref, contract, timelock, from, created_at: Date.now() });
       const allowance = BigInt(await rpc('eth_call', [{ to: quote.token, data: SEL.allowance + word(from) + word(contract) }, 'latest']));
-      if (allowance < amount) {
-        setStatus('p2p-buy-status', `Approve ${fromUnits(amount, 18, 6)} ${LABEL[asset]} in your wallet…`);
-        await sendTx(from, quote.token, SEL.approve + word(contract) + uint(amount));
+      if (allowance < total) {
+        setStatus('p2p-buy-status', `Approve ${fromUnits(total, 18, 6)} ${LABEL[asset]} in your wallet…`);
+        await sendTx(from, quote.token, SEL.approve + word(contract) + uint(total));
       }
       setStatus('p2p-buy-status', 'Lock the payment in your wallet…');
       const receipt = await sendTx(from, contract, lockCall(quote, hashlock, timelock));
