@@ -225,7 +225,7 @@
       </div>
     </div><!-- /tab-swap -->
 
-    <!-- ════ TAB: P2P (mined ANET (L1) for USDT, USDC or wANET (BNB Chain); rendered by assets/js/dex-p2p.js) ════ -->
+    <!-- ════ TAB: P2P (ANET (L1) for USDT, USDC or wANET (BNB Chain); rendered by assets/js/dex-p2p.js) ════ -->
     <div class="tab-panel" id="tab-p2p" role="tabpanel">
       <div id="p2p-mount"><div class="card"><div class="card-body loading-row"><span class="spinner"></span> Loading P2P…</div></div></div>
     </div><!-- /tab-p2p -->
@@ -1124,10 +1124,10 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-p2p-title">P2P</h3>
     <ul>
-      <li>Wallets with 1,000 sessions on Layer 1 sell their mined ANET (L1) at their own price, for USDT, USDC or wANET (BNB Chain).</li>
+      <li>Any wallet sells its ANET (L1) at its own price, for USDT, USDC or wANET (BNB Chain) (White Paper v6.0). No mining sessions are needed to sell ANET (L1) you hold.</li>
       <li>Every trade is an atomic swap: either both sides are paid or both get their funds back. Nobody holds the funds in between, A Network included.</li>
       <li>The seller approves each sale in the A Network app, so the node-first and authenticator rules apply, and every step is recorded on Layer 1 and BNB Chain.</li>
-      <li>Until mined ANET (L1) unlocks (AIP-2), vesting coins can only go to buyers whose wallet also has 1,000 sessions, and they keep their unlock dates.</li>
+      <li>Mined ANET (L1) that is still vesting (AIP-2) can only go to buyers whose wallet has 1,000 sessions, and it keeps its unlock dates. Unlocked ANET (L1) can go to any buyer.</li>
       <li>Trading opens at Layer 1 block 60,000 (AIP-5), once the swap contract is live on BNB Chain.</li>
     </ul>
   </div>
@@ -1154,7 +1154,8 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-p2p-sell-title">Selling ANET (L1)</h3>
     <ul>
-      <li>Only wallets with 1,000 sessions on Layer 1 can sell or set a price. You need no wANET; your ANET (L1) is enough.</li>
+      <li>Any wallet with ANET (L1) can sell and set a price (White Paper v6.0). You need no wANET; your ANET (L1) is enough.</li>
+      <li>Coins still vesting sell only to buyers with 1,000 sessions; unlocked coins sell to anyone.</li>
       <li>Set a USD price for USDT and USDC, and a wANET (BNB Chain) price for wANET payments. Payment goes straight to your linked EVM wallet.</li>
       <li>When a buyer locks a payment, accept it here and approve the lock in the A Network app. Each lock pays the 0.00025 ANET network fee.</li>
       <li>Your ANET (L1) leaves your wallet only to the buyer, and only once their payment is locked for you.</li>
@@ -1164,7 +1165,7 @@
   <div id="tip-p2p-wallets" class="tip" role="dialog" aria-labelledby="tip-p2p-wallets-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-p2p-wallets-title">Wallets with 1,000 sessions</h3>
-    <p>Every wallet with 1,000 sealed sessions on Layer 1, read live from the chain. These wallets can sell ANET (L1) here. Unlocked shows the ANET (L1) that is no longer vesting (AIP-2).</p>
+    <p>Every wallet with 1,000 sealed sessions on Layer 1, read live from the chain: the miners whose rewards have activated. They can also buy ANET (L1) that is still vesting. Unlocked shows the ANET (L1) that is no longer vesting (AIP-2). Any wallet, with or without sessions, can sell the ANET (L1) it holds (White Paper v6.0).</p>
   </div>
 
   <script src="assets/js/anet-ui.js?v=20261211-aip2"></script>
@@ -1182,7 +1183,7 @@
   <script src="assets/js/dex-bridge.js?v=20261211-aip2"></script>
   <script src="assets/js/dex-rango.js?v=20261204"></script>
   <script src="assets/js/wanet.js?v=20261216"></script>
-  <script src="assets/js/dex-p2p.js?v=20261216"></script>
+  <script src="assets/js/dex-p2p.js?v=20261219"></script>
 
 </body>
 </html>

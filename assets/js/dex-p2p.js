@@ -226,7 +226,7 @@
       </div>
       <div class="stat-grid p2p-stats">
         <div class="stat"><div class="stat-lbl">Reference price ${tip('tip-p2p-price', 'About the reference price')}</div><div class="stat-val" id="p2p-ref">—</div><div class="stat-sub">wANET (BNB Chain)</div></div>
-        <div class="stat"><div class="stat-lbl">Wallets that can sell</div><div class="stat-val" id="p2p-eligible">—</div><div class="stat-sub">1,000 sessions</div></div>
+        <div class="stat"><div class="stat-lbl">Miners at 1,000 sessions</div><div class="stat-val" id="p2p-eligible">—</div><div class="stat-sub">Can buy vesting ANET (L1)</div></div>
         <div class="stat"><div class="stat-lbl">Open offers</div><div class="stat-val" id="p2p-count">—</div></div>
         <div class="stat"><div class="stat-lbl">Layer 1 block</div><div class="stat-val" id="p2p-height">—</div><div class="stat-sub">AIP-5 at 60,000</div></div>
       </div>
@@ -480,7 +480,7 @@
       : '<option value="">Link an EVM wallet in the Member Portal</option>';
     if (me.offer && me.offer.payout_address) payout.value = me.offer.payout_address;
     if (!me.can_sell) {
-      note.textContent = `Selling needs 1,000 sessions on Layer 1. ${me.wallet ? `This wallet has ${Number(me.sessions).toLocaleString('en-US')}.` : ''}`;
+      note.textContent = me.wallet ? 'This wallet has no ANET (L1) to sell yet.' : 'Create your ANET wallet in the A Network app first.';
     } else if (!me.payout_addresses.length) {
       note.innerHTML = 'Link the EVM wallet that receives payments in the <a href="/portal.html">Member Portal</a>.';
     } else {
