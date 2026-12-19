@@ -164,7 +164,7 @@
           <tr><td>Block production<span class="wp-when"><span class="wp-status st-live">Live</span> signatures required from block 44,677</span></td><td>One operator-run producer signs every block; ANET Core followers verify every block. Validators receive fees but do not produce blocks. This is not decentralized consensus. <a href="#consensus">Section 4</a></td></tr>
           <tr><td>Followers derive the fee recipients<span class="wp-when"><span class="wp-status st-scheduled">Scheduled</span> block 53,000</span></td><td>Every node computes the fee-recipient validator set from sealed blocks (AIP-3). <a href="#governance">Section 27</a></td></tr>
           <tr><td>Followers attribute every balance change<span class="wp-when"><span class="wp-status st-scheduled">Scheduled</span> block 58,000</span></td><td>Every balance change must come from a signed, sealed operation; on-chain legacy wallet migrations close (AIP-4). <a href="#migration-wallet">Section 14</a></td></tr>
-          <tr><td>Atomic swaps and an open native DEX<span class="wp-when"><span class="wp-status st-rc">Release candidate</span> ANET Core 0.10.0, proposed block 60,000, pending owner approval</span></td><td>Hash time-locked ANET for cross-chain atomic swaps (AIP-5); any wallet may lock its <em>unlocked</em> ANET in a swap and trade it on the native DEX (AIP-7). Coins still vesting stay out of the DEX. <a href="#dex">Section 22</a></td></tr>
+          <tr><td>Atomic swaps and an open native DEX<span class="wp-when"><span class="wp-status st-scheduled">Scheduled</span> ANET Core 0.10.0, block 60,000</span></td><td>Hash time-locked ANET for cross-chain atomic swaps (AIP-5); any wallet may lock its <em>unlocked</em> ANET in a swap and trade it on the native DEX (AIP-7). Coins still vesting stay out of the DEX. <a href="#dex">Section 22</a></td></tr>
           <tr><td>P2P market<span class="wp-when"><span class="wp-status st-built">Built, not live</span> contract not deployed</span></td><td>Any wallet sells its ANET&nbsp;(L1) for USDT, USDC or wANET (BNB Chain), settled as an atomic swap with the AnetAtomicSwap contract on BNB Chain; coins still vesting sell only to buyers with 1,000 sessions. <a href="#investors">Section 21</a></td></tr>
           <tr><td>Bridge<span class="wp-when"><span class="wp-status st-live">Live</span> policy; exports closed</span></td><td>One-way: ANET can leave Layer&nbsp;1 as wANET (BNB Chain); wANET never becomes native ANET. Exports are closed and the vault is paused. <a href="#bridge">Section 24</a></td></tr>
           <tr><td>Reversible bridge for miners<span class="wp-when"><span class="wp-status st-draft">Draft</span> research, no height</span></td><td>A miner could bring back up to what that wallet exported (AIP-6). <a href="#bridge">Section 24</a></td></tr>
@@ -184,8 +184,7 @@
         <thead><tr><th>Label</th><th>Meaning</th></tr></thead>
         <tbody>
           <tr><td><span class="wp-status st-live">Live</span></td><td>Running on mainnet. For a consensus rule, the block height from which every node applies it is given.</td></tr>
-          <tr><td><span class="wp-status st-scheduled">Scheduled</span></td><td>In the deployed node release (ANET Core 0.9.0) and active from a published future block height.</td></tr>
-          <tr><td><span class="wp-status st-rc">Release candidate</span></td><td>Implemented for the next node release (ANET Core 0.10.0), not released or deployed. Its activation height is a proposal that needs the owner's approval.</td></tr>
+          <tr><td><span class="wp-status st-scheduled">Scheduled</span></td><td>In a released node version (ANET Core 0.9.0 or 0.10.0) and active from a published future block height approved by the owner.</td></tr>
           <tr><td><span class="wp-status st-built">Built, not live</span></td><td>Software exists but is not deployed or open to users.</td></tr>
           <tr><td><span class="wp-status st-draft">Draft</span></td><td>A written proposal or research. Not implemented and without an activation height.</td></tr>
           <tr><td><span class="wp-status st-planned">Planned</span></td><td>Intended, not yet specified or built. No date is promised.</td></tr>
@@ -205,7 +204,7 @@
         <li><strong>Mining restrictions apply to mining rewards, not to ownership.</strong> Since block 48,000 (AIP-2) any wallet, including a wallet with no mining sessions such as a new ANET Core wallet, can receive, hold and send unlocked ANET. Nobody can bypass the restrictions on their own mining rewards: the 1,000-session activation rule and the vesting schedule apply to every miner, and owning more wallets gives no extra mining rights.</li>
         <li><strong>One Mainnet Wallet per account.</strong> The separate Migration Wallet feature is retired. Its records are kept read-only, no funds were moved and no keys were deleted. The email address is the permanent identity of an account.</li>
         <li><strong>Custody stated exactly.</strong> App wallets are hosted; ANET Core and the ANET Wallet extension are self-custody. Importing an app recovery phrase into ANET Core does not create exclusive self-custody; Section 13 gives the path that does.</li>
-        <li><strong>Transfers and trading kept apart.</strong> A native P2P transfer is a signed Layer&nbsp;1 transaction and is live. P2P trading is an exchange between two parties: hash time-locked ANET for atomic swaps (AIP-5) and a native DEX open to the unlocked ANET of any wallet (AIP-7) form a release candidate, the P2P market that uses them is built but not live, and off-chain fiat payments are never trustless.</li>
+        <li><strong>Transfers and trading kept apart.</strong> A native P2P transfer is a signed Layer&nbsp;1 transaction and is live. P2P trading is an exchange between two parties: hash time-locked ANET for atomic swaps (AIP-5) and a native DEX open to the unlocked ANET of any wallet (AIP-7) are scheduled for block 60,000 (ANET Core 0.10.0), the P2P market that uses them is built but not live, and off-chain fiat payments are never trustless.</li>
         <li><strong>Tokenomics in the open.</strong> Vector charts of the native allocation, the separate wANET allocation and the emission schedule, with supply categories that add up to the cap.</li>
         <li><strong>Consensus as it is.</strong> One operator-run producer signs every block and independent followers verify every block. A Network is not yet decentralized at the consensus layer, and this paper says so.</li>
       </ul>
@@ -358,7 +357,7 @@
           <tr><td>Creator NFTs</td><td>1/1 tokens with royalties and fixed-price sales</td><td><span class="wp-status st-live">Live</span> from block 45,000</td></tr>
           <tr><td>Bridge export</td><td>Burns ANET on Layer&nbsp;1 for a wANET release on BNB Chain (one way)</td><td><span class="wp-status st-live">Live</span> in the node; closed (Section 24)</td></tr>
           <tr><td>Protocol update</td><td>Records the SHA-256 of a published document, such as this paper; moves no ANET</td><td><span class="wp-status st-live">Live</span></td></tr>
-          <tr><td>Hash time-locked transfer</td><td>Locks ANET under a SHA-256 hashlock until a block height, for atomic swaps (AIP-5); any wallet may lock its unlocked ANET (AIP-7)</td><td><span class="wp-status st-rc">Release candidate</span> block 60,000 proposed</td></tr>
+          <tr><td>Hash time-locked transfer</td><td>Locks ANET under a SHA-256 hashlock until a block height, for atomic swaps (AIP-5); any wallet may lock its unlocked ANET (AIP-7)</td><td><span class="wp-status st-scheduled">Scheduled</span> block 60,000</td></tr>
         </tbody>
       </table>
       </div>
@@ -382,7 +381,7 @@
           <tr><td>48,000 (AIP-2)</td><td>Locked coins move only to wallets with 1,000 sessions and keep their unlock dates; every other debit uses unlocked coins</td><td><span class="wp-status st-live">Live</span></td></tr>
           <tr><td>53,000 (AIP-3)</td><td>Followers derive the fee-recipient validator set from sealed blocks instead of accepting the producer's list</td><td><span class="wp-status st-scheduled">Scheduled</span></td></tr>
           <tr><td>58,000 (AIP-4)</td><td>Every balance change must be attributed to a signed, sealed operation; DEX, wrap, unwrap and export records carry the wallet's signed request; wallet migrations are refused</td><td><span class="wp-status st-scheduled">Scheduled</span></td></tr>
-          <tr><td>60,000 (AIP-5 and AIP-7, proposed)</td><td>Hash time-locked transfers from any wallet; the native DEX takes the unlocked ANET of any wallet. AIP-5 is not a soft fork: every follower must run 0.10.0 before that block</td><td><span class="wp-status st-rc">Release candidate</span></td></tr>
+          <tr><td>60,000 (AIP-5 and AIP-7)</td><td>Hash time-locked transfers from any wallet; the native DEX takes the unlocked ANET of any wallet. AIP-5 is not a soft fork: every follower must run 0.10.0 before that block</td><td><span class="wp-status st-scheduled">Scheduled</span></td></tr>
         </tbody>
       </table>
       </div>
@@ -562,7 +561,7 @@
       </table>
       </div>
       <p>The four categories add up exactly: 20,999,748.10978285 unissued + 0.00001 locked + 251.89020715 spendable + 0 burned = 21,000,000&nbsp;ANET. Of the outstanding ANET, 137.30232939 was in wallets, 103.58788776 in the ANET–wANET&nbsp;(L1) pool, 10.00000000 in the bootstrap ANET–USDC pool (an operator reserve that is not counted as liquidity, Section 22) and 1.00000000 backed wANET&nbsp;(L1).</p>
-      <div class="notice info"><div class="notice-icon">Data</div><div class="notice-body"><strong>Live figures are on the Tokenomics page</strong>The <a href="tokenomics/">Tokenomics</a> page reads these figures from public ANET Core followers: <code>GET /supply</code> from ANET Core 0.10.0, otherwise the ledger report of <code>GET /node/status</code>, otherwise the explorer's <code>/stats/investor</code>. It shows the block height and time of its source and "Data unavailable" for any figure a source does not report. The figures above are fixed at block 49,912 and will change.</div></div>
+      <div class="notice info"><div class="notice-icon">Data</div><div class="notice-body"><strong>Live figures are on the Tokenomics page</strong>The <a href="tokenomics/">Tokenomics</a> page reads these figures from public ANET Core followers: <code>GET /supply</code> from ANET Core 0.10.0, otherwise the ledger report of <code>GET /node/status</code>, otherwise the explorer's <code>/stats/investor</code>. It shows the block height and time of its source and "Data unavailable" for any figure a source does not report. The figures above are fixed at block 49,912 and will change: at block 49,996 the first Genesis Unlock activated 6.96486819&nbsp;ANET, all of it locked (Section 17).</div></div>
     </section>
 
     <section class="wp-section" id="ants">
@@ -793,7 +792,7 @@ else:
         <tbody>
           <tr><td>0.7.0 and 0.7.1</td><td>Command-line wallet (0.7.0); AIP-2 at block 48,000 (0.7.1)</td><td><span class="wp-status st-live">Live</span></td></tr>
           <tr><td>0.9.0 (14 December 2026)</td><td>AIP-3 at block 53,000 and AIP-4 at block 58,000; the release that runs the producer and public followers</td><td><span class="wp-status st-live">Live</span> AIP-3 and AIP-4 scheduled</td></tr>
-          <tr><td>0.10.0</td><td>AIP-5 (hash time-locked ANET) and AIP-7 (circulating ANET for every wallet), proposed for block 60,000; the <code>GET /supply</code> report</td><td><span class="wp-status st-rc">Release candidate</span> not released</td></tr>
+          <tr><td>0.10.0 (19 December 2026)</td><td>AIP-5 (hash time-locked ANET) and AIP-7 (circulating ANET for every wallet) at block 60,000; the <code>GET /supply</code> report; followers readable by any website</td><td><span class="wp-status st-live">Live</span> AIP-5 and AIP-7 scheduled</td></tr>
         </tbody>
       </table>
       </div>
@@ -861,7 +860,7 @@ else:
       </table>
       </div>
       <h3>Legacy addresses</h3>
-      <p>Older app versions gave some accounts a wallet address derived from a hash of the private key. No signature recovers to such a <strong>legacy</strong> address, so ANET credited to it could not be moved by an ordinary signed transfer. Since 19 December 2026, accounts whose wallet was a legacy address are being re-pointed to the <strong>signing address</strong> of the same recovery phrase, ahead of the first Genesis Unlock credits. The old address stays on record. Addresses that hold anything on Layer&nbsp;1 are not re-pointed automatically, and accounts whose server copy cannot be read are upgraded when the user restores the phrase in the app. Nothing is re-pointed to an address of a different phrase.</p>
+      <p>Older app versions gave some accounts a wallet address derived from a hash of the private key. No signature recovers to such a <strong>legacy</strong> address, so ANET credited to it could not be moved by an ordinary signed transfer. On 19 December 2026, about 89,700 accounts whose wallet was a legacy address were re-pointed to the <strong>signing address</strong> of the same recovery phrase, ahead of the first Genesis Unlock credits. The old address stays on record. Addresses that hold anything on Layer&nbsp;1 are not re-pointed automatically, accounts whose server copy cannot be read are upgraded when the user restores the phrase in the app, and an account is never re-pointed once it has 1,000 counted sessions, because Layer&nbsp;1 credits rewards per address. Nothing is re-pointed to an address of a different phrase.</p>
       <div class="notice warn"><div class="notice-icon">Deadline</div><div class="notice-body"><strong>On-chain legacy migration closes at block 58,000</strong>A wallet migration moves a legacy address's coins to its signing address by revealing the legacy key. From block 58,000 (AIP-4) every node refuses wallet migrations, because no follower can check that the two addresses belong to the same person. Anyone holding ANET at a legacy address must move it with the app before that block. No wallet migration had been recorded on Layer&nbsp;1 by block 49,842.</div></div>
       <p><strong>Scenario D (existing migration wallet).</strong> An address that already holds settled assets keeps them. Its keys remain valid, the retirement moves and confiscates nothing, and the holder can send its spendable ANET with any compatible wallet that holds its key.</p>
     </section>
@@ -919,7 +918,7 @@ else:
           <tr><td>Native DEX: swaps, liquidity, pools, wrapping</td><td>Refused</td></tr>
           <tr><td>Bridge export</td><td>Refused</td></tr>
           <tr><td><code>.ant</code> names, Creator NFTs, ANRC-20 operations</td><td>Refused</td></tr>
-          <tr><td>Hash time-locked swap (AIP-5, release candidate)</td><td>Only for a recipient with 1,000 sessions; unlock dates kept through escrow, claim and refund</td></tr>
+          <tr><td>Hash time-locked swap (AIP-5, from block 60,000)</td><td>Only for a recipient with 1,000 sessions; unlock dates kept through escrow, claim and refund</td></tr>
           <tr><td>Network fee</td><td>Paid from unlocked coins first. A wallet with no unlocked coins may pay the fee from locked coins; those coins stay locked, with their original unlock dates, in the fee recipients' wallets, so nothing unlocks early</td></tr>
         </tbody>
       </table>
@@ -939,7 +938,7 @@ else:
         </tbody>
       </table>
       </div>
-      <p>Each scenario is an automated test on the producer's block building and a verifying follower (<code>state::tests::v6_scenarios</code> in the ANET Core 0.10.0 release candidate). All six passed on 19 December 2026. Whether a wallet holding only locked coins may pay the fee from them is an open question for the owner (AIP-7); changing it would be a consensus amendment.</p>
+      <p>Each scenario is an automated test on the producer's block building and a verifying follower (<code>state::tests::v6_scenarios</code> in ANET Core 0.10.0). All six passed on 19 December 2026. On the same day the owner kept AIP-2's fee rule (AIP-7): a wallet holding only locked coins may pay the network fee from them, and those coins stay locked, with their unlock dates, in the fee recipients' wallets, so nothing unlocks early.</p>
     </section>
 
     <section class="wp-section" id="vesting">
@@ -958,6 +957,7 @@ else:
         </tbody>
       </table>
       </div>
+      <div class="notice info"><div class="notice-icon">Live</div><div class="notice-body"><strong>The first Genesis Unlock</strong>At block 49,996 (19 December 2026, 13:06 UTC) the first wallet reached 1,000 verified sessions and Layer&nbsp;1 activated its recorded rewards: 6.96486819&nbsp;ANET to <code>ANET799255073DA8C2138CD62AF53FFE1E88D29E</code>, verified by every follower. All of it is locked; a quarter unlocks on 18 June 2027, 16 September 2027, 15 December 2027 and 14 March 2028.</div></div>
       <ul>
         <li><strong>Anchor.</strong> The schedule starts at the wallet's first activation, recorded in its <code>SessionActivation</code> record (<code>vesting_anchor_ms</code>). The anchor never moves.</li>
         <li><strong>Months and days.</strong> A month is 30 days, and each unlock time is rounded up to the next 00:00&nbsp;UTC.</li>
@@ -988,8 +988,8 @@ else:
         <tbody>
           <tr><td>Receive, hold and send unlocked ANET</td><td>Yes</td><td><span class="wp-status st-live">Live</span> block 48,000</td></tr>
           <tr><td>Receive locked (vesting) coins</td><td>No: locked coins go only to wallets with 1,000 sessions</td><td><span class="wp-status st-live">Live</span></td></tr>
-          <tr><td>Trade unlocked ANET on the native DEX</td><td>Not yet (1,000 sessions or a historical bridge-funded wallet); yes from block 60,000 if approved (AIP-7)</td><td><span class="wp-status st-rc">Release candidate</span></td></tr>
-          <tr><td>Lock unlocked ANET in an atomic swap</td><td>From block 60,000 if approved (AIP-5 and AIP-7)</td><td><span class="wp-status st-rc">Release candidate</span></td></tr>
+          <tr><td>Trade unlocked ANET on the native DEX</td><td>Until block 60,000 only with 1,000 sessions or a historical bridge-funded wallet; any wallet from block 60,000 (AIP-7)</td><td><span class="wp-status st-scheduled">Scheduled</span></td></tr>
+          <tr><td>Lock unlocked ANET in an atomic swap</td><td>From block 60,000 (AIP-5 and AIP-7)</td><td><span class="wp-status st-scheduled">Scheduled</span></td></tr>
           <tr><td>Register, buy or receive <code>.ant</code> names; buy Creator NFTs</td><td>No: 1,000 sessions and an earlier sealed settlement (Versions 4.8 and 5.1); unchanged</td><td><span class="wp-status st-live">Live</span></td></tr>
           <tr><td>Create ANRC-20 tokens</td><td>No: 1,000 sessions, not a bootstrap seat (Version 4.5); unchanged</td><td><span class="wp-status st-live">Live</span></td></tr>
           <tr><td>Export to wANET (BNB Chain)</td><td>No, unless it is a historical bridge-funded wallet: exports need 1,000 sessions, and they are closed for everyone</td><td><span class="wp-status st-live">Live</span> closed</td></tr>
@@ -1089,7 +1089,7 @@ else:
         <thead><tr><th>Who can trade</th><th>Rule</th><th>Status</th></tr></thead>
         <tbody>
           <tr><td>Until block 60,000</td><td>Wallets with 1,000 sessions, or historical bridge-funded wallets, with unlocked ANET only (AIP-2)</td><td><span class="wp-status st-live">Live</span></td></tr>
-          <tr><td>From block 60,000 (AIP-7)</td><td>Any wallet, with unlocked ANET only; coins still vesting stay out of the DEX</td><td><span class="wp-status st-rc">Release candidate</span> pending owner approval</td></tr>
+          <tr><td>From block 60,000 (AIP-7)</td><td>Any wallet, with unlocked ANET only; coins still vesting stay out of the DEX</td><td><span class="wp-status st-scheduled">Scheduled</span></td></tr>
         </tbody>
       </table>
       </div>
@@ -1352,7 +1352,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
           <tr><td>Custody</td><td>App wallets are hosted and A Network can technically sign for them. Self-custody wallets are lost with their recovery phrase. Phishing can steal either</td></tr>
           <tr><td>Liquidity and price</td><td>Very little native ANET is unlocked, and none may be available to buy. No one sets or guarantees a price; wANET (BNB Chain) and native ANET can trade at unrelated prices or not at all</td></tr>
           <tr><td>Software</td><td>The node, contracts and apps may contain bugs. No independent audit of the node has been completed, and part of the review uses AI tools</td></tr>
-          <tr><td>Upgrades</td><td>AIP-5 is not a soft fork: a node not upgraded before its height stops following the chain. Release candidates may change before release</td></tr>
+          <tr><td>Upgrades</td><td>AIP-5 is not a soft fork: a node not upgraded before its height stops following the chain. Every node must run ANET Core 0.10.0 before block 60,000</td></tr>
           <tr><td>Bridge and contracts</td><td>The bridge vault, the wANET contract and third-party pools such as PancakeSwap carry smart-contract and operational risk on BNB Chain</td></tr>
           <tr><td>Trading counterparties</td><td>A trade paid outside both blockchains relies on trust and can be fraudulent. In an atomic swap, a party who loses its secret or misses a timeout only gets its own funds back after the timeout</td></tr>
           <tr><td>Fairness</td><td>One person with many accounts on many phones can earn more until device attestation exists</td></tr>
@@ -1401,10 +1401,10 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
           <tr><td>Creator NFTs and the Marketplace</td><td><span class="wp-status st-live">Live</span></td><td>Block 45,000</td></tr>
           <tr><td>Vesting follows the coins; unlocked ANET for any wallet (AIP-2)</td><td><span class="wp-status st-live">Live</span></td><td>Block 48,000</td></tr>
           <tr><td>One Mainnet Wallet; Migration Wallet retired; email permanent</td><td><span class="wp-status st-live">Live</span></td><td>19 December 2026</td></tr>
-          <tr><td>First Genesis Unlock activations</td><td>Pending</td><td>As accounts reach 1,000 credited sessions; none by block 49,912</td></tr>
+          <tr><td>First Genesis Unlock activations</td><td><span class="wp-status st-live">Live</span></td><td>The first at block 49,996 (19 December 2026); more as accounts reach 1,000 credited sessions</td></tr>
           <tr><td>Followers derive the fee recipients (AIP-3)</td><td><span class="wp-status st-scheduled">Scheduled</span></td><td>Block 53,000, ANET Core 0.9.0</td></tr>
           <tr><td>Followers attribute every balance change; legacy wallet migrations close (AIP-4)</td><td><span class="wp-status st-scheduled">Scheduled</span></td><td>Block 58,000, ANET Core 0.9.0</td></tr>
-          <tr><td>Atomic swaps of ANET&nbsp;(L1) (AIP-5) and the native DEX for any wallet's unlocked ANET (AIP-7)</td><td><span class="wp-status st-rc">Release candidate</span></td><td>ANET Core 0.10.0; proposed block 60,000 (about mid-January 2027, a projection); needs the owner's approval; every node must upgrade before it</td></tr>
+          <tr><td>Atomic swaps of ANET&nbsp;(L1) (AIP-5) and the native DEX for any wallet's unlocked ANET (AIP-7)</td><td><span class="wp-status st-scheduled">Scheduled</span></td><td>ANET Core 0.10.0 (released 19 December 2026); block 60,000 (about mid-January 2027, a projection), approved by the owner; every node must upgrade before it</td></tr>
           <tr><td>P2P market for ANET&nbsp;(L1)</td><td><span class="wp-status st-built">Built, not live</span></td><td>Needs AIP-5 and the deployment of AnetAtomicSwap on BNB Chain, which needs the owner's approval</td></tr>
           <tr><td>Fees from locked coins</td><td>Open question</td><td>Keep the AIP-2 rule or require unlocked coins for every fee (a consensus amendment); for the owner (AIP-7)</td></tr>
           <tr><td>Reversible bridge for miners (AIP-6)</td><td><span class="wp-status st-draft">Draft</span></td><td>Specification review, implementation, devnet and independent audit first</td></tr>
@@ -1424,7 +1424,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
     <section class="wp-section" id="changelog">
       <div class="section-label">Section 32</div>
       <h2>Version 6.0 Changelog</h2>
-      <p>Version 6.0 (19 December 2026) supersedes Version 5.10 (10 December 2026). It changes no consensus rule by itself: the rules it describes as live are already in force, and the release candidate needs the owner's approval. The full list is in <a href="docs/CHANGELOG_v6.0.md">docs/CHANGELOG_v6.0.md</a>.</p>
+      <p>Version 6.0 (19 December 2026) supersedes Version 5.10 (10 December 2026). It changes no consensus rule by itself: the rules it describes as live are already in force, and AIP-5 and AIP-7 (ANET Core 0.10.0) activate at block 60,000 with the owner's approval of 19 December 2026. The full list is in <a href="docs/CHANGELOG_v6.0.md">docs/CHANGELOG_v6.0.md</a>.</p>
       <h3>A. Structure</h3>
       <ul>
         <li>One consolidated paper in 33 sections, with an At a glance table and a status label on every feature.</li>
@@ -1444,7 +1444,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
       </ul>
       <h3>D. Transfers and trading</h3>
       <ul>
-        <li>Separates native P2P transfers from P2P trading; documents AIP-5 and AIP-7 as a release candidate, the P2P market as built but not live, AIP-6 and AIP-1 as drafts, and what outside buyers can and cannot do (Sections 19 to 22).</li>
+        <li>Separates native P2P transfers from P2P trading; documents AIP-5 and AIP-7 as scheduled for block 60,000, the P2P market as built but not live, AIP-6 and AIP-1 as drafts, and what outside buyers can and cannot do (Sections 19 to 22).</li>
       </ul>
       <h3>E. Tokenomics</h3>
       <ul>
@@ -1477,7 +1477,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
       <p>Public in the ANET Core repository, <a href="https://github.com/A-Network-2026/anet-chain" target="_blank" rel="noopener noreferrer">github.com/A-Network-2026/anet-chain</a>:</p>
       <ul>
         <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/AIP.md" target="_blank" rel="noopener noreferrer">docs/AIP.md</a>: the AIP process and the record of amendments.</li>
-        <li>AIPs: <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-1.md" target="_blank" rel="noopener noreferrer">AIP-1</a> (PI/ANET market), <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-2.md" target="_blank" rel="noopener noreferrer">AIP-2</a> and its <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-2-activation.md" target="_blank" rel="noopener noreferrer">activation</a>, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-3.md" target="_blank" rel="noopener noreferrer">AIP-3</a>, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-4.md" target="_blank" rel="noopener noreferrer">AIP-4</a>, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-6.md" target="_blank" rel="noopener noreferrer">AIP-6</a>. AIP-5 (<code>docs/aips/aip-5.md</code>) and AIP-7 (<code>docs/aips/aip-7.md</code>) belong to the 0.10.0 release candidate and are published with it.</li>
+        <li>AIPs: <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-1.md" target="_blank" rel="noopener noreferrer">AIP-1</a> (PI/ANET market), <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-2.md" target="_blank" rel="noopener noreferrer">AIP-2</a> and its <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-2-activation.md" target="_blank" rel="noopener noreferrer">activation</a>, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-3.md" target="_blank" rel="noopener noreferrer">AIP-3</a>, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-4.md" target="_blank" rel="noopener noreferrer">AIP-4</a>, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-6.md" target="_blank" rel="noopener noreferrer">AIP-6</a>. <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-5.md" target="_blank" rel="noopener noreferrer">AIP-5</a> and <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-7.md" target="_blank" rel="noopener noreferrer">AIP-7</a> (ANET Core 0.10.0).</li>
         <li>Amendments: <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/AMENDMENT_v4.9_NETWORK_FEE_AND_NFT_IDENTITY.md" target="_blank" rel="noopener noreferrer">4.9</a>, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/AMENDMENT_v5.1_CREATOR_NFTS.md" target="_blank" rel="noopener noreferrer">5.1</a>, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/AMENDMENT_v5.2_VALUE_RANGE.md" target="_blank" rel="noopener noreferrer">5.2</a>, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/AMENDMENT_v5.3_BLOCK_SIGNING_AUTHORITY.md" target="_blank" rel="noopener noreferrer">5.3</a>.</li>
         <li>Specifications: <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/ANRC20_SPEC.md" target="_blank" rel="noopener noreferrer">ANRC20_SPEC.md</a>, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/ANT_DOMAINS_SPEC.md" target="_blank" rel="noopener noreferrer">ANT_DOMAINS_SPEC.md</a>, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/CREATOR_NFT_SPEC.md" target="_blank" rel="noopener noreferrer">CREATOR_NFT_SPEC.md</a>.</li>
         <li>Security and plans: <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/SECURITY_MODEL.md" target="_blank" rel="noopener noreferrer">SECURITY_MODEL.md</a>, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/CONSENSUS_TRANSITION_PROPOSAL.md" target="_blank" rel="noopener noreferrer">CONSENSUS_TRANSITION_PROPOSAL.md</a>, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/QUANTUM_PLAN.md" target="_blank" rel="noopener noreferrer">QUANTUM_PLAN.md</a>, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/FREEZE.md" target="_blank" rel="noopener noreferrer">FREEZE.md</a>.</li>

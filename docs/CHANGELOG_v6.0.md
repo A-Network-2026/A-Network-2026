@@ -4,12 +4,12 @@
 **Document:** <https://a-network.net/whitepaper.html> · Markdown source: [WHITEPAPER_v6.0.md](WHITEPAPER_v6.0.md) · PDF: [WHITEPAPER_v6.0.pdf](WHITEPAPER_v6.0.pdf)
 **Layer 1 seal:** pending. The SHA-256 digest of the published page is recorded in a `ProtocolUpdate` record after publication and listed in [whitepaper-seal.json](../whitepaper-seal.json).
 
-Version 6.0 is a full revision of the paper. It changes no consensus rule by itself: the rules it describes as live are already in force, scheduled rules are in the deployed ANET Core 0.9.0, and the release candidate ANET Core 0.10.0 still needs the owner's approval before any activation height applies.
+Version 6.0 is a full revision of the paper. It changes no consensus rule by itself: the rules it describes as live are already in force, and scheduled rules are in released node versions: AIP-3 and AIP-4 in ANET Core 0.9.0, AIP-5 and AIP-7 in ANET Core 0.10.0 (activation at block 60,000 approved by the owner on 19 December 2026).
 
 ## A. Structure
 
 - One consolidated paper in 33 sections, in the order of the Version 6.0 directive, preceded by an At a glance table and followed by an archive of earlier versions.
-- Every feature carries a status label: Live (with its activation height), Scheduled, Release candidate, Built but not live, Draft, Planned or Retired.
+- Every feature carries a status label: Live (with its activation height), Scheduled, Built but not live, Draft, Planned or Retired.
 - The changelogs of Versions 3.5 to 5.10 are no longer repeated inside the paper. Each sealed version stays online byte for byte as `whitepaper-v5.0.html` to `whitepaper-v5.10.html`, so its digest still matches its Layer 1 record.
 - Consistent terms throughout: ANET (L1) for the native coin, ANTS for its smallest unit, wANET (L1) for ANET wrapped on the native DEX and wANET (BNB Chain) for the BEP-20 token. The two 21,000,000 supplies are never added together.
 - Four vector charts, also published as files: native allocation (`whitepaper-v6.0-allocation.svg`), wANET (BNB Chain) original allocation (`whitepaper-v6.0-wanet.svg`), the emission schedule (`whitepaper-v6.0-emission.svg`) and the architecture (`whitepaper-v6.0-architecture.svg`).
@@ -21,6 +21,7 @@ Version 6.0 is a full revision of the paper. It changes no consensus rule by its
 - States that owning several wallets grants no extra mining rights, and that receiving ANET grants no sessions, rewards, validator seat or vote.
 - Documents the vesting details from `src/vesting.rs`: 30-day months, unlock times rounded up to 00:00 UTC, the first activation as the anchor, later credits on the same dates, and fees paid from locked coins only when no unlocked coins are available (those coins stay locked, with their unlock dates, in the fee recipients' wallets).
 - Documents the six scenarios of the directive (outside investor, miner at 500 sessions, miner at 1,000 sessions, existing migration wallet, purchased wANET, mixed balance) and their automated tests.
+- Records the first Genesis Unlock: block 49,996 (19 December 2026, 13:06 UTC), 6.96486819 ANET activated for a wallet with 1,000 sessions, all of it locked; a quarter unlocks on 18 June 2027, 16 September 2027, 15 December 2027 and 14 March 2028.
 
 ## C. Wallets and accounts
 
@@ -34,7 +35,7 @@ Version 6.0 is a full revision of the paper. It changes no consensus rule by its
 ## D. Transfers and trading
 
 - Separates native P2P transfers (live) from P2P trading.
-- AIP-5 (hash time-locked ANET for atomic swaps) and AIP-7 (atomic-swap locks from any wallet; the native DEX for any wallet's unlocked ANET) documented as the ANET Core 0.10.0 release candidate, proposed for block 60,000 and pending the owner's approval. Before that height the native DEX keeps the 1,000-session rule.
+- AIP-5 (hash time-locked ANET for atomic swaps) and AIP-7 (atomic-swap locks from any wallet; the native DEX for any wallet's unlocked ANET) released in ANET Core 0.10.0 and scheduled for block 60,000 (owner approval of 19 December 2026; AIP-2's fee rule kept). Before that height the native DEX keeps the 1,000-session rule.
 - The P2P market for ANET (L1) against USDT, USDC or wANET (BNB Chain) documented as built but not live: it needs AIP-5 and the AnetAtomicSwap contract, which is not deployed.
 - AIP-6 (reversible bridge for miners) and AIP-1 (PI/ANET market) documented as drafts.
 - New section on what outside investors can and cannot do, and why little native ANET can be bought before mined coins unlock (not before 18 June 2027).
@@ -83,8 +84,8 @@ The 21,000,000 ANET cap; 1 ANET = 100,000,000 ANTS; issuance only through mining
 | Zero-session wallet holding unlocked ANET | `ANETB7D253831AFBB32891FB29F9A18860F5C508`: 137.27231652 ANET, 0 sessions | `/accounts/<address>` |
 | Pending mining entitlements | 9,764,039,425,350 ANTS (97,640.39425350 ANET) | `/stats/investor` `total_accumulated_ants` |
 | NFT Identity records | 1,130 by block 49,842 | Chain archive |
-| Schedule constants and heights | 500,000; 4,882,812; 262,144; 4,000,000,000; stage 19; AIP-2 48,000; AIP-3 53,000; AIP-4 58,000; AIP-5 60,000 (release candidate); fee 44,650; signatures from position 44,684 | `src/activation.rs`, `src/vesting.rs`, `src/validator_set.rs`, `src/attribution.rs`, `src/htlc.rs` (0.10.0 release candidate), `src/fee.rs`, `src/authority.rs` |
-| Scenario tests | 6 of 6 passed (`state::tests::v6_scenarios`) | ANET Core 0.10.0 release candidate, `cargo test --locked v6_scenarios` |
+| Schedule constants and heights | 500,000; 4,882,812; 262,144; 4,000,000,000; stage 19; AIP-2 48,000; AIP-3 53,000; AIP-4 58,000; AIP-5 60,000; fee 44,650; signatures from position 44,684 | `src/activation.rs`, `src/vesting.rs`, `src/validator_set.rs`, `src/attribution.rs`, `src/htlc.rs` (0.10.0), `src/fee.rs`, `src/authority.rs` |
+| Scenario tests | 6 of 6 passed (`state::tests::v6_scenarios`) | ANET Core 0.10.0, `cargo test --locked v6_scenarios` |
 | wANET (BNB Chain) | `totalSupply()` 21,000,000; `decimals()` 18; `owner()` zero address | Contract `0x791055A7d52AA392eaE8De04250497f33807E46A` at BNB Chain block 140,220,799 |
 | wANET original split | 21,000,000 minted to `0x56f4…d002` at blocks 88,423,050 and 88,424,212; 10,500,000 sent to `0x5a7a…0582` at block 88,424,978 | BNB Chain `Transfer` logs |
 | Bridge vault | 10,499,898.020348679 wANET; paused; `totalReleased` 10,000,000,000 wei; threshold 2 of 3; administrator AnetVaultGovernor `0x3D46…8352`; caps 10,000 / 50,000 / 250,000; timelock 172,800 s | Contract `0x31438362a7667ce5559500023D025c7c14168B49` at BNB Chain block 140,220,799 |
