@@ -1127,7 +1127,7 @@
     <ul>
       <li>Any wallet sells its ANET (L1) at its own price, for USDT, USDC or wANET (BNB Chain) (White Paper v6.0). No mining sessions are needed to sell ANET (L1) you hold.</li>
       <li>Every trade is an atomic swap: either both sides are paid or both get their funds back. Nobody holds the funds in between, A Network included.</li>
-      <li>The seller approves each sale in the A Network app, so the node-first and authenticator rules apply, and every step is recorded on Layer 1 and BNB Chain.</li>
+      <li>The seller signs each sale in the ANET Wallet extension; the A Network app does not sign trades (White Paper v6.1). Every step is recorded on Layer 1 and BNB Chain.</li>
       <li>Mined ANET (L1) that is still vesting (AIP-2) can only go to buyers whose wallet has 1,000 sessions, and it keeps its unlock dates. Unlocked ANET (L1) can go to any buyer.</li>
       <li>Trading opens at Layer 1 block 60,000 (AIP-5), once the swap contract is live on BNB Chain.</li>
     </ul>
@@ -1169,7 +1169,7 @@
       <li>Coins still vesting sell only to buyers with 1,000 sessions; unlocked coins sell to anyone.</li>
       <li>Set a USD price for USDT and USDC, and a wANET (BNB Chain) price for wANET payments. Payment goes straight to your linked EVM wallet.</li>
       <li>You receive your full price: the buyer pays the 0.25% P2P fee on top.</li>
-      <li>When a buyer locks a payment, accept it here and approve the lock in the A Network app. Each lock pays the 0.00025 ANET network fee.</li>
+      <li>When a buyer locks a payment, accept it here and approve the lock in the ANET Wallet extension that holds your wallet. Each lock pays the 0.00025 ANET network fee.</li>
       <li>Your ANET (L1) leaves your wallet only to the buyer, and only once their payment is locked for you.</li>
     </ul>
   </div>
@@ -1187,7 +1187,7 @@
   <script src="assets/js/app-download.js?v=20261104-app"></script>
   <script src="assets/js/anet-wallet.js?v=20261202-auth"></script>
   <script src="assets/js/anet-auth.js?v=20261215"></script>
-  <script src="assets/js/dex.js?v=20261219"></script>
+  <script src="assets/js/dex.js?v=20261219b"></script>
   <!-- TradingView Lightweight Charts™ (Apache-2.0, self-hosted — see assets/js/vendor/README-crypto.md) -->
   <script src="assets/js/vendor/lightweight-charts.standalone.production.js?v=5.2.1"></script>
   <script src="assets/js/dex-terminal.js?v=20261216"></script>

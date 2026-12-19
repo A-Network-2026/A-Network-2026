@@ -1794,8 +1794,8 @@ function renderAnetWalletModal() {
     </div>` : ''}
     <button class="btn btn-primary btn-full" type="button" onclick="continueWithAnetwork()">Continue with A Network</button>
     <div class="info-box">
-      Sign in with your A Network account. Your wallet address loads automatically, and every
-      transaction is still approved in the A Network app or the ANET Wallet extension.
+      Sign in with your A Network account. Your wallet address loads automatically. Trades are
+      signed in the ANET Wallet extension that holds this wallet; the A Network app approves sign-ins and transfers.
     </div>
     ${hasAnetExtension() && !extConnected ? `<button class="btn btn-outline btn-full" type="button" onclick="closeAnetWalletModal();connectAnetExtension()">Connect ANET Wallet extension</button>` : ''}
     <button class="btn btn-ghost btn-full" type="button" onclick="openWalletApp('connect')">Open the A Network app</button>
@@ -1827,7 +1827,7 @@ async function useExtensionForAuthWallet() {
     const addr = normSym((res && res.address) || (await window.anet.getAddress()));
     bindAnetExtensionEvents();
     if (!(await refreshAuthSignerMatch())) {
-      toast(`The extension holds a different wallet (${shortAddr(addr)}). The A Network app will sign for ${shortAddr(state.anetAuth.wallet)}.`, 'info', 7000);
+      toast(`The extension holds a different wallet (${shortAddr(addr)}). To trade, use the extension with ${shortAddr(state.anetAuth.wallet)}.`, 'info', 7000);
     }
     renderAnetWalletModal();
   } catch (e) {
