@@ -171,7 +171,7 @@
           <tr><td>Bridge<span class="wp-when"><span class="wp-status st-live">Live</span> policy; exports closed</span></td><td>One-way: ANET can leave Layer&nbsp;1 as wANET (BNB Chain); wANET never becomes native ANET. Exports are closed and the vault is paused. <a href="#bridge">Section 25</a></td></tr>
           <tr><td>Reversible bridge for miners<span class="wp-when"><span class="wp-status st-draft">Draft</span> research, no height</span></td><td>A miner could bring back up to what that wallet exported (AIP-6). <a href="#bridge">Section 25</a></td></tr>
           <tr><td>wANET (BNB Chain)<span class="wp-when"><span class="wp-status st-live">Live</span></span></td><td>BEP-20 <code>0x7910…E46A</code>: 21,000,000 fixed, 18 decimals, owner renounced; a separate asset. <a href="#separation">Section 24</a></td></tr>
-          <tr><td>Platforms<span class="wp-when"><span class="wp-status st-live">Live</span> app 1.0.142 (build 214)</span></td><td>The A Network app mines, holds the Mainnet Wallet, runs the phone node and approves sign-ins and transfers; it has no trading, purchases or minting. The DEX, the P2P market, NFT Identity and PI payments are on the website, signed with the ANET Wallet extension or ANET Core. <a href="#platforms">Section 3</a></td></tr>
+          <tr><td>Platforms<span class="wp-when"><span class="wp-status st-built">Built, release pending</span> app 1.0.142 (build 214)</span></td><td>The A Network app mines, holds the Mainnet Wallet, runs the phone node and approves sign-ins and transfers; it has no trading, purchases or minting. The DEX, the P2P market, NFT Identity and PI payments are on the website, signed with the ANET Wallet extension or ANET Core. <a href="#platforms">Section 3</a></td></tr>
           <tr><td>Wallets<span class="wp-when"><span class="wp-status st-live">Live</span> <span class="wp-status st-retired">Migration Wallet retired</span></span></td><td>One Mainnet Wallet per account. App wallets are hosted; the ANET Wallet extension and ANET Core are self-custody. The Migration Wallet feature is retired; records are kept read-only and nothing was moved. <a href="#custody">Sections 14</a> and <a href="#migration-wallet">15</a></td></tr>
           <tr><td>Account identity<span class="wp-when"><span class="wp-status st-live">Live</span></span></td><td>The email address is the permanent identity of an A Network account and cannot be changed. <a href="#mainnet-wallet">Section 16</a></td></tr>
           <tr><td>NFT Identity<span class="wp-when"><span class="wp-status st-live">Live</span></span></td><td>Optional, one per wallet, non-transferable. Paid once on the website: 20&nbsp;PI for accounts registered before 1 January 2027, 00:00&nbsp;UTC, and 40&nbsp;PI for accounts registered from then on; not sold in the mobile apps. Never required to mine or to send, receive or export ANET. <a href="#nft-identity">Section 26</a></td></tr>
@@ -265,7 +265,7 @@
       </table>
       </div>
       <h3>The A Network app</h3>
-      <p>The A Network app for Android and iOS, version 1.0.142 (build 214), is a mining and wallet app:</p>
+      <p>The A Network app for Android and iOS, version 1.0.142 (build 214), is a mining and wallet app. It reaches phones after Google Play and App Store review; until a phone runs it, an earlier version keeps signing the website requests it signed before.</p>
       <ul>
         <li><strong>Mining.</strong> Six-hour mining sessions (Sections 6 and 7).</li>
         <li><strong>Mainnet Wallet.</strong> Send and Receive of ANET&nbsp;(L1); balances in three classes, spendable, vesting and restricted (Section 12); history; recovery and the wallet repair guide (Section 15).</li>
@@ -303,8 +303,8 @@
         <tbody>
           <tr><td>wANET, BEP-20 (BNB Chain)</td><td><code>0x791055A7d52AA392eaE8De04250497f33807E46A</code></td><td>The separate wANET (BNB Chain) token, fixed at 21,000,000 (Section 24)</td></tr>
           <tr><td>AnetBridgeVault (BNB Chain)</td><td><code>0x31438362a7667ce5559500023D025c7c14168B49</code></td><td>Releases wANET only against ANET burned on Layer&nbsp;1; paused (Section 25)</td></tr>
-          <tr><td>AnetAtomicSwap v2 (BNB Chain)</td><td><code>SWAP_V2_ADDRESS_TBD</code></td><td>Holds the buyer's payment in a P2P trade until the swap is claimed or refunded; takes the 0.25% P2P fee (Section 22)</td></tr>
-          <tr><td>AnetFeeRouter (BNB Chain)</td><td><code>FEE_ROUTER_ADDRESS_TBD</code></td><td>Takes the DEX interface fee inside the swap transaction (Section 23)</td></tr>
+          <tr><td>AnetAtomicSwap v2 (BNB Chain)</td><td><code>0x674b4843193178e9b449aebdddd86b43eab763a5</code></td><td>Holds the buyer's payment in a P2P trade until the swap is claimed or refunded; takes the 0.25% P2P fee (Section 22)</td></tr>
+          <tr><td>AnetFeeRouter (BNB Chain)</td><td><code>0x3eb86b47c570773f55476432ac8fdf9ec9cc9774</code></td><td>Takes the DEX interface fee inside the swap transaction (Section 23)</td></tr>
           <tr><td>EVM Reserve Treasury</td><td><code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code></td><td>Receives the DEX interface fee and the P2P fee</td></tr>
           <tr><td>Pi Mainnet receiving wallet</td><td><code>GCXTRFKVR6M4YCALE2IZABF6BUT22IXECK2GKTOMVCC2C5IIXTXEH5N5</code></td><td>Receives NFT Identity and badge payments in PI</td></tr>
           <tr><td>AnetAtomicSwap v1 (BNB Chain)</td><td><code>0xe3a4898d6a0e92e9f3c1017ed8874e565340d3e5</code></td><td><span class="wp-status st-retired">Retired</span> Deployed on 19 December 2026 without a fee and never used; superseded by v2</td></tr>
@@ -1193,7 +1193,7 @@ else:
         <thead><tr><th>Item</th><th>Rule</th></tr></thead>
         <tbody>
           <tr><td>Opening</td><td>Layer&nbsp;1 block 60,000, when AIP-5 activates. Before that block the backend refuses purchases and the website keeps the P2P tab closed</td></tr>
-          <tr><td>Contract</td><td>AnetAtomicSwap v2, <code>SWAP_V2_ADDRESS_TBD</code> on BNB Chain. The fee and the treasury are fixed in the contract, which has no owner and no administrator; its fee can be at most 1%</td></tr>
+          <tr><td>Contract</td><td>AnetAtomicSwap v2, <code>0x674b4843193178e9b449aebdddd86b43eab763a5</code> on BNB Chain. The fee and the treasury are fixed in the contract, which has no owner and no administrator; its fee can be at most 1%</td></tr>
           <tr><td>Fee</td><td>0.25% of the payment, paid by the buyer on top of the price; the seller receives the full price. The fee is kept only when a trade completes, and a refund returns everything. It accrues in the contract, and anyone can send it to the EVM Reserve Treasury (<code>sweepFees</code>)</td></tr>
           <tr><td>Keeper</td><td><code>0xf852f29af6b77effca774f33d31363e4d4dde775</code> pays the BNB gas for claims and refunds. It can only pay a lock's own recipient or sender</td></tr>
           <tr><td>Website</td><td>Pays only into the published contract and checks its fee on-chain</td></tr>
@@ -1231,7 +1231,7 @@ else:
       <p>Version 3.9 set the gates that still apply. A pool contribution must debit a named wallet through a signed, nonce-protected request; a paired reserve asset must be registered with its chain, contract, reserve address and proof policy; its backing must be queryable on the public chain; no administrator top-up may count; stablecoin, Bitcoin and EVM reserves are accounted separately; and the interface must disclose price impact, impermanent loss, custody, fees, withdrawal availability and the absence of guaranteed yield before it accepts a contribution. The word "audited" is never used without naming the auditor, the report, the version and the open findings.</p>
       <h3>External markets</h3>
       <p>The Trade tab of the website DEX trades wANET (BNB Chain) and other assets on their own chains: PancakeSwap&nbsp;V2 on BNB Chain, Uniswap&nbsp;V2 on Ethereum and Jupiter on Solana. Orders are signed in the user's own wallet and settle on those public venues; A Network runs no order book, custody or withdrawal queue and cannot reverse a trade. At BNB Chain block 140,220,799 the PancakeSwap&nbsp;V2 wANET/WBNB pair held 1,007.19&nbsp;wANET and 33.46&nbsp;WBNB.</p>
-      <p>The interface charges a fee of 0.875% of the input on BNB Chain and Ethereum, paid to the EVM Reserve Treasury <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code>, and 0.87% of the output on Solana (Jupiter accepts whole basis points), paid to the Solana treasury or waived, with a notice, when the treasury has no account for the output token. On BNB Chain the AnetFeeRouter contract <code>FEE_ROUTER_ADDRESS_TBD</code> takes the fee atomically inside the swap, so a failed swap is never charged. On Ethereum the interface simulates the swap first and collects the fee before it (Version 4.6). Pool fees go to liquidity providers, not to A Network, and liquidity and exports carry no interface fee. The interface fee is a service charge: it is not interest, a dividend, a profit share or a yield.</p>
+      <p>The interface charges a fee of 0.875% of the input on BNB Chain and Ethereum, paid to the EVM Reserve Treasury <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code>, and 0.87% of the output on Solana (Jupiter accepts whole basis points), paid to the Solana treasury or waived, with a notice, when the treasury has no account for the output token. On BNB Chain the AnetFeeRouter contract <code>0x3eb86b47c570773f55476432ac8fdf9ec9cc9774</code> takes the fee atomically inside the swap, so a failed swap is never charged. On Ethereum the interface simulates the swap first and collects the fee before it (Version 4.6). Pool fees go to liquidity providers, not to A Network, and liquidity and exports carry no interface fee. The interface fee is a service charge: it is not interest, a dividend, a profit share or a yield.</p>
       <p>No one sets, seeds, targets or guarantees a price for ANET&nbsp;(L1) or wANET (BNB Chain), and nothing makes their prices equal.</p>
     </section>
 
@@ -1532,7 +1532,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
           <tr><td>Vesting follows the coins; unlocked ANET for any wallet (AIP-2)</td><td><span class="wp-status st-live">Live</span></td><td>Block 48,000</td></tr>
           <tr><td>One Mainnet Wallet; Migration Wallet retired; email permanent</td><td><span class="wp-status st-live">Live</span></td><td>19 December 2026</td></tr>
           <tr><td>First Genesis Unlock activations</td><td><span class="wp-status st-live">Live</span></td><td>The first at block 49,996 (19 December 2026); more as accounts reach 1,000 credited sessions</td></tr>
-          <tr><td>Platform separation: the app mines and holds the wallet; trading, purchases and payments on the website</td><td><span class="wp-status st-live">Live</span></td><td>A Network app 1.0.142 (build 214) and the website (Section 3)</td></tr>
+          <tr><td>Platform separation: the app mines and holds the wallet; trading, purchases and payments on the website</td><td><span class="wp-status st-built">Built, release pending</span></td><td>A Network app 1.0.142 (build 214), released after Google Play and App Store review, and the website (Section 3)</td></tr>
           <tr><td>Activation hold until the Mainnet Wallet is confirmed</td><td><span class="wp-status st-live">Live</span></td><td>19 December 2026, ANET Core 0.10.1 on the producer; 69,680 accounts held (Section 15)</td></tr>
           <tr><td>NFT Identity price by registration time</td><td><span class="wp-status st-live">Live</span></td><td>19 December 2026: 20&nbsp;PI before 1 January 2027 (UTC), 40&nbsp;PI from then on (Section 26)</td></tr>
           <tr><td>DEX interface fee taken inside the swap on BNB Chain (AnetFeeRouter)</td><td><span class="wp-status st-live">Live</span></td><td>Section 23</td></tr>
@@ -1580,13 +1580,13 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
       </ul>
       <h3>D. P2P market</h3>
       <ul>
-        <li>AnetAtomicSwap v2 (<code>SWAP_V2_ADDRESS_TBD</code>) supersedes v1 (<code>0xe3a4898d6a0e92e9f3c1017ed8874e565340d3e5</code>), which was deployed on 19 December 2026 without a fee and never used (Sections 3 and 22).</li>
+        <li>AnetAtomicSwap v2 (<code>0x674b4843193178e9b449aebdddd86b43eab763a5</code>) supersedes v1 (<code>0xe3a4898d6a0e92e9f3c1017ed8874e565340d3e5</code>), which was deployed on 19 December 2026 without a fee and never used (Sections 3 and 22).</li>
         <li>A fee of 0.25% of the payment, paid by the buyer on top and kept only when a trade completes. It accrues in the contract and is sent to the EVM Reserve Treasury. The fee and the treasury are fixed in the contract, which has no owner or administrator and allows at most 1%.</li>
         <li>The market opens at block 60,000 (AIP-5); before that block the backend refuses purchases and the website keeps the tab closed. Its status moves from Built, not live to Scheduled. A keeper pays the BNB gas for claims and refunds and can pay only a lock's own recipient or sender.</li>
       </ul>
       <h3>E. Fees and NFT Identity</h3>
       <ul>
-        <li>On BNB Chain the DEX interface fee (0.875% of the input) is taken atomically inside the swap by AnetFeeRouter (<code>FEE_ROUTER_ADDRESS_TBD</code>) and is never charged on a failed swap (Section 23).</li>
+        <li>On BNB Chain the DEX interface fee (0.875% of the input) is taken atomically inside the swap by AnetFeeRouter (<code>0x3eb86b47c570773f55476432ac8fdf9ec9cc9774</code>) and is never charged on a failed swap (Section 23).</li>
         <li>NFT Identity costs 20&nbsp;PI once for accounts registered before 1 January 2027, 00:00&nbsp;UTC, and 40&nbsp;PI for accounts registered from then on. The server sets the price from the registration time and the portal shows it before payment; existing orders keep their amount; badges are unchanged. NFT Identity Terms nft-terms-2026-12-19 and Payment Policy nft-payment-2026-12-19 (Section 26).</li>
         <li>A table of the fees by platform. Fees are service charges paid in assets other than ANET&nbsp;(L1); they are not interest, dividends, profit shares or yield (Section 3).</li>
       </ul>

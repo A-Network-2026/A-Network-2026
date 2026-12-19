@@ -40,12 +40,12 @@ Version 6.1, Platform Separation and Production Release, states which platform d
 - On the P2P tab of the website DEX, ANET (L1) trades for USDT, USDC or wANET (BNB Chain) by atomic swap. The buyer locks the payment in AnetAtomicSwap v2 under sha256(secret); the seller locks the ANET on Layer 1 under the same hash (AIP-5); the buyer claims by revealing the secret; the seller is then paid, by the keeper or the website.
 - The market opens at Layer 1 block 60,000, when AIP-5 activates. Before that block the backend refuses purchases and the website keeps the tab closed. Status: Scheduled (Version 6.0: Built, not live).
 - Fee: 0.25% of the payment, paid by the buyer on top; the seller receives the full price. It is kept only when a trade completes, and a refund returns everything. It accrues in the contract, and anyone can send it to the EVM Reserve Treasury (`sweepFees`). The fee and the treasury are fixed in the contract, which has no owner and no administrator and allows at most 1%.
-- AnetAtomicSwap v2: `SWAP_V2_ADDRESS_TBD`. AnetAtomicSwap v1 (`0xe3a4898d6a0e92e9f3c1017ed8874e565340d3e5`, deployed on 19 December 2026, no fee) was never used and is superseded by v2.
+- AnetAtomicSwap v2: `0x674b4843193178e9b449aebdddd86b43eab763a5`. AnetAtomicSwap v1 (`0xe3a4898d6a0e92e9f3c1017ed8874e565340d3e5`, deployed on 19 December 2026, no fee) was never used and is superseded by v2.
 - The keeper `0xf852f29af6b77effca774f33d31363e4d4dde775` pays the BNB gas for claims and refunds; it can only pay a lock's own recipient or sender. The website pays only into the published contract and checks its fee on-chain.
 
 ## E. DEX interface fee (Sections 3 and 23)
 
-- 0.875% of the input on BNB Chain and Ethereum, paid to the EVM Reserve Treasury. On BNB Chain the fee is taken atomically inside the swap by AnetFeeRouter (`FEE_ROUTER_ADDRESS_TBD`) and is never charged on a failed swap. 0.87% of the output on Solana (Jupiter). Pool fees go to liquidity providers.
+- 0.875% of the input on BNB Chain and Ethereum, paid to the EVM Reserve Treasury. On BNB Chain the fee is taken atomically inside the swap by AnetFeeRouter (`0x3eb86b47c570773f55476432ac8fdf9ec9cc9774`) and is never charged on a failed swap. 0.87% of the output on Solana (Jupiter). Pool fees go to liquidity providers.
 - Version 6.0 said that AnetFeeRouter was not deployed and that the fee was collected before the swap on BNB Chain and Ethereum. That collection before the swap now applies to Ethereum only.
 
 ## F. NFT Identity (Section 26)
@@ -78,7 +78,7 @@ The 21,000,000 ANET (L1) maximum native supply; zero native premine and zero nat
 | Accounts held | 69,680 of 160,200 accounts scanned, 19 December 2026 | Backend flag `users.l1_activation_hold`, set on 19 December 2026 |
 | P2P opening | Purchases refused before Layer 1 block 60,000 | Backend `/p2p`; AIP-5 height in anet-chain `src/htlc.rs` |
 | P2P fee | 0.25% (`FEE_BPS` 25), at most 1% (`MAX_FEE_BPS` 100), fixed `TREASURY`, `sweepFees` | `contracts/src/AnetAtomicSwap.sol` (v2) |
-| AnetAtomicSwap v2; AnetFeeRouter | `SWAP_V2_ADDRESS_TBD`; `FEE_ROUTER_ADDRESS_TBD` | BscScan (verified source) |
+| AnetAtomicSwap v2; AnetFeeRouter | `0x674b4843193178e9b449aebdddd86b43eab763a5`; `0x3eb86b47c570773f55476432ac8fdf9ec9cc9774` | BscScan (verified source) |
 | AnetAtomicSwap v1 | `0xe3a4898d6a0e92e9f3c1017ed8874e565340d3e5`, BNB Chain block 140,305,941, no fee | `contracts/ATOMIC_SWAP.md` |
 | NFT Identity price | 20 PI before 1 January 2027, 00:00 UTC; 40 PI from then on | `nft-identity-terms.html` (nft-terms-2026-12-19), `nft-payment-policy.html` (nft-payment-2026-12-19), `assets/js/identity-portal.js` |
 
