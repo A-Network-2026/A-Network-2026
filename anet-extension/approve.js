@@ -137,6 +137,13 @@ async function reject() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+  // Opened as a web page (the site serves the extension's source), not by the extension.
+  if (!globalThis.chrome?.runtime?.id) {
+    $('ap-title').textContent = 'Open this from the ANET Wallet extension';
+    $('ap-desc').textContent = '';
+    $('ap-approve').hidden = true;
+    return;
+  }
   [FEE_INFO] = await Promise.all([AnetNetworkFee.load(), refreshChainId()]);
   pending = await chrome.runtime.sendMessage({ type: 'GET_PENDING', reqId });
   if (!pending) { $('ap-title').textContent = 'Request expired'; $('ap-desc').textContent = 'Please try again from the site.'; $('ap-approve').hidden = true; return; }
