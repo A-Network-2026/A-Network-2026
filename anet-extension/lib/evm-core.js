@@ -160,8 +160,8 @@
     } catch (_) { return ''; }
   }
 
-  /** An approval request as rows, warnings and (when it must not be signed) a reason. */
-  function describeTx({ tx, chainId, from, token, feeWei, balanceWei, estimateError }) {
+  /** An approval request as rows, warnings and (when it must not be signed) a reason. `addr` formats addresses (checksum). */
+  function describeTx({ tx, chainId, from, token, feeWei, balanceWei, estimateError, addr = (a) => a }) {
     const chain = CHAINS[chainId];
     if (!chain) return { title: 'Unsupported network', rows: [], warnings: [], blocked: 'ANET Core Wallet signs only for BNB Smart Chain and Ethereum.' };
     const call = decodeCall(tx);
@@ -176,17 +176,17 @@
       rows.push(['To', 'New contract']);
     } else if (call.kind === 'transfer') {
       title = `Send ${sym || 'tokens'}`;
-      rows.push(['Token', `${sym || 'Unknown token'} · ${tx.to}`], ['To', call.to], ['Amount', amount(call.amount)]);
+      rows.push(['Token', `${sym || 'Unknown token'} · ${addr(tx.to)}`], ['To', addr(call.to)], ['Amount', amount(call.amount)]);
     } else if (call.kind === 'approve') {
       title = `Approve ${sym || 'token'} spending`;
       const unlimited = isUnlimited(call.amount);
-      rows.push(['Token', `${sym || 'Unknown token'} · ${tx.to}`], ['Spender', call.spender], ['Allowance', unlimited ? 'Unlimited' : amount(call.amount)]);
-      if (unlimited) warnings.push(`Unlimited approval: ${call.spender} could move all your ${sym || 'tokens'}, now and later. Set an exact amount below.`);
+      rows.push(['Token', `${sym || 'Unknown token'} · ${addr(tx.to)}`], ['Spender', addr(call.spender)], ['Allowance', unlimited ? 'Unlimited' : amount(call.amount)]);
+      if (unlimited) warnings.push(`Unlimited approval: the spender could move all your ${sym || 'tokens'}, now and later. Set an exact amount below.`);
     } else if (call.kind === 'call') {
       title = 'Contract interaction';
-      rows.push(['Contract', tx.to], ['Function', call.selector]);
+      rows.push(['Contract', addr(tx.to)], ['Function', call.selector]);
     } else {
-      rows.push(['To', tx.to]);
+      rows.push(['To', addr(tx.to)]);
     }
     if (value > 0n || call.kind === 'send') rows.push(['Amount', `${formatUnits(value, 18, 8)} ${chain.symbol}`]);
     rows.push(['Network fee', feeWei == null ? 'Unknown' : `≈ ${formatUnits(feeWei, 18, 8)} ${chain.symbol} (max)`]);

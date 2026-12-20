@@ -186,6 +186,8 @@ function renderAccount() {
   $('net-icon').src = isEvm() ? `icons/chain-${net}.svg` : 'icons/icon-32.png';
   $('dash-addr').textContent = addr ? addr.slice(0, isEvm() ? 6 : 8) + '…' + addr.slice(-4) : '';
   $('dash-addr').title = addr;
+  $('asset-list').textContent = ''; // the other network's rows never linger while this one loads
+  $('asset-list').hidden = true;
   $('evm-tip-btn').hidden = !isEvm();
   $('evm-tip-text').textContent = K() && K().evmSource() === 'phrase' ? TIP_PHRASE : TIP_KEY;
   toggleTip('evm-tip', false);
@@ -244,7 +246,7 @@ async function showPrimaryName(addr) {
   try {
     const res = await fetch(`${API_BASE}/domains/reverse/${encodeURIComponent(addr)}`);
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.name) return;
+    if (!res.ok || !data.name || isEvm()) return;
     for (const id of ['dash-name', 'receive-name']) {
       $(id).textContent = `Your .ant name: ${data.name}`;
       $(id).hidden = false;
@@ -282,6 +284,7 @@ async function loadBalance(addr) {
   try {
     const res = await fetch(`${API_BASE}/accounts/${encodeURIComponent(addr)}`);
     const data = await res.json().catch(() => ({}));
+    if (isEvm()) return; // switched to BNB Smart Chain / Ethereum meanwhile
     // AIP-2: the balance shown (and Send's MAX) is the spendable part; locked ANET gets its own line.
     const bal = AnetVesting.balances(data);
     const ants = bal.spendable;
@@ -294,6 +297,7 @@ async function loadBalance(addr) {
     $('send-avail').dataset.anet = String(anet);
     await renderAssets(data.asset_balances || {});
   } catch (e) {
+    if (isEvm()) return;
     $('bal-anet').textContent = '—';
     $('bal-ants').textContent = 'balance unavailable';
     showLocked({ locked: 0, next: null });
@@ -341,6 +345,7 @@ async function renderAssets(rawBalances) {
   const list = $('asset-list');
   if (!list) return;
   const meta = await loadTokenMetadata();
+  if (isEvm()) return;
   const entries = Object.entries(rawBalances || {})
     .map(([symbolRaw, unitsRaw]) => {
       const symbol = String(symbolRaw || '').toUpperCase();
@@ -371,7 +376,7 @@ async function loadUsd(anet) {
     const data = await res.json();
     const pair = (data.pairs || []).sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0))[0];
     const price = pair ? parseFloat(pair.priceUsd) : null;
-    if (price) $('bal-usd').textContent = '≈ $' + fmt(anet * price, 2) + ' USD';
+    if (price && !isEvm()) $('bal-usd').textContent = '≈ $' + fmt(anet * price, 2) + ' USD';
   } catch (_) {}
 }
 

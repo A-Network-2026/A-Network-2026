@@ -22,6 +22,7 @@
   let done = false;
 
   const say = (msg, type) => { if (typeof root.toast === 'function') root.toast(msg, type); };
+  const checksum = (a) => { try { return root.ethers ? root.ethers.getAddress(a) : a; } catch (_) { return a; } };
 
   function setRows(rows) {
     const dl = $('ap-rows');
@@ -107,7 +108,7 @@
     let blocked = '';
     try { prep = await E().prepareTx(req.chainId, tx); } catch (e) { prep = null; blocked = `Could not read ${chain.name}: ${e.message}`; }
     view = E().describeTx({
-      tx, chainId: req.chainId, from: tx.from, token,
+      tx, chainId: req.chainId, from: tx.from, token, addr: checksum,
       feeWei: prep && prep.feeWei, balanceWei: prep && prep.balanceWei, estimateError: prep && prep.estimateError,
     });
     if (!blocked && prep && prep.request.gasLimit == null) blocked = 'The network fee cannot be estimated, so this transaction cannot be sent.';
