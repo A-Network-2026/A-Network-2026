@@ -9,21 +9,30 @@
 
 const API_BASE = 'https://explorer.a-network.net';
 const ANTS_PER_ANET = 100000000;
-let CHAIN_ID = 'anet-private-mainnet-1';
+// Pinned: this wallet signs only for the A Network mainnet. What the node reports is checked against it, never adopted.
+const CHAIN_ID = 'anet-private-mainnet-1';
 
 const $ = (id) => document.getElementById(id);
 const W = () => window.AnetWallet;
 const reqId = new URLSearchParams(location.search).get('req');
 let pending = null;
 let FEE_INFO = null; // GET /network/fee; null → legacy rules
+let networkError = ''; // the node reported another chain id
+let nextNonce = null; // the account's next transfer nonce, when it could be read
 
 function toast(msg, type = '') {
   const t = $('toast'); t.textContent = msg; t.className = 'toast ' + type; t.hidden = false;
   clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 3000);
 }
 
-async function refreshChainId() {
-  try { const r = await fetch(`${API_BASE}/sync/head`); const d = await r.json(); if (d && d.chain_id) CHAIN_ID = String(d.chain_id); } catch (_) {}
+async function checkChainId() {
+  try {
+    const r = await fetch(`${API_BASE}/sync/head`);
+    const d = await r.json();
+    if (d && d.chain_id && String(d.chain_id) !== CHAIN_ID) {
+      networkError = `The node reports chain "${String(d.chain_id).slice(0, 60)}", but this wallet only signs for ${CHAIN_ID}. Nothing will be signed.`;
+    }
+  } catch (_) {}
 }
 
 // The page may set feeAnts (it stays a signed field); otherwise the fixed
@@ -50,6 +59,73 @@ async function nextTransferNonce(wallet) {
   return data.next_nonce;
 }
 
+const walletAddress = () => (W() && (W().isUnlocked() ? W().currentAddress() : W().vaultAddress())) || '';
+
+async function loadNextNonce() {
+  try { nextNonce = await nextTransferNonce(walletAddress()); } catch (_) { nextNonce = null; }
+}
+
+// A transfer request exactly as it will be signed (normalised once, so the window shows the signed values).
+// `nonce` is null when the page sent none; the account's next nonce is used then.
+function transferRequest(params) {
+  const t = {
+    to: String(params.to || '').trim().toUpperCase(),
+    amountAnts: Math.round(Number(params.amountAnts || 0)),
+    feeAnts: transferFeeAnts(params),
+    nonce: params.nonce ? params.nonce : null,
+    payload: params.payload || {},
+    send: params.broadcast !== false,
+    error: '',
+  };
+  if (!W().isValidAddress(t.to)) t.error = 'The recipient is not a valid ANET address.';
+  else if (!(Number.isSafeInteger(t.amountAnts) && t.amountAnts > 0)) t.error = 'The amount must be a positive whole number of ANTS.';
+  else if (!(Number.isSafeInteger(t.feeAnts) && t.feeAnts >= 0)) t.error = 'The fee is not a valid amount of ANTS.';
+  else if (t.nonce != null && !(/^\d+$/.test(String(t.nonce)) && Number.isSafeInteger(Number(t.nonce)))) t.error = 'The nonce is not a whole number.';
+  if (!t.error && t.nonce != null) t.nonce = Number(t.nonce);
+  return t;
+}
+
+const lowerNonceError = (t) => `The page asked for nonce ${t.nonce}, below your account's next nonce ${nextNonce}. That nonce is already used, so the transaction can never be valid.`;
+
+// Why this request must not be signed, or '' when it may go ahead.
+function blockedReason() {
+  if (!pending || pending.method === 'connect') return '';
+  if (networkError) return networkError;
+  if (pending.method === 'signTransfer') {
+    const t = transferRequest(pending.params);
+    if (t.error) return t.error;
+    if (t.nonce != null && nextNonce != null && t.nonce < nextNonce) return lowerNonceError(t);
+  }
+  return '';
+}
+
+// A page-chosen nonce that cannot be checked, or skips ahead of the account's next one, is shown but not refused.
+function nonceWarning(t) {
+  if (t.nonce == null) return '';
+  if (nextNonce == null) return `The page chose nonce ${t.nonce}. Your account's next nonce could not be read, so it is unchecked.`;
+  if (t.nonce > nextNonce) return `The page chose nonce ${t.nonce}, ahead of your account's next nonce ${nextNonce}. The signed transaction cannot be sent until your account reaches it.`;
+  return '';
+}
+
+function transferDetails(t, addr) {
+  const anet = (t.amountAnts / ANTS_PER_ANET).toFixed(8).replace(/\.?0+$/, '');
+  const nonce = t.nonce == null
+    ? (nextNonce == null ? "your account's next nonce (read when you approve)" : `${nextNonce} (your account's next nonce)`)
+    : `${t.nonce} (chosen by the page${nextNonce == null ? '' : `; your account's next nonce is ${nextNonce}`})`;
+  return [
+    `From:   ${addr}`,
+    `To:     ${t.to}`,
+    `Amount: ${anet} ANET (${t.amountAnts} ANTS)`,
+    `Network fee: ${AnetNetworkFee.describe(t.feeAnts)}`,
+    `Nonce:  ${nonce}`,
+    `Chain:  ${CHAIN_ID}`,
+    `Mode:   ${t.send ? 'SIGN & SEND: broadcast to the A Network L1' : 'SIGN ONLY: returned to the page, NOT sent by this wallet'}`,
+    '',
+    'Payload (signed as given):',
+    JSON.stringify(t.payload, null, 2),
+  ].join('\n');
+}
+
 function needsUnlock() {
   return pending && pending.method !== 'connect' && !(W() && W().isUnlocked());
 }
@@ -57,7 +133,8 @@ function needsUnlock() {
 function render() {
   const { method, params, origin } = pending;
   $('ap-origin').textContent = origin || '';
-  const addr = (W() && (W().isUnlocked() ? W().currentAddress() : W().vaultAddress())) || '';
+  const addr = walletAddress();
+  let warning = '';
 
   if (method === 'connect') {
     $('ap-title').textContent = 'Connect to ANET Wallet';
@@ -65,29 +142,50 @@ function render() {
     $('ap-details').textContent = `Account:\n${addr}`;
     $('ap-approve').textContent = 'Connect';
   } else if (method === 'signTransfer') {
-    const anet = (Number(params.amountAnts || 0) / ANTS_PER_ANET);
+    const t = transferRequest(params);
     $('ap-title').textContent = 'Approve transfer';
-    $('ap-desc').textContent = `${origin} is requesting a Layer-1 transfer from your wallet.`;
-    $('ap-details').textContent =
-      `From:   ${addr}\nTo:     ${params.to}\nAmount: ${anet} ANET\nNetwork fee: ${AnetNetworkFee.describe(transferFeeAnts(params))}`;
-    $('ap-approve').textContent = 'Sign & Send';
+    $('ap-desc').textContent = t.send
+      ? `${origin} is requesting a Layer-1 transfer from your wallet.`
+      : `${origin} wants you to sign a Layer-1 transfer WITHOUT sending it. The signed transaction goes to the page, which can send it later.`;
+    $('ap-details').textContent = t.error ? JSON.stringify(params, null, 2) : transferDetails(t, addr);
+    $('ap-approve').textContent = t.send ? 'Sign & Send' : 'Sign only (not sent)';
+    warning = nonceWarning(t);
   } else if (method === 'signAction') {
     const payload = params.payload || {};
     const fee = payload.network_fee_ants != null ? `Network fee: ${AnetNetworkFee.describe(payload.network_fee_ants)}\n` : '';
     $('ap-title').textContent = 'Approve signature';
     $('ap-desc').textContent = `${origin} is requesting a signed L1 action (${params.actionType}).`;
-    $('ap-details').textContent = `Action: ${params.actionType}\nAccount: ${addr}\n${fee}\nPayload:\n${JSON.stringify(params.payload, null, 2)}`;
+    $('ap-details').textContent = `Action: ${params.actionType}\nAccount: ${addr}\nChain: ${CHAIN_ID}\n${fee}\nPayload:\n${JSON.stringify(params.payload, null, 2)}`;
     $('ap-approve').textContent = 'Sign';
   } else {
     $('ap-title').textContent = 'Unknown request';
     $('ap-desc').textContent = method;
   }
+
+  const blocked = blockedReason();
+  const note = $('ap-warning');
+  note.textContent = blocked || warning;
+  note.hidden = !(blocked || warning);
+  note.style.color = blocked ? 'var(--danger)' : 'var(--warn)';
+  note.style.borderColor = note.style.color;
+  if (blocked) $('ap-approve').disabled = true; // never re-enabled here: approve() owns the button while it works
   $('ap-unlock').hidden = !needsUnlock();
+}
+
+// The nonce a transfer is signed with: the page's own only if it is not below the account's next one.
+async function transferNonce(t, wallet) {
+  if (t.nonce == null) return nextTransferNonce(wallet);
+  let next = null;
+  try { next = await nextTransferNonce(wallet); } catch (_) { /* unchecked; the window already said so */ }
+  if (next != null && t.nonce < next) { nextNonce = next; throw new Error(lowerNonceError(t)); }
+  return t.nonce;
 }
 
 async function approve() {
   const btn = $('ap-approve'); btn.disabled = true;
   try {
+    const refused = blockedReason();
+    if (refused) throw new Error(refused);
     if (needsUnlock()) {
       const pw = $('ap-pw').value;
       if (!pw) { toast('Enter your password', 'err'); btn.disabled = false; return; }
@@ -103,16 +201,17 @@ async function approve() {
       const nonce = await nextActionNonce(W().currentAddress());
       result = W().signAction(params.actionType, params.payload, CHAIN_ID, nonce);
     } else if (method === 'signTransfer') {
+      const t = transferRequest(params);
       const signed = W().signTransfer({
-        to: String(params.to || '').toUpperCase(),
-        amountAnts: Math.round(Number(params.amountAnts || 0)),
-        feeAnts: transferFeeAnts(params),
-        nonce: params.nonce || await nextTransferNonce(W().currentAddress()),
+        to: t.to,
+        amountAnts: t.amountAnts,
+        feeAnts: t.feeAnts,
+        nonce: await transferNonce(t, W().currentAddress()),
         chainId: CHAIN_ID,
-        payload: params.payload || {},
+        payload: t.payload,
       });
       // Optionally broadcast the transfer to the L1 mempool.
-      if (params.broadcast !== false) {
+      if (t.send) {
         const res = await fetch(`${API_BASE}/transactions`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(signed),
         });
@@ -127,7 +226,8 @@ async function approve() {
     window.close();
   } catch (e) {
     toast(e.message || 'Failed', 'err');
-    btn.disabled = false;
+    render(); // refreshes the warning (a nonce found stale, say) and keeps a refused request disabled
+    if (!blockedReason()) btn.disabled = false;
   }
 }
 
@@ -144,9 +244,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('ap-approve').hidden = true;
     return;
   }
-  [FEE_INFO] = await Promise.all([AnetNetworkFee.load(), refreshChainId()]);
+  [FEE_INFO] = await Promise.all([AnetNetworkFee.load(), checkChainId()]);
   pending = await chrome.runtime.sendMessage({ type: 'GET_PENDING', reqId });
   if (!pending) { $('ap-title').textContent = 'Request expired'; $('ap-desc').textContent = 'Please try again from the site.'; $('ap-approve').hidden = true; return; }
+  if (pending.method === 'signTransfer') await loadNextNonce();
   render();
   $('ap-approve').addEventListener('click', approve);
   $('ap-reject').addEventListener('click', reject);
