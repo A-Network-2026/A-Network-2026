@@ -1,0 +1,88 @@
+# ANET Core Wallet 1.3.0 — Chrome Web Store listing
+
+Package: `anet-core-wallet-1.3.0.zip` (the contents of `anet-extension/` without `store/`,
+`README.md` and this file). Images: `store/` (1280×800 screenshots, 440×280 promo tile; 24-bit PNG,
+no alpha). Store icon: `icons/icon-128.png`.
+
+## Store listing
+
+**Name** (from the manifest): ANET Core Wallet
+
+**Short description** (from the manifest, 114 of 132 characters):
+Self-custody wallet for A Network: ANET Layer 1, BNB Smart Chain and Ethereum. Keys stay encrypted on your device.
+
+**Category:** Tools · **Language:** English
+
+**Homepage:** https://a-network.net/wallet/ · **Support:** https://a-network.net/wallet/support.html
+
+**Full description:**
+
+ANET Core Wallet is A Network's own self-custody wallet for ANET Layer 1, BNB Smart Chain and Ethereum.
+
+- Your keys stay on your device. Create a wallet (a 12-word recovery phrase) or import a recovery
+  phrase or private key. They are encrypted with your password (PBKDF2-SHA256 and AES-256-GCM) and never
+  leave this browser. Auto-lock ends an unlocked session after the time you choose.
+- One phrase, standard addresses. Your ANET address is the one the A Network app shows for the same
+  phrase; your BNB Smart Chain and Ethereum address is the standard one (m/44'/60'/0'/0/0) that other
+  wallets show for it.
+- Three networks in one place. Switch between ANET L1, BNB Smart Chain and Ethereum. See ANET (spendable
+  and locked), BNB, ETH and wANET; send and receive on each network; send ANET to a .ant name.
+- See what you sign. Every connection, signature and transaction opens the wallet's own approval window:
+  the network, the account, the recipient, the amount, token approvals decoded with the token's symbol and
+  decimals, and the network fee. Unlimited token approvals are flagged, and you can set an exact amount.
+  Signatures meant for another chain are refused.
+- Built for the A Network DEX, and standard everywhere else. Web apps find the wallet through EIP-6963
+  (and window.ethereum when no other wallet uses it); ANET apps use window.anet. You decide which sites
+  connect, and can disconnect them at any time.
+- Light and dark, short and clear, with the details behind (i) tips.
+
+No analytics, no tracking, no ads. Privacy policy: https://a-network.net/privacy.html
+(extension details: https://a-network.net/wallet-extension-privacy.html).
+
+## Privacy practices
+
+**Single purpose:**
+A self-custody crypto wallet for A Network Layer 1, BNB Smart Chain and Ethereum: it keeps the user's
+encrypted keys, shows balances, sends funds and signs requests from web apps after the user approves them.
+
+**Permission justifications:**
+
+| Permission / host | Why it is needed |
+|---|---|
+| `storage` | Saves the encrypted wallet, the public addresses, the connected websites, the chosen network and settings in the browser; session storage holds the unlocked session (memory only) until auto-lock. |
+| `alarms` | Auto-lock: ends the unlocked session at the time the user set, even when no wallet window is open. |
+| `https://explorer.a-network.net/*` | The A Network Layer 1 API: ANET balance, .ant names, the next transaction number, the network fee and chain id, and sending the transfers the user approves. |
+| `https://api.dexscreener.com/*` | The public ANET price for the US dollar estimate (only the token address is sent). |
+| `https://bsc-dataseed.binance.org/*`, `https://bsc-rpc.publicnode.com/*`, `https://bsc-dataseed1.defibit.io/*`, `https://bsc-dataseed1.ninicoin.io/*`, `https://1rpc.io/*` | Fixed public BNB Smart Chain RPC endpoints (1rpc.io also serves Ethereum), tried in order: balances, token details, fee and nonce for a transaction, read requests of connected web apps, and sending the transactions the user approves. |
+| `https://ethereum-rpc.publicnode.com/*`, `https://eth.drpc.org/*`, `https://eth-mainnet.public.blastapi.io/*`, `https://eth.meowrpc.com/*` | The same for Ethereum. |
+| Content scripts on `https://*/*` and `http://localhost/*` | Add the wallet interfaces (window.anet, and the EIP-1193 provider announced with EIP-6963) so web apps can ask to connect. A site gets an address only after the user approves; every signature and transaction needs approval in the wallet's window. The scripts do not read or change page content. |
+
+**Remote code:** No. All code is in the package (ethers 6.17.0 is vendored, MIT); no eval, no remote
+scripts.
+
+**Data usage** (what leaves the device):
+
+- Financial and payment information: **Yes.** The user's public wallet addresses (to read balances on
+  A Network Layer 1, BNB Smart Chain and Ethereum) and the transactions the user approves (sent to those
+  networks, where they are public). Nothing else.
+- Personally identifiable information, health, authentication information, personal communications,
+  location, web history, user activity, website content: **No.** Passwords, private keys and recovery
+  phrases never leave the device; the list of connected websites stays in the browser.
+
+Certify: not sold to third parties; not used or transferred for purposes unrelated to the single purpose;
+not used to determine creditworthiness or for lending.
+
+**Privacy policy URL:** https://a-network.net/privacy.html
+
+## Distribution
+
+Visibility: Public. Regions: all. Price: free.
+
+## Test instructions for the reviewer
+
+No account or funds are needed. Open the extension, choose **Create**, enter any password (8+ characters)
+and continue past the recovery phrase. Switch networks in the header (ANET L1 / BNB Smart Chain /
+Ethereum). Then open https://a-network.net/dex.html, click **Connect BNB / ETH** → **Connect ANET Core
+Wallet** and approve **Connect** in the wallet window (**Connect extension** does the same for Layer 1). Every
+signature or transaction request opens the same window (Reject cancels it). Settings → Lock ends the
+session; the next request asks for the password.

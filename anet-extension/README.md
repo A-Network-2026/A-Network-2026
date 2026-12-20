@@ -1,7 +1,9 @@
-# ANET Wallet — browser extension
+# ANET Core Wallet — browser extension
 
-A non-custodial browser wallet for the **A Network Layer 1** (ANET / ANTS).
-It reuses the exact key derivation and signing scheme the L1 verifies
+A Network's own self-custody browser wallet for the **A Network Layer 1** (ANET / ANTS), **BNB Smart
+Chain** and **Ethereum**. Until 1.2.4 it was "ANET Wallet" (ANET L1 only); 1.3.0 adds the EVM account
+and an EIP-1193 provider, so the A Network DEX no longer needs MetaMask.
+For ANET it reuses the exact key derivation and signing scheme the L1 verifies
 (`assets/js/anet-wallet.js` + the vendored `@noble` crypto), so a wallet created
 in the A Network app or this extension (or saved in the website by earlier DEX
 versions) is the **same account**. The website itself never asks for a recovery
@@ -9,9 +11,16 @@ phrase or private key.
 
 ## What it does
 
-- **Create / import** an ANET wallet (seed phrase or private key), encrypted on
-  this device with your password (PBKDF2 + AES‑256‑GCM). The key never leaves the
-  browser.
+- **Create / import** a wallet, encrypted on this device with your password (PBKDF2 +
+  AES‑256‑GCM). A new wallet is a 12-word BIP-39 recovery phrase; import takes a phrase or a
+  private key, as before. The keys never leave the browser.
+- **BNB Smart Chain and Ethereum** — one EVM address for both: `m/44'/60'/0'/0/0` of the
+  recovery phrase (the address other wallets show for the same phrase), or, for a wallet that
+  has only a private key (every wallet made or imported from a key by 1.2.x), the EVM address of
+  that same secp256k1 key; an (i) tip says which. Balances (BNB / ETH, and wANET on BNB Smart
+  Chain), Send (fee shown first, then the hash with a BscScan / Etherscan link) and Receive.
+- **Network switcher** — ANET L1 / BNB Smart Chain / Ethereum in the account header. The EVM
+  network is also the one connected sites use (they get `chainChanged`).
 - **View balance** — live ANET / ANTS balance (and a USD estimate) from the L1
   explorer API. Once AIP-2 is active (block 48,000) the balance shown is the
   spendable part, with a `Locked: X ANET` line and an (i) note when some ANET is
@@ -24,30 +33,68 @@ phrase or private key.
 - **Network fee** — transfers and approval windows show the fixed network fee
   (`Network fee: 0.00025 ANET (25,000 ANTS)`) once it is active on the L1
   (`GET /network/fee`); before activation the legacy 1,000 ANTS transfer fee applies.
-- **Connect to dapps** — injects a standard `window.anet` provider so any website
-  can request your address, balance, and signatures, with an approval popup.
-- **Sell in MetaMask** — one‑click link to the DEX bridge flow (L1 ANET → wANET
-  BEP‑20, 1:1), so your activated L1 coins can be sold on PancakeSwap with
-  MetaMask.
-
-> Note: MetaMask cannot hold native ANET (ANET L1 is not EVM). To use MetaMask,
-> bridge L1 ANET → wANET first; this extension is the native ANET wallet.
+- **Connect to dapps** — `window.anet` for the L1, and an EIP-1193 provider for BNB Smart Chain /
+  Ethereum announced with EIP-6963. Every connection, signature and transaction needs approval in
+  the wallet's own window. **Connected sites** lists both kinds, each revocable.
+- **Settings** — auto-lock time, light / dark theme, export of the public addresses (never a key),
+  Back up (the phrase, else the key, after the password), Lock.
 
 ## Install (developer / unpacked)
 
 1. Open `chrome://extensions` (or `edge://extensions`, or Brave equivalent).
 2. Enable **Developer mode** (top right).
 3. Click **Load unpacked** and select this `anet-extension/` folder.
-4. Pin **ANET Wallet** and open it to create or import a wallet.
+4. Pin **ANET Core Wallet** and open it to create or import a wallet.
+
+Chrome 111 or later (the provider runs in the page's own world at `document_start`).
 
 Firefox: use `about:debugging` → **This Firefox** → **Load Temporary Add‑on** and
 pick `manifest.json` (MV3 support required).
 
 ## For dapp developers
 
+### BNB Smart Chain and Ethereum (EIP-1193 / EIP-6963)
+
+The provider is announced with EIP-6963: `info.name` "ANET Core Wallet", `info.rdns`
+`net.a-network.wallet`, `info.icon` the official logo (data URI). It becomes `window.ethereum` only
+when no other wallet set that; it carries `isAnetCoreWallet: true` and never `isMetaMask`.
+
+```js
+let core = null;
+window.addEventListener('eip6963:announceProvider', (e) => {
+  if (e.detail.info.rdns === 'net.a-network.wallet') core = e.detail.provider;
+});
+window.dispatchEvent(new Event('eip6963:requestProvider'));
+const [account] = await core.request({ method: 'eth_requestAccounts' }); // approval window
+```
+
+| Method | Rule |
+|---|---|
+| `eth_requestAccounts` | Approval window; afterwards the site is connected (revocable in the popup) |
+| `eth_accounts` | `[address]` for a connected site, else `[]` |
+| `eth_chainId`, `net_version` | `0x38` / `56` or `0x1` / `1` |
+| `wallet_switchEthereumChain` | Connected sites; `0x38` and `0x1` only, else 4902 |
+| `wallet_addEthereumChain` | Switches for `0x38` / `0x1`; any other chain is refused (4200) |
+| `wallet_revokePermissions` | Disconnects the site |
+| `eth_sendTransaction` | Connected site, its account; a `chainId` other than the active chain is refused (4901). The window shows chain, from, to, value, a decoded ERC-20 `transfer` / `approve` (symbol and decimals read on chain), the fee estimate, and flags an unlimited approval with an exact-amount field. EIP-1559 on Ethereum, EIP-155 legacy on BNB Smart Chain (unless the site set its fee fields); sent through the fixed RPCs; returns the hash |
+| `personal_sign` | Connected site, its account; the message shown as text (or hex) |
+| `eth_signTypedData_v4` | Connected site, its account; domain and message shown; a domain `chainId` other than the active chain is refused (4901) |
+| Reads | `eth_call`, `eth_getBalance`, `eth_estimateGas`, `eth_blockNumber`, `eth_getTransactionReceipt`, `eth_getTransactionByHash`, `eth_gasPrice`, `eth_feeHistory`, `eth_getCode`, `eth_getLogs` (explicit block range of at most 5,000 blocks, or a block hash) through the fixed RPCs |
+| Anything else | 4200 (unsupported) |
+
+Events: `accountsChanged`, `chainChanged`, `connect` — only to connected sites. Errors carry EIP-1193
+codes (4001 rejected, 4100 not connected / other account, 4200, 4901, 4902, -32602).
+
+Fixed RPCs (in order, the public hosts the DEX page already allows): BNB Smart Chain
+`bsc-dataseed.binance.org`, `bsc-rpc.publicnode.com`, `bsc-dataseed1.defibit.io`,
+`bsc-dataseed1.ninicoin.io`, `1rpc.io/bnb`; Ethereum `ethereum-rpc.publicnode.com`, `eth.drpc.org`,
+`1rpc.io/eth`, `eth-mainnet.public.blastapi.io`, `eth.meowrpc.com`.
+
+### ANET Layer 1 (`window.anet`)
+
 ```js
 // Detect
-if (window.anet) { /* ANET Wallet is installed */ }
+if (window.anet) { /* ANET Core Wallet is installed */ }
 
 // Connect (prompts the user)
 const { address } = await window.anet.connect();
@@ -73,6 +120,26 @@ const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000
 
 window.anet.on('accountsChanged', (accts) => { /* … */ });
 ```
+
+## Changes in 1.3.0 — ANET Core Wallet
+
+- Renamed **ANET Core Wallet**. BNB Smart Chain and Ethereum next to ANET L1, with the network
+  switcher, balances (BNB / ETH, wANET), Send / Receive, connected sites and settings described above,
+  in the wallet site's light and dark design and the official round "A" logo.
+- **Existing wallets are unchanged.** The ANET keystore (`anet:web:keystore:v1`), its encryption and the
+  ANET address derivation are exactly 1.2.x's; nothing is rewritten. A 1.2.x wallet (it holds a private
+  key) gets the EVM address of that same key. New in storage, additive: `anet:web:phrase:v1`, the BIP-39
+  phrase of a wallet created or imported from one, encrypted with the same password-derived key, and the
+  public `evmAddress`, `evmSites`, `evmChainId`, `autoLockMin` and `popupNet` in `chrome.storage.local`.
+- **Unlocked session until auto-lock** (default 15 minutes, 1 to 60 in Settings): unlocking in the popup
+  or an approval window keeps the password-derived key in `chrome.storage.session` (memory only,
+  extension pages only); the worker ends it with an alarm, and Lock ends it at once. While unlocked,
+  approvals need no password.
+- The provider script runs in the page's world at `document_start` (manifest `world: "MAIN"`), so
+  there is no `web_accessible_resources` any more.
+- Signing uses the vendored **ethers 6.17.0** (`vendor/`, the version `contracts/package-lock.json` pins;
+  no remote code).
+- New permission `alarms` (auto-lock) and host permissions for the fixed RPCs above.
 
 ## Changes in 1.2.4
 
@@ -149,22 +216,31 @@ Security fixes from the December 2026 audit.
 | File | Role |
 |------|------|
 | `manifest.json` | MV3 manifest |
-| `popup.html/.js/.css` | Wallet UI (create/import/unlock, balance, send/receive) |
-| `background.js` | Service worker: routes dapp requests, opens approval windows |
-| `content.js` | Injects the provider, relays page ↔ worker |
-| `inpage.js` | `window.anet` provider (page context) |
-| `approve.html/.js` | Connect / signature approval window (signing happens here) |
+| `popup.html/.js/.css` | Wallet UI (create/import/unlock, networks, balances, send/receive, sites, settings) |
+| `theme.js` | Light / dark theme before the page paints |
+| `background.js` | Service worker: routes dapp requests (ANET and EVM), opens approval windows, auto-lock |
+| `content.js` | Relays page ↔ worker |
+| `inpage.js` | `window.anet` and the EIP-1193 / EIP-6963 provider (page world) |
+| `approve.html/.js` | Approval window; ANET requests (signing happens here) |
+| `approve-evm.js` | Approval window for BNB Smart Chain / Ethereum requests |
 | `lib/anet-wallet.js` | ANET key derivation + signing (shared with the site) |
+| `lib/keyring.js` | The EVM account, the encrypted phrase and the unlocked session |
+| `lib/evm-core.js` | Chains, fixed RPCs, method allowlist, request checks, decoding |
+| `vendor/ethers-6.17.0.umd.min.js` | Vendored ethers (MIT, `vendor/LICENSE-ethers.md`) |
+| `store/`, `STORE_LISTING.md` | Chrome Web Store images and listing text (not in the package) |
 | `lib/network-fee.js` | Reads `GET /network/fee` and formats the fixed network fee |
 | `lib/vesting.js` | Spendable and locked ANET of an account (AIP-2) |
 | `vendor/anet-crypto.bundle.js` | Vendored `@noble` secp256k1 / sha256 / ripemd160 |
 
 ## Security
 
-- Private keys are encrypted at rest and only decrypted in memory to sign.
-- The background service worker never sees the key; signing happens in the popup
+- Private keys and the recovery phrase are encrypted at rest and only decrypted in
+  memory to sign. While unlocked, the password-derived key stays in
+  `chrome.storage.session` (memory only, not readable by web pages or content scripts)
+  until auto-lock or Lock.
+- The background service worker never uses a key; signing happens in the popup
   or the approval window, which own the encrypted vault.
-- Only the **public address** is mirrored into extension storage so the worker
-  can answer read requests.
+- Only the **public addresses** are mirrored into extension storage so the worker
+  can answer read requests. Sites see an address only after you connect them.
 - Update `lib/anet-wallet.js` / `vendor/` by re‑copying from the website whenever
   they change, so the derivation stays in lockstep with the L1.

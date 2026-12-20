@@ -1,6 +1,6 @@
 # A Network
 
-A Network is a Layer 1 blockchain whose native coin, ANET, is issued only through mining. Members mine in the A Network mobile app in six-hour, time-based sessions, and every wallet with 1,000 credited sessions is activated on Layer 1. This repository holds the website, [a-network.net](https://a-network.net), together with the ANET Wallet browser extension, the bridge contracts and the services around them.
+A Network is a Layer 1 blockchain whose native coin, ANET, is issued only through mining. Members mine in the A Network mobile app in six-hour, time-based sessions, and every wallet with 1,000 credited sessions is activated on Layer 1. This repository holds the website, [a-network.net](https://a-network.net), together with the ANET Core Wallet browser extension, the bridge contracts and the services around them.
 
 ## Links
 
@@ -31,7 +31,7 @@ A static website (HTML, CSS and JavaScript, no build step) served by GitHub Page
 - `*.html`, `identity/`, `marketplace/`, `governance/`, `invite/`, `auth/`: the website pages, including the DEX, AnetScan, proof of reserves, `.ant` names, NFT Identity, the Marketplace, support and legal pages ([notes](docs/WEBSITE_NOTES.md))
 - `assets/`: shared CSS, JavaScript modules and images for the pages
 - `whitepaper.html`, `whitepaper-seal.json`, `whitepaper-v4.*`: the current whitepaper, the record of its on-chain seals and earlier versions
-- `anet-extension/`: ANET Wallet, the non-custodial browser extension for A Network Layer 1
+- `anet-extension/`: ANET Core Wallet, the self-custody browser extension for A Network Layer 1, BNB Smart Chain and Ethereum
 - `wallet/`: the official wallet website (`https://a-network.net/wallet/`, built to be served at the root of `wallet.a-network.net` too): 23 static pages, its own CSS and JavaScript, and the verified network registry `wallet/assets/networks.json` ([notes](docs/WEBSITE_NOTES.md#wallet-website-wallet))
 - `rpc-proxy/`: read-only JSON-RPC relay for the website's chain reads, deployed on Render ([README](rpc-proxy/README.md))
 - `pi-backend/`: Express service for Pi payments, the Pi DEX sandbox (`pi-testnet.html`) and NFT studio routes ([notes](docs/PI_DEX_SANDBOX.md))
