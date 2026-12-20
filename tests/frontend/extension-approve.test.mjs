@@ -37,6 +37,7 @@ async function open(pending, { chainId = PINNED, activity = () => 42 } = {}) {
     currentAddress: () => WALLET,
     vaultAddress: () => WALLET,
     isValidAddress: (a) => /^ANET[0-9A-F]{36}$/.test(String(a || '').trim().toUpperCase()),
+    isValidActionType: (t) => typeof t === 'string' && /^[a-z0-9_]{1,48}$/.test(t), // as in lib/anet-wallet.js
     signTransfer: (opts) => { calls.signed.push(plain(opts)); return { tx_type: 'transfer', tx_hash: 'hash-1', ...opts }; },
     signAction: (actionType, payload, chain, nonce) => { calls.signed.push({ actionType, payload: plain(payload), chainId: chain, nonce }); return { signature: 'sig' }; },
   };
@@ -156,4 +157,20 @@ test('malformed transfer values are refused instead of signed', async () => {
     await w.approve();
     assert.equal(w.calls.signed.length, 0, JSON.stringify(params));
   }
+});
+
+test('an action type that would shift the signed message\'s fields is refused instead of signed', async () => {
+  // The signed message is action-v1|<type>|<wallet>|<nonce>|<time>|<chain>|<payload>: a '|' in the type moves them.
+  for (const actionType of ['dex_swap|' + WALLET + '|1|2|' + PINNED + '|{}', 'DEX_SWAP', 'dex-swap', '']) {
+    const w = await open(request({ actionType, payload: {} }, 'signAction'));
+    assert.equal(w.els['ap-approve'].disabled, true, actionType);
+    assert.match(w.text('ap-warning'), /action type is not valid/);
+    await w.approve();
+    assert.equal(w.calls.signed.length, 0, actionType);
+    assert.equal(w.calls.messages.some((m) => m.type === 'APPROVE'), false, actionType);
+  }
+  const fine = await open(request({ actionType: 'dex_swap', payload: {} }, 'signAction'));
+  assert.equal(fine.els['ap-approve'].disabled, false);
+  await fine.approve();
+  assert.equal(fine.calls.signed[0].actionType, 'dex_swap');
 });

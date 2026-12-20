@@ -82,6 +82,7 @@ async function handlePageRequest(port, msg) {
       case 'signAction':
       case 'signTransfer': {
         if (!(await isConnected(origin))) throw new Error('Not connected. Call anet.connect() first.');
+        if (method === 'signAction' && !validActionType((params || {}).actionType)) throw new Error('Invalid action type.');
         return openApproval(port, id, method, params || {}, origin);
       }
       default:
@@ -91,6 +92,11 @@ async function handlePageRequest(port, msg) {
     reply(undefined, e.message || String(e));
   }
 }
+
+// The signed message joins its fields with '|', so an action type is a lowercase snake_case name and
+// never carries one. The same rule as AnetWallet.isValidActionType (lib/anet-wallet.js), which the
+// worker cannot load: it never touches a key.
+function validActionType(type) { return typeof type === 'string' && /^[a-z0-9_]{1,48}$/.test(type); }
 
 async function fetchBalance(address) {
   const res = await fetch(`${API_BASE}/accounts/${encodeURIComponent(address)}`);

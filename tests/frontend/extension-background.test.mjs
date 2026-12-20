@@ -168,8 +168,8 @@ test('request ids are random UUIDs, not Math.random', async () => {
   const on = bootWorker(session, { walletAddress: ADDRESS, connectedSites: { 'https://a-network.net': true } }, []);
   vm.runInContext('Math.random = () => { throw new Error("Math.random must not make request ids"); }', on.worker);
   const ask = openPort(on, { origin: 'https://a-network.net', tab: { id: 7 } });
-  ask({ id: 'a', method: 'signAction', params: {} });
-  ask({ id: 'b', method: 'signAction', params: {} });
+  ask({ id: 'a', method: 'signAction', params: { actionType: 'dex_swap', payload: {} } });
+  ask({ id: 'b', method: 'signAction', params: { actionType: 'dex_swap', payload: {} } });
   await waitFor(() => Object.keys(session).length === 2);
   const keys = Object.keys(session);
   assert.equal(keys.length, 2);
@@ -196,4 +196,26 @@ test('WALLET_CHANGED tells only the connected sites, never a page that merely ma
   await walletChanged();
   assert.deepEqual(accounts(heard.approved), [[ADDRESS], []], 'a connected site hears that the account is gone');
   assert.deepEqual(accounts(heard.stranger), []);
+});
+
+test('an action type that is not lowercase snake_case is refused before any approval window opens', async () => {
+  const session = {};
+  const on = bootWorker(session, { walletAddress: ADDRESS, connectedSites: { 'https://a-network.net': true } }, []);
+  const port = { origin: 'https://a-network.net', tab: { id: 7 } };
+  const ask = (message) => new Promise((resolve) => openPort(on, port, resolve)({ id: 'a', method: 'signAction', ...message }));
+
+  // '|' joins the fields of the signed message, so a type carrying one would shift them.
+  const bad = ['dex_swap|ANETVICTIM|1|2|anet-private-mainnet-1|{}', 'DEX_SWAP', 'dex-swap', 'dex swap', 'dex_swap\n', '', 'a'.repeat(49), ['dex_swap'], 5, null, undefined];
+  for (const actionType of bad) {
+    assert.match((await ask({ params: { actionType, payload: {} } })).error, /Invalid action type/, JSON.stringify(actionType));
+  }
+  assert.match((await ask({})).error, /Invalid action type/, 'no params at all');
+  assert.equal(Object.keys(session).length, 0, 'no approval window for any of them');
+
+  for (const actionType of ['dex_swap', 'anet_auth_wallet_proof', 'nft_identity_claim', '0', 'a'.repeat(48)]) {
+    const before = Object.keys(session).length;
+    openPort(on, port)({ id: 'g', method: 'signAction', params: { actionType, payload: {} } });
+    await waitFor(() => Object.keys(session).length > before);
+    assert.equal(Object.keys(session).length, before + 1, `${actionType} opens an approval`);
+  }
 });

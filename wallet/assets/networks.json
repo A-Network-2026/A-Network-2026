@@ -129,7 +129,7 @@
         "sign": [
           {
             "file": "anet-extension/lib/anet-wallet.js",
-            "line": 418,
+            "line": 419,
             "symbol": "signTransfer: function"
           },
           {

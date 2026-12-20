@@ -409,6 +409,7 @@
      */
     signAction: function (actionType, payload, chainId, nonce) {
       requireUnlocked();
+      if (!api.isValidActionType(actionType)) throw new Error('Invalid action type (lowercase letters, digits and underscores only).');
       if (!chainId) throw new Error('chainId is required to sign.');
       if (nonce != null && !(Number.isSafeInteger(nonce) && nonce > 0)) throw new Error('nonce must be a positive integer.');
       return buildSignedActionWithKey(unlockedKey, unlockedAddress, actionType, payload, chainId, nonce);
@@ -427,7 +428,13 @@
 
     // expose pure helpers for callers that build payloads/amounts
     canonicalJson: canonicalJson,
-    addressFromSecret: function (secret) { return api.previewAddress(secret); }
+    addressFromSecret: function (secret) { return api.previewAddress(secret); },
+
+    /**
+     * Action types are lowercase snake_case names (the L1 lowercases and trims them before it checks a
+     * signature). The signed message joins its fields with '|', so a type may never carry one.
+     */
+    isValidActionType: function (type) { return typeof type === 'string' && /^[a-z0-9_]{1,48}$/.test(type); }
   };
 
   global.AnetWallet = api;

@@ -91,6 +91,9 @@ const lowerNonceError = (t) => `The page asked for nonce ${t.nonce}, below your 
 function blockedReason() {
   if (!pending || pending.method === 'connect') return '';
   if (networkError) return networkError;
+  if (pending.method === 'signAction' && !W().isValidActionType((pending.params || {}).actionType)) {
+    return 'The action type is not valid (lowercase letters, digits and underscores), so nothing will be signed.';
+  }
   if (pending.method === 'signTransfer') {
     const t = transferRequest(pending.params);
     if (t.error) return t.error;
