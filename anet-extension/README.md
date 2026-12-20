@@ -17,8 +17,15 @@ phrase or private key.
 - **BNB Smart Chain and Ethereum** — one EVM address for both: `m/44'/60'/0'/0/0` of the
   recovery phrase (the address other wallets show for the same phrase), or, for a wallet that
   has only a private key (every wallet made or imported from a key by 1.2.x), the EVM address of
-  that same secp256k1 key; an (i) tip says which. Balances (BNB / ETH, and wANET on BNB Smart
+  that same secp256k1 key; an (i) tip says which. Balances (BNB / ETH, and wANET, USDT and USDC on BNB Smart
   Chain), Send (fee shown first, then the hash with a BscScan / Etherscan link) and Receive.
+- **Swap on BNB Smart Chain** (1.4.0) — BNB, wANET, USDT and USDC through A Network's AnetFeeRouter
+  (`0x3eb86b47c570773f55476432ac8fdf9ec9cc9774`, no owner) on PancakeSwap V2, the DEX page's rules: the
+  router is used only when `treasury()` and `feeNumerator()` read back as pinned, 0.875 % of the input goes
+  to the A Network treasury inside the swap, 2 % slippage, a 20-minute deadline. Quotes are on-chain reads
+  through the fixed RPCs. A token is first approved for exactly the amount (step 1 of 2, never unlimited);
+  a confirm screen shows what will be signed.
+- **Buy ANET** (1.4.0) — on the ANET L1 view, opens the DEX P2P market (`a-network.net/dex.html#p2p`).
 - **Network switcher** — ANET L1 / BNB Smart Chain / Ethereum in the account header. The EVM
   network is also the one connected sites use (they get `chainChanged`).
 - **View balance** — live ANET / ANTS balance (and a USD estimate) from the L1
@@ -121,6 +128,23 @@ const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000
 window.anet.on('accountsChanged', (accts) => { /* … */ });
 ```
 
+## Changes in 1.4.0
+
+- **Swap on BNB Smart Chain**: a Swap action next to Send and Receive, shown only on BNB Smart Chain. From
+  (BNB, wANET, USDT or USDC, an amount, MAX) and To; then You receive, Minimum received, Price impact,
+  A Network fee 0.875 % and Network fee (gas), each explained behind an (i) tip. Every swap goes through
+  the AnetFeeRouter `0x3eb86b47c570773f55476432ac8fdf9ec9cc9774` on PancakeSwap V2 (`lib/swap.js`, the
+  rules of `assets/js/dex-onchain.js`): it is refused unless the router reports fee 875 / 100,000 and the
+  treasury `0x9C7C1058fdc9b710f688ECb7562924D9AE771417`; amountOutMin is the estimate less 2 %; the deadline
+  is 20 minutes. A token whose allowance to the router is short is first approved for exactly the amount
+  (step 1 of 2). A confirm screen shows what will be signed; the unlocked wallet signs it for chain 56,
+  sends it through the fixed RPCs and shows the hash with a BscScan link, then the balances refresh.
+  Price impact comes from the pool (a quote for a thousandth of the amount), not from a price service.
+- USDT and USDC (BNB Smart Chain) join wANET in the BNB Smart Chain token list: balances, Send and Swap.
+- **Buy ANET** on the ANET L1 view opens the DEX P2P market for mined ANET (`a-network.net/dex.html#p2p`),
+  with an (i) tip. The DEX page now opens the tab a link names (`dex.html#<tab>`).
+- No new permissions or hosts: quotes and swaps use the same fixed BNB Smart Chain RPCs.
+
 ## Changes in 1.3.0 — ANET Core Wallet
 
 - Renamed **ANET Core Wallet**. BNB Smart Chain and Ethereum next to ANET L1, with the network
@@ -216,7 +240,7 @@ Security fixes from the December 2026 audit.
 | File | Role |
 |------|------|
 | `manifest.json` | MV3 manifest |
-| `popup.html/.js/.css` | Wallet UI (create/import/unlock, networks, balances, send/receive, sites, settings) |
+| `popup.html/.js/.css` | Wallet UI (create/import/unlock, networks, balances, send/receive, swap, sites, settings) |
 | `theme.js` | Light / dark theme before the page paints |
 | `background.js` | Service worker: routes dapp requests (ANET and EVM), opens approval windows, auto-lock |
 | `content.js` | Relays page ↔ worker |
@@ -226,6 +250,7 @@ Security fixes from the December 2026 audit.
 | `lib/anet-wallet.js` | ANET key derivation + signing (shared with the site) |
 | `lib/keyring.js` | The EVM account, the encrypted phrase and the unlocked session |
 | `lib/evm-core.js` | Chains, fixed RPCs, method allowlist, request checks, decoding |
+| `lib/swap.js` | Swap on BNB Smart Chain: the pinned fee router, quotes, paths, calldata, exact approvals |
 | `vendor/ethers-6.17.0.umd.min.js` | Vendored ethers (MIT, `vendor/LICENSE-ethers.md`) |
 | `store/`, `STORE_LISTING.md` | Chrome Web Store images and listing text (not in the package) |
 | `lib/network-fee.js` | Reads `GET /network/fee` and formats the fixed network fee |

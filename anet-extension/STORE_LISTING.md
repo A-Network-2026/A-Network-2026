@@ -7,7 +7,8 @@ https://chromewebstore.google.com/detail/iphcabiclimmobjehlknfoommoiokbon once G
 
 Package: `anet-core-wallet-1.3.0.zip` (the contents of `anet-extension/` without `store/`,
 `README.md` and this file). Images: `store/` (1280×800 screenshots, 440×280 promo tile; 24-bit PNG,
-no alpha). Store icon: `icons/icon-128.png`.
+no alpha). Store icon: `icons/icon-128.png`. Next submission: `anet-core-wallet-1.4.0.zip`, built the same
+way; not submitted yet (it waits for the 1.3.0 review).
 
 ## Store listing
 
@@ -20,7 +21,8 @@ Self-custody wallet for A Network: ANET Layer 1, BNB Smart Chain and Ethereum. K
 
 **Homepage:** https://a-network.net/wallet/ · **Support:** https://a-network.net/wallet/support.html
 
-**Full description:**
+**Full description** (for the next submission, 1.4.0; the 1.3.0 text in review is the same without the
+Swap and Buy ANET items and with "BNB, ETH and wANET"):
 
 ANET Core Wallet is A Network's own self-custody wallet for ANET Layer 1, BNB Smart Chain and Ethereum.
 
@@ -31,7 +33,13 @@ ANET Core Wallet is A Network's own self-custody wallet for ANET Layer 1, BNB Sm
   phrase; your BNB Smart Chain and Ethereum address is the standard one (m/44'/60'/0'/0/0) that other
   wallets show for it.
 - Three networks in one place. Switch between ANET L1, BNB Smart Chain and Ethereum. See ANET (spendable
-  and locked), BNB, ETH and wANET; send and receive on each network; send ANET to a .ant name.
+  and locked), BNB, ETH, wANET, USDT and USDC; send and receive on each network; send ANET to a .ant name.
+- Swap on BNB Smart Chain. Swap BNB, wANET, USDT and USDC from the wallet, on PancakeSwap V2, with the price
+  read from the chain, a minimum you will receive and a confirm screen before anything is signed. Swaps on
+  BNB Smart Chain go through A Network's fee router and include a 0.875 % A Network fee, shown before you
+  confirm. Token approvals are for the exact amount, never unlimited.
+- Buy ANET. A shortcut on the ANET view opens the A Network DEX P2P market, where miners sell mined ANET for
+  USDT, USDC or wANET (BNB Chain) in atomic swaps.
 - See what you sign. Every connection, signature and transaction opens the wallet's own approval window:
   the network, the account, the recipient, the amount, token approvals decoded with the token's symbol and
   decimals, and the network fee. Unlimited token approvals are flagged, and you can set an exact amount.
@@ -58,7 +66,7 @@ encrypted keys, shows balances, sends funds and signs requests from web apps aft
 | `alarms` | Auto-lock: ends the unlocked session at the time the user set, even when no wallet window is open. |
 | `https://explorer.a-network.net/*` | The A Network Layer 1 API: ANET balance, .ant names, the next transaction number, the network fee and chain id, and sending the transfers the user approves. |
 | `https://api.dexscreener.com/*` | The public ANET price for the US dollar estimate (only the token address is sent). |
-| `https://bsc-dataseed.binance.org/*`, `https://bsc-rpc.publicnode.com/*`, `https://bsc-dataseed1.defibit.io/*`, `https://bsc-dataseed1.ninicoin.io/*`, `https://1rpc.io/*` | Fixed public BNB Smart Chain RPC endpoints (1rpc.io also serves Ethereum), tried in order: balances, token details, fee and nonce for a transaction, read requests of connected web apps, and sending the transactions the user approves. |
+| `https://bsc-dataseed.binance.org/*`, `https://bsc-rpc.publicnode.com/*`, `https://bsc-dataseed1.defibit.io/*`, `https://bsc-dataseed1.ninicoin.io/*`, `https://1rpc.io/*` | Fixed public BNB Smart Chain RPC endpoints (1rpc.io also serves Ethereum), tried in order: balances, token details, swap quotes, fee and nonce for a transaction, read requests of connected web apps, and sending the transactions the user approves. |
 | `https://ethereum-rpc.publicnode.com/*`, `https://eth.drpc.org/*`, `https://eth-mainnet.public.blastapi.io/*`, `https://eth.meowrpc.com/*` | The same for Ethereum. |
 | Content scripts on `https://*/*` and `http://localhost/*` | Add the wallet interfaces (window.anet, and the EIP-1193 provider announced with EIP-6963) so web apps can ask to connect. A site gets an address only after the user approves; every signature and transaction needs approval in the wallet's window. The scripts do not read or change page content. |
 
