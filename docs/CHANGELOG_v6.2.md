@@ -1,6 +1,6 @@
 # A Network White Paper: Version 6.2 Changelog
 
-**Published:** 20 December 2026 · **Status:** draft for sealing · **Supersedes:** Version 6.1 (19 December 2026, sealed at Layer 1 block 50,121)
+**Published:** 20 December 2026 · **Supersedes:** Version 6.1 (19 December 2026, sealed at Layer 1 block 50,121)
 **Document:** <https://a-network.net/whitepaper.html> · Markdown source: [WHITEPAPER_v6.2.md](WHITEPAPER_v6.2.md) · PDF: [WHITEPAPER_v6.2.pdf](WHITEPAPER_v6.2.pdf)
 **Layer 1 seal:** pending. The SHA-256 digest of the published page is recorded in a `ProtocolUpdate` record after publication and listed in [whitepaper-seal.json](../whitepaper-seal.json). Version 6.1 stays online byte for byte as [whitepaper-v6.1.html](../whitepaper-v6.1.html) (SHA-256 `d36bd8dda134be9fe452818d58612d81b1b6395bcc98c5cf0a446e146d450b02`).
 
@@ -9,12 +9,12 @@ Version 6.2, Retired Bootstrap Seats and Native Burns, describes AIP-8, which th
 ## A. Structure
 
 - No section is added, removed or renumbered: Sections 1 to 34 keep their numbers and every anchor is kept, so links into the paper keep working. New anchors: `#issuance-cap` (Section 9, Burns and the issuance cap), `#aip8` (Section 28, AIP-8: retired bootstrap seats and native burns), `#burns` (Section 30, Burn records from block 66,000) and `#legacy-holders` (Section 30, What AIP-8 can and cannot burn).
-- Header: Version 6.2 (supersedes 6.1), published 20 December 2026, status draft for sealing. Contents: Section 33 is "Version 6.2 Changelog".
+- Header: Version 6.2 (supersedes 6.1), published 20 December 2026. Contents: Section 33 is "Version 6.2 Changelog".
 - At a glance: new rows Retired bootstrap seats, Native burns and Upgrade to ANET Core 0.11.0; the Network fee row adds the native burn from block 66,000. The Scheduled label also covers ANET Core 0.11.0.
 - Section 1: "What Version 6.2 establishes" opens with the retired seats, native burns and the cap, the mandatory upgrade and what AIP-8 cannot burn; "What does not change" names the activation heights and the two seats as the only balances that change.
 - The changelog inside the paper lists the changes of Version 6.2 only. The Version 6.1 changelog stays in [CHANGELOG_v6.1.md](CHANGELOG_v6.1.md) and in the archived page.
 - Archive: Version 6.1 is added as `whitepaper-v6.1.html`, the exact bytes sealed at block 50,121 (SHA-256 `d36bd8dd…0b02`, as in `whitepaper-seal.json`).
-- New roadmap row: A Network app 1.0.143 (build 216) with the ANET Core 0.11.0 phone node, Built, not live. Section 21 states which public follower runs which version.
+- New roadmap rows: A Network app 1.0.143 (build 216) with the ANET Core 0.11.0 phone node, Built, not live; and the burn of the legacy-era ANET of the owner's signing wallet, Planned. Section 21 states which public follower runs which version.
 - The four Version 6.0 charts are used unchanged.
 
 ## B. Retired bootstrap seats (AIP-8 R1, R2 and R6; Sections 1, 5, 13, 28, 34)
@@ -44,11 +44,12 @@ Version 6.2, Retired Bootstrap Seats and Native Burns, describes AIP-8, which th
 - The explorer, AnetScan, shows a supply and burns section and the burn and seat-retirement records in its block and wallet views. The Tokenomics page lists the burn records.
 - Block 66,000 rehearsed on the state after block 50,162: `burned_ants` 0 → 0.00026 ANET, `seat_moved_ants` 0 → 0.00027 ANET, outstanding 258.85770678 → 258.85744678 ANET, locked 6.96749963 → 6.96748963 ANET; cumulative issuance (258.85770678 ANET) and the remaining unissued supply (20,999,741.14229322 ANET) unchanged; `reconciles` true. The real amounts are larger by the fee shares the seats earn until block 65,999.
 
-## E. What AIP-8 cannot burn (Sections 1, 25, 30, 31)
+## E. What AIP-8 cannot burn, and the owner's plan (Sections 1, 25, 28, 30, 31, 32)
 
 - AIP-8 burns only what the owner's own key controls. The 251.89021715 ANET of legacy-era issuance stays in the fixed history and keeps counting against the cap; a burn needs the signature of the wallet that holds the coins, so the coins of it held under keys the owner does not hold cannot be burned by the protocol.
 - A new table in Section 30 shows who held the legacy-era coins at block 50,134: `ANETB7D2…C508` 137.27231652 ANET in its wallet and 103.58788776 ANET in the ANET–wANET (L1) pool, whose liquidity units it holds in full (about 240.86 ANET, 93.0% of the outstanding supply); the 10 ANET operator reserve of the ANET–USDC bootstrap pool, whose liquidity units belong to `ANET8933…0AC0`; 1.00000000 ANET backing wANET (L1), 0.76012103 of it held as wANET (L1) by the owner's signing wallet; the owner's signing wallet 0.01960231 ANET; `ANETCCDA…640B` 0.00985056 ANET; the two seats; `ANET6944…6CC1` and the fee reserve. The owner's key controls less than 1 ANET of these coins.
-- The 102.30797006 ANET credited to the seat `ANETE53B…C923` before the checkpoint went at the checkpoint to the owner's signing wallet, which at block 44,541 swapped 102.20568208 ANET into the ANET–wANET (L1) pool for 0.76011337 wANET (L1); those coins are pool reserves today. Public data does not establish who holds the keys of `ANETB7D2…C508`, `ANET8933…0AC0` and `ANETCCDA…640B`.
+- The 102.30797006 ANET credited to the seat `ANETE53B…C923` before the checkpoint went at the checkpoint to the owner's signing wallet, which at block 44,541 swapped 102.20568208 ANET into the ANET–wANET (L1) pool for 0.76011337 wANET (L1); those coins are pool reserves today. The owner holds no key for `ANETB7D2…C508`, `ANET8933…0AC0` or `ANETCCDA…640B`; of all the holders in the table, the owner holds only the key of `ANET467D…9CAA`, whose legacy address is the seat `ANETE53B…C923`.
+- Owner commitment (Planned, not done): after block 66,000 the owner will unwrap the 0.76012103 wANET (L1) held by `ANET467D…9CAA`, which releases the escrowed native ANET one for one and issues nothing, and will burn that wallet's legacy-era ANET (0.01960231 ANET at block 50,134 plus the ANET the unwrap releases) with signed native burns. Each burn is sealed as an `AnetBurned` record, pays the network fee and appears in `GET /burns` and on AnetScan. It is a commitment of the owner, not a rule of AIP-8 (Sections 1, 28, 30 and 32).
 - Section 31 adds the risks Holder concentration and Burns.
 - Section 25: unwrapping wANET (L1) releases the escrowed native ANET one for one, issues nothing and is not a bridge; any wallet may unwrap from block 60,000 (AIP-7). It is unrelated to the one-way bridge with BNB Chain.
 
@@ -88,6 +89,7 @@ The 21,000,000 ANET (L1) maximum native supply; zero native premine and zero nat
 | Compatibility | A 0.10.x node stops at block 65,999 | AIP-8 §3; devnet `scripts/devnet/aip8-test.sh`, 90 of 90 checks, with the deployed 0.10.0 binary as the old follower |
 | Block rate | About 14 to 16 blocks an hour (blocks 47,865 to 50,162) | AIP-8 §4 |
 | Holders of the legacy-era issuance | Figures at block 50,134 | A follower's `GET /supply`, `GET /accounts/<address>`, `/dex/pools` and `/tokens/anrc20/WANET`, reproduced to the ANTS by a replay of every block (internal accounting audit of 20 December 2026) |
+| Keys held by the owner; the owner's plan | No key for `ANETB7D2…C508`, `ANET8933…0AC0` or `ANETCCDA…640B`; unwrap and burn after block 66,000 | Owner's statement and decision of 20 December 2026 |
 | Swap of the founder-linked credit | 102.20568208 ANET into the ANET–wANET (L1) pool for 0.76011337 wANET (L1) | Block 44,541 |
 | Census of funded addresses | The only legacy addresses that hold coins are the two bootstrap seats | Every address in every block up to block 50,133, checked with `GET /accounts/<address>`; the re-sweep memos at blocks 4,768 to 4,770 name the legacy addresses |
 | Unwrap from any wallet | From block 60,000 | anet-chain `docs/aips/aip-7.md` R2 |
