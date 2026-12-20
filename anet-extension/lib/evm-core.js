@@ -1,0 +1,336 @@
+/**
+ * ANET Core Wallet: the EVM rules shared by the service worker, the approval window and the popup.
+ * No keys here. Two chains with fixed RPC lists, the methods a site may use, request checks and the
+ * decoding shown before anything is signed. Runs in the worker (importScripts), in extension pages and in
+ * node:test; it needs only fetch and BigInt.
+ */
+(function (root) {
+  'use strict';
+
+  // The public endpoints the DEX page already allows (dex.html connect-src), tried in this order.
+  const CHAINS = {
+    56: {
+      id: 56, hex: '0x38', name: 'BNB Smart Chain', symbol: 'BNB', explorer: 'https://bscscan.com', explorerName: 'BscScan', eip1559: false,
+      rpcs: ['https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com', 'https://bsc-dataseed1.defibit.io', 'https://bsc-dataseed1.ninicoin.io', 'https://1rpc.io/bnb'],
+      tokens: [{ symbol: 'wANET', address: '0x791055A7d52AA392eaE8De04250497f33807E46A', decimals: 18 }],
+    },
+    1: {
+      id: 1, hex: '0x1', name: 'Ethereum', symbol: 'ETH', explorer: 'https://etherscan.io', explorerName: 'Etherscan', eip1559: true,
+      rpcs: ['https://ethereum-rpc.publicnode.com', 'https://eth.drpc.org', 'https://1rpc.io/eth', 'https://eth-mainnet.public.blastapi.io', 'https://eth.meowrpc.com'],
+      tokens: [],
+    },
+  };
+  const DEFAULT_CHAIN = 56;
+
+  // Read-only methods a site may send through the wallet's RPCs. Everything else is refused (4200).
+  const READ_METHODS = ['eth_call', 'eth_getBalance', 'eth_estimateGas', 'eth_blockNumber', 'eth_getTransactionReceipt',
+    'eth_getTransactionByHash', 'eth_gasPrice', 'eth_feeHistory', 'eth_getCode', 'eth_getLogs'];
+  const MAX_LOG_BLOCKS = 5000n;
+  const MAX_LOG_ADDRESSES = 20;
+
+  // EIP-1193 / JSON-RPC error codes.
+  const ERR = { rejected: 4001, unauthorized: 4100, unsupported: 4200, chain: 4901, unknownChain: 4902, params: -32602, internal: -32603 };
+  function rpcError(code, message) {
+    const e = new Error(message);
+    e.code = code;
+    return e;
+  }
+
+  const SEL = { transfer: '0xa9059cbb', approve: '0x095ea7b3', symbol: '0x95d89b41', decimals: '0x313ce567', balanceOf: '0x70a08231' };
+  // An allowance this large is "unlimited" in practice (MaxUint256, MaxInt256, MaxUint128 ...).
+  const UNLIMITED = (1n << 128n) - 1n;
+
+  const isAddress = (a) => typeof a === 'string' && /^0x[0-9a-fA-F]{40}$/.test(a);
+  const isQuantity = (v) => typeof v === 'string' && /^0x[0-9a-fA-F]{1,64}$/.test(v);
+  const isData = (v) => typeof v === 'string' && /^0x([0-9a-fA-F]{2})*$/.test(v);
+  const toHex = (n) => '0x' + BigInt(n).toString(16);
+  const word = (hex) => String(hex).replace(/^0x/, '').padStart(64, '0');
+
+  /** 56 / '0x38' / '56' → 56; anything else → NaN. */
+  function parseChainId(v) {
+    if (typeof v === 'number') return Number.isSafeInteger(v) ? v : NaN;
+    if (typeof v === 'bigint') return Number(v);
+    const s = String(v == null ? '' : v).trim();
+    if (/^0x[0-9a-fA-F]{1,16}$/.test(s)) return parseInt(s, 16);
+    if (/^[0-9]{1,16}$/.test(s)) return Number(s);
+    return NaN;
+  }
+
+  function formatUnits(value, decimals, maxFraction = 6) {
+    const v = BigInt(value);
+    const neg = v < 0n;
+    const abs = neg ? -v : v;
+    const base = 10n ** BigInt(decimals);
+    let frac = (abs % base).toString().padStart(Number(decimals), '0').slice(0, maxFraction).replace(/0+$/, '');
+    const whole = (abs / base).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    if (!frac && abs > 0n && abs < base && maxFraction > 0) {
+      // Too small to show: say so instead of "0".
+      return (neg ? '-' : '') + '<0.' + '0'.repeat(maxFraction - 1) + '1';
+    }
+    return (neg ? '-' : '') + whole + (frac ? '.' + frac : '');
+  }
+
+  /** '1.5' with 18 decimals → 1500000000000000000n. Throws on anything but a plain positive decimal. */
+  function parseUnits(text, decimals) {
+    const s = String(text == null ? '' : text).trim();
+    if (!/^\d+(\.\d+)?$/.test(s)) throw new Error('Enter an amount like 1.25');
+    const [whole, frac = ''] = s.split('.');
+    if (frac.length > decimals) throw new Error(`At most ${decimals} decimals`);
+    return BigInt(whole) * 10n ** BigInt(decimals) + BigInt((frac + '0'.repeat(decimals)).slice(0, decimals) || '0');
+  }
+
+  /* ── request checks (worker, before any window opens) ──────────────── */
+
+  /** A site's eth_sendTransaction params[0], checked and reduced to the fields the wallet signs. */
+  function checkTx(tx, account, chainId) {
+    if (!tx || typeof tx !== 'object' || Array.isArray(tx)) throw rpcError(ERR.params, 'Missing transaction.');
+    if (tx.from != null && String(tx.from).toLowerCase() !== String(account).toLowerCase()) {
+      throw rpcError(ERR.unauthorized, 'The transaction is not from the connected account.');
+    }
+    if (tx.chainId != null && parseChainId(tx.chainId) !== chainId) {
+      throw rpcError(ERR.chain, `The transaction is for chain ${tx.chainId}, but the wallet is on ${CHAINS[chainId].name}.`);
+    }
+    const data = tx.data != null ? tx.data : (tx.input != null ? tx.input : '0x');
+    if (!isData(data)) throw rpcError(ERR.params, 'Invalid transaction data.');
+    if (tx.to != null && !isAddress(tx.to)) throw rpcError(ERR.params, 'Invalid recipient address.');
+    if (tx.to == null && data === '0x') throw rpcError(ERR.params, 'A transaction needs a recipient or contract code.');
+    const out = { from: account, to: tx.to == null ? null : tx.to, value: '0x0', data };
+    for (const k of ['value', 'gas', 'gasPrice', 'maxFeePerGas', 'maxPriorityFeePerGas']) {
+      const v = k === 'gas' && tx.gas == null ? tx.gasLimit : tx[k];
+      if (v == null) continue;
+      if (!isQuantity(v)) throw rpcError(ERR.params, `Invalid ${k}.`);
+      out[k] = v;
+    }
+    return out;
+  }
+
+  /** Params of an allowed read method; eth_getLogs must name its blocks and span at most MAX_LOG_BLOCKS. */
+  function checkRead(method, params) {
+    if (!READ_METHODS.includes(method)) throw rpcError(ERR.unsupported, `ANET Core Wallet does not support ${method}.`);
+    if (params != null && !Array.isArray(params)) throw rpcError(ERR.params, 'Params must be an array.');
+    if (method === 'eth_getLogs') {
+      const f = params && params[0];
+      if (!f || typeof f !== 'object') throw rpcError(ERR.params, 'eth_getLogs needs a filter.');
+      const addresses = Array.isArray(f.address) ? f.address : (f.address == null ? [] : [f.address]);
+      if (addresses.length > MAX_LOG_ADDRESSES || !addresses.every(isAddress)) throw rpcError(ERR.params, 'eth_getLogs: invalid or too many addresses.');
+      if (f.blockHash != null) {
+        if (f.fromBlock != null || f.toBlock != null) throw rpcError(ERR.params, 'eth_getLogs: blockHash or a block range, not both.');
+        return params;
+      }
+      if (!isQuantity(f.fromBlock) || !isQuantity(f.toBlock)) throw rpcError(ERR.params, 'eth_getLogs: fromBlock and toBlock must be block numbers.');
+      const span = BigInt(f.toBlock) - BigInt(f.fromBlock);
+      if (span < 0n || span >= MAX_LOG_BLOCKS) throw rpcError(ERR.params, `eth_getLogs: at most ${MAX_LOG_BLOCKS} blocks per request.`);
+    }
+    return params || [];
+  }
+
+  /* ── decoding (what the approval window shows) ───────────────────────── */
+
+  /** ERC-20 transfer / approve calls, else a plain send, a contract call or a deployment. */
+  function decodeCall(tx) {
+    const data = String((tx && tx.data) || '0x').toLowerCase();
+    if (!tx || tx.to == null) return { kind: 'deploy' };
+    if (data === '0x') return { kind: 'send' };
+    const sel = data.slice(0, 10);
+    if ((sel === SEL.transfer || sel === SEL.approve) && data.length === 138 && /^0{24}$/.test(data.slice(10, 34))) {
+      const who = '0x' + data.slice(34, 74);
+      const amount = BigInt('0x' + data.slice(74, 138));
+      return sel === SEL.transfer ? { kind: 'transfer', to: who, amount } : { kind: 'approve', spender: who, amount };
+    }
+    return { kind: 'call', selector: sel };
+  }
+
+  const isUnlimited = (amount) => BigInt(amount) >= UNLIMITED;
+  const encodeApprove = (spender, amount) => SEL.approve + word(spender.toLowerCase()) + word(BigInt(amount).toString(16));
+  const encodeTransfer = (to, amount) => SEL.transfer + word(to.toLowerCase()) + word(BigInt(amount).toString(16));
+
+  /** An ABI-encoded string (or a bytes32 symbol) → text; '' when it cannot be read. */
+  function decodeString(hex) {
+    const h = String(hex || '').replace(/^0x/, '');
+    try {
+      let bytes;
+      if (h.length === 64) bytes = h.match(/../g).map((b) => parseInt(b, 16)).filter((b) => b !== 0);
+      else {
+        const len = parseInt(h.slice(64, 128), 16);
+        if (!(len >= 0 && len <= 64)) return '';
+        bytes = (h.slice(128, 128 + len * 2).match(/../g) || []).map((b) => parseInt(b, 16));
+      }
+      const text = String.fromCharCode.apply(null, bytes);
+      return /^[\x20-\x7e]{1,32}$/.test(text) ? text : '';
+    } catch (_) { return ''; }
+  }
+
+  /** An approval request as rows, warnings and (when it must not be signed) a reason. */
+  function describeTx({ tx, chainId, from, token, feeWei, balanceWei, estimateError }) {
+    const chain = CHAINS[chainId];
+    if (!chain) return { title: 'Unsupported network', rows: [], warnings: [], blocked: 'ANET Core Wallet signs only for BNB Smart Chain and Ethereum.' };
+    const call = decodeCall(tx);
+    const value = BigInt(tx.value || '0x0');
+    const sym = (token && token.symbol) || '';
+    const amount = (v) => (token && token.decimals != null ? `${formatUnits(v, token.decimals)} ${sym}` : `${v.toString()} base units`);
+    const rows = [['Network', chain.name], ['From', from]];
+    const warnings = [];
+    let title = `Send ${chain.symbol}`;
+    if (call.kind === 'deploy') {
+      title = 'Deploy a contract';
+      rows.push(['To', 'New contract']);
+    } else if (call.kind === 'transfer') {
+      title = `Send ${sym || 'tokens'}`;
+      rows.push(['Token', `${sym || 'Unknown token'} · ${tx.to}`], ['To', call.to], ['Amount', amount(call.amount)]);
+    } else if (call.kind === 'approve') {
+      title = `Approve ${sym || 'token'} spending`;
+      const unlimited = isUnlimited(call.amount);
+      rows.push(['Token', `${sym || 'Unknown token'} · ${tx.to}`], ['Spender', call.spender], ['Allowance', unlimited ? 'Unlimited' : amount(call.amount)]);
+      if (unlimited) warnings.push(`Unlimited approval: ${call.spender} could move all your ${sym || 'tokens'}, now and later. Set an exact amount below.`);
+    } else if (call.kind === 'call') {
+      title = 'Contract interaction';
+      rows.push(['Contract', tx.to], ['Function', call.selector]);
+    } else {
+      rows.push(['To', tx.to]);
+    }
+    if (value > 0n || call.kind === 'send') rows.push(['Amount', `${formatUnits(value, 18, 8)} ${chain.symbol}`]);
+    rows.push(['Network fee', feeWei == null ? 'Unknown' : `≈ ${formatUnits(feeWei, 18, 8)} ${chain.symbol} (max)`]);
+    if ((call.kind === 'transfer' || call.kind === 'approve') && !(token && token.decimals != null)) {
+      warnings.push('The token did not report its symbol or decimals. Check the contract address.');
+    }
+    if (estimateError) warnings.push(`This transaction is likely to fail: ${String(estimateError).slice(0, 160)}`);
+    if (balanceWei != null && feeWei != null && BigInt(balanceWei) < value + BigInt(feeWei)) {
+      warnings.push(`Not enough ${chain.symbol} for the amount and the network fee.`);
+    }
+    return { title, rows, warnings, blocked: '', call };
+  }
+
+  /** eth_signTypedData_v4: the domain must be for the chain the wallet is on. */
+  function describeTypedData(raw, chainId) {
+    const chain = CHAINS[chainId];
+    let d = raw;
+    if (typeof raw === 'string') {
+      try { d = JSON.parse(raw); } catch (_) { return { title: 'Sign typed data', rows: [], warnings: [], blocked: 'The typed data is not valid JSON. Nothing will be signed.' }; }
+    }
+    if (!d || typeof d !== 'object' || !d.types || typeof d.types !== 'object' || !d.primaryType || !d.domain || typeof d.domain !== 'object' || !d.message) {
+      return { title: 'Sign typed data', rows: [], warnings: [], blocked: 'The typed data is incomplete. Nothing will be signed.' };
+    }
+    const rows = [['Network', chain ? chain.name : String(chainId)], ['Type', String(d.primaryType)]];
+    for (const k of ['name', 'version', 'chainId', 'verifyingContract', 'salt']) {
+      if (d.domain[k] != null) rows.push([k === 'verifyingContract' ? 'Contract' : k[0].toUpperCase() + k.slice(1), String(d.domain[k])]);
+    }
+    const warnings = [];
+    let blocked = '';
+    if (!chain) blocked = 'ANET Core Wallet signs only for BNB Smart Chain and Ethereum.';
+    else if (d.domain.chainId != null) {
+      const want = parseChainId(d.domain.chainId);
+      if (want !== chainId) blocked = `This signature is for chain ${String(d.domain.chainId)}, but the wallet is on ${chain.name} (${chainId}). Nothing will be signed.`;
+    } else warnings.push('The request names no chain, so the signature may also be valid on other chains.');
+    if (/permit/i.test(String(d.primaryType))) warnings.push('Permit: this signature can let the spender move your tokens without another approval.');
+    return { title: 'Sign typed data', rows, warnings, blocked, wrongChain: !!blocked && !!chain, message: JSON.stringify(d.message, null, 2), data: d };
+  }
+
+  /** personal_sign: hex that is readable UTF-8 is shown as text, anything else as hex. */
+  function describePersonalMessage(msg) {
+    const s = String(msg == null ? '' : msg);
+    if (!isData(s)) return { text: s, hex: false };
+    try {
+      const bytes = new Uint8Array((s.slice(2).match(/../g) || []).map((b) => parseInt(b, 16)));
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      if (text && !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(text)) return { text, hex: false };
+    } catch (_) {}
+    return { text: s, hex: true };
+  }
+
+  /* ── RPC (fixed endpoints, in order) ─────────────────────────────────── */
+
+  // Network trouble or a busy node moves on to the next endpoint; an answer from the chain (a revert, say) does not.
+  const RETRY = /rate|limit|timeout|timed out|unavailable|busy|overload|header not found|internal error/i;
+
+  async function rpc(chainId, method, params, fetchImpl) {
+    const chain = CHAINS[chainId];
+    if (!chain) throw rpcError(ERR.chain, 'Unsupported chain.');
+    const f = fetchImpl || root.fetch;
+    let last = null;
+    for (const url of chain.rpcs) {
+      let data;
+      try {
+        const init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params: params || [] }) };
+        if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) init.signal = AbortSignal.timeout(12000);
+        const res = await f(url, init);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        data = await res.json();
+      } catch (e) { last = e; continue; }
+      if (data && data.error) {
+        const e = rpcError(Number(data.error.code) || ERR.internal, String(data.error.message || 'RPC error'));
+        if (data.error.data !== undefined) e.data = data.error.data;
+        if (RETRY.test(e.message) || e.code === -32005) { last = e; continue; }
+        throw e;
+      }
+      return data ? data.result : null;
+    }
+    throw rpcError(ERR.internal, `${chain.name} RPC unavailable${last ? ': ' + last.message : ''}`);
+  }
+
+  /** symbol and decimals read on chain; nulls when the contract does not answer like an ERC-20. */
+  async function tokenInfo(chainId, address, fetchImpl) {
+    const known = CHAINS[chainId].tokens.find((t) => t.address.toLowerCase() === String(address).toLowerCase());
+    const [sym, dec] = await Promise.all([
+      rpc(chainId, 'eth_call', [{ to: address, data: SEL.symbol }, 'latest'], fetchImpl).catch(() => null),
+      rpc(chainId, 'eth_call', [{ to: address, data: SEL.decimals }, 'latest'], fetchImpl).catch(() => null),
+    ]);
+    const decimals = isData(dec) && dec.length === 66 ? Number(BigInt(dec)) : null;
+    const symbol = decodeString(sym) || (known ? known.symbol : '');
+    return { symbol, decimals: decimals != null && decimals <= 36 ? decimals : (known ? known.decimals : null) };
+  }
+
+  async function tokenBalance(chainId, token, owner, fetchImpl) {
+    return BigInt(await rpc(chainId, 'eth_call', [{ to: token, data: SEL.balanceOf + word(owner.toLowerCase()) }, 'latest'], fetchImpl) || '0x0');
+  }
+
+  /**
+   * The transaction the wallet will sign: the site's fields plus nonce, gas limit and fees read from the chain.
+   * Ethereum uses EIP-1559 fees, BNB Smart Chain a legacy (EIP-155) gas price, unless the site set either.
+   */
+  async function prepareTx(chainId, tx, fetchImpl) {
+    const chain = CHAINS[chainId];
+    const call = (m, p) => rpc(chainId, m, p, fetchImpl);
+    const probe = { from: tx.from, value: tx.value || '0x0', data: tx.data || '0x' };
+    if (tx.to) probe.to = tx.to;
+    const [nonceHex, balanceHex] = await Promise.all([call('eth_getTransactionCount', [tx.from, 'pending']), call('eth_getBalance', [tx.from, 'latest'])]);
+    let gasLimit = tx.gas ? BigInt(tx.gas) : null;
+    let estimateError = '';
+    if (gasLimit == null) {
+      try {
+        const est = BigInt(await call('eth_estimateGas', [probe]));
+        gasLimit = est === 21000n ? est : (est * 12n) / 10n;
+      } catch (e) { estimateError = e.message || 'gas estimate failed'; }
+    }
+    const request = { chainId, nonce: Number(BigInt(nonceHex)), to: tx.to || null, value: BigInt(probe.value), data: probe.data, gasLimit };
+    let perGas;
+    if (tx.maxFeePerGas || tx.maxPriorityFeePerGas || (!tx.gasPrice && chain.eip1559)) {
+      let tip = tx.maxPriorityFeePerGas ? BigInt(tx.maxPriorityFeePerGas) : null;
+      let maxFee = tx.maxFeePerGas ? BigInt(tx.maxFeePerGas) : null;
+      if (tip == null || maxFee == null) {
+        const hist = await call('eth_feeHistory', ['0x5', 'latest', [50]]);
+        const baseFee = BigInt(hist.baseFeePerGas[hist.baseFeePerGas.length - 1]);
+        const tips = (hist.reward || []).map((r) => BigInt(r[0])).filter((x) => x > 0n).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+        if (tip == null) tip = tips.length ? tips[tips.length >> 1] : 1000000000n;
+        if (maxFee == null) maxFee = baseFee * 2n + tip;
+        if (maxFee < tip) maxFee = tip;
+      }
+      Object.assign(request, { type: 2, maxFeePerGas: maxFee, maxPriorityFeePerGas: tip });
+      perGas = maxFee;
+    } else {
+      perGas = tx.gasPrice ? BigInt(tx.gasPrice) : BigInt(await call('eth_gasPrice', []));
+      Object.assign(request, { type: 0, gasPrice: perGas });
+    }
+    return { request, feeWei: gasLimit == null ? null : gasLimit * perGas, balanceWei: BigInt(balanceHex), estimateError };
+  }
+
+  const explorerTx = (chainId, hash) => `${CHAINS[chainId].explorer}/tx/${hash}`;
+  const explorerAddress = (chainId, address) => `${CHAINS[chainId].explorer}/address/${address}`;
+
+  root.AnetEvmCore = {
+    CHAINS, DEFAULT_CHAIN, READ_METHODS, MAX_LOG_BLOCKS, ERR, UNLIMITED,
+    rpcError, parseChainId, toHex, isAddress, isQuantity, isData, formatUnits, parseUnits,
+    checkTx, checkRead, decodeCall, isUnlimited, encodeApprove, encodeTransfer, decodeString,
+    describeTx, describeTypedData, describePersonalMessage,
+    rpc, tokenInfo, tokenBalance, prepareTx, explorerTx, explorerAddress,
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
