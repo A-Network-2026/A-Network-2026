@@ -1,9 +1,10 @@
 /**
- * ANET Wallet — approval window
+ * ANET Core Wallet — approval window
  * Renders a connect / sign request and, on approval, performs the signing here
  * (this extension document owns the encrypted vault). The signed result is sent
  * back to the service worker, which relays it to the requesting page. The
- * private key never leaves this context.
+ * private key never leaves this context. ANET L1 requests are handled here;
+ * BNB Smart Chain / Ethereum requests (ns 'evm') by approve-evm.js.
  */
 'use strict';
 
@@ -140,7 +141,7 @@ function render() {
   let warning = '';
 
   if (method === 'connect') {
-    $('ap-title').textContent = 'Connect to ANET Wallet';
+    $('ap-title').textContent = 'Connect to ANET Core Wallet';
     $('ap-desc').textContent = `${origin} wants to view your ANET address and balance.`;
     $('ap-details').textContent = `Account:\n${addr}`;
     $('ap-approve').textContent = 'Connect';
@@ -169,6 +170,7 @@ function render() {
   const note = $('ap-warning');
   note.textContent = blocked || warning;
   note.hidden = !(blocked || warning);
+  note.className = 'note ' + (blocked ? 'bad' : 'warn');
   note.style.color = blocked ? 'var(--danger)' : 'var(--warn)';
   note.style.borderColor = note.style.color;
   if (blocked) $('ap-approve').disabled = true; // never re-enabled here: approve() owns the button while it works
@@ -192,7 +194,7 @@ async function approve() {
     if (needsUnlock()) {
       const pw = $('ap-pw').value;
       if (!pw) { toast('Enter your password', 'err'); btn.disabled = false; return; }
-      try { await W().unlock(pw); } catch (_) { toast('Wrong password', 'err'); btn.disabled = false; return; }
+      try { await (window.AnetKeyring ? window.AnetKeyring.unlock(pw) : W().unlock(pw)); } catch (_) { toast('Wrong password', 'err'); btn.disabled = false; return; }
       render();
     }
 
@@ -242,14 +244,16 @@ async function reject() {
 document.addEventListener('DOMContentLoaded', async () => {
   // Opened as a web page (the site serves the extension's source), not by the extension.
   if (!globalThis.chrome?.runtime?.id) {
-    $('ap-title').textContent = 'Open this from the ANET Wallet extension';
+    $('ap-title').textContent = 'Open this from the ANET Core Wallet extension';
     $('ap-desc').textContent = '';
     $('ap-approve').hidden = true;
     return;
   }
-  [FEE_INFO] = await Promise.all([AnetNetworkFee.load(), checkChainId()]);
+  if (window.AnetKeyring) { try { await window.AnetKeyring.resume(); } catch (_) {} } // unlocked in the popup, before auto-lock
   pending = await chrome.runtime.sendMessage({ type: 'GET_PENDING', reqId });
   if (!pending) { $('ap-title').textContent = 'Request expired'; $('ap-desc').textContent = 'Please try again from the site.'; $('ap-approve').hidden = true; return; }
+  if (pending.ns === 'evm') { window.AnetApproveEvm.start(pending, reqId); return; }
+  [FEE_INFO] = await Promise.all([AnetNetworkFee.load(), checkChainId()]);
   if (pending.method === 'signTransfer') await loadNextNonce();
   render();
   $('ap-approve').addEventListener('click', approve);

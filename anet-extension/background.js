@@ -1,15 +1,15 @@
 /**
- * ANET Wallet — background service worker
+ * ANET Core Wallet — background service worker
  *
- * Coordinates dapp requests coming from content-script ports and opens
- * approval windows for anything sensitive (connect / sign). The private key
- * NEVER touches this worker: signing happens inside the approval window (an
- * extension document that owns the encrypted vault). Only the public address
- * is mirrored into chrome.storage.local so the worker can answer reads.
+ * Coordinates dapp requests coming from content-script ports (window.anet for the ANET L1, and the EIP-1193
+ * provider for BNB Smart Chain and Ethereum) and opens approval windows for anything sensitive (connect /
+ * sign / send). The private keys NEVER touch this worker: signing happens inside the approval window (an
+ * extension document that owns the encrypted vault). Only the public addresses are mirrored into
+ * chrome.storage.local so the worker can answer reads. It also ends the unlocked session on auto-lock.
  */
 'use strict';
 
-importScripts('lib/vesting.js');
+importScripts('lib/vesting.js', 'lib/evm-core.js');
 
 const API_BASE = 'https://explorer.a-network.net';
 const ANTS_PER_ANET = 100000000;
@@ -31,6 +31,21 @@ async function removeSite(origin) {
   const sites = await connectedSites(); delete sites[origin]; await setLocal({ connectedSites: sites });
 }
 async function walletAddress() { return (await getLocal('walletAddress')).walletAddress || ''; }
+
+// EVM: one connection list and one active chain (56 or 1) for all sites, as the popup's network switcher shows.
+const EVM = AnetEvmCore;
+async function evmSites() { return (await getLocal('evmSites')).evmSites || {}; }
+async function evmAddress() { return (await getLocal('evmAddress')).evmAddress || ''; }
+async function evmChainId() {
+  const id = Number((await getLocal('evmChainId')).evmChainId);
+  return EVM.CHAINS[id] ? id : EVM.DEFAULT_CHAIN;
+}
+async function addEvmSite(origin) {
+  const sites = await evmSites(); sites[origin] = { since: Date.now() }; await setLocal({ evmSites: sites });
+}
+async function removeEvmSite(origin) {
+  const sites = await evmSites(); if (!sites[origin]) return; delete sites[origin]; await setLocal({ evmSites: sites });
+}
 
 /* ── dapp request handling ───────────────────────────────────────── */
 chrome.runtime.onConnect.addListener((port) => {
@@ -54,6 +69,7 @@ async function handlePageRequest(port, msg) {
   port._origin = origin;
   const reply = (result, error) => { try { port.postMessage({ type: 'response', id, result, error }); } catch (_) {} };
 
+  if (msg && msg.ns === 'evm') return handleEvmRequest(port, origin, id, method, msg.params);
   try {
     if (!origin) throw new Error('Unknown page origin.');
     switch (method) {
@@ -75,7 +91,7 @@ async function handlePageRequest(port, msg) {
       }
       case 'connect': {
         const addr = await walletAddress();
-        if (!addr) throw new Error('No ANET wallet set up. Open the ANET Wallet extension to create one.');
+        if (!addr) throw new Error('No ANET wallet set up. Open the ANET Core Wallet extension to create one.');
         if (await isConnected(origin)) return reply({ address: addr });
         return openApproval(port, id, 'connect', { origin }, origin);
       }
@@ -90,6 +106,75 @@ async function handlePageRequest(port, msg) {
     }
   } catch (e) {
     reply(undefined, e.message || String(e));
+  }
+}
+
+/* ── EVM (EIP-1193) requests ─────────────────────────────────────── */
+// Reads go to the fixed RPCs of the active chain; accounts and signatures need a connected site, and every
+// signature or transaction opens the approval window. Errors carry EIP-1193 codes.
+async function handleEvmRequest(port, origin, id, method, rawParams) {
+  const reply = (result, error) => { try { port.postMessage({ type: 'response', id, result, error }); } catch (_) {} };
+  try {
+    if (!origin) throw EVM.rpcError(EVM.ERR.unauthorized, 'Unknown page origin.');
+    const params = Array.isArray(rawParams) ? rawParams : [];
+    const chainId = await evmChainId();
+    const account = await evmAddress();
+    const connected = !!(await evmSites())[origin] && !!account;
+    const requireConnected = () => {
+      if (!connected) throw EVM.rpcError(EVM.ERR.unauthorized, 'Not connected. Request accounts first (eth_requestAccounts).');
+    };
+    const requireAccount = (address) => {
+      if (String(address || '').toLowerCase() !== account.toLowerCase()) throw EVM.rpcError(EVM.ERR.unauthorized, 'The request is not for the connected account.');
+    };
+    switch (method) {
+      case 'eth_chainId': return reply(EVM.toHex(chainId));
+      case 'net_version': return reply(String(chainId));
+      case 'eth_accounts': return reply(connected ? [account] : []);
+      case 'eth_requestAccounts':
+        if (connected) return reply([account]);
+        if (!(await walletAddress())) throw EVM.rpcError(EVM.ERR.unauthorized, 'No wallet set up. Open ANET Core Wallet to create one.');
+        return openApproval(port, id, method, {}, origin, { ns: 'evm', chainId });
+      case 'wallet_switchEthereumChain':
+      case 'wallet_addEthereumChain': {
+        requireConnected();
+        const target = EVM.parseChainId(params[0] && params[0].chainId);
+        if (!EVM.CHAINS[target]) {
+          throw EVM.rpcError(method === 'wallet_switchEthereumChain' ? EVM.ERR.unknownChain : EVM.ERR.unsupported,
+            'ANET Core Wallet supports BNB Smart Chain (0x38) and Ethereum (0x1) only.');
+        }
+        if (target !== chainId) await setLocal({ evmChainId: target }); // onChanged tells the connected sites
+        return reply(null);
+      }
+      case 'wallet_revokePermissions':
+        await removeEvmSite(origin);
+        return reply(null);
+      case 'eth_sendTransaction': {
+        requireConnected();
+        const tx = EVM.checkTx(params[0], account, chainId);
+        return openApproval(port, id, method, { tx }, origin, { ns: 'evm', chainId });
+      }
+      case 'personal_sign': {
+        requireConnected();
+        let [message, address] = params;
+        if (EVM.isAddress(message) && !EVM.isAddress(address)) [message, address] = [address, message]; // reversed by some sites
+        requireAccount(address);
+        if (typeof message !== 'string') throw EVM.rpcError(EVM.ERR.params, 'The message must be a string.');
+        return openApproval(port, id, method, { message }, origin, { ns: 'evm', chainId });
+      }
+      case 'eth_signTypedData_v4': {
+        requireConnected();
+        requireAccount(params[0]);
+        const view = EVM.describeTypedData(params[1], chainId);
+        if (view.blocked) throw EVM.rpcError(view.wrongChain ? EVM.ERR.chain : EVM.ERR.params, view.blocked);
+        return openApproval(port, id, method, { data: JSON.stringify(view.data) }, origin, { ns: 'evm', chainId });
+      }
+      default:
+        return reply(await EVM.rpc(chainId, method, EVM.checkRead(method, params), fetch));
+    }
+  } catch (e) {
+    const error = { code: Number.isInteger(e.code) ? e.code : EVM.ERR.internal, message: e.message || String(e) };
+    if (e.data !== undefined) error.data = e.data;
+    reply(undefined, error);
   }
 }
 
@@ -143,15 +228,17 @@ async function buildAssetBalanceView(rawBalances) {
 }
 
 /* ── approval windows ────────────────────────────────────────────── */
-async function openApproval(port, pageId, method, params, origin) {
+// `extra` is { ns: 'evm', chainId } for EVM requests: the chain is fixed when the site asks.
+async function openApproval(port, pageId, method, params, origin, extra) {
   const reqId = crypto.randomUUID();
   const route = { tabId: port.sender && port.sender.tab ? port.sender.tab.id : null, frameId: (port.sender && port.sender.frameId) || 0, pageId };
-  pending.set(reqId, { port, pageId, method, params, origin, route });
+  const request = { method, params, origin, route, ...(extra || {}) };
+  pending.set(reqId, { port, pageId, ...request });
   // persist so the approval document and a restarted worker can still answer it
-  await chrome.storage.session.set({ ['pending_' + reqId]: { method, params, origin, route } });
+  await chrome.storage.session.set({ ['pending_' + reqId]: request });
   chrome.windows.create({
     url: chrome.runtime.getURL(`approve.html?req=${encodeURIComponent(reqId)}`),
-    type: 'popup', width: 400, height: 620, focused: true,
+    type: 'popup', width: 420, height: 640, focused: true,
   });
 }
 
@@ -189,7 +276,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg.type === 'GET_PENDING') {
       const stored = (await chrome.storage.session.get('pending_' + msg.reqId))['pending_' + msg.reqId];
       const p = pending.get(msg.reqId);
-      return sendResponse(stored || (p ? { method: p.method, params: p.params, origin: p.origin } : null));
+      return sendResponse(stored || (p ? { method: p.method, params: p.params, origin: p.origin, ns: p.ns, chainId: p.chainId } : null));
     }
     if (msg.type === 'APPROVE') {
       const p = await pendingRequest(msg.reqId);
@@ -199,6 +286,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           const addr = await walletAddress();
           replyTo(p, { result: { address: addr } });
           broadcast(p.origin, 'connect', { address: addr });
+        } else if (p.ns === 'evm' && p.method === 'eth_requestAccounts') {
+          const addr = await evmAddress();
+          if (!addr) {
+            replyTo(p, { error: { code: EVM.ERR.unauthorized, message: 'Unlock ANET Core Wallet and try again.' } });
+          } else {
+            await addEvmSite(p.origin);
+            replyTo(p, { result: [addr] });
+            broadcast(p.origin, 'connect', { chainId: EVM.toHex(await evmChainId()) }, 'evm');
+            broadcast(p.origin, 'accountsChanged', [addr], 'evm');
+          }
         } else {
           replyTo(p, { result: msg.result });
         }
@@ -209,7 +306,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg.type === 'REJECT') {
       const p = await pendingRequest(msg.reqId);
       if (p) {
-        replyTo(p, { error: 'User rejected the request' });
+        replyTo(p, { error: p.ns === 'evm' ? { code: EVM.ERR.rejected, message: 'User rejected the request.' } : 'User rejected the request' });
         await cleanup(msg.reqId);
       }
       return sendResponse({ ok: true });
@@ -220,6 +317,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       const addr = await walletAddress();
       const sites = await connectedSites();
       ports.forEach((pt) => { if (pt._origin && sites[pt._origin]) broadcastPort(pt, 'accountsChanged', addr ? [addr] : []); });
+      const evmAddr = await evmAddress();
+      const evm = await evmSites();
+      ports.forEach((pt) => { if (pt._origin && evm[pt._origin]) broadcastPort(pt, 'accountsChanged', evmAddr ? [evmAddr] : [], 'evm'); });
       return sendResponse({ ok: true });
     }
   })();
@@ -231,9 +331,44 @@ function cleanup(reqId) {
   return chrome.storage.session.remove('pending_' + reqId);
 }
 
-function broadcast(origin, event, payload) {
-  ports.forEach((pt) => { if (pt._origin === origin) broadcastPort(pt, event, payload); });
+function broadcast(origin, event, payload, ns) {
+  ports.forEach((pt) => { if (pt._origin === origin) broadcastPort(pt, event, payload, ns); });
 }
-function broadcastPort(pt, event, payload) {
-  try { pt.postMessage({ type: 'event', event, payload }); } catch (_) {}
+function broadcastPort(pt, event, payload, ns) {
+  try { pt.postMessage(ns ? { type: 'event', ns, event, payload } : { type: 'event', event, payload }); } catch (_) {}
+}
+
+/* ── EVM events and auto-lock ────────────────────────────────────── */
+// Whoever changes the chain or a connection (a site, the popup), the connected sites hear it here.
+const SESSION_KEY = 'acw:session';
+if (chrome.storage.onChanged) {
+  chrome.storage.onChanged.addListener(async (changes, area) => {
+    if (area === 'local' && changes.evmChainId) {
+      const id = Number(changes.evmChainId.newValue);
+      if (!EVM.CHAINS[id]) return;
+      const sites = await evmSites();
+      ports.forEach((pt) => { if (pt._origin && sites[pt._origin]) broadcastPort(pt, 'chainChanged', EVM.toHex(id), 'evm'); });
+    }
+    if (area === 'local' && changes.evmSites) {
+      const before = changes.evmSites.oldValue || {};
+      const after = changes.evmSites.newValue || {};
+      Object.keys(before).filter((o) => !after[o]).forEach((o) => broadcast(o, 'accountsChanged', [], 'evm'));
+    }
+    if (area === 'session' && changes[SESSION_KEY]) scheduleAutoLock(changes[SESSION_KEY].newValue);
+  });
+}
+
+// The unlocked session (lib/keyring.js) ends at its `until`; activity in the wallet moves it later.
+function scheduleAutoLock(session) {
+  if (!chrome.alarms) return;
+  if (!session) { chrome.alarms.clear('autolock'); return; }
+  chrome.alarms.create('autolock', { when: Math.max(Date.now() + 1000, Number(session.until) || 0) });
+}
+if (chrome.alarms) {
+  chrome.alarms.onAlarm.addListener(async (alarm) => {
+    if (alarm.name !== 'autolock') return;
+    const session = (await chrome.storage.session.get(SESSION_KEY))[SESSION_KEY];
+    if (session && session.until > Date.now()) return scheduleAutoLock(session);
+    await chrome.storage.session.remove(SESSION_KEY);
+  });
 }

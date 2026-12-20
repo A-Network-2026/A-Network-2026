@@ -1,18 +1,11 @@
 /**
- * ANET Wallet — content script (isolated world)
- * Injects the in-page provider and relays messages between the page and the
- * extension service worker via a long-lived port.
+ * ANET Core Wallet — content script (isolated world)
+ * Relays messages between the in-page providers (inpage.js, which the manifest runs in the page's own
+ * world) and the extension service worker via a long-lived port. `ns` is 'evm' for the EIP-1193 provider;
+ * window.anet (ANET L1) sends none.
  */
 (function () {
   'use strict';
-
-  // Inject the provider into the page's own JS context.
-  try {
-    var s = document.createElement('script');
-    s.src = chrome.runtime.getURL('inpage.js');
-    s.onload = function () { s.remove(); };
-    (document.head || document.documentElement).appendChild(s);
-  } catch (_) {}
 
   var CH = 'ANET_WALLET';
   var port = null;
@@ -22,7 +15,7 @@
     if (msg.type === 'response') {
       window.postMessage({ channel: CH, direction: 'from-extension', id: msg.id, result: msg.result, error: msg.error }, '*');
     } else if (msg.type === 'event') {
-      window.postMessage({ channel: CH, direction: 'event', event: msg.event, payload: msg.payload }, '*');
+      window.postMessage({ channel: CH, direction: 'event', ns: msg.ns === 'evm' ? 'evm' : undefined, event: msg.event, payload: msg.payload }, '*');
     }
   }
 
@@ -45,9 +38,9 @@
     var d = evt.data;
     if (!d || d.channel !== CH || d.direction !== 'to-extension') return;
     try {
-      ensurePort().postMessage({ id: d.id, method: d.method, params: d.params, origin: location.origin });
+      ensurePort().postMessage({ id: d.id, ns: d.ns === 'evm' ? 'evm' : undefined, method: d.method, params: d.params });
     } catch (_) {
-      window.postMessage({ channel: CH, direction: 'from-extension', id: d.id, error: 'Wallet unavailable' }, '*');
+      window.postMessage({ channel: CH, direction: 'from-extension', id: d.id, error: d.ns === 'evm' ? { code: 4900, message: 'Wallet unavailable' } : 'Wallet unavailable' }, '*');
     }
   });
 })();
