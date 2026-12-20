@@ -317,7 +317,7 @@
         "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
       },
       "availability": "live",
-      "scope": "Wallet: view, send, receive and sign BNB, wANET and other BEP-20 tokens with ANET Core Wallet (browser extension 1.3.0). Swap on the A Network DEX with ANET Core Wallet or another browser wallet. ANET Core and the app do not support this network.",
+      "scope": "Wallet: view, send, receive and sign BNB, wANET and other BEP-20 tokens with ANET Core Wallet (browser extension 1.3.0). Swap on the A Network DEX with ANET Core Wallet or another browser wallet; ANET Core Wallet 1.4.0 (built, not yet in the Chrome Web Store) also swaps inside the wallet through the AnetFeeRouter, with the 0.875% A Network fee. ANET Core and the app do not support this network.",
       "capabilities": {
         "view": true,
         "send": true,
