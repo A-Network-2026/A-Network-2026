@@ -60,14 +60,44 @@ const bal = await window.anet.getBalance();      // { address, ants, anet, asset
 // Ask the wallet to sign an L1 action (DEX swap, liquidity, etc.). The payload is
 // signed exactly as given: on fee routes add "network_fee_ants": 25000 yourself
 // once GET /network/fee reports active (and omit it before activation).
+// The type is the route name in lowercase snake_case (a-z, 0-9, _; at most 48 characters), as
+// the L1 expects it; any other type is refused.
 const auth = await window.anet.signAction('dex_swap', { /* payload */ });
 
 // Native transfer (signs + broadcasts, returns the signed tx incl. tx_hash).
 // feeAnts is optional: 25000 once the network fee is active, else 1000.
 const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000 });
+// Optional `nonce` (a whole number, not below the account's next nonce), `payload` (an object that is
+// signed with the transfer) and `broadcast: false` (sign only: the signed tx comes back to the page and
+// the wallet does not send it). The approval window shows every one of them before the user signs.
 
 window.anet.on('accountsChanged', (accts) => { /* … */ });
 ```
+
+## Changes in 1.2.4
+
+Security fixes from the December 2026 audit.
+
+- The approval window shows what a transfer request will sign: the recipient, the amount in ANET and
+  ANTS, the fee, the **nonce**, the chain, and the **whole payload** as pretty JSON. The button reads
+  **Sign & Send**, or **Sign only (not sent)** when the page asked for `broadcast: false`. A nonce the
+  page chose that is below the account's next nonce is refused; one ahead of it, or one that cannot be
+  checked, is shown as a warning. Malformed values (a recipient that is not an ANET address, an amount
+  that is not a positive whole number of ANTS, a nonce that is not a whole number) are refused.
+- The signing chain id is pinned to `anet-private-mainnet-1`. If `GET /sync/head` reports another one,
+  signing is blocked (before, the window signed whatever chain id the node answered). Send in the
+  popup does the same: it asks the node again before it confirms or signs anything, and a node on
+  another chain stops it.
+- The service worker takes a page's origin from the connection (`port.sender`), not from the message
+  the page's side sends, and accepts `GET_PENDING`, `APPROVE` and `REJECT` only from the extension's own
+  `approve.html`. Request ids are random UUIDs (`crypto.randomUUID()`).
+- `accountsChanged` (when you unlock, create, import or remove a wallet in the popup) goes only to the
+  sites you connected. Before, any page that had made a request, even `getAddress()` on a site you
+  never connected, was sent your address.
+- `signAction` accepts only action types of lowercase letters, digits and underscores (1 to 48
+  characters, no `|`). The signed message joins its fields with `|`, so a page could shift them with a
+  type that carried one. The service worker, the approval window and the wallet library each refuse
+  other types; every route the L1 knows already fits.
 
 ## Changes in 1.2.3
 
