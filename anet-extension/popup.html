@@ -3,73 +3,104 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ANET Wallet</title>
+  <title>ANET Core Wallet</title>
   <link rel="stylesheet" href="popup.css">
+  <script src="theme.js"></script>
 </head>
 <body>
   <div class="wrap">
     <header class="hdr">
-      <img src="icons/icon-128.png" alt="" class="logo">
-      <div class="hdr-titles">
-        <div class="hdr-title">ANET Wallet</div>
-        <div class="hdr-sub" id="net-label">A Network L1</div>
-      </div>
-      <button class="icon-btn" id="lock-btn" title="Lock" hidden>🔒</button>
+      <img src="icons/icon-48.png" alt="" class="logo">
+      <div class="hdr-title">ANET Core Wallet</div>
+      <button class="icon-btn" id="settings-btn" title="Settings" aria-label="Settings" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+      <button class="icon-btn" id="lock-btn" title="Lock" aria-label="Lock" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </button>
     </header>
 
     <div id="toast" class="toast" hidden></div>
 
     <!-- ONBOARDING -->
     <section id="view-onboarding" class="view" hidden>
+      <div class="hero">
+        <img src="icons/icon-128.png" alt="" width="72" height="72">
+        <p class="muted">Self-custody for ANET L1, BNB Smart Chain and Ethereum.</p>
+      </div>
       <div class="tabs">
         <button class="tab active" data-tab="create">Create</button>
         <button class="tab" data-tab="import">Import</button>
       </div>
 
       <div id="pane-create" class="pane">
-        <p class="muted">Create a new self-custody ANET wallet. Your key is encrypted with your password and stored only in this browser.</p>
-        <label>Password</label>
+        <label for="create-pw">Password</label>
         <input type="password" id="create-pw" placeholder="At least 8 characters" autocomplete="new-password">
-        <label>Confirm password</label>
+        <label for="create-pw2">Confirm password</label>
         <input type="password" id="create-pw2" placeholder="Repeat password" autocomplete="new-password">
-        <button class="btn primary" id="create-btn">Create Wallet</button>
+        <button class="btn primary" id="create-btn">Create wallet</button>
+        <p class="fine">Encrypted on this device only. <button type="button" class="tip-btn" data-tip="tip-create" aria-label="About new wallets" aria-expanded="false"></button></p>
+        <div class="tip" id="tip-create" hidden>
+          <p>You get a 12-word recovery phrase. It restores your ANET wallet in the A Network app and your BNB Smart Chain / Ethereum address in other wallets (path m/44'/60'/0'/0/0).</p>
+          <p>Nobody, including A Network, can recover it for you.</p>
+        </div>
       </div>
 
       <div id="pane-import" class="pane" hidden>
-        <p class="muted">Import an existing wallet with your seed phrase or private key (hex).</p>
-        <label>Seed phrase or private key</label>
-        <textarea id="import-secret" rows="3" placeholder="word word word…  or  0x… / hex key" autocomplete="off" spellcheck="false"></textarea>
-        <label>Password (to encrypt on this device)</label>
+        <label for="import-secret">Recovery phrase or private key</label>
+        <textarea id="import-secret" rows="3" placeholder="word word word…  or  0x… hex key" autocomplete="off" spellcheck="false"></textarea>
+        <label for="import-pw">Password</label>
         <input type="password" id="import-pw" placeholder="At least 8 characters" autocomplete="new-password">
-        <button class="btn primary" id="import-btn">Import Wallet</button>
+        <button class="btn primary" id="import-btn">Import wallet</button>
+        <p class="fine">Your phrase never leaves this device. <button type="button" class="tip-btn" data-tip="tip-import" aria-label="About importing" aria-expanded="false"></button></p>
+        <div class="tip" id="tip-import" hidden>
+          <p>ANET: the same address as the A Network app and earlier versions of this wallet.</p>
+          <p>BNB Smart Chain / Ethereum: a BIP-39 phrase gives the standard address (m/44'/60'/0'/0/0), as in other wallets. A private key gives the address of that same key.</p>
+        </div>
       </div>
     </section>
 
-    <!-- BACKUP (shown once after create) -->
+    <!-- BACKUP (after create, or Settings → Back up) -->
     <section id="view-backup" class="view" hidden>
-      <h3>Back up your private key</h3>
-      <p class="muted">Write this down and keep it secret. Anyone with this key controls your funds. It is shown only once.</p>
+      <h3 id="backup-title">Your recovery phrase</h3>
+      <p class="muted" id="backup-text">Write it down in order and keep it offline. Anyone with it controls your funds.</p>
       <div class="key-box" id="backup-key"></div>
-      <button class="btn ghost" id="copy-key-btn">Copy key</button>
-      <label class="check"><input type="checkbox" id="backup-ack"> I have safely saved my private key</label>
+      <button class="btn ghost" id="copy-key-btn">Copy</button>
+      <label class="check"><input type="checkbox" id="backup-ack"> I saved it safely</label>
       <button class="btn primary" id="backup-done-btn" disabled>Continue</button>
     </section>
 
     <!-- UNLOCK -->
     <section id="view-unlock" class="view" hidden>
-      <p class="muted">Unlock your ANET wallet.</p>
-      <div class="addr-mini" id="unlock-addr"></div>
-      <label>Password</label>
+      <div class="hero">
+        <img src="icons/icon-128.png" alt="" width="72" height="72">
+        <h3>Welcome back</h3>
+        <div class="addr-mini" id="unlock-addr"></div>
+      </div>
+      <label for="unlock-pw">Password</label>
       <input type="password" id="unlock-pw" placeholder="Password" autocomplete="current-password">
       <button class="btn primary" id="unlock-btn">Unlock</button>
-      <button class="btn link danger" id="forget-btn">Forget this wallet</button>
+      <button class="btn link danger" id="forget-btn">Remove wallet from this browser</button>
     </section>
 
     <!-- DASHBOARD -->
     <section id="view-dashboard" class="view" hidden>
+      <div class="acct">
+        <label class="net">
+          <img id="net-icon" src="icons/icon-32.png" alt="" width="18" height="18">
+          <select id="net-select" aria-label="Network">
+            <option value="anet">ANET L1</option>
+            <option value="56">BNB Smart Chain</option>
+            <option value="1">Ethereum</option>
+          </select>
+        </label>
+        <button class="addr-chip" id="copy-addr-btn" title="Copy address"><span class="addr" id="dash-addr"></span><span aria-hidden="true">⧉</span></button>
+        <button type="button" class="tip-btn" id="evm-tip-btn" data-tip="evm-tip" aria-label="About this address" aria-expanded="false" hidden></button>
+      </div>
+      <div class="tip" id="evm-tip" hidden><p id="evm-tip-text"></p></div>
+
       <div class="balance-card">
-        <div class="bal-anet" id="bal-anet">—</div>
-        <div class="bal-lbl">ANET</div>
+        <div class="bal-row"><span class="bal-anet" id="bal-anet">—</span><span class="bal-lbl" id="bal-lbl">ANET</span></div>
         <div class="bal-ants" id="bal-ants">— ANTS</div>
         <div class="bal-usd" id="bal-usd"></div>
         <div class="bal-locked" id="bal-locked" hidden>
@@ -82,34 +113,31 @@
           <p id="locked-next" hidden></p>
         </div>
       </div>
-      <div class="asset-list" id="asset-list" hidden></div>
-      <div class="addr-row">
-        <span class="addr" id="dash-addr" title="Your ANET address"></span>
-        <button class="icon-btn" id="copy-addr-btn" title="Copy address">⧉</button>
-      </div>
-      <div class="ant-name" id="dash-name" hidden></div>
       <div class="actions">
         <button class="btn action" id="nav-send">Send</button>
         <button class="btn action" id="nav-receive">Receive</button>
-        <button class="btn action" id="refresh-btn">Refresh</button>
+        <button class="icon-btn" id="refresh-btn" title="Refresh" aria-label="Refresh">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+        </button>
       </div>
-      <a class="btn wide bridge" id="bridge-link" href="https://a-network.net/dex.html" target="_blank" rel="noopener">
-        Sell in MetaMask → bridge to wANET
-      </a>
+      <div class="ant-name" id="dash-name" hidden></div>
+      <div class="asset-list" id="asset-list" hidden></div>
       <div class="foot-links">
-        <button class="btn link" id="reveal-btn">Reveal private key</button>
-        <a class="btn link" href="https://a-network.net/domains.html" target="_blank" rel="noopener">.ant names</a>
         <button class="btn link" id="sites-btn">Connected sites</button>
+        <a class="btn link" id="bridge-link" href="https://a-network.net/dex.html" target="_blank" rel="noopener">A Network DEX</a>
+        <a class="btn link" id="names-link" href="https://a-network.net/domains.html" target="_blank" rel="noopener">.ant names</a>
       </div>
     </section>
 
     <!-- SEND -->
     <section id="view-send" class="view" hidden>
       <button class="btn link back" id="send-back">← Back</button>
-      <h3>Send ANET</h3>
-      <label for="send-to">Recipient address or .ant name</label>
+      <h3 id="send-title">Send ANET</h3>
+      <label for="send-asset" id="send-asset-lbl" hidden>Asset</label>
+      <select id="send-asset" hidden></select>
+      <label for="send-to" id="send-to-lbl">Recipient address or .ant name</label>
       <input type="text" id="send-to" placeholder="ANET… or name.ant" autocomplete="off" spellcheck="false">
-      <label>Amount (ANET)</label>
+      <label for="send-amount" id="send-amount-lbl">Amount (ANET)</label>
       <input type="number" id="send-amount" placeholder="0.00" min="0" step="any">
       <div class="send-meta">
         <span id="send-avail" class="muted"></span>
@@ -122,9 +150,9 @@
     <!-- RECEIVE -->
     <section id="view-receive" class="view" hidden>
       <button class="btn link back" id="receive-back">← Back</button>
-      <h3>Receive ANET</h3>
-      <p class="muted">Share this address to receive ANET / ANTS on Layer 1.</p>
-      <div class="key-box" id="receive-addr"></div>
+      <h3 id="receive-title">Receive ANET</h3>
+      <p class="muted" id="receive-note">Share this address to receive ANET / ANTS on Layer 1.</p>
+      <div class="key-box plain" id="receive-addr"></div>
       <div class="ant-name" id="receive-name" hidden></div>
       <button class="btn ghost" id="receive-copy">Copy address</button>
     </section>
@@ -135,12 +163,43 @@
       <h3>Connected sites</h3>
       <div id="sites-list" class="sites-list"></div>
     </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view" hidden>
+      <button class="btn link back" id="settings-back">← Back</button>
+      <h3>Settings</h3>
+      <div class="list">
+        <label class="row" for="autolock-select"><span>Auto-lock</span>
+          <select id="autolock-select">
+            <option value="1">1 min</option>
+            <option value="5">5 min</option>
+            <option value="15">15 min</option>
+            <option value="30">30 min</option>
+            <option value="60">60 min</option>
+          </select>
+        </label>
+        <label class="row" for="theme-select"><span>Theme</span>
+          <select id="theme-select">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <button class="row" id="export-btn"><span>Export addresses</span><span class="muted">public only</span></button>
+        <button class="row" id="reveal-btn"><span>Back up</span><span class="muted">password</span></button>
+        <button class="row" id="settings-lock"><span>Lock now</span></button>
+      </div>
+      <p class="fine center"><span id="version"></span> · <a href="https://a-network.net/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://a-network.net/wallet/support.html" target="_blank" rel="noopener">Support</a></p>
+    </section>
   </div>
 
   <script src="vendor/anet-crypto.bundle.js"></script>
   <script src="lib/anet-wallet.js"></script>
   <script src="lib/network-fee.js"></script>
   <script src="lib/vesting.js"></script>
+  <script src="vendor/ethers-6.17.0.umd.min.js"></script>
+  <script src="lib/evm-core.js"></script>
+  <script src="lib/keyring.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
