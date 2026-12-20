@@ -148,9 +148,13 @@
   });
 
   $('w-add').addEventListener('click', async () => {
-    const eth = root.ethereum;
+    const eth = (root.AnetEvmWallets && root.AnetEvmWallets.provider()) || root.ethereum;
+    if (eth && eth.isAnetCoreWallet) {
+      set('w-add-note', 'ANET Core Wallet shows wANET on BNB Smart Chain by itself.');
+      return;
+    }
     if (!eth || typeof eth.request !== 'function') {
-      set('w-add-note', 'Open this page in MetaMask or Trust Wallet, or import the contract on BNB Smart Chain.');
+      set('w-add-note', "Open this page in your wallet app's browser, or import the contract on BNB Smart Chain.");
       return;
     }
     try {

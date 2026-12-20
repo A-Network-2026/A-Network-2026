@@ -279,22 +279,25 @@
     saveSecret(hashlock, record);
   }
 
-  /* ── BNB Chain (the buyer's wallet: MetaMask or any injected EVM wallet) ── */
+  /* ── BNB Chain (the buyer's wallet: ANET Core Wallet or another browser wallet, see evm-wallets.js) ── */
 
   const rpc = (method, params) => root.AnetRpc.call(56, method, params);
 
+  const evmProvider = () => (root.AnetEvmWallets ? root.AnetEvmWallets.provider() : root.ethereum) || null;
+
   async function evmConnect() {
-    if (!root.ethereum) throw new Error('Open this page in MetaMask (or another BNB Chain wallet) to use BNB Chain.');
-    const [from] = await root.ethereum.request({ method: 'eth_requestAccounts' });
-    if ((await root.ethereum.request({ method: 'eth_chainId' })) !== '0x38') {
-      await root.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] });
+    const eth = evmProvider();
+    if (!eth) throw new Error('Connect ANET Core Wallet (or another BNB Chain wallet) to use BNB Chain.');
+    const [from] = await eth.request({ method: 'eth_requestAccounts' });
+    if ((await eth.request({ method: 'eth_chainId' })) !== '0x38') {
+      await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] });
     }
     return String(from).toLowerCase();
   }
 
   async function sendTx(from, to, data) {
     await rpc('eth_call', [{ from, to, data }, 'latest']); // refuses a transaction that would revert
-    const hash = await root.ethereum.request({ method: 'eth_sendTransaction', params: [{ from, to, data }] });
+    const hash = await evmProvider().request({ method: 'eth_sendTransaction', params: [{ from, to, data }] });
     for (let i = 0; i < 100; i++) {
       const receipt = await rpc('eth_getTransactionReceipt', [hash]).catch(() => null);
       if (receipt) {

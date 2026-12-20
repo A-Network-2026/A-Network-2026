@@ -5,8 +5,8 @@
  * Non-custodial buy/sell + liquidity for ANET and major assets, executed from
  * the user's own wallet on public venues:
  *
- *  • BNB Chain:    PancakeSwap V2 router (window.ethereum / MetaMask).
- *  • Ethereum:     Uniswap V2 router (window.ethereum / MetaMask).
+ *  • BNB Chain:    PancakeSwap V2 router (the chosen browser wallet: ANET Core Wallet first, evm-wallets.js).
+ *  • Ethereum:     Uniswap V2 router (the same wallet).
  *  • Solana:       Jupiter aggregator (Phantom + vendored web3.js).
  *
  * Revenue model (the only one): an interface fee on the swap INPUT, paid to
@@ -1090,17 +1090,23 @@
     return connectEvm();
   }
 
+  // The chosen browser wallet (ANET Core Wallet first; evm-wallets.js), else window.ethereum.
+  function evmProvider() {
+    return (window.AnetEvmWallets ? window.AnetEvmWallets.provider() : window.ethereum) || null;
+  }
+
   async function connectEvm() {
-    if (!window.ethereum) {
-      // Mobile browsers: offer "Open in MetaMask" (dex.js) instead of a dead end.
-      if (typeof offerMetaMaskMobile === 'function' && offerMetaMaskMobile()) return;
-      notify('No EVM wallet found. Install MetaMask.', 'error', 5000);
+    const eth = evmProvider();
+    if (!eth) {
+      // No wallet chosen yet: the picker in dex.js (ANET Core Wallet, or another browser wallet).
+      if (typeof connectEvmWallet === 'function') { connectEvmWallet(); return; }
+      notify('No EVM wallet found. Install ANET Core Wallet.', 'error', 5000);
       return;
     }
     try {
-      const accts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      const accts = await eth.request({ method: 'eth_requestAccounts' });
       walletState.evm = accts[0];
-      const cid = parseInt(await window.ethereum.request({ method: 'eth_chainId' }), 16);
+      const cid = parseInt(await eth.request({ method: 'eth_chainId' }), 16);
       walletState.evmChain = cid;
       if (typeof markEvmConnected === 'function') markEvmConnected(accts[0], cid).catch(() => {});
       if (cid !== ui.chain) await switchChain(ui.chain);
@@ -1113,7 +1119,7 @@
   async function switchChain(chainId) {
     const hex = EVM_DEX[chainId].chainHex;
     try {
-      await window.ethereum.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hex }] });
+      await evmProvider().request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hex }] });
       walletState.evmChain = chainId;
     } catch (e) {
       notify('Switch your wallet to ' + EVM_DEX[chainId].name.split(' ')[0], 'info', 4000);
@@ -1127,7 +1133,7 @@
       btn.textContent = walletState.sol ? `Phantom: ${shortId(walletState.sol)}` : 'Connect Phantom';
       btn.className = 'btn btn-full ' + (walletState.sol ? 'btn-outline connected' : 'btn-outline');
     } else {
-      btn.textContent = walletState.evm ? `Wallet: ${shortId(walletState.evm)}` : 'Connect Wallet (MetaMask)';
+      btn.textContent = walletState.evm ? `Wallet: ${shortId(walletState.evm)}` : 'Connect wallet';
       btn.className = 'btn btn-full ' + (walletState.evm ? 'btn-outline connected' : 'btn-outline');
     }
     renderOnchainTradeHistory();
@@ -1135,7 +1141,9 @@
   }
 
   async function sendTx(tx) {
-    return window.ethereum.request({ method: 'eth_sendTransaction', params: [tx] });
+    const eth = evmProvider();
+    if (!eth) throw new Error('Connect your wallet first.');
+    return eth.request({ method: 'eth_sendTransaction', params: [tx] });
   }
   async function waitReceipt(chainId, hash, tries = 60) {
     for (let i = 0; i < tries; i++) {
@@ -1837,14 +1845,23 @@
     fetchAnetSupply();
     setInterval(refreshPrices, 20_000);
 
-    if (window.ethereum) {
-      window.ethereum.on?.('accountsChanged', (a) => {
-        // After "Disconnect" (dex.js), ignore the wallet until the user connects again.
-        if (a?.[0] && typeof evmUserDisconnected === 'function' && evmUserDisconnected()) return;
-        walletState.evm = a?.[0] || ''; updateConnectBtn(); refreshOnchainBalances(); renderBalancesPanel(); if (ui.mode === 'liquidity') { refreshLiqBalances(); setLiqSub(ui.liqSub); }
-      });
-      window.ethereum.on?.('chainChanged', (c) => { walletState.evmChain = parseInt(c, 16); refreshOnchainBalances(); if (ui.mode === 'liquidity') refreshLiqBalances(); });
-    }
+    const evmOn = (event, fn) => {
+      if (window.AnetEvmWallets) window.AnetEvmWallets.on(event, fn);
+      else if (window.ethereum) window.ethereum.on?.(event, fn);
+    };
+    evmOn('accountsChanged', (a) => {
+      // After "Disconnect" (dex.js), ignore the wallet until the user connects again.
+      if (a?.[0] && typeof evmUserDisconnected === 'function' && evmUserDisconnected()) return;
+      walletState.evm = a?.[0] || ''; updateConnectBtn(); refreshOnchainBalances(); renderBalancesPanel(); if (ui.mode === 'liquidity') { refreshLiqBalances(); setLiqSub(ui.liqSub); }
+    });
+    evmOn('chainChanged', (c) => { walletState.evmChain = parseInt(c, 16); refreshOnchainBalances(); if (ui.mode === 'liquidity') refreshLiqBalances(); });
+    // Connected from the header's wallet picker (dex.js).
+    window.addEventListener('anet:evm-connected', (e) => {
+      const d = (e && e.detail) || {};
+      if (!d.address || d.address === walletState.evm) return;
+      walletState.evm = d.address; if (d.chainId) walletState.evmChain = d.chainId;
+      updateConnectBtn(); refreshOnchainBalances(); renderBalancesPanel(); if (ui.mode === 'liquidity') { refreshLiqBalances(); setLiqSub(ui.liqSub); }
+    });
     window.addEventListener('anet:evm-disconnected', () => {
       walletState.evm = ''; updateConnectBtn(); refreshOnchainBalances(); renderBalancesPanel(); if (ui.mode === 'liquidity') { refreshLiqBalances(); setLiqSub(ui.liqSub); }
     });

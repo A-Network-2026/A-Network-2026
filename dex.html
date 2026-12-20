@@ -21,7 +21,7 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://explorer.a-network.net" crossorigin>
   <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261206">
-  <link rel="stylesheet" href="assets/css/dex.css?v=20261216b">
+  <link rel="stylesheet" href="assets/css/dex.css?v=20261221-acw">
 </head>
 <body class="dex-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -84,15 +84,15 @@
           <span class="dot"></span>
           <span>Connect ANET Wallet</span>
         </button>
-        <button class="wallet-btn" id="anet-ext-btn" data-click="connectAnetExtension" style="display: none" aria-label="Connect the ANET Wallet browser extension">
+        <button class="wallet-btn" id="anet-ext-btn" data-click="connectAnetExtension" style="display: none" aria-label="Connect ANET Core Wallet">
           <span class="dot"></span>
           <span>Connect extension</span>
         </button>
-        <button class="wallet-btn" id="evm-wallet-btn" data-click="connectEvmWallet" aria-label="Connect MetaMask or EVM wallet (optional, for bridging)" title="Optional — only needed for bridging assets from other chains">
+        <button class="wallet-btn" id="evm-wallet-btn" data-click="connectEvmWallet" aria-label="Connect a BNB Smart Chain / Ethereum wallet: ANET Core Wallet or another browser wallet" title="BNB Smart Chain / Ethereum: ANET Core Wallet or another browser wallet">
           <span class="dot"></span>
-          <span>Connect EVM Wallet</span>
+          <span>Connect BNB / ETH</span>
         </button>
-        <button class="wallet-btn" id="evm-disconnect-btn" data-click="disconnectEvmWallet" style="display: none" aria-label="Disconnect the external EVM wallet" title="Disconnect MetaMask / EVM wallet from this site">
+        <button class="wallet-btn" id="evm-disconnect-btn" data-click="disconnectEvmWallet" style="display: none" aria-label="Disconnect the BNB / ETH wallet" title="Disconnect the BNB / ETH wallet from this site">
           <span>Disconnect</span>
         </button>
         <button type="button" class="tip-btn" aria-label="About wallets" aria-expanded="false" aria-controls="tip-wallets"></button>
@@ -977,8 +977,8 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-wallets-title">Wallets</h3>
     <ul>
-      <li><strong>ANET wallet:</strong> Continue with A Network (approve in the app) or the ANET Wallet browser extension. It signs native Layer 1 actions.</li>
-      <li><strong>EVM wallet</strong> (MetaMask and others) is optional: only for bridging and for the Trade tab on BNB Chain and Ethereum.</li>
+      <li><strong>ANET wallet:</strong> Continue with A Network (approve in the app) or ANET Core Wallet. It signs native Layer 1 actions.</li>
+      <li><strong>BNB / ETH wallet:</strong> ANET Core Wallet, or another browser wallet. Optional: only for bridging and for the Trade tab on BNB Chain and Ethereum.</li>
       <li>Your recovery phrase is never entered on this website.</li>
       <li>L1 swaps and cash-out unlock at 1,000 verified sessions.</li>
     </ul>
@@ -1017,7 +1017,7 @@
   <div id="tip-swap-wallet" class="tip" role="dialog" aria-labelledby="tip-swap-wallet-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-swap-wallet-title">Swapping with your wallet</h3>
-    <p>Connect with A Network or the ANET Wallet extension to sign swaps on native L1. Your recovery phrase is never entered on this website. Swap and cashout unlock at <strong>1,000 verified sessions</strong>.</p>
+    <p>Connect with A Network or ANET Core Wallet to sign swaps on native L1. Your recovery phrase is never entered on this website. Swap and cashout unlock at <strong>1,000 verified sessions</strong>.</p>
   </div>
 
   <div id="tip-portfolio" class="tip" role="dialog" aria-labelledby="tip-portfolio-title" tabindex="-1" hidden>
@@ -1099,10 +1099,16 @@
     <p>Swap your ANET for USDT or USDC directly on the ANET L1 DEX. Settlement is ~2 seconds. Your stablecoin stays in your ANET wallet until you bridge it out in Step 3.</p>
   </div>
 
+  <div id="tip-evm-other" class="tip" role="dialog" aria-labelledby="tip-evm-other-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-evm-other-title">Other browser wallets</h3>
+    <p>Any wallet that announces itself in this browser (EIP-6963) works for BNB Smart Chain and Ethereum, so funds you hold elsewhere stay usable. ANET Core Wallet also holds native ANET on Layer 1.</p>
+  </div>
+
   <div id="tip-co-export" class="tip" role="dialog" aria-labelledby="tip-co-export-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-co-export-title">Export to BNB Chain</h3>
-    <p>Eligible miner wallets burn ANET on L1 and the BNB Chain vault's signer set releases the same amount of wANET to your MetaMask address. USDT/USDC received in Step 2 stay in your ANET L1 wallet; the vault releases wANET only.</p>
+    <p>Eligible miner wallets burn ANET on L1 and the BNB Chain vault's signer set releases the same amount of wANET to your BNB Smart Chain address. USDT/USDC received in Step 2 stay in your ANET L1 wallet; the vault releases wANET only.</p>
   </div>
 
   <div id="tip-locked" class="tip" role="dialog" aria-labelledby="tip-locked-title" tabindex="-1" hidden>
@@ -1123,7 +1129,7 @@
     <ul>
       <li>Any wallet sells its ANET (L1) at its own price, for USDT, USDC or wANET (BNB Chain) (White Paper v6.0). No mining sessions are needed to sell ANET (L1) you hold.</li>
       <li>Every trade is an atomic swap: either both sides are paid or both get their funds back. Nobody holds the funds in between, A Network included.</li>
-      <li>The seller signs each sale in the ANET Wallet extension; the A Network app does not sign trades (White Paper v6.1). Every step is recorded on Layer 1 and BNB Chain.</li>
+      <li>The seller signs each sale in ANET Core Wallet; the A Network app does not sign trades (White Paper v6.1). Every step is recorded on Layer 1 and BNB Chain.</li>
       <li>Mined ANET (L1) that is still vesting (AIP-2) can only go to buyers whose wallet has 1,000 sessions, and it keeps its unlock dates. Unlocked ANET (L1) can go to any buyer.</li>
       <li>Trading opens at Layer 1 block 60,000 (AIP-5), once the swap contract is live on BNB Chain.</li>
     </ul>
@@ -1166,7 +1172,7 @@
       <li>Coins still vesting sell only to buyers with 1,000 sessions; unlocked coins sell to anyone.</li>
       <li>Set a USD price for USDT and USDC, and a wANET (BNB Chain) price for wANET payments. Payment goes straight to your linked EVM wallet.</li>
       <li>You receive your full price: the buyer pays the 0.25% P2P fee on top.</li>
-      <li>When a buyer locks a payment, accept it here and approve the lock in the ANET Wallet extension that holds your wallet. Each lock pays the 0.00025 ANET network fee.</li>
+      <li>When a buyer locks a payment, accept it here and approve the lock in ANET Core Wallet that holds your wallet. Each lock pays the 0.00025 ANET network fee.</li>
       <li>Your ANET (L1) leaves your wallet only to the buyer, and only once their payment is locked for you.</li>
     </ul>
   </div>
@@ -1184,15 +1190,16 @@
   <script src="assets/js/app-download.js?v=20261104-app"></script>
   <script src="assets/js/anet-wallet.js?v=20261202-auth"></script>
   <script src="assets/js/anet-auth.js?v=20261215"></script>
-  <script src="assets/js/dex.js?v=20261221-csp"></script>
+  <script src="assets/js/evm-wallets.js?v=20261221-acw"></script>
+  <script src="assets/js/dex.js?v=20261221-acw"></script>
   <!-- TradingView Lightweight Charts™ (Apache-2.0, self-hosted — see assets/js/vendor/README-crypto.md) -->
   <script src="assets/js/vendor/lightweight-charts.standalone.production.js?v=5.2.1"></script>
   <script src="assets/js/dex-terminal.js?v=20261216"></script>
-  <script src="assets/js/dex-onchain.js?v=20261220-router"></script>
+  <script src="assets/js/dex-onchain.js?v=20261221-acw"></script>
   <script src="assets/js/dex-bridge.js?v=20261211-aip2"></script>
   <script src="assets/js/dex-rango.js?v=20261204"></script>
-  <script src="assets/js/wanet.js?v=20261216"></script>
-  <script src="assets/js/dex-p2p.js?v=20261220-p2p"></script>
+  <script src="assets/js/wanet.js?v=20261221-acw"></script>
+  <script src="assets/js/dex-p2p.js?v=20261221-acw"></script>
 
 </body>
 </html>

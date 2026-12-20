@@ -112,9 +112,9 @@ test('ANET Auth: the account wallet comes from /oauth/userinfo; wallet_verified 
   assert.equal(run('anetSignerReady()'), true);
 });
 
-test('Open in MetaMask deep link and external-wallet disconnect', async () => {
+test('external-wallet disconnect', async () => {
   const { ctx, run } = bootDex(FEE_ACTIVE);
-  assert.equal(ctx.metaMaskDappUrl({ host: 'a-network.net', pathname: '/dex.html' }), 'https://metamask.app.link/dapp/a-network.net/dex.html');
+  assert.equal(ctx.metaMaskDappUrl, undefined, 'no MetaMask-specific deep link any more');
 
   const methods = [];
   ctx.ethereum = { request: async ({ method }) => { methods.push(method); throw new Error('Unsupported method'); } };

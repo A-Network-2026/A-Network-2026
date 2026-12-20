@@ -1230,3 +1230,9 @@ table.markets-table tr:hover td { background: transparent; }
 @media (min-width: 821px) {
   .p2p-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* BNB / ETH wallet picker (dex.js 'evm-connect'): ANET Core Wallet first, other browser wallets below, de-emphasized. */
+.modal-body .evm-other { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.modal-body .evm-none { margin: -8px 0 0; font-size: 12px; color: var(--muted); }
+.modal-body .btn img { width: 18px; height: 18px; border-radius: 4px; }
+.modal-body .btn-ghost.btn-sm { color: var(--muted); font-weight: 500; }
