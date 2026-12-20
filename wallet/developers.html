@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'none'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <title>Developer Portal | A Network Wallet</title>
+  <meta name="description" content="A Network developer resources: the Layer 1 API, the window.anet wallet provider, the TypeScript SDK (build from source) and protocol documents.">
+  <link rel="canonical" href="https://wallet.a-network.net/developers.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network Wallet">
+  <meta property="og:title" content="Developer Portal | A Network Wallet">
+  <meta property="og:description" content="A Network developer resources: the Layer 1 API, the window.anet wallet provider, the TypeScript SDK (build from source) and protocol documents.">
+  <meta property="og:url" content="https://wallet.a-network.net/developers.html">
+  <meta property="og:image" content="https://wallet.a-network.net/assets/img/a-network-logo.png">
+  <meta property="og:image:alt" content="A Network logo">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" href="assets/img/a-network-logo.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/wallet.css?v=20261220">
+  <script src="assets/js/theme-init.js?v=20261220"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="assets/img/a-network-logo.png" alt="" width="28" height="28"><span>A Network Wallet</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="Wallet site">
+        <a href="download.html">Download</a>
+        <a href="features.html">Features</a>
+        <a href="networks.html">Networks</a>
+        <a href="swap.html">Swap</a>
+        <a href="security.html">Security</a>
+        <a href="fees.html">Fees</a>
+        <a href="support.html">Support</a>
+      </nav>
+      <button type="button" class="round theme-toggle" aria-label="Dark theme" aria-pressed="false" title="Switch to the dark theme" hidden>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="blob" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7L4 12l4.5 5M15.5 7l4.5 5-4.5 5M13.5 5l-3 14"/></svg></div>
+      <h1 id="page-title">Developer Portal</h1>
+      <p class="lead">The Layer 1 API, the website provider and the TypeScript SDK. <button type="button" class="tip-btn" aria-label="About the developer resources" aria-expanded="false" aria-controls="tip-dev-lead"></button></p>
+      <p class="avail-row"><span class="avail avail-live">Live</span> <button type="button" class="tip-btn" aria-label="Why the Developer Portal is Live" aria-expanded="false" aria-controls="tip-dev-live"></button></p><div class="cta"><a class="btn" href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/DEVELOPER_GUIDE.md" target="_blank" rel="noopener noreferrer">Developer Guide</a><a class="btn btn-alt" href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer">API reference</a></div>
+    </section>
+
+    <div class="stack grid grid-2">
+      <section class="card" id="layer1" aria-labelledby="layer1-title"><div class="card-head"><h2 id="layer1-title">Layer 1</h2></div><ul class="list">
+        <li><span class="row-main"><span class="row-title">Mainnet chain ID</span></span><span class="row-value wrap"><code>anet-private-mainnet-1</code></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the chain ID" aria-expanded="false" aria-controls="tip-d-chain"></button></span></li>
+        <li><span class="row-main"><span class="row-title">Node API</span></span><span class="row-value wrap"><code>explorer.a-network.net</code></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the node API" aria-expanded="false" aria-controls="tip-d-api"></button></span></li>
+        <li><span class="row-main"><span class="row-title">Units</span></span><span class="row-value wrap">1 ANET = 100,000,000 ANTS</span><span class="row-end"><button type="button" class="tip-btn" aria-label="About units and addresses" aria-expanded="false" aria-controls="tip-d-units"></button></span></li>
+        <li><span class="row-main"><span class="row-title">Network fee</span></span><span class="row-value">25,000 ANTS</span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the network fee for developers" aria-expanded="false" aria-controls="tip-d-fee"></button></span></li>
+      </ul></section>
+      <section class="card" id="docs" aria-labelledby="docs-title"><div class="card-head"><h2 id="docs-title">Documents</h2></div><ul class="list links">
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/DEVELOPER_GUIDE.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span class="row-title">Developer Guide</span><span class="row-sub">Networks, units, RPC, SDK, wallet integration</span></span><span class="ext" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span class="row-title">HTTP API reference</span><span class="row-sub">Routes and signed payloads</span></span><span class="ext" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/ANRC20_SPEC.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span class="row-title">ANRC-20 token spec</span><span class="row-sub">The native token registry</span></span><span class="ext" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/ANT_DOMAINS_SPEC.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span class="row-title">.ant names spec</span><span class="row-sub">Names on Layer 1</span></span><span class="ext" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/AIP.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span class="row-title">Protocol amendments (AIPs)</span><span class="row-sub">How rules change, with activation heights</span></span><span class="ext" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://api.a-network.net/.well-known/openid-configuration" target="_blank" rel="noopener noreferrer"><span class="row-main"><span class="row-title">ANET Auth discovery</span><span class="row-sub">OAuth 2.0 with PKCE, used by A Network websites</span></span><span class="ext" aria-hidden="true">↗</span></a></li>
+      </ul></section>
+    </div>
+
+    <div class="stack grid grid-2">
+      <section class="card" id="provider" aria-labelledby="provider-title"><div class="card-head"><h2 id="provider-title">Connect a website to ANET Wallet</h2><button type="button" class="tip-btn" aria-label="About window.anet" aria-expanded="false" aria-controls="tip-d-prov"></button></div><p class="hint">From the extension README.</p><pre class="code" tabindex="0"><code>// Detect
+if (window.anet) { /* ANET Wallet is installed */ }
+
+// Connect (prompts the user)
+const { address } = await window.anet.connect();
+
+// Read
+const bal = await window.anet.getBalance();
+
+// Native transfer: signs and broadcasts, returns the signed tx
+const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000 });</code></pre></section>
+      <section class="card" id="sdk" aria-labelledby="sdk-title"><div class="card-head"><h2 id="sdk-title">TypeScript SDK</h2><div class="row-end"><span class="avail avail-live">Live</span><button type="button" class="tip-btn" aria-label="About the SDK" aria-expanded="false" aria-controls="tip-d-sdk"></button></div></div><ul class="list links">
+        <li><a href="https://github.com/A-Network-2026/anet-chain/tree/main/sdk/typescript" target="_blank" rel="noopener noreferrer"><span class="row-main"><span class="row-title">sdk/typescript</span><span class="row-sub">Build from source</span></span><span class="ext" aria-hidden="true">↗</span></a></li>
+      </ul></section>
+    </div>
+
+    <div class="stack">
+      <section class="card" id="missing" aria-labelledby="missing-title"><div class="card-head"><h2 id="missing-title">Not available</h2></div><ul class="svc-list">
+      <li class="svc">
+        <a class="svc-main" href="merchant-services.html"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5l1.4-4.5h13.2L20 9.5M4 9.5c0 1.4 1.1 2.5 2.5 2.5S9 10.9 9 9.5c0 1.4 1.1 2.5 2.5 2.5S14 10.9 14 9.5c0 1.4 1.1 2.5 2.5 2.5S19 10.9 19 9.5M5.5 12.5V19h13v-6.5"/></svg></span><span class="svc-text"><span class="row-title">Payment and merchant APIs</span><span class="row-sub">Not available</span></span></a>
+        <span class="avail avail-approval">Needs approval</span>
+        <button type="button" class="tip-btn" aria-label="About payment APIs" aria-expanded="false" aria-controls="tip-d-pay"></button>
+      </li>
+      <li class="svc">
+        <a class="svc-main" href="networks.html"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></svg></span><span class="svc-text"><span class="row-title">Wallet SDK for other networks</span><span class="row-sub">Not yet supported</span></span></a>
+        <span class="avail avail-planned">Planned</span>
+        <button type="button" class="tip-btn" aria-label="About other networks" aria-expanded="false" aria-controls="tip-d-multi"></button>
+      </li>
+    </ul></section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-0">
+        <p id="ft-0" class="footer-title">Wallet</p>
+        <a href="download.html">Download</a>
+        <a href="features.html">Features</a>
+        <a href="networks.html">Supported Networks</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="send.html">Send</a>
+        <a href="receive.html">Receive</a>
+        <a href="swap.html">Swap</a>
+        <a href="buy.html">Buy</a>
+        <a href="sell.html">Sell</a>
+      </nav>
+      <nav aria-labelledby="ft-1">
+        <p id="ft-1" class="footer-title">Services</p>
+        <a href="anet-pay.html">ANET Pay</a>
+        <a href="virtual-card.html">Virtual Card</a>
+        <a href="digital-accounts.html">Digital Accounts</a>
+        <a href="merchant-services.html">Merchant Services</a>
+        <a href="fees.html">Fees</a>
+        <a href="countries.html">Supported Countries</a>
+      </nav>
+      <nav aria-labelledby="ft-2">
+        <p id="ft-2" class="footer-title">Trust and build</p>
+        <a href="security.html">Security Center</a>
+        <a href="quantum-security.html">Quantum Security</a>
+        <a href="developers.html">Developer Portal</a>
+        <a href="release-notes.html">Release Notes</a>
+        <a href="status.html">Status</a>
+      </nav>
+      <nav aria-labelledby="ft-3">
+        <p id="ft-3" class="footer-title">Help and legal</p>
+        <a href="support.html">Support</a>
+        <a href="legal.html">Legal Center</a>
+        <a href="https://a-network.net/" target="_blank" rel="noopener noreferrer">a-network.net</a>
+        <a href="https://a-network.net/whitepaper.html" target="_blank" rel="noopener noreferrer">Whitepaper</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+    </div>
+    <div class="app-badges">
+      <a class="app-badge" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer" aria-label="Download A Network on the App Store"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer" aria-label="Get A Network on Google Play"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN. Network names and logos belong to their owners and only identify the network.</p>
+    <p class="footer-page-note">Not financial advice. Availability labels describe what exists today.</p>
+  </footer>
+
+  <!-- (i) popovers (assets/js/wallet-ui.js) -->
+  <div id="tip-dev-lead" class="tip" role="dialog" aria-labelledby="tip-dev-lead-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-dev-lead-title">About these resources</h3>
+    <ul><li>The node, the extension and the SDK are open source and work today. The documents are on GitHub.</li><li>A Network Layer 1 is a fixed-function chain: it has no smart contracts and no EVM or TRON JSON-RPC.</li><li>There is no public testnet. The Developer Guide describes a local devnet script.</li></ul>
+  </div>
+  <div id="tip-dev-live" class="tip" role="dialog" aria-labelledby="tip-dev-live-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-dev-live-title">Why the Developer Portal is Live</h3>
+    <ul><li>The API, the provider and the SDK source exist and work today.</li><li>Payment and merchant APIs are not available and are shown below as Needs approval.</li></ul>
+  </div>
+  <div id="tip-d-chain" class="tip" role="dialog" aria-labelledby="tip-d-chain-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-d-chain-title">Chain ID</h3>
+    <ul><li>The Layer 1 chain ID is anet-private-mainnet-1. Signatures are bound to it.</li></ul>
+  </div>
+  <div id="tip-d-api" class="tip" role="dialog" aria-labelledby="tip-d-api-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-d-api-title">Node API</h3>
+    <ul><li>Read endpoints include /health, /sync/head, /blocks, /accounts/{address} and /network/fee. POST /transactions takes a signed native transfer.</li><li>Followers serve a read-only subset. You can run your own with ANET Core.</li></ul><p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/DEVELOPER_GUIDE.md" target="_blank" rel="noopener noreferrer">Developer Guide, section 3</a></p>
+  </div>
+  <div id="tip-d-units" class="tip" role="dialog" aria-labelledby="tip-d-units-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-d-units-title">Units and addresses</h3>
+    <ul><li>All amounts on the wire are integer ANTS or token units.</li><li>An address is ANET plus the first 36 uppercase hex characters of RIPEMD-160 of the compressed secp256k1 public key.</li><li>Keys never leave the client. The node rejects seed phrases and private keys.</li></ul>
+  </div>
+  <div id="tip-d-fee" class="tip" role="dialog" aria-labelledby="tip-d-fee-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-d-fee-title">Network fee</h3>
+    <ul><li>Read GET /network/fee and show the fee before signing. Signed actions on fee routes add network_fee_ants to their payload once the fee is active.</li></ul><p class="tip-links"><a href="fees.html">Fees</a></p>
+  </div>
+  <div id="tip-d-prov" class="tip" role="dialog" aria-labelledby="tip-d-prov-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-d-prov-title">About window.anet</h3>
+    <ul><li>The extension injects window.anet. A new connection, every signature and every transfer open an approval window; the key never reaches the page.</li><li>The payload of signAction is signed exactly as given, so pages add network_fee_ants themselves on fee routes.</li><li>ANET Wallet supports ANET (L1) only.</li></ul><p class="tip-links"><a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/anet-extension/README.md" target="_blank" rel="noopener noreferrer">Extension README</a></p>
+  </div>
+  <div id="tip-d-sdk" class="tip" role="dialog" aria-labelledby="tip-d-sdk-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-d-sdk-title">About the SDK</h3>
+    <ul><li><code>@a-network/anet-sdk</code> 0.3.0 (MIT): native transfers, ANRC-20 tokens, .ant names and read access to producer and follower nodes. Signing happens locally and matches the node byte for byte.</li><li>It is not published on npm (the registry returned not found on 20 December 2026). Build it from the repository: <code>npm install</code>, <code>npm test</code>, <code>npm run build</code> in <code>sdk/typescript</code>, with Node.js 22.18 or newer.</li></ul><p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/tree/main/sdk/typescript" target="_blank" rel="noopener noreferrer">sdk/typescript</a></p>
+  </div>
+  <div id="tip-d-pay" class="tip" role="dialog" aria-labelledby="tip-d-pay-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-d-pay-title">Payment APIs</h3>
+    <ul><li>They need the owner’s approval and, for card or bank money, regulated providers. None is switched on.</li></ul>
+  </div>
+  <div id="tip-d-multi" class="tip" role="dialog" aria-labelledby="tip-d-multi-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-d-multi-title">Other networks</h3>
+    <ul><li>The SDK and the provider cover ANET (L1) only. See the Supported Networks page.</li></ul>
+  </div>
+
+  <script src="assets/js/wallet-ui.js?v=20261220"></script>
+</body>
+</html>

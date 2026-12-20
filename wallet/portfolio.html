@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'none'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <title>Portfolio | A Network Wallet</title>
+  <meta name="description" content="See your ANET (L1) balance in ANET Wallet and ANET Core: spendable, locked, tokens and watch-only addresses. A view across networks is planned.">
+  <link rel="canonical" href="https://wallet.a-network.net/portfolio.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network Wallet">
+  <meta property="og:title" content="Portfolio | A Network Wallet">
+  <meta property="og:description" content="See your ANET (L1) balance in ANET Wallet and ANET Core: spendable, locked, tokens and watch-only addresses. A view across networks is planned.">
+  <meta property="og:url" content="https://wallet.a-network.net/portfolio.html">
+  <meta property="og:image" content="https://wallet.a-network.net/assets/img/a-network-logo.png">
+  <meta property="og:image:alt" content="A Network logo">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" href="assets/img/a-network-logo.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/wallet.css?v=20261220">
+  <script src="assets/js/theme-init.js?v=20261220"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="assets/img/a-network-logo.png" alt="" width="28" height="28"><span>A Network Wallet</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="Wallet site">
+        <a href="download.html">Download</a>
+        <a href="features.html">Features</a>
+        <a href="networks.html">Networks</a>
+        <a href="swap.html">Swap</a>
+        <a href="security.html">Security</a>
+        <a href="fees.html">Fees</a>
+        <a href="support.html">Support</a>
+      </nav>
+      <button type="button" class="round theme-toggle" aria-label="Dark theme" aria-pressed="false" title="Switch to the dark theme" hidden>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="blob" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v8.5h8.5A8.5 8.5 0 1 1 12 3.5z"/><path d="M15 3.8A8.5 8.5 0 0 1 20.2 9H15z"/></svg></div>
+      <h1 id="page-title">Portfolio</h1>
+      <p class="lead">See your ANET (L1) balance: spendable, locked and tokens. <button type="button" class="tip-btn" aria-label="About the portfolio" aria-expanded="false" aria-controls="tip-pf-lead"></button></p>
+      <p class="avail-row"><span class="avail avail-live">Live</span> <button type="button" class="tip-btn" aria-label="Why Portfolio is Live" aria-expanded="false" aria-controls="tip-pf-live"></button></p><div class="cta"><a class="btn" href="download.html">Download a wallet</a><a class="btn btn-alt" href="networks.html">Supported networks</a></div>
+    </section>
+
+    <div class="stack">
+      <section class="card" id="pf" aria-labelledby="pf-title"><div class="card-head"><h2 id="pf-title">What you can see</h2></div><ul class="svc-list">
+      <li class="svc">
+        <div class="svc-main"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v8.5h8.5A8.5 8.5 0 1 1 12 3.5z"/><path d="M15 3.8A8.5 8.5 0 0 1 20.2 9H15z"/></svg></span><span class="svc-text"><span class="row-title">Spendable ANET</span><span class="row-sub">Shown as your balance; Send uses it</span></span></div>
+        <span class="avail avail-live">Live</span>
+        <button type="button" class="tip-btn" aria-label="About spendable ANET" aria-expanded="false" aria-controls="tip-p1"></button>
+      </li>
+      <li class="svc">
+        <div class="svc-main"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span><span class="svc-text"><span class="row-title">Locked (vesting) ANET</span><span class="row-sub">With the next unlock date and amount</span></span></div>
+        <span class="avail avail-live">Live</span>
+        <button type="button" class="tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="tip-p2"></button>
+      </li>
+      <li class="svc">
+        <div class="svc-main"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></span><span class="svc-text"><span class="row-title">ANRC-20 tokens</span><span class="row-sub">Including wANET (L1)</span></span></div>
+        <span class="avail avail-live">Live</span>
+        <button type="button" class="tip-btn" aria-label="About token balances" aria-expanded="false" aria-controls="tip-p3"></button>
+      </li>
+      <li class="svc">
+        <div class="svc-main"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6.5" width="17" height="11" rx="2.2"/><circle cx="12" cy="12" r="2.6"/></svg></span><span class="svc-text"><span class="row-title">USD estimate</span><span class="row-sub">Rough, and for the BNB Chain token</span></span></div>
+        <span class="avail avail-live">Live</span>
+        <button type="button" class="tip-btn" aria-label="About the USD estimate" aria-expanded="false" aria-controls="tip-p4"></button>
+      </li>
+      <li class="svc">
+        <div class="svc-main"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></span><span class="svc-text"><span class="row-title">Watch-only addresses</span><span class="row-sub">ANET Core</span></span></div>
+        <span class="avail avail-live">Live</span>
+        <button type="button" class="tip-btn" aria-label="About watch-only addresses" aria-expanded="false" aria-controls="tip-p5"></button>
+      </li>
+      <li class="svc">
+        <a class="svc-main" href="https://a-network.net/scan.html" target="_blank" rel="noopener noreferrer"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></svg></span><span class="svc-text"><span class="row-title">Public explorer</span><span class="row-sub">Look up any address, no sign-in</span></span></a>
+        <span class="avail avail-live">Live</span>
+        <button type="button" class="tip-btn" aria-label="About the explorer" aria-expanded="false" aria-controls="tip-p6"></button>
+      </li>
+      <li class="svc">
+        <a class="svc-main" href="networks.html"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></svg></span><span class="svc-text"><span class="row-title">One view across networks</span><span class="row-sub">Not yet supported</span></span></a>
+        <span class="avail avail-planned">Planned</span>
+        <button type="button" class="tip-btn" aria-label="About a cross-network view" aria-expanded="false" aria-controls="tip-p7"></button>
+      </li>
+    </ul></section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-0">
+        <p id="ft-0" class="footer-title">Wallet</p>
+        <a href="download.html">Download</a>
+        <a href="features.html">Features</a>
+        <a href="networks.html">Supported Networks</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="send.html">Send</a>
+        <a href="receive.html">Receive</a>
+        <a href="swap.html">Swap</a>
+        <a href="buy.html">Buy</a>
+        <a href="sell.html">Sell</a>
+      </nav>
+      <nav aria-labelledby="ft-1">
+        <p id="ft-1" class="footer-title">Services</p>
+        <a href="anet-pay.html">ANET Pay</a>
+        <a href="virtual-card.html">Virtual Card</a>
+        <a href="digital-accounts.html">Digital Accounts</a>
+        <a href="merchant-services.html">Merchant Services</a>
+        <a href="fees.html">Fees</a>
+        <a href="countries.html">Supported Countries</a>
+      </nav>
+      <nav aria-labelledby="ft-2">
+        <p id="ft-2" class="footer-title">Trust and build</p>
+        <a href="security.html">Security Center</a>
+        <a href="quantum-security.html">Quantum Security</a>
+        <a href="developers.html">Developer Portal</a>
+        <a href="release-notes.html">Release Notes</a>
+        <a href="status.html">Status</a>
+      </nav>
+      <nav aria-labelledby="ft-3">
+        <p id="ft-3" class="footer-title">Help and legal</p>
+        <a href="support.html">Support</a>
+        <a href="legal.html">Legal Center</a>
+        <a href="https://a-network.net/" target="_blank" rel="noopener noreferrer">a-network.net</a>
+        <a href="https://a-network.net/whitepaper.html" target="_blank" rel="noopener noreferrer">Whitepaper</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+    </div>
+    <div class="app-badges">
+      <a class="app-badge" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer" aria-label="Download A Network on the App Store"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer" aria-label="Get A Network on Google Play"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN. Network names and logos belong to their owners and only identify the network.</p>
+    <p class="footer-page-note">Not financial advice. Availability labels describe what exists today.</p>
+  </footer>
+
+  <!-- (i) popovers (assets/js/wallet-ui.js) -->
+  <div id="tip-pf-lead" class="tip" role="dialog" aria-labelledby="tip-pf-lead-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-pf-lead-title">About the portfolio</h3>
+    <ul><li>The wallet software shows balances read from Layer 1. This site shows no balances and asks for no address.</li><li>Only ANET (L1) and its ANRC-20 tokens are covered. A view across networks is planned.</li></ul>
+  </div>
+  <div id="tip-pf-live" class="tip" role="dialog" aria-labelledby="tip-pf-live-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-pf-live-title">Why Portfolio is Live</h3>
+    <ul><li>ANET Wallet shows total, spendable and locked ANET and token balances today, and ANET Core shows balances and the vesting schedule.</li><li>Scope: ANET (L1) only.</li></ul>
+  </div>
+  <div id="tip-p1" class="tip" role="dialog" aria-labelledby="tip-p1-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p1-title">Spendable ANET</h3>
+    <ul><li>Spendable is unlocked ANET minus transfers waiting for a block. Under AIP-2 the extension shows this as the balance.</li></ul>
+  </div>
+  <div id="tip-p2" class="tip" role="dialog" aria-labelledby="tip-p2-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p2-title">Locked ANET</h3>
+    <ul><li>Activated mining rewards stay locked until their unlock dates. The extension shows a Locked line and the next unlock.</li><li>Locked ANET cannot be swapped, but can move to a wallet with 1,000 sessions.</li></ul>
+  </div>
+  <div id="tip-p3" class="tip" role="dialog" aria-labelledby="tip-p3-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p3-title">Tokens</h3>
+    <ul><li>The extension lists your ANRC-20 token balances, such as wANET (L1), the wrapped form of ANET inside the Layer 1 DEX.</li><li>wANET (L1) is different from wANET on BNB Chain.</li></ul>
+  </div>
+  <div id="tip-p4" class="tip" role="dialog" aria-labelledby="tip-p4-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p4-title">About the USD estimate</h3>
+    <ul><li>The extension’s estimate multiplies your ANET balance by DexScreener’s price of the BNB Chain token wANET.</li><li>Native ANET (L1) and wANET (BNB Chain) are different assets, and nothing makes their prices equal, so treat it as a rough reference only.</li></ul>
+  </div>
+  <div id="tip-p5" class="tip" role="dialog" aria-labelledby="tip-p5-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p5-title">Watch-only</h3>
+    <ul><li><code>anet-cli watch add NAME ADDRESS</code> follows any address without keys.</li></ul>
+  </div>
+  <div id="tip-p6" class="tip" role="dialog" aria-labelledby="tip-p6-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p6-title">Explorer</h3>
+    <ul><li>AnetScan and the node explorer show blocks, accounts, names, NFTs and supply for Layer 1.</li></ul>
+  </div>
+  <div id="tip-p7" class="tip" role="dialog" aria-labelledby="tip-p7-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p7-title">Cross-network view</h3>
+    <ul><li>No A Network software shows balances on other networks as a wallet. The DEX shows the balance of a connected MetaMask or Phantom wallet for swaps only.</li></ul>
+  </div>
+
+  <script src="assets/js/wallet-ui.js?v=20261220"></script>
+</body>
+</html>

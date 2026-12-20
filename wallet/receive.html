@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'none'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <title>Receive | A Network Wallet</title>
+  <meta name="description" content="Receive ANET (L1) at your own wallet address: the address format, where to find it in ANET Wallet and ANET Core, and what not to send to it.">
+  <link rel="canonical" href="https://wallet.a-network.net/receive.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network Wallet">
+  <meta property="og:title" content="Receive | A Network Wallet">
+  <meta property="og:description" content="Receive ANET (L1) at your own wallet address: the address format, where to find it in ANET Wallet and ANET Core, and what not to send to it.">
+  <meta property="og:url" content="https://wallet.a-network.net/receive.html">
+  <meta property="og:image" content="https://wallet.a-network.net/assets/img/a-network-logo.png">
+  <meta property="og:image:alt" content="A Network logo">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" href="assets/img/a-network-logo.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/wallet.css?v=20261220">
+  <script src="assets/js/theme-init.js?v=20261220"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="assets/img/a-network-logo.png" alt="" width="28" height="28"><span>A Network Wallet</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="Wallet site">
+        <a href="download.html">Download</a>
+        <a href="features.html">Features</a>
+        <a href="networks.html">Networks</a>
+        <a href="swap.html">Swap</a>
+        <a href="security.html">Security</a>
+        <a href="fees.html">Fees</a>
+        <a href="support.html">Support</a>
+      </nav>
+      <button type="button" class="round theme-toggle" aria-label="Dark theme" aria-pressed="false" title="Switch to the dark theme" hidden>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="blob" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l2.2-6.5A2 2 0 0 1 8.1 5h7.8a2 2 0 0 1 1.9 1.5L20 13v4.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><path d="M4 13h4.5a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2H20"/></svg></div>
+      <h1 id="page-title">Receive</h1>
+      <p class="lead">Receive ANET (L1) at the address of your own wallet. <button type="button" class="tip-btn" aria-label="About receiving" aria-expanded="false" aria-controls="tip-recv-lead"></button></p>
+      <p class="avail-row"><span class="avail avail-live">Live</span> <button type="button" class="tip-btn" aria-label="Why Receive is Live" aria-expanded="false" aria-controls="tip-recv-live"></button></p><div class="cta"><a class="btn" href="download.html">Download a wallet</a><a class="btn btn-alt" href="security.html">Stay safe</a></div>
+    </section>
+
+    <div class="stack">
+      <section class="card" id="recv" aria-labelledby="recv-title"><div class="card-head"><h2 id="recv-title">Receiving ANET (L1)</h2></div><ul class="list">
+        <li><span class="row-main"><span class="row-title">Your address</span><span class="row-sub">ANET followed by 36 capital hex characters</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the address format" aria-expanded="false" aria-controls="tip-r1"></button></span></li>
+        <li><span class="row-main"><span class="row-title">Show it in ANET Wallet</span><span class="row-sub">Receive screen with a copy button</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the Receive screen" aria-expanded="false" aria-controls="tip-r2"></button></span></li>
+        <li><span class="row-main"><span class="row-title">Show it in ANET Core</span><span class="row-sub">anet-cli wallet address NAME</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About receiving in ANET Core" aria-expanded="false" aria-controls="tip-r3"></button></span></li>
+        <li><span class="row-main"><span class="row-title">Only send ANET (L1) to it</span><span class="row-sub">Other assets and networks are different</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About sending the right asset" aria-expanded="false" aria-controls="tip-r4"></button></span></li>
+        <li><span class="row-main"><span class="row-title">Spendable or locked</span><span class="row-sub">Received ANET can arrive locked</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About spendable and locked ANET" aria-expanded="false" aria-controls="tip-r5"></button></span></li>
+        <li><span class="row-main"><span class="row-title">One phrase, the same address</span><span class="row-sub">In ANET Wallet, ANET Core and the app</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About using one phrase everywhere" aria-expanded="false" aria-controls="tip-r6"></button></span></li>
+      </ul>
+      <p class="notice">Never type your recovery phrase into a website to “receive” funds. A Network never asks for it.</p></section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-0">
+        <p id="ft-0" class="footer-title">Wallet</p>
+        <a href="download.html">Download</a>
+        <a href="features.html">Features</a>
+        <a href="networks.html">Supported Networks</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="send.html">Send</a>
+        <a href="receive.html">Receive</a>
+        <a href="swap.html">Swap</a>
+        <a href="buy.html">Buy</a>
+        <a href="sell.html">Sell</a>
+      </nav>
+      <nav aria-labelledby="ft-1">
+        <p id="ft-1" class="footer-title">Services</p>
+        <a href="anet-pay.html">ANET Pay</a>
+        <a href="virtual-card.html">Virtual Card</a>
+        <a href="digital-accounts.html">Digital Accounts</a>
+        <a href="merchant-services.html">Merchant Services</a>
+        <a href="fees.html">Fees</a>
+        <a href="countries.html">Supported Countries</a>
+      </nav>
+      <nav aria-labelledby="ft-2">
+        <p id="ft-2" class="footer-title">Trust and build</p>
+        <a href="security.html">Security Center</a>
+        <a href="quantum-security.html">Quantum Security</a>
+        <a href="developers.html">Developer Portal</a>
+        <a href="release-notes.html">Release Notes</a>
+        <a href="status.html">Status</a>
+      </nav>
+      <nav aria-labelledby="ft-3">
+        <p id="ft-3" class="footer-title">Help and legal</p>
+        <a href="support.html">Support</a>
+        <a href="legal.html">Legal Center</a>
+        <a href="https://a-network.net/" target="_blank" rel="noopener noreferrer">a-network.net</a>
+        <a href="https://a-network.net/whitepaper.html" target="_blank" rel="noopener noreferrer">Whitepaper</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+    </div>
+    <div class="app-badges">
+      <a class="app-badge" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer" aria-label="Download A Network on the App Store"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer" aria-label="Get A Network on Google Play"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN. Network names and logos belong to their owners and only identify the network.</p>
+    <p class="footer-page-note">Not financial advice. Availability labels describe what exists today.</p>
+  </footer>
+
+  <!-- (i) popovers (assets/js/wallet-ui.js) -->
+  <div id="tip-recv-lead" class="tip" role="dialog" aria-labelledby="tip-recv-lead-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-recv-lead-title">About receiving</h3>
+    <ul><li>Your wallet shows your address. Share it, and the sender pays it with an ordinary transfer.</li><li>Receiving needs no account and no mining, and it creates no ANET.</li><li>ANET (L1) only. This site shows no address and holds no wallet.</li></ul>
+  </div>
+  <div id="tip-recv-live" class="tip" role="dialog" aria-labelledby="tip-recv-live-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-recv-live-title">Why Receive is Live</h3>
+    <ul><li>The extension’s Receive screen shows your address with a copy button, and ANET Core prints it with anet-cli wallet address.</li><li>Scope: ANET (L1) only.</li></ul>
+  </div>
+  <div id="tip-r1" class="tip" role="dialog" aria-labelledby="tip-r1-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-r1-title">Address format</h3>
+    <ul><li>An address is ANET followed by the first 36 hexadecimal characters, in capitals, of the RIPEMD-160 hash of your compressed secp256k1 public key.</li><li>Check the first four letters and the length before you share it.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#layer1-architecture" target="_blank" rel="noopener noreferrer">whitepaper v6.2, Section 4</a></p>
+  </div>
+  <div id="tip-r2" class="tip" role="dialog" aria-labelledby="tip-r2-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-r2-title">ANET Wallet</h3>
+    <ul><li>Open the wallet and choose Receive. If your wallet has a primary .ant name, the screen shows it as well.</li></ul>
+  </div>
+  <div id="tip-r3" class="tip" role="dialog" aria-labelledby="tip-r3-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-r3-title">ANET Core</h3>
+    <ul><li><code>anet-cli wallet address NAME</code> prints a wallet’s address. <code>anet-cli watch add NAME ADDRESS</code> follows an address without keys.</li></ul>
+  </div>
+  <div id="tip-r4" class="tip" role="dialog" aria-labelledby="tip-r4-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-r4-title">Same name, different asset</h3>
+    <ul><li>wANET on BNB Chain is a separate BEP-20 token. Do not send it to an ANET address.</li><li>MetaMask and other EVM or Solana wallets cannot hold native ANET, because Layer 1 is not EVM-compatible.</li></ul>
+  </div>
+  <div id="tip-r5" class="tip" role="dialog" aria-labelledby="tip-r5-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-r5-title">Spendable and locked</h3>
+    <ul><li>Under AIP-2 some ANET can be locked while it vests. Locked ANET shows separately and can move only to a wallet with 1,000 sessions.</li><li>Unlocked ANET is spendable at once.</li></ul>
+  </div>
+  <div id="tip-r6" class="tip" role="dialog" aria-labelledby="tip-r6-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-r6-title">Same address everywhere</h3>
+    <ul><li>The app, the extension, ANET Core and the SDKs derive keys the same way, so one recovery phrase opens the same address in each. Older app accounts used a different, legacy derivation.</li><li>The address depends on the phrase exactly as typed (capitals and extra spaces count), so use the standard form: lowercase words, single spaces.</li></ul>
+  </div>
+
+  <script src="assets/js/wallet-ui.js?v=20261220"></script>
+</body>
+</html>

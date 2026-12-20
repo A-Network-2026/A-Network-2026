@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; manifest-src 'self'; form-action 'none'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <title>Download | A Network Wallet</title>
+  <meta name="description" content="Download ANET Core from the latest GitHub release, install the ANET Wallet browser extension from source, or get the A Network app. Checksums and build provenance explained.">
+  <link rel="canonical" href="https://wallet.a-network.net/download.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network Wallet">
+  <meta property="og:title" content="Download | A Network Wallet">
+  <meta property="og:description" content="Download ANET Core from the latest GitHub release, install the ANET Wallet browser extension from source, or get the A Network app. Checksums and build provenance explained.">
+  <meta property="og:url" content="https://wallet.a-network.net/download.html">
+  <meta property="og:image" content="https://wallet.a-network.net/assets/img/a-network-logo.png">
+  <meta property="og:image:alt" content="A Network logo">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" href="assets/img/a-network-logo.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/wallet.css?v=20261220">
+  <script src="assets/js/theme-init.js?v=20261220"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="assets/img/a-network-logo.png" alt="" width="28" height="28"><span>A Network Wallet</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="Wallet site">
+        <a href="download.html" aria-current="page">Download</a>
+        <a href="features.html">Features</a>
+        <a href="networks.html">Networks</a>
+        <a href="swap.html">Swap</a>
+        <a href="security.html">Security</a>
+        <a href="fees.html">Fees</a>
+        <a href="support.html">Support</a>
+      </nav>
+      <button type="button" class="round theme-toggle" aria-label="Dark theme" aria-pressed="false" title="Switch to the dark theme" hidden>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="blob" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11m0 0l-4-4m4 4l4-4M5 19.5h14"/></svg></div>
+      <h1 id="page-title">Download</h1>
+      <p class="lead">ANET Core for your computer, the ANET Wallet browser extension and the A Network app. <button type="button" class="tip-btn" aria-label="Which download should I use" aria-expanded="false" aria-controls="tip-dl-choose"></button></p>
+      <p class="avail-row"><span class="avail avail-live">Live</span> <button type="button" class="tip-btn" aria-label="Why the downloads are Live" aria-expanded="false" aria-controls="tip-dl-live"></button></p><p class="hero-note">Check every download before you run it. <a href="security.html#verify">Security Center</a> shows how.</p>
+    </section>
+
+    <div class="stack">
+      <section class="card" id="core" aria-labelledby="core-title"><div class="card-head"><h2 id="core-title">ANET Core (desktop)</h2><div class="row-end"><span class="avail avail-live">Live</span><button type="button" class="tip-btn" aria-label="About ANET Core" aria-expanded="false" aria-controls="tip-core"></button></div></div><ul class="svc-list">
+      <li class="svc"><div class="svc-main"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h8l4 4V20.5H7z"/><path d="M15 3.5v4h4M10 12h6M10 16h6"/></svg></span><span class="svc-text"><span class="row-title">Latest release</span><span class="row-sub" id="core-version">v0.11.0, 2026-12-20</span></span></div>
+        <button type="button" class="tip-btn" aria-label="About the latest ANET Core release" aria-expanded="false" aria-controls="tip-core-rel"></button>
+      </li>
+      <li class="svc">
+        <a class="svc-main" href="https://github.com/A-Network-2026/anet-chain/releases/latest" data-core-asset="windows" target="_blank" rel="noopener noreferrer"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6M12 16v4"/></svg></span><span class="svc-text"><span class="row-title">Windows 10 and 11, 64-bit <span class="hint" data-core-size></span></span><span class="row-sub">Installer (.exe)</span></span></a>
+        <button type="button" class="tip-btn" aria-label="About the Windows download" aria-expanded="false" aria-controls="tip-core-win"></button>
+      </li>
+      <li class="svc">
+        <a class="svc-main" href="https://github.com/A-Network-2026/anet-chain/releases/latest" data-core-asset="macos" target="_blank" rel="noopener noreferrer"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6M12 16v4"/></svg></span><span class="svc-text"><span class="row-title">macOS, Apple silicon <span class="hint" data-core-size></span></span><span class="row-sub">Archive (.tar.gz)</span></span></a>
+        <button type="button" class="tip-btn" aria-label="About the macOS download" aria-expanded="false" aria-controls="tip-core-mac"></button>
+      </li>
+      <li class="svc">
+        <a class="svc-main" href="https://github.com/A-Network-2026/anet-chain/releases/latest" data-core-asset="linux" target="_blank" rel="noopener noreferrer"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2"/><path d="M9 20h6M12 16v4"/></svg></span><span class="svc-text"><span class="row-title">Linux and WSL2, 64-bit x86 <span class="hint" data-core-size></span></span><span class="row-sub">Archive (.tar.gz)</span></span></a>
+        <button type="button" class="tip-btn" aria-label="About the Linux download" aria-expanded="false" aria-controls="tip-core-linux"></button>
+      </li>
+      <li class="svc">
+        <a class="svc-main" href="https://github.com/A-Network-2026/anet-chain/releases/latest" data-core-asset="android" target="_blank" rel="noopener noreferrer"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 18h3"/></svg></span><span class="svc-text"><span class="row-title">Android (Termux), 64-bit ARM <span class="hint" data-core-size></span></span><span class="row-sub">Archive (.tar.gz), advanced</span></span></a>
+        <button type="button" class="tip-btn" aria-label="About the Android download" aria-expanded="false" aria-controls="tip-core-android"></button>
+      </li>
+      <li class="svc">
+        <a class="svc-main" href="https://github.com/A-Network-2026/anet-chain/releases/latest" data-core-asset="sums" target="_blank" rel="noopener noreferrer"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7.5l4 4V20.5H7z"/><path d="M14.5 3.5v4h4"/></svg></span><span class="svc-text"><span class="row-title">SHA256SUMS <span class="hint" data-core-size></span></span><span class="row-sub">Checksums of every file in the release</span></span></a>
+        <button type="button" class="tip-btn" aria-label="About the Checksums download" aria-expanded="false" aria-controls="tip-core-sums"></button>
+      </li>
+    </ul>
+    <div class="cta"><a class="btn" href="https://github.com/A-Network-2026/anet-chain/releases/latest" target="_blank" rel="noopener noreferrer">Open the latest release on GitHub</a></div></section>
+      <section class="card" id="extension" aria-labelledby="extension-title"><div class="card-head"><h2 id="extension-title">ANET Wallet browser extension</h2><div class="row-end"><span class="avail avail-live">Live</span><button type="button" class="tip-btn" aria-label="About the extension" aria-expanded="false" aria-controls="tip-ext"></button></div></div><ul class="svc-list">
+      <li class="svc"><div class="svc-main"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9.5h17"/></svg></span><span class="svc-text"><span class="row-title">Version 1.2.3</span><span class="row-sub">Install from source</span></span></div>
+        <button type="button" class="tip-btn" aria-label="How to install the extension" aria-expanded="false" aria-controls="tip-ext-install"></button>
+      </li>
+      <li class="svc"><a class="svc-main" href="https://github.com/A-Network-2026/A-Network-2026/tree/main/anet-extension" target="_blank" rel="noopener noreferrer"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7L4 12l4.5 5M15.5 7l4.5 5-4.5 5M13.5 5l-3 14"/></svg></span><span class="svc-text"><span class="row-title">Extension source on GitHub</span><span class="row-sub">anet-extension/ in A-Network-2026</span></span></a>
+        <button type="button" class="tip-btn" aria-label="About the extension source" aria-expanded="false" aria-controls="tip-ext-src"></button>
+      </li>
+      <li class="svc"><div class="svc-main"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></svg></span><span class="svc-text"><span class="row-title">Browser store listing</span><span class="row-sub">Not published yet</span></span></div>
+        <span class="avail avail-planned">Planned</span>
+        <button type="button" class="tip-btn" aria-label="About the store listing" aria-expanded="false" aria-controls="tip-ext-store"></button>
+      </li>
+      <li class="svc"><a class="svc-main" href="https://a-network.net/wallet-extension-privacy.html" target="_blank" rel="noopener noreferrer"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7.5l4 4V20.5H7z"/><path d="M14.5 3.5v4h4"/></svg></span><span class="svc-text"><span class="row-title">Extension privacy policy</span><span class="row-sub">Published on a-network.net</span></span></a>
+        <button type="button" class="tip-btn" aria-label="About the extension privacy policy" aria-expanded="false" aria-controls="tip-ext-privacy"></button>
+      </li>
+    </ul></section>
+      <section class="card" id="app" aria-labelledby="app-title"><div class="card-head"><h2 id="app-title">A Network app</h2><div class="row-end"><span class="avail avail-live">Live</span><button type="button" class="tip-btn" aria-label="About the app" aria-expanded="false" aria-controls="tip-app"></button></div></div><p class="hint">iPhone and Android. Availability follows each store.</p>
+    <div class="app-badges">
+      <a class="app-badge" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer" aria-label="Download A Network on the App Store"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer" aria-label="Get A Network on Google Play"><small>Get it on</small><b>Google Play</b></a>
+    </div></section>
+      <p class="notice">Download only from the links on this page. A Network never asks for your seed phrase, private key, password or PIN. <a href="security.html">Security Center</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-0">
+        <p id="ft-0" class="footer-title">Wallet</p>
+        <a href="download.html">Download</a>
+        <a href="features.html">Features</a>
+        <a href="networks.html">Supported Networks</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="send.html">Send</a>
+        <a href="receive.html">Receive</a>
+        <a href="swap.html">Swap</a>
+        <a href="buy.html">Buy</a>
+        <a href="sell.html">Sell</a>
+      </nav>
+      <nav aria-labelledby="ft-1">
+        <p id="ft-1" class="footer-title">Services</p>
+        <a href="anet-pay.html">ANET Pay</a>
+        <a href="virtual-card.html">Virtual Card</a>
+        <a href="digital-accounts.html">Digital Accounts</a>
+        <a href="merchant-services.html">Merchant Services</a>
+        <a href="fees.html">Fees</a>
+        <a href="countries.html">Supported Countries</a>
+      </nav>
+      <nav aria-labelledby="ft-2">
+        <p id="ft-2" class="footer-title">Trust and build</p>
+        <a href="security.html">Security Center</a>
+        <a href="quantum-security.html">Quantum Security</a>
+        <a href="developers.html">Developer Portal</a>
+        <a href="release-notes.html">Release Notes</a>
+        <a href="status.html">Status</a>
+      </nav>
+      <nav aria-labelledby="ft-3">
+        <p id="ft-3" class="footer-title">Help and legal</p>
+        <a href="support.html">Support</a>
+        <a href="legal.html">Legal Center</a>
+        <a href="https://a-network.net/" target="_blank" rel="noopener noreferrer">a-network.net</a>
+        <a href="https://a-network.net/whitepaper.html" target="_blank" rel="noopener noreferrer">Whitepaper</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+    </div>
+    <div class="app-badges">
+      <a class="app-badge" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer" aria-label="Download A Network on the App Store"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer" aria-label="Get A Network on Google Play"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN. Network names and logos belong to their owners and only identify the network.</p>
+    <p class="footer-page-note">Not financial advice. Availability labels describe what exists today.</p>
+  </footer>
+
+  <!-- (i) popovers (assets/js/wallet-ui.js) -->
+  <div id="tip-dl-choose" class="tip" role="dialog" aria-labelledby="tip-dl-choose-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-dl-choose-title">Which one should I use?</h3>
+    <ul><li><strong>ANET Core</strong> and the <strong>ANET Wallet extension</strong> are self-custody: they create and keep your keys on your device.</li><li>ANET Core also checks every block itself and needs no account. The extension signs for websites such as the DEX, from a computer.</li><li>The <strong>A Network app</strong> mines, holds the account’s Mainnet Wallet (treat it as hosted), runs a phone node and approves sign-ins and transfers. It has no trading.</li></ul>
+  </div>
+  <div id="tip-dl-live" class="tip" role="dialog" aria-labelledby="tip-dl-live-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-dl-live-title">Why this is Live</h3>
+    <ul><li>Every download below is published and works today.</li><li>The browser extension is installed from its source code because it has no store listing yet. The listing itself is shown as Planned.</li></ul>
+  </div>
+  <div id="tip-core" class="tip" role="dialog" aria-labelledby="tip-core-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-core-title">About ANET Core</h3>
+    <ul><li>Open source (MIT), written in Rust, for Windows, macOS, Linux and Android (Termux).</li><li>One download that verifies the whole chain from block 0 and holds your wallet. It needs no account.</li><li>The wallet works only through your own verified node.</li><li>A transfer settles only when the network’s single block producer seals it.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#anet-core" target="_blank" rel="noopener noreferrer">whitepaper v6.2, Section 13</a> · <a href="https://github.com/A-Network-2026/anet-chain/" target="_blank" rel="noopener noreferrer">ANET Core on GitHub</a></p>
+  </div>
+  <div id="tip-core-rel" class="tip" role="dialog" aria-labelledby="tip-core-rel-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-core-rel-title">About the release</h3>
+    <ul><li>Release v0.11.0 (20 December 2026) was built by GitHub from the tagged source, with SHA256SUMS, a software bill of materials and signed build provenance.</li><li>It must run on every node before Layer 1 block 66,000 (AIP-8). An older node stops at block 65,999 and resumes once updated.</li><li>The links below go straight to the newest release when GitHub answers; otherwise they open the releases page.</li></ul><p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/releases" target="_blank" rel="noopener noreferrer">All releases</a></p>
+  </div>
+  <div id="tip-core-win" class="tip" role="dialog" aria-labelledby="tip-core-win-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-core-win-title">Windows</h3>
+    <ul><li>Installs for your Windows user only, with no administrator rights, and adds A Network Node to the Start menu.</li><li>It is not code-signed yet: Windows SmartScreen shows “Windows protected your PC”. Check the file first, then choose More info and Run anyway.</li></ul>
+  </div>
+  <div id="tip-core-mac" class="tip" role="dialog" aria-labelledby="tip-core-mac-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-core-mac-title">macOS</h3>
+    <ul><li>For Apple silicon (M1 and later). Intel Macs and other systems can build from source with cargo build --release --locked.</li><li>The build is not code-signed, so macOS may warn the first time you run it.</li></ul>
+  </div>
+  <div id="tip-core-linux" class="tip" role="dialog" aria-labelledby="tip-core-linux-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-core-linux-title">Linux</h3>
+    <ul><li>Unpack the archive and run anet-private-mainnet. Your node opens its page at 127.0.0.1:9090, which only your computer can reach.</li></ul>
+  </div>
+  <div id="tip-core-android" class="tip" role="dialog" aria-labelledby="tip-core-android-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-core-android-title">Android</h3>
+    <ul><li>For advanced users who run ANET Core in Termux. Most people use the A Network app, which carries a phone node.</li></ul>
+  </div>
+  <div id="tip-core-sums" class="tip" role="dialog" aria-labelledby="tip-core-sums-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-core-sums-title">Checksums</h3>
+    <ul><li>Put the archive and SHA256SUMS from the same release in one folder and compare. The Security Center has the exact commands and says what a checksum does and does not prove.</li></ul>
+  </div>
+  <div id="tip-ext" class="tip" role="dialog" aria-labelledby="tip-ext-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-ext-title">About the extension</h3>
+    <ul><li>A non-custodial wallet for A Network Layer 1 (Manifest V3) for Chrome, Edge and Brave. Firefox can load it temporarily.</li><li>Create or import a wallet. The key is encrypted on your device (PBKDF2 and AES-256-GCM) and never sent to A Network.</li><li>Send and receive ANET, see spendable and locked balances, and approve requests from websites such as the DEX.</li><li>ANET (L1) only. MetaMask cannot hold native ANET.</li><li>Permissions: storage; reads from explorer.a-network.net and api.dexscreener.com; a content script runs on https pages to provide window.anet.</li></ul><p class="tip-links"><a href="https://github.com/A-Network-2026/A-Network-2026/tree/main/anet-extension" target="_blank" rel="noopener noreferrer">Source code and README</a></p>
+  </div>
+  <div id="tip-ext-install" class="tip" role="dialog" aria-labelledby="tip-ext-install-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-ext-install-title">Install from source</h3>
+    <ol>
+          <li>Get the repository from GitHub (Code, then Download ZIP) or clone it, and keep the <code>anet-extension</code> folder.</li>
+          <li>Chrome, Edge or Brave: open <code>chrome://extensions</code> (or <code>edge://extensions</code>), turn on Developer mode, choose Load unpacked and select the <code>anet-extension</code> folder.</li>
+          <li>Pin ANET Wallet and open it to create or import a wallet.</li>
+          <li>Firefox: open <code>about:debugging</code>, choose This Firefox, then Load Temporary Add-on and pick <code>manifest.json</code>. A temporary add-on is removed when Firefox restarts.</li>
+          <li>Install only from the official repository. Do not install copies from messages, ads or other sites.</li>
+        </ol><p class="tip-links"><a href="https://github.com/A-Network-2026/A-Network-2026/tree/main/anet-extension" target="_blank" rel="noopener noreferrer">Open the extension folder</a></p>
+  </div>
+  <div id="tip-ext-src" class="tip" role="dialog" aria-labelledby="tip-ext-src-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-ext-src-title">Extension source</h3>
+    <ul><li>The folder you load is the one published in the A-Network-2026 repository on GitHub.</li><li>Its README lists every change since 1.2.0.</li></ul>
+  </div>
+  <div id="tip-ext-store" class="tip" role="dialog" aria-labelledby="tip-ext-store-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-ext-store-title">Store listing</h3>
+    <ul><li>No store listing for the extension was found. The install steps in its README are for loading it unpacked.</li><li>The repository’s launch notes list submitting it to the Chrome Web Store as a task still to do, so it is shown as Planned.</li><li>Until a listing is announced on a-network.net, check that any store page claiming to be ANET Wallet links back to A Network.</li></ul>
+  </div>
+  <div id="tip-ext-privacy" class="tip" role="dialog" aria-labelledby="tip-ext-privacy-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-ext-privacy-title">Privacy policy</h3>
+    <ul><li>Your private key and recovery phrase never leave your browser, and A Network does not collect personal information through the extension (policy text).</li></ul>
+  </div>
+  <div id="tip-app" class="tip" role="dialog" aria-labelledby="tip-app-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-app-title">About the app</h3>
+    <ul><li>The app mines in six-hour sessions, holds the account’s Mainnet Wallet, runs the phone node and approves sign-ins and transfers. Trading, purchases and minting are website services.</li><li>Treat the app wallet as <strong>hosted</strong>: whitepaper v6.2 says A Network’s server generates the recovery phrase and keeps encrypted copies. The Privacy Policy describes how a wallet’s custody depends on the app version and on removing the server copy in the app.</li><li>For exclusive self-custody, create a new wallet in ANET Core or the extension and send unlocked ANET to it. The Security Center has the steps.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#custody" target="_blank" rel="noopener noreferrer">whitepaper v6.2, Section 14</a></p>
+  </div>
+
+  <script src="assets/js/wallet-ui.js?v=20261220"></script>
+  <script src="assets/js/download.js?v=20261220"></script>
+</body>
+</html>

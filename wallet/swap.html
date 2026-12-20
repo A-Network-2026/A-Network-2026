@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'none'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <title>Swap | A Network Wallet</title>
+  <meta name="description" content="Swap on the A Network DEX with your own wallet: the native Layer 1 DEX, PancakeSwap on BNB Smart Chain, Uniswap on Ethereum and Jupiter on Solana. Cross-chain swaps are built but not live.">
+  <link rel="canonical" href="https://wallet.a-network.net/swap.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network Wallet">
+  <meta property="og:title" content="Swap | A Network Wallet">
+  <meta property="og:description" content="Swap on the A Network DEX with your own wallet: the native Layer 1 DEX, PancakeSwap on BNB Smart Chain, Uniswap on Ethereum and Jupiter on Solana. Cross-chain swaps are built but not live.">
+  <meta property="og:url" content="https://wallet.a-network.net/swap.html">
+  <meta property="og:image" content="https://wallet.a-network.net/assets/img/a-network-logo.png">
+  <meta property="og:image:alt" content="A Network logo">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" href="assets/img/a-network-logo.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/wallet.css?v=20261220">
+  <script src="assets/js/theme-init.js?v=20261220"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="assets/img/a-network-logo.png" alt="" width="28" height="28"><span>A Network Wallet</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="Wallet site">
+        <a href="download.html">Download</a>
+        <a href="features.html">Features</a>
+        <a href="networks.html">Networks</a>
+        <a href="swap.html" aria-current="page">Swap</a>
+        <a href="security.html">Security</a>
+        <a href="fees.html">Fees</a>
+        <a href="support.html">Support</a>
+      </nav>
+      <button type="button" class="round theme-toggle" aria-label="Dark theme" aria-pressed="false" title="Switch to the dark theme" hidden>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page page-wide">
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="blob" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></div>
+      <h1 id="page-title">Swap</h1>
+      <p class="lead">Swap on the A Network DEX, with your own wallet. <button type="button" class="tip-btn" aria-label="How swapping works" aria-expanded="false" aria-controls="tip-swap-lead"></button></p>
+      <p class="avail-row"><span class="avail avail-live">Live</span> <button type="button" class="tip-btn" aria-label="Why Swap is Live" aria-expanded="false" aria-controls="tip-swap-live"></button></p><div class="cta"><a class="btn" href="https://a-network.net/dex.html" target="_blank" rel="noopener noreferrer">Open the DEX</a><a class="btn btn-alt" href="fees.html">Swap fees</a></div>
+    </section>
+
+    <div class="stack">
+      <section class="card" id="venues" aria-labelledby="venues-title"><div class="card-head"><h2 id="venues-title">Where you can swap</h2></div><div class="table-scroll" tabindex="0" role="region" aria-label="Swap venues">
+        <table class="data-table table-stack" role="table">
+          <caption class="sr">Swap venues, their network, the wallet you use and their status</caption>
+          <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Venue</th><th scope="col" role="columnheader">Network</th><th scope="col" role="columnheader">Your wallet</th><th scope="col" role="columnheader">Status</th></tr></thead>
+          <tbody role="rowgroup">
+          <tr role="row"><td role="cell"><span class="row-title">Native Layer 1 DEX</span> <button type="button" class="tip-btn" aria-label="About Native Layer 1 DEX" aria-expanded="false" aria-controls="tip-v-l1"></button></td><td role="cell" data-label="Network">ANET (L1)</td><td role="cell" data-label="Your wallet">ANET Wallet or ANET Core</td><td role="cell" data-label="Status"><span class="avail avail-live">Live</span></td></tr>
+          <tr role="row"><td role="cell"><span class="row-title">Trade: PancakeSwap V2</span> <button type="button" class="tip-btn" aria-label="About Trade: PancakeSwap V2" aria-expanded="false" aria-controls="tip-v-bsc"></button></td><td role="cell" data-label="Network">BNB Smart Chain</td><td role="cell" data-label="Your wallet">MetaMask or another EVM wallet</td><td role="cell" data-label="Status"><span class="avail avail-live">Live</span></td></tr>
+          <tr role="row"><td role="cell"><span class="row-title">Trade: Uniswap V2</span> <button type="button" class="tip-btn" aria-label="About Trade: Uniswap V2" aria-expanded="false" aria-controls="tip-v-eth"></button></td><td role="cell" data-label="Network">Ethereum</td><td role="cell" data-label="Your wallet">MetaMask or another EVM wallet</td><td role="cell" data-label="Status"><span class="avail avail-live">Live</span></td></tr>
+          <tr role="row"><td role="cell"><span class="row-title">Trade: Jupiter</span> <button type="button" class="tip-btn" aria-label="About Trade: Jupiter" aria-expanded="false" aria-controls="tip-v-sol"></button></td><td role="cell" data-label="Network">Solana</td><td role="cell" data-label="Your wallet">Phantom</td><td role="cell" data-label="Status"><span class="avail avail-live">Live</span></td></tr>
+          <tr role="row"><td role="cell"><span class="row-title">Cross-chain: Rango Exchange</span> <button type="button" class="tip-btn" aria-label="About Cross-chain: Rango Exchange" aria-expanded="false" aria-controls="tip-v-rango"></button></td><td role="cell" data-label="Network">About 70 blockchains</td><td role="cell" data-label="Your wallet">Your own wallet</td><td role="cell" data-label="Status"><span class="avail avail-built">Built, not live</span></td></tr>
+          <tr role="row"><td role="cell"><span class="row-title">Any other network</span> <button type="button" class="tip-btn" aria-label="About Any other network" aria-expanded="false" aria-controls="tip-v-other"></button></td><td role="cell" data-label="Network">Planned networks</td><td role="cell" data-label="Your wallet">None yet</td><td role="cell" data-label="Status"><span class="avail avail-planned">Planned</span></td></tr>
+          </tbody>
+        </table>
+      </div></section>
+      <section class="card" id="swap-fees" aria-labelledby="swap-fees-title"><div class="card-head"><h2 id="swap-fees-title">What a swap costs</h2><button type="button" class="tip-btn" aria-label="About swap fees" aria-expanded="false" aria-controls="tip-sw-fees"></button></div><ul class="list">
+        <li><span class="row-main"><span class="row-title">Layer 1 network fee</span><span class="row-sub">Each native DEX action</span></span><span class="row-value">25,000 ANTS</span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the Layer 1 network fee" aria-expanded="false" aria-controls="tip-sw-f1"></button></span></li>
+        <li><span class="row-main"><span class="row-title">Interface fee on BNB Smart Chain and Ethereum</span><span class="row-sub">Of the amount you swap in</span></span><span class="row-value">0.875%</span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the interface fee" aria-expanded="false" aria-controls="tip-sw-f2"></button></span></li>
+        <li><span class="row-main"><span class="row-title">Interface fee on Solana</span><span class="row-sub">Of the amount you receive</span></span><span class="row-value">0.87%</span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the Solana fee" aria-expanded="false" aria-controls="tip-sw-f3"></button></span></li>
+      </ul></section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-0">
+        <p id="ft-0" class="footer-title">Wallet</p>
+        <a href="download.html">Download</a>
+        <a href="features.html">Features</a>
+        <a href="networks.html">Supported Networks</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="send.html">Send</a>
+        <a href="receive.html">Receive</a>
+        <a href="swap.html">Swap</a>
+        <a href="buy.html">Buy</a>
+        <a href="sell.html">Sell</a>
+      </nav>
+      <nav aria-labelledby="ft-1">
+        <p id="ft-1" class="footer-title">Services</p>
+        <a href="anet-pay.html">ANET Pay</a>
+        <a href="virtual-card.html">Virtual Card</a>
+        <a href="digital-accounts.html">Digital Accounts</a>
+        <a href="merchant-services.html">Merchant Services</a>
+        <a href="fees.html">Fees</a>
+        <a href="countries.html">Supported Countries</a>
+      </nav>
+      <nav aria-labelledby="ft-2">
+        <p id="ft-2" class="footer-title">Trust and build</p>
+        <a href="security.html">Security Center</a>
+        <a href="quantum-security.html">Quantum Security</a>
+        <a href="developers.html">Developer Portal</a>
+        <a href="release-notes.html">Release Notes</a>
+        <a href="status.html">Status</a>
+      </nav>
+      <nav aria-labelledby="ft-3">
+        <p id="ft-3" class="footer-title">Help and legal</p>
+        <a href="support.html">Support</a>
+        <a href="legal.html">Legal Center</a>
+        <a href="https://a-network.net/" target="_blank" rel="noopener noreferrer">a-network.net</a>
+        <a href="https://a-network.net/whitepaper.html" target="_blank" rel="noopener noreferrer">Whitepaper</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+    </div>
+    <div class="app-badges">
+      <a class="app-badge" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer" aria-label="Download A Network on the App Store"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer" aria-label="Get A Network on Google Play"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN. Network names and logos belong to their owners and only identify the network.</p>
+    <p class="footer-page-note">Not financial advice. Availability labels describe what exists today.</p>
+  </footer>
+
+  <!-- (i) popovers (assets/js/wallet-ui.js) -->
+  <div id="tip-swap-lead" class="tip" role="dialog" aria-labelledby="tip-swap-lead-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-swap-lead-title">How swapping works</h3>
+    <ul><li>Swaps happen on the DEX at a-network.net/dex.html. This page does not connect to a wallet or swap anything.</li><li>You sign each swap in your own wallet: ANET Wallet or ANET Core on Layer 1, MetaMask or another EVM wallet on BNB Smart Chain and Ethereum, Phantom on Solana.</li><li>A Network runs no order book, custody or withdrawal queue and cannot reverse a trade.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">whitepaper v6.2, Section 23</a></p>
+  </div>
+  <div id="tip-swap-live" class="tip" role="dialog" aria-labelledby="tip-swap-live-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-swap-live-title">Why Swap is Live</h3>
+    <ul><li>The DEX trades today on the venues below. Each row states its own label.</li><li>The cross-chain tab is built but not live, and every other network is planned.</li></ul>
+  </div>
+  <div id="tip-v-l1" class="tip" role="dialog" aria-labelledby="tip-v-l1-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v-l1-title">Native Layer 1 DEX</h3>
+    <ul><li>Constant-product pools, pool creation, adding and removing liquidity, swaps, and wrapping ANET one for one into wANET (L1) and back.</li><li>Every action is signed by the wallet that pays and costs the 25,000 ANTS network fee. The ANET–wANET (L1) pool keeps a 0.30% liquidity-provider fee.</li><li>Until block 60,000 only wallets with 1,000 sessions, or historical bridge-funded wallets, can trade, with unlocked ANET only. From block 60,000 any wallet with unlocked ANET can (AIP-7, scheduled).</li><li>The ANET–wANET (L1) pool is the one funded pool; the ANET–USDC pool is a closed bootstrap state.</li></ul><p class="tip-links"><a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">Whitepaper v6.2, Section 23</a></p>
+  </div>
+  <div id="tip-v-bsc" class="tip" role="dialog" aria-labelledby="tip-v-bsc-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v-bsc-title">PancakeSwap V2</h3>
+    <ul><li>The swap settles on PancakeSwap V2 on BNB Smart Chain from your own wallet.</li><li>The 0.875% interface fee of the input is taken inside the swap by the AnetFeeRouter contract, so a failed swap is never charged. The pool fee goes to liquidity providers, not to A Network.</li><li>You also pay BNB Smart Chain gas to that network, not to A Network.</li></ul><p class="tip-links"><a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">Whitepaper v6.2, Section 23</a></p>
+  </div>
+  <div id="tip-v-eth" class="tip" role="dialog" aria-labelledby="tip-v-eth-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v-eth-title">Uniswap V2</h3>
+    <ul><li>The swap settles on Uniswap V2 on Ethereum from your own wallet.</li><li>There is no fee router on Ethereum yet: the interface simulates the swap first, then you sign the 0.875% fee transfer, then the swap.</li><li>You also pay Ethereum gas to that network, not to A Network.</li></ul><p class="tip-links"><a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">Whitepaper v6.2, Section 23</a></p>
+  </div>
+  <div id="tip-v-sol" class="tip" role="dialog" aria-labelledby="tip-v-sol-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v-sol-title">Jupiter</h3>
+    <ul><li>The swap is routed by Jupiter on Solana and signed in Phantom.</li><li>The interface fee is 0.87% of the output (Jupiter accepts whole basis points), settled inside the swap. It is paid to the Solana treasury, or waived with a notice when the treasury has no account for the output token.</li></ul><p class="tip-links"><a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">Whitepaper v6.2, Section 23</a></p>
+  </div>
+  <div id="tip-v-rango" class="tip" role="dialog" aria-labelledby="tip-v-rango-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v-rango-title">Cross-chain swaps</h3>
+    <ul><li>The DEX code can embed Rango Exchange’s widget for swaps between about 70 blockchains.</li><li>The tab stays hidden until a production Rango API key and an affiliate code are set. They are not set, so it is not live.</li><li>When it opens, Rango would add its own 0.15% fee to A Network’s 0.875%.</li></ul><p class="tip-links"><a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/assets/js/dex-rango.js" target="_blank" rel="noopener noreferrer">dex-rango.js</a></p>
+  </div>
+  <div id="tip-v-other" class="tip" role="dialog" aria-labelledby="tip-v-other-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-v-other-title">Other networks</h3>
+    <ul><li>No A Network software swaps on any other network. They are listed as Planned on the Supported Networks page.</li></ul><p class="tip-links"><a href="networks.html">Supported networks</a></p>
+  </div>
+  <div id="tip-sw-f1" class="tip" role="dialog" aria-labelledby="tip-sw-f1-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-sw-f1-title">Layer 1 network fee</h3>
+    <ul><li>Exactly 25,000 ANTS (0.00025 ANET) per signed native action, paid by the wallet that signs.</li></ul>
+  </div>
+  <div id="tip-sw-f2" class="tip" role="dialog" aria-labelledby="tip-sw-f2-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-sw-f2-title">Interface fee</h3>
+    <ul><li>0.875% of the input, paid to the EVM Reserve Treasury. Pool fees go to liquidity providers, not to A Network.</li></ul>
+  </div>
+  <div id="tip-sw-f3" class="tip" role="dialog" aria-labelledby="tip-sw-f3-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-sw-f3-title">Solana interface fee</h3>
+    <ul><li>0.87% of the output, because Jupiter accepts whole basis points.</li></ul>
+  </div>
+  <div id="tip-sw-fees" class="tip" role="dialog" aria-labelledby="tip-sw-fees-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-sw-fees-title">About these fees</h3>
+    <ul><li>These are the only fees A Network charges on swaps, each checked in the code and in whitepaper v6.2.</li><li>Blockchain gas on other networks is paid to those networks. The Fees page has the exact wording and sources.</li></ul><p class="tip-links"><a href="fees.html">Fees</a></p>
+  </div>
+
+  <script src="assets/js/wallet-ui.js?v=20261220"></script>
+</body>
+</html>

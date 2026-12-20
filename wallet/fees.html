@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'none'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <title>Fees | A Network Wallet</title>
+  <meta name="description" content="Every A Network fee that exists today, quoted from whitepaper v6.2 and checked in the code: the 25,000 ANTS network fee, DEX fees, the P2P buyer fee and the NFT Identity price.">
+  <link rel="canonical" href="https://wallet.a-network.net/fees.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network Wallet">
+  <meta property="og:title" content="Fees | A Network Wallet">
+  <meta property="og:description" content="Every A Network fee that exists today, quoted from whitepaper v6.2 and checked in the code: the 25,000 ANTS network fee, DEX fees, the P2P buyer fee and the NFT Identity price.">
+  <meta property="og:url" content="https://wallet.a-network.net/fees.html">
+  <meta property="og:image" content="https://wallet.a-network.net/assets/img/a-network-logo.png">
+  <meta property="og:image:alt" content="A Network logo">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" href="assets/img/a-network-logo.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/wallet.css?v=20261220">
+  <script src="assets/js/theme-init.js?v=20261220"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="index.html"><img src="assets/img/a-network-logo.png" alt="" width="28" height="28"><span>A Network Wallet</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="Wallet site">
+        <a href="download.html">Download</a>
+        <a href="features.html">Features</a>
+        <a href="networks.html">Networks</a>
+        <a href="swap.html">Swap</a>
+        <a href="security.html">Security</a>
+        <a href="fees.html" aria-current="page">Fees</a>
+        <a href="support.html">Support</a>
+      </nav>
+      <button type="button" class="round theme-toggle" aria-label="Dark theme" aria-pressed="false" title="Switch to the dark theme" hidden>
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <section class="page-hero" aria-labelledby="page-title">
+      <div class="blob" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12h6"/></svg></div>
+      <h1 id="page-title">Fees</h1>
+      <p class="lead">Only fees that exist, quoted from the whitepaper and checked in the code. <button type="button" class="tip-btn" aria-label="How the fees were checked" aria-expanded="false" aria-controls="tip-fees-lead"></button></p>
+      
+    </section>
+
+    <div class="stack">
+      <div class="sec-head"><h2>Fees you pay today</h2></div>
+      <ul class="fee-list">
+      <li class="card fee" id="network-fee">
+        <h3><span>Layer 1 network fee</span><span class="row-end"><span class="avail avail-live">Live</span><button type="button" class="tip-btn" aria-label="About Layer 1 network fee" aria-expanded="false" aria-controls="tip-fee-net"></button></span></h3>
+        <p class="fee-figure">25,000 ANTS <span class="hint">(0.00025 ANET)</span></p>
+        <blockquote class="quote"><p>Exactly 25,000 ANTS from block 44,650 (amendment 4.9)</p></blockquote>
+        <blockquote class="quote"><p>Mining sessions, activation, sign-in, read-only requests, NFT Identity issuance and failed actions pay no fee.</p></blockquote>
+        <p class="src">Sources: <a href="https://a-network.net/whitepaper.html#p2p-transfers" target="_blank" rel="noopener noreferrer">Whitepaper v6.2, Section 20</a> · <a href="https://github.com/A-Network-2026/anet-chain/blob/v0.11.0/src/fee.rs#L24" target="_blank" rel="noopener noreferrer">ANET Core src/fee.rs</a> · <a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/anet-extension/lib/network-fee.js#L11" target="_blank" rel="noopener noreferrer">extension network-fee.js</a> · <a href="https://explorer.a-network.net/network/fee" target="_blank" rel="noopener noreferrer">live GET /network/fee</a></p>
+      </li>
+      <li class="card fee" id="pool-fee">
+        <h3><span>Native DEX pool fee</span><span class="row-end"><span class="avail avail-live">Live</span><button type="button" class="tip-btn" aria-label="About Native DEX pool fee" aria-expanded="false" aria-controls="tip-fee-pool"></button></span></h3>
+        <p class="fee-figure">0.30% <span class="hint">in the ANET–wANET (L1) pool</span></p>
+        <blockquote class="quote"><p>Each pool keeps its own liquidity-provider fee (0.30% in the ANET–wANET (L1) pool).</p></blockquote>
+        <p class="src">Sources: <a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">Whitepaper v6.2, Section 23</a> · <a href="https://github.com/A-Network-2026/anet-chain/blob/v0.11.0/src/dex.rs#L8" target="_blank" rel="noopener noreferrer">ANET Core src/dex.rs</a></p>
+      </li>
+      <li class="card fee" id="interface-fee">
+        <h3><span>DEX interface fee</span><span class="row-end"><span class="avail avail-live">Live</span><button type="button" class="tip-btn" aria-label="About DEX interface fee" aria-expanded="false" aria-controls="tip-fee-iface"></button></span></h3>
+        <p class="fee-figure">0.875% <span class="hint">of the input</span> · 0.87% <span class="hint">of the output on Solana</span></p>
+        <blockquote class="quote"><p>The interface charges a fee of 0.875% of the input on BNB Chain and Ethereum, paid to the EVM Reserve Treasury 0x9C7C1058fdc9b710f688ECb7562924D9AE771417, and 0.87% of the output on Solana (Jupiter accepts whole basis points), paid to the Solana treasury or waived, with a notice, when the treasury has no account for the output token.</p></blockquote>
+        <blockquote class="quote"><p>Pool fees go to liquidity providers, not to A Network, and liquidity and exports carry no interface fee.</p></blockquote>
+        <p class="src">Sources: <a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">Whitepaper v6.2, Section 23</a> · <a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/assets/js/dex-onchain.js#L55" target="_blank" rel="noopener noreferrer">dex-onchain.js FEE</a> · <a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/contracts/src/AnetFeeRouter.sol#L71" target="_blank" rel="noopener noreferrer">AnetFeeRouter.sol</a></p>
+      </li>
+      <li class="card fee" id="nft-identity">
+        <h3><span>NFT Identity price</span><span class="row-end"><span class="avail avail-live">Live</span><button type="button" class="tip-btn" aria-label="About NFT Identity price" aria-expanded="false" aria-controls="tip-fee-nft"></button></span></h3>
+        <p class="fee-figure">20 PI <span class="hint">or</span> 40 PI <span class="hint">once</span></p>
+        <blockquote class="quote"><p>Once: 20 PI for accounts registered before 1 January 2027, 00:00 UTC, and 40 PI for accounts registered from then on. A Network's server sets the price from the account's registration time, and the portal shows it before payment; existing orders keep their amount.</p></blockquote>
+        <blockquote class="quote"><p>Blue 5 PI and Gold 10 PI per 30 days; Gold requires Blue; both become permanent after 1,000 verified sessions</p></blockquote>
+        <p class="src">Sources: <a href="https://a-network.net/whitepaper.html#nft-identity" target="_blank" rel="noopener noreferrer">Whitepaper v6.2, Section 26</a> · <a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/assets/js/identity-portal.js#L27" target="_blank" rel="noopener noreferrer">identity-portal.js PRICES</a> · <a href="https://a-network.net/nft-identity-terms.html" target="_blank" rel="noopener noreferrer">NFT Identity Terms</a></p>
+      </li>
+      </ul>
+      <div class="sec-head"><h2>Fee not charged yet</h2></div>
+      <ul class="fee-list">
+      <li class="card fee" id="p2p-fee">
+        <h3><span>P2P market buyer fee</span><span class="row-end"><span class="avail avail-built">Built, not live</span><button type="button" class="tip-btn" aria-label="About P2P market buyer fee" aria-expanded="false" aria-controls="tip-fee-p2p"></button></span></h3>
+        <p class="fee-figure">0.25% <span class="hint">paid by the buyer</span></p>
+        <blockquote class="quote"><p>0.25% of the payment, paid by the buyer on top of the price; the seller receives the full price. The fee is kept only when a trade completes, and a refund returns everything.</p></blockquote>
+        <p class="src">Sources: <a href="https://a-network.net/whitepaper.html#investors" target="_blank" rel="noopener noreferrer">Whitepaper v6.2, Section 22</a> · <a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/assets/js/dex-p2p.js#L31" target="_blank" rel="noopener noreferrer">dex-p2p.js FEE_BPS</a> · <a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/contracts/src/AnetAtomicSwap.sol#L103" target="_blank" rel="noopener noreferrer">AnetAtomicSwap.sol</a></p>
+      </li>
+      </ul>
+      <div class="sec-head"><h2>No fee on top of the network fee</h2></div>
+      <ul class="fee-list">
+      <li class="card fee" id="no-fee">
+        <h3><span>Marketplace and .ant names</span><span class="row-end"><span class="avail avail-live">Live</span><button type="button" class="tip-btn" aria-label="About Marketplace and .ant names" aria-expanded="false" aria-controls="tip-fee-none"></button></span></h3>
+        <p class="fee-figure">No platform fee</p>
+        <blockquote class="quote"><p>There is no platform fee or commission, and A Network never holds the ANET or the NFTs traded.</p></blockquote>
+        <blockquote class="quote"><p>Ownership is permanent, with no registration fee, renewal fee or commission beyond the network fee.</p></blockquote>
+        <p class="src">Sources: <a href="https://a-network.net/whitepaper.html#ecosystem" target="_blank" rel="noopener noreferrer">Whitepaper v6.2, Section 27</a></p>
+      </li>
+      </ul>
+      <section class="card" id="unavailable" aria-labelledby="unavailable-title"><div class="card-head"><h2 id="unavailable-title">Services that are not available</h2></div><p>Buy, Sell, ANET Pay, Virtual Card, Digital Accounts and Merchant Services are not available, so no fee for them is in force. A fee shown for any of them anywhere is not from A Network.</p></section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-0">
+        <p id="ft-0" class="footer-title">Wallet</p>
+        <a href="download.html">Download</a>
+        <a href="features.html">Features</a>
+        <a href="networks.html">Supported Networks</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="send.html">Send</a>
+        <a href="receive.html">Receive</a>
+        <a href="swap.html">Swap</a>
+        <a href="buy.html">Buy</a>
+        <a href="sell.html">Sell</a>
+      </nav>
+      <nav aria-labelledby="ft-1">
+        <p id="ft-1" class="footer-title">Services</p>
+        <a href="anet-pay.html">ANET Pay</a>
+        <a href="virtual-card.html">Virtual Card</a>
+        <a href="digital-accounts.html">Digital Accounts</a>
+        <a href="merchant-services.html">Merchant Services</a>
+        <a href="fees.html">Fees</a>
+        <a href="countries.html">Supported Countries</a>
+      </nav>
+      <nav aria-labelledby="ft-2">
+        <p id="ft-2" class="footer-title">Trust and build</p>
+        <a href="security.html">Security Center</a>
+        <a href="quantum-security.html">Quantum Security</a>
+        <a href="developers.html">Developer Portal</a>
+        <a href="release-notes.html">Release Notes</a>
+        <a href="status.html">Status</a>
+      </nav>
+      <nav aria-labelledby="ft-3">
+        <p id="ft-3" class="footer-title">Help and legal</p>
+        <a href="support.html">Support</a>
+        <a href="legal.html">Legal Center</a>
+        <a href="https://a-network.net/" target="_blank" rel="noopener noreferrer">a-network.net</a>
+        <a href="https://a-network.net/whitepaper.html" target="_blank" rel="noopener noreferrer">Whitepaper</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+    </div>
+    <div class="app-badges">
+      <a class="app-badge" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer" aria-label="Download A Network on the App Store"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer" aria-label="Get A Network on Google Play"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN. Network names and logos belong to their owners and only identify the network.</p>
+    <p class="footer-page-note">Not financial advice. Availability labels describe what exists today.</p>
+  </footer>
+
+  <!-- (i) popovers (assets/js/wallet-ui.js) -->
+  <div id="tip-fees-lead" class="tip" role="dialog" aria-labelledby="tip-fees-lead-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-fees-lead-title">How this page was checked</h3>
+    <ul><li>Each fee below is quoted word for word from whitepaper v6.2 and was found in the code that applies it. The sources are listed under every fee.</li><li>Fees on BNB Chain were also read from the contracts on 20 December 2026: AnetFeeRouter feeNumerator() is 875 of 100,000, and AnetAtomicSwap v2 feeOf(10,000) is 25.</li><li>Blockchain fees on other networks are paid to those networks, not to A Network.</li><li>Not financial advice.</li></ul>
+  </div>
+  <div id="tip-fee-net" class="tip" role="dialog" aria-labelledby="tip-fee-net-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-fee-net-title">Layer 1 network fee</h3>
+    <ul><li>Paid by every native transfer and by every signed action on a fee route, such as DEX actions, .ant names, ANRC-20 tokens and Creator NFTs.</li><li>The fees of each block are split equally among the block’s fee-recipient validators; the remainder goes to the fee reserve. It creates no ANET.</li><li>A transfer has one recipient and one fee, so ANET Wallet and ANET Core add nothing on top.</li></ul>
+  </div>
+  <div id="tip-fee-pool" class="tip" role="dialog" aria-labelledby="tip-fee-pool-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-fee-pool-title">Native DEX pool fee</h3>
+    <ul><li>The pool fee goes to the pool’s liquidity providers, not to A Network.</li><li>A swap on the native DEX also pays the 25,000 ANTS network fee.</li></ul>
+  </div>
+  <div id="tip-fee-iface" class="tip" role="dialog" aria-labelledby="tip-fee-iface-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-fee-iface-title">DEX interface fee</h3>
+    <ul><li>On BNB Chain the AnetFeeRouter contract takes the fee inside the swap, so a failed swap is never charged. On Ethereum the interface simulates the swap first and you sign the fee before the swap.</li><li>The router’s feeNumerator() reads 875 of 100,000 on BNB Chain (checked 20 December 2026).</li></ul>
+  </div>
+  <div id="tip-fee-nft" class="tip" role="dialog" aria-labelledby="tip-fee-nft-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-fee-nft-title">NFT Identity price</h3>
+    <ul><li>Paid in PI on Pi Mainnet on the NFT Identity portal of the website, not in the wallet and not in the mobile apps.</li><li>Issuance moves no ANET and pays no network fee. The badges are optional.</li></ul>
+  </div>
+  <div id="tip-fee-p2p" class="tip" role="dialog" aria-labelledby="tip-fee-p2p-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-fee-p2p-title">P2P market buyer fee</h3>
+    <ul><li>The market opens at Layer 1 block 60,000 (AIP-5), so no P2P fee is charged yet.</li><li>The fee is fixed in the AnetAtomicSwap v2 contract, which has no owner; its fee can be at most 1%. AnetAtomicSwap v2 feeOf(10,000) reads 25 on BNB Chain (checked 20 December 2026).</li><li>Each Layer 1 lock also pays the 25,000 ANTS network fee.</li></ul>
+  </div>
+  <div id="tip-fee-none" class="tip" role="dialog" aria-labelledby="tip-fee-none-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-fee-none-title">Marketplace and names</h3>
+    <ul><li>Creators of Creator NFTs fix a royalty of 0 to 10%, paid to them on every sale. It is not an A Network fee.</li><li>Each action still pays the 25,000 ANTS network fee.</li></ul>
+  </div>
+
+  <script src="assets/js/wallet-ui.js?v=20261220"></script>
+</body>
+</html>
