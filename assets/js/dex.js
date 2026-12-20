@@ -2066,6 +2066,12 @@ function setTab(name) {
   if (name === 'p2p' && window.AnetP2P) window.AnetP2P.open();
 }
 
+// A link to a tab opens it, e.g. dex.html#p2p (ANET Core Wallet's Buy ANET).
+window.addEventListener('load', () => {
+  const name = location.hash.slice(1);
+  if (/^[\w-]+$/.test(name) && document.querySelector(`.tab-btn[data-tab="${name}"]:not([hidden])`)) setTab(name);
+});
+
 /* ── Cash Out tab ───────────────────────────── */
 function initCashoutTab() {
   // Sync wallet state into the cashout panel

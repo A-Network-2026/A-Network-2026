@@ -866,7 +866,4 @@
   }
 
   root.AnetP2P.open = open;
-  if (root.location.hash === '#p2p' && typeof setTab === 'function') {
-    root.addEventListener('load', () => setTab('p2p'));
-  }
 })(typeof window !== 'undefined' ? window : globalThis);
