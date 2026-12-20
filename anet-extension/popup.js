@@ -10,7 +10,8 @@ const API_BASE = 'https://explorer.a-network.net';
 const ANET_TOKEN = '0x791055A7d52AA392eaE8De04250497f33807E46A'; // for USD price
 const ANTS_PER_ANET = 100000000;
 const DEFAULT_ASSET_DECIMALS = 8;
-let CHAIN_ID = 'anet-private-mainnet-1';
+// Pinned: this wallet signs only for the A Network mainnet. The chain id the node reports is checked against it, never adopted.
+const CHAIN_ID = 'anet-private-mainnet-1';
 let backupKeyHex = '';
 let tokenMetaCache = null;
 let FEE_INFO = null; // GET /network/fee; null → legacy rules
@@ -38,12 +39,16 @@ async function mirrorAddress(addr) {
   try { await chrome.runtime.sendMessage({ type: 'WALLET_CHANGED' }); } catch (_) {}
 }
 
-async function refreshChainId() {
+// '' while the node is on the pinned chain, else why nothing may be signed. An unreachable node is not a mismatch.
+async function chainError() {
   try {
     const res = await fetch(`${API_BASE}/sync/head`);
     const data = await res.json();
-    if (data && data.chain_id) CHAIN_ID = String(data.chain_id);
+    if (data && data.chain_id && String(data.chain_id) !== CHAIN_ID) {
+      return `The node reports chain "${String(data.chain_id).slice(0, 60)}", but this wallet only signs for ${CHAIN_ID}. Nothing was signed.`;
+    }
   } catch (_) {}
+  return '';
 }
 
 /* ── routing ─────────────────────────────────────────────────────── */
@@ -314,6 +319,8 @@ async function doSend() {
   const btn = $('send-btn'); btn.disabled = true; btn.textContent = 'Checking…';
   $('send-info').textContent = '';
   try {
+    const mismatch = await chainError();
+    if (mismatch) throw new Error(mismatch);
     const target = await resolveRecipient($('send-to').value);
     FEE_INFO = await AnetNetworkFee.load();
     const fee = AnetNetworkFee.transferFeeAnts(FEE_INFO);
@@ -387,7 +394,6 @@ async function openSites() {
 /* ── boot ────────────────────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => {
   initOnboarding(); initUnlock(); initDashboard();
-  refreshChainId();
   AnetNetworkFee.load().then((info) => { FEE_INFO = info; });
   // keep the mirrored address in sync if a vault already exists
   if (W() && W().hasVault()) chrome.storage.local.set({ walletAddress: W().vaultAddress() });

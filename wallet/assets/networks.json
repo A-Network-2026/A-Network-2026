@@ -91,7 +91,7 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 191,
+            "line": 196,
             "symbol": "async function loadBalance"
           },
           {
@@ -103,19 +103,19 @@
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 310,
+            "line": 315,
             "symbol": "async function doSend"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 335,
+            "line": 342,
             "symbol": "/transactions"
           }
         ],
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 294,
+            "line": 299,
             "symbol": "$('nav-receive')"
           }
         ],
