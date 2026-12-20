@@ -76,6 +76,29 @@ test('a /supply that does not reconcile, or misses a figure, draws no chart', ()
   assert.equal(T.supplyModel({ supply: supply({ chain_id: 'anet-devnet-1' }) }).source, null, 'another chain is ignored');
 });
 
+test('0.11.0: issued_ants and the burn records a follower verified', () => {
+  const m = T.supplyModel({ supply: supply({ issued_ants: 25189021715, burned_ants: 26000, outstanding_ants: 25188995715, spendable_ants: 25188994715 }) });
+  assert.equal(m.rows.issued, LEGACY);
+  assert.equal(m.check, true, 'a burn lowers outstanding, never issued or the room under the cap');
+  const b = T.burnsModel({
+    chain_id: 'anet-private-mainnet-1', count: 4, burned_ants_total: 26000, moved_ants_total: 27000,
+    records: [
+      { height: 66002, kind: 'native_burn', wallet_or_seat: '<img src=x>', ants: 5 },
+      { height: 66001, kind: 'mint', wallet_or_seat: 'ANETE53B24FD164529753D5B2CEA1251D616C923', ants: 1 },
+      { height: 66000, kind: 'seat_move', wallet_or_seat: 'ANET0F4BD255A4B665F4E702DA3508AB2C0FCA44', ants: 27000, to: 'ANET6944C13C29BAD50748B19D83E7B79CB06CC1' },
+      { height: 66000, kind: 'seat_burn', wallet_or_seat: 'ANETE53B24FD164529753D5B2CEA1251D616C923', ants: 26000, to: null },
+    ],
+  });
+  assert.equal(b.records.length, 3, 'an unknown kind is skipped');
+  assert.equal(b.records[0].wallet, null, 'only ANET addresses are linked');
+  assert.equal(b.records[1].burned, false, 'a seat move burns nothing');
+  assert.equal(b.records[1].to, 'ANET6944C13C29BAD50748B19D83E7B79CB06CC1');
+  assert.equal(b.records[2].ants, 26000n);
+  assert.equal(b.burned, 26000n);
+  assert.equal(T.burnsModel({ chain_id: 'anet-devnet-1', records: [] }), null, 'another chain is ignored');
+  assert.equal(T.burnsModel({ chain_id: 'anet-private-mainnet-1' }), null, 'not a /burns answer');
+});
+
 test('a 0.9.0 follower ledger: burns, locked and spendable stay Data unavailable', () => {
   const m = T.supplyModel({ status, investor });
   assert.equal(m.source, 'status');

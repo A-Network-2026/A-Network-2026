@@ -127,7 +127,8 @@
         max: big(sup.max_supply_ants), activation: big(sup.activation_issued_ants), legacy: big(sup.legacy_issuance_ants), burned: big(sup.burned_ants),
         outstanding: big(sup.outstanding_ants), locked: big(sup.locked_ants), spendable: big(sup.spendable_ants), remaining: big(sup.remaining_ants),
       });
-      if (rows.activation != null && rows.legacy != null) rows.issued = rows.activation + rows.legacy;
+      rows.issued = big(sup.issued_ants);
+      if (rows.issued == null && rows.activation != null && rows.legacy != null) rows.issued = rows.activation + rows.legacy;
       model.source = 'supply';
       model.label = typeof sup.source === 'string' ? sup.source.slice(0, 80) : '';
       model.height = big(sup.height);
@@ -165,6 +166,28 @@
     return model;
   }
 
+  const BURN_KINDS = {
+    export: 'Export to wANET (BNB Chain)',
+    activation_clawback: 'Activation clawback',
+    native_burn: 'Native burn',
+    seat_burn: 'Bootstrap seat burned',
+    seat_move: 'Bootstrap seat moved (not burned)',
+  };
+  const wallet = (v) => (typeof v === 'string' && /^ANET[0-9A-F]{36}$/.test(v) ? v : null);
+
+  /** GET /burns (ANET Core 0.11.0): the sealed burn records a follower verified, newest first; null if unusable. */
+  function burnsModel(j) {
+    if (!isObj(j) || j.chain_id !== CHAIN_ID || !Array.isArray(j.records)) return null;
+    const records = [];
+    for (const r of j.records) {
+      const height = isObj(r) ? big(r.height) : null;
+      const ants = isObj(r) ? big(r.ants) : null;
+      if (height == null || ants == null || !Object.prototype.hasOwnProperty.call(BURN_KINDS, r.kind)) continue;
+      records.push({ height, kind: r.kind, label: BURN_KINDS[r.kind], wallet: wallet(r.wallet_or_seat), to: wallet(r.to), ants, burned: r.kind !== 'seat_move' });
+    }
+    return { count: big(j.count), burned: big(j.burned_ants_total), moved: big(j.moved_ants_total), records };
+  }
+
   /** wANET (BNB Chain) from the answers to [blockNumber, totalSupply, decimals, owner, balanceOf(vault), balanceOf(pool), WBNB balanceOf(pool)]. */
   function wanetModel(answers) {
     const [blockHex, totalHex, decimalsHex, ownerHex, vaultHex, poolHex, poolWbnbHex] = Array.isArray(answers) ? answers : [];
@@ -185,7 +208,7 @@
 
   root.AnetTokenomics = {
     CHAIN_ID, MAX_SUPPLY_ANTS, LEGACY_ISSUANCE_ANTS, SCHEDULE, TOKEN, VAULT, PAIR, WBNB, SEL, FOLLOWERS,
-    big, hexBig, units, pct, stageOf, rewardAt, emissionTable, usable, reconciles, supplyModel, wanetModel,
+    big, hexBig, units, pct, stageOf, rewardAt, emissionTable, usable, reconciles, supplyModel, burnsModel, wanetModel,
   };
 
   /* ── Page ───────────────────────────────────────────────────────────── */
@@ -338,7 +361,28 @@
     const model = supplyModel({ supply: picked.supply && picked.supply.json, status: picked.status && picked.status.json, investor: picked.investor && picked.investor.json });
     model.url = model.source ? picked[model.source].url : null;
     renderSupply(model);
+    const host = model.source === 'supply' ? new URL(model.url).origin : null;
+    renderBurns(host ? await getJson(host + '/burns?limit=50').then(burnsModel, () => null) : null);
     section.setAttribute('aria-busy', 'false');
+  }
+
+  function renderBurns(model) {
+    const body = $('tk-burns-body');
+    body.textContent = '';
+    $('tk-burns-count').textContent = model && model.count != null ? `(${n(model.count)})` : '';
+    $('tk-burns-note').textContent = !model
+      ? 'Burn records need a node on ANET Core 0.11.0; until one answers, they show Data unavailable.'
+      : model.records.length ? '' : 'No burn records yet.';
+    for (const r of model ? model.records : []) {
+      const who = node('td');
+      if (r.wallet) who.appendChild(local('../scan.html?q=' + r.wallet, r.wallet.slice(0, 8) + '…' + r.wallet.slice(-4)));
+      if (r.to) who.append(' → ', local('../scan.html?q=' + r.to, r.to.slice(0, 8) + '…' + r.to.slice(-4)));
+      const block = node('td');
+      block.appendChild(local('../scan.html?q=' + r.height, '#' + n(r.height)));
+      const tr = node('tr');
+      tr.append(block, node('td', null, r.label), who, node('td', { class: 'num' }, units(r.ants, 8)));
+      body.appendChild(tr);
+    }
   }
 
   /* ── wANET (BNB Chain) ── */

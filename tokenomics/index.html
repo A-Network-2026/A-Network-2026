@@ -132,6 +132,17 @@
         </div>
         <p class="hint">Not mining issuance. Disclosed in whitepaper 5.10 (issuance checkpoint); every follower lists the items in <code>GET /node/status</code> (<code>ledger.legacy_issuance</code>).</p>
       </details>
+      <details class="tok-more">
+        <summary>Burn records <span id="tk-burns-count"></span></summary>
+        <div class="table-scroll">
+          <table class="data-table">
+            <caption class="sr">Sealed records that burned native ANET (L1), newest first</caption>
+            <thead><tr><th scope="col">Block</th><th scope="col">Record</th><th scope="col">Address</th><th scope="col">ANET</th></tr></thead>
+            <tbody id="tk-burns-body"></tbody>
+          </table>
+        </div>
+        <p class="hint"><span id="tk-burns-note">Loading…</span> <button type="button" class="tip-btn" aria-label="About burn records" aria-expanded="false" aria-controls="tip-burn-records"></button></p>
+      </details>
     </section>
 
     <section class="card tok-pending" id="pending" aria-labelledby="pending-title">
@@ -394,7 +405,13 @@
   <div id="tip-burned" class="tip" role="dialog" aria-labelledby="tip-burned-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-burned-title">Cumulative burns</h3>
-    <p>ANET (L1) removed for good, for example by an export to wANET (BNB Chain), which burns ANET (L1) one for one (exports are currently closed). Burned coins never count as supply again, and they do not free room for new issuance.</p>
+    <p>ANET (L1) removed for good, for example by an export to wANET (BNB Chain), which burns ANET (L1) one for one (exports are currently closed). From block 66,000 (AIP-8), also native burns signed by a wallet and the retired bootstrap seat of the owner. Burned coins never count as supply again, and they do not free room for new issuance.</p>
+  </div>
+  <div id="tip-burn-records" class="tip" role="dialog" aria-labelledby="tip-burn-records-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-burn-records-title">Burn records</h3>
+    <p>Every sealed record that took native ANET (L1) out of supply, newest first, as the follower answering this page verified it (<code>GET /burns</code>, ANET Core 0.11.0). Their total is the cumulative burns above.</p>
+    <p>Kinds: an export to wANET (BNB Chain); an activation clawback; a native burn, which a wallet signs for its own unlocked ANET (from block 66,000); and, once at block 66,000, the two retired bootstrap seats (AIP-8): the seat of the owner's own key is burned, and the seat of another member's key is moved whole to that member's signing wallet. A move is listed but burns nothing.</p>
   </div>
 
   <div id="tip-outstanding" class="tip" role="dialog" aria-labelledby="tip-outstanding-title" tabindex="-1" hidden>
