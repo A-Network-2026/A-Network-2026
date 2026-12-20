@@ -91,38 +91,38 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 196,
+            "line": 281,
             "symbol": "async function loadBalance"
           },
           {
             "file": "anet-extension/background.js",
-            "line": 64,
+            "line": 80,
             "symbol": "case 'getBalance'"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 315,
+            "line": 519,
             "symbol": "async function doSend"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 342,
+            "line": 546,
             "symbol": "/transactions"
           }
         ],
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 299,
+            "line": 389,
             "symbol": "$('nav-receive')"
           }
         ],
         "swap": [
           {
             "file": "assets/js/dex.js",
-            "line": 997,
+            "line": 998,
             "symbol": "anetSignAction('dex_swap'"
           }
         ],
@@ -139,7 +139,7 @@
           },
           {
             "file": "anet-extension/background.js",
-            "line": 82,
+            "line": 98,
             "symbol": "case 'signAction'"
           }
         ]
@@ -210,7 +210,7 @@
         "swap": [
           {
             "file": "assets/js/dex-onchain.js",
-            "line": 1210,
+            "line": 1218,
             "symbol": "async function executeEvm"
           }
         ]
@@ -285,7 +285,7 @@
         "swap": [
           {
             "file": "assets/js/dex-onchain.js",
-            "line": 1210,
+            "line": 1218,
             "symbol": "async function executeEvm"
           }
         ]
@@ -1349,14 +1349,14 @@
         "view": [
           {
             "file": "assets/js/dex-onchain.js",
-            "line": 1413,
+            "line": 1421,
             "symbol": "async function solBalanceOf"
           }
         ],
         "swap": [
           {
             "file": "assets/js/dex-onchain.js",
-            "line": 1490,
+            "line": 1498,
             "symbol": "async function executeSolana"
           }
         ]
