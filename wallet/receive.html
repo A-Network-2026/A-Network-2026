@@ -8,12 +8,12 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff">
   <title>Receive | A Network Wallet</title>
-  <meta name="description" content="Receive ANET (L1) at your own wallet address: the address format, where to find it in ANET Wallet and ANET Core, and what not to send to it.">
+  <meta name="description" content="Receive ANET (L1) at your own wallet address: the address format, where to find it in ANET Core Wallet and ANET Core, and what not to send to it.">
   <link rel="canonical" href="https://wallet.a-network.net/receive.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network Wallet">
   <meta property="og:title" content="Receive | A Network Wallet">
-  <meta property="og:description" content="Receive ANET (L1) at your own wallet address: the address format, where to find it in ANET Wallet and ANET Core, and what not to send to it.">
+  <meta property="og:description" content="Receive ANET (L1) at your own wallet address: the address format, where to find it in ANET Core Wallet and ANET Core, and what not to send to it.">
   <meta property="og:url" content="https://wallet.a-network.net/receive.html">
   <meta property="og:image" content="https://wallet.a-network.net/assets/img/a-network-logo.png">
   <meta property="og:image:alt" content="A Network logo">
@@ -59,11 +59,11 @@
     <div class="stack">
       <section class="card" id="recv" aria-labelledby="recv-title"><div class="card-head"><h2 id="recv-title">Receiving ANET (L1)</h2></div><ul class="list">
         <li><span class="row-main"><span class="row-title">Your address</span><span class="row-sub">ANET followed by 36 capital hex characters</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the address format" aria-expanded="false" aria-controls="tip-r1"></button></span></li>
-        <li><span class="row-main"><span class="row-title">Show it in ANET Wallet</span><span class="row-sub">Receive screen with a copy button</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the Receive screen" aria-expanded="false" aria-controls="tip-r2"></button></span></li>
+        <li><span class="row-main"><span class="row-title">Show it in ANET Core Wallet</span><span class="row-sub">Receive screen with a copy button</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the Receive screen" aria-expanded="false" aria-controls="tip-r2"></button></span></li>
         <li><span class="row-main"><span class="row-title">Show it in ANET Core</span><span class="row-sub">anet-cli wallet address NAME</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About receiving in ANET Core" aria-expanded="false" aria-controls="tip-r3"></button></span></li>
         <li><span class="row-main"><span class="row-title">Only send ANET (L1) to it</span><span class="row-sub">Other assets and networks are different</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About sending the right asset" aria-expanded="false" aria-controls="tip-r4"></button></span></li>
         <li><span class="row-main"><span class="row-title">Spendable or locked</span><span class="row-sub">Received ANET can arrive locked</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About spendable and locked ANET" aria-expanded="false" aria-controls="tip-r5"></button></span></li>
-        <li><span class="row-main"><span class="row-title">One phrase, the same address</span><span class="row-sub">In ANET Wallet, ANET Core and the app</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About using one phrase everywhere" aria-expanded="false" aria-controls="tip-r6"></button></span></li>
+        <li><span class="row-main"><span class="row-title">One phrase, the same address</span><span class="row-sub">In ANET Core Wallet, ANET Core and the app</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About using one phrase everywhere" aria-expanded="false" aria-controls="tip-r6"></button></span></li>
       </ul>
       <p class="notice">Never type your recovery phrase into a website to “receive” funds. A Network never asks for it.</p></section>
     </div>
@@ -121,12 +121,12 @@
   <div id="tip-recv-lead" class="tip" role="dialog" aria-labelledby="tip-recv-lead-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-recv-lead-title">About receiving</h3>
-    <ul><li>Your wallet shows your address. Share it, and the sender pays it with an ordinary transfer.</li><li>Receiving needs no account and no mining, and it creates no ANET.</li><li>ANET (L1) only. This site shows no address and holds no wallet.</li></ul>
+    <ul><li>Your wallet shows your address. Share it, and the sender pays it with an ordinary transfer.</li><li>Receiving needs no account and no mining, and it creates no ANET.</li><li>This page covers ANET (L1). For BNB Smart Chain and Ethereum, ANET Core Wallet shows your 0x address. This site shows no address and holds no wallet.</li></ul>
   </div>
   <div id="tip-recv-live" class="tip" role="dialog" aria-labelledby="tip-recv-live-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-recv-live-title">Why Receive is Live</h3>
-    <ul><li>The extension’s Receive screen shows your address with a copy button, and ANET Core prints it with anet-cli wallet address.</li><li>Scope: ANET (L1) only.</li></ul>
+    <ul><li>The extension’s Receive screen shows your address with a copy button, and ANET Core prints it with anet-cli wallet address.</li><li>Scope: ANET (L1) here. Switch the network in ANET Core Wallet for your 0x address.</li></ul>
   </div>
   <div id="tip-r1" class="tip" role="dialog" aria-labelledby="tip-r1-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -135,7 +135,7 @@
   </div>
   <div id="tip-r2" class="tip" role="dialog" aria-labelledby="tip-r2-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-r2-title">ANET Wallet</h3>
+    <h3 id="tip-r2-title">ANET Core Wallet</h3>
     <ul><li>Open the wallet and choose Receive. If your wallet has a primary .ant name, the screen shows it as well.</li></ul>
   </div>
   <div id="tip-r3" class="tip" role="dialog" aria-labelledby="tip-r3-title" tabindex="-1" hidden>

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "title": "A Network Wallet: network registry",
   "checked_on": "2026-12-20",
-  "statement": "Only ANET (Layer 1) is supported by A Network wallet software. Ethereum, BNB Smart Chain and Solana are available for swaps on the A Network DEX with the visitor’s own wallet. Every other network is planned and not yet supported.",
+  "statement": "ANET (Layer 1), BNB Smart Chain and Ethereum are supported by A Network wallet software: ANET Core Wallet (browser extension 1.3.0) holds keys for all three; ANET Core and the app hold ANET (Layer 1) only. Solana is available for swaps on the A Network DEX with the visitor’s own wallet. Every other network is planned and not yet supported.",
   "capability_definitions": {
     "view": "A Network software shows the user’s own balance of the network’s native coin (and listed tokens) for a wallet the user holds or connects.",
     "send": "A Network software builds, signs and broadcasts a native-coin transfer for the user on this network.",
@@ -79,7 +79,7 @@
         "note": "The official A Network logo, not redesigned."
       },
       "availability": "live",
-      "scope": "Wallet: view, send, receive and sign with ANET Wallet and ANET Core. Swap on the native Layer 1 DEX.",
+      "scope": "Wallet: view, send, receive and sign with ANET Core Wallet and ANET Core. Swap on the native Layer 1 DEX.",
       "capabilities": {
         "view": true,
         "send": true,
@@ -191,13 +191,13 @@
         "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
       },
       "availability": "live",
-      "scope": "Swap on the A Network DEX with your own wallet. ANET Wallet and ANET Core do not support this network.",
+      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.3.0). Swap on the A Network DEX with ANET Core Wallet or another browser wallet. ANET Core and the app do not support this network.",
       "capabilities": {
         "view": true,
-        "send": false,
-        "receive": false,
+        "send": true,
+        "receive": true,
         "swap": true,
-        "sign": false
+        "sign": true
       },
       "evidence": {
         "view": [
@@ -205,6 +205,40 @@
             "file": "assets/js/dex-onchain.js",
             "line": 848,
             "symbol": "async function refreshOnchainBalances"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 197,
+            "symbol": "async function loadEvmBalance"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 18,
+            "symbol": "name: 'Ethereum'"
+          }
+        ],
+        "send": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 480,
+            "symbol": "async function doSendEvm"
+          },
+          {
+            "file": "anet-extension/background.js",
+            "line": 151,
+            "symbol": "case 'eth_sendTransaction'"
+          }
+        ],
+        "receive": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 181,
+            "symbol": "K().evmAddress()"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 421,
+            "symbol": "function openReceive"
           }
         ],
         "swap": [
@@ -212,6 +246,23 @@
             "file": "assets/js/dex-onchain.js",
             "line": 1218,
             "symbol": "async function executeEvm"
+          }
+        ],
+        "sign": [
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 238,
+            "symbol": "async signTransaction(request)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 242,
+            "symbol": "async signMessage(message)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 257,
+            "symbol": "async signTypedData(data)"
           }
         ]
       },
@@ -266,13 +317,13 @@
         "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
       },
       "availability": "live",
-      "scope": "Swap on the A Network DEX with your own wallet. ANET Wallet and ANET Core do not support this network.",
+      "scope": "Wallet: view, send, receive and sign BNB, wANET and other BEP-20 tokens with ANET Core Wallet (browser extension 1.3.0). Swap on the A Network DEX with ANET Core Wallet or another browser wallet. ANET Core and the app do not support this network.",
       "capabilities": {
         "view": true,
-        "send": false,
-        "receive": false,
+        "send": true,
+        "receive": true,
         "swap": true,
-        "sign": false
+        "sign": true
       },
       "evidence": {
         "view": [
@@ -280,6 +331,40 @@
             "file": "assets/js/dex-onchain.js",
             "line": 848,
             "symbol": "async function refreshOnchainBalances"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 197,
+            "symbol": "async function loadEvmBalance"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 13,
+            "symbol": "name: 'BNB Smart Chain'"
+          }
+        ],
+        "send": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 480,
+            "symbol": "async function doSendEvm"
+          },
+          {
+            "file": "anet-extension/background.js",
+            "line": 151,
+            "symbol": "case 'eth_sendTransaction'"
+          }
+        ],
+        "receive": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 181,
+            "symbol": "K().evmAddress()"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 421,
+            "symbol": "function openReceive"
           }
         ],
         "swap": [
@@ -287,6 +372,23 @@
             "file": "assets/js/dex-onchain.js",
             "line": 1218,
             "symbol": "async function executeEvm"
+          }
+        ],
+        "sign": [
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 238,
+            "symbol": "async signTransaction(request)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 242,
+            "symbol": "async signMessage(message)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 257,
+            "symbol": "async signTypedData(data)"
           }
         ]
       },

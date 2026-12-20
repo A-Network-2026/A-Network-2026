@@ -8,12 +8,12 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff">
   <title>Send | A Network Wallet</title>
-  <meta name="description" content="Send ANET (L1) from the ANET Wallet extension or ANET Core: recipient, amount, the fixed 25,000 ANTS network fee, local signing and settlement. Other networks are planned.">
+  <meta name="description" content="Send ANET (L1) from the ANET Core Wallet extension or ANET Core: recipient, amount, the fixed 25,000 ANTS network fee, local signing and settlement. Other networks are planned.">
   <link rel="canonical" href="https://wallet.a-network.net/send.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network Wallet">
   <meta property="og:title" content="Send | A Network Wallet">
-  <meta property="og:description" content="Send ANET (L1) from the ANET Wallet extension or ANET Core: recipient, amount, the fixed 25,000 ANTS network fee, local signing and settlement. Other networks are planned.">
+  <meta property="og:description" content="Send ANET (L1) from the ANET Core Wallet extension or ANET Core: recipient, amount, the fixed 25,000 ANTS network fee, local signing and settlement. Other networks are planned.">
   <meta property="og:url" content="https://wallet.a-network.net/send.html">
   <meta property="og:image" content="https://wallet.a-network.net/assets/img/a-network-logo.png">
   <meta property="og:image:alt" content="A Network logo">
@@ -52,7 +52,7 @@
     <section class="page-hero" aria-labelledby="page-title">
       <div class="blob" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4L4 11l6 2.5L12.5 20z"/><path d="M10 13.5L20 4"/></svg></div>
       <h1 id="page-title">Send</h1>
-      <p class="lead">Send ANET (L1) from ANET Wallet or ANET Core. This site cannot send funds. <button type="button" class="tip-btn" aria-label="About sending" aria-expanded="false" aria-controls="tip-send-lead"></button></p>
+      <p class="lead">Send ANET (L1) from ANET Core Wallet or ANET Core. This site cannot send funds. <button type="button" class="tip-btn" aria-label="About sending" aria-expanded="false" aria-controls="tip-send-lead"></button></p>
       <p class="avail-row"><span class="avail avail-live">Live</span> <button type="button" class="tip-btn" aria-label="Why Send is Live" aria-expanded="false" aria-controls="tip-send-live"></button></p><div class="cta"><a class="btn" href="download.html">Download a wallet</a><a class="btn btn-alt" href="fees.html">Network fee</a></div>
     </section>
 
@@ -66,7 +66,7 @@
       </ul></section>
       <section class="card" id="where" aria-labelledby="where-title"><div class="card-head"><h2 id="where-title">Where you can send from</h2></div><ul class="svc-list">
       <li class="svc">
-        <a class="svc-main" href="download.html#extension"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9.5h17"/></svg></span><span class="svc-text"><span class="row-title">ANET Wallet extension</span><span class="row-sub">Send screen, from a computer</span></span></a>
+        <a class="svc-main" href="download.html#extension"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9.5h17"/></svg></span><span class="svc-text"><span class="row-title">ANET Core Wallet extension</span><span class="row-sub">Send screen, from a computer</span></span></a>
         <span class="avail avail-live">Live</span>
         <button type="button" class="tip-btn" aria-label="About sending in the extension" aria-expanded="false" aria-controls="tip-sw-ext"></button>
       </li>
@@ -141,12 +141,12 @@
   <div id="tip-send-lead" class="tip" role="dialog" aria-labelledby="tip-send-lead-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-send-lead-title">About sending</h3>
-    <ul><li>Sending happens in ANET Wallet (browser extension), ANET Core (desktop) or the A Network app, never on this website.</li><li>A transfer is signed on your device and sent to Layer 1. It is final once a block seals it.</li><li>ANET (L1) only. No other network can be sent from A Network software yet.</li></ul>
+    <ul><li>Sending happens in ANET Core Wallet (browser extension), ANET Core (desktop) or the A Network app, never on this website.</li><li>A transfer is signed on your device and sent to Layer 1. It is final once a block seals it.</li><li>This page covers ANET (L1). ANET Core Wallet also sends BNB, ETH and wANET on BNB Smart Chain and Ethereum.</li></ul>
   </div>
   <div id="tip-send-live" class="tip" role="dialog" aria-labelledby="tip-send-live-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-send-live-title">Why Send is Live</h3>
-    <ul><li>The extension and ANET Core send native ANET transfers today. The extension’s Send screen signs locally and posts to POST /transactions on Layer 1.</li><li>Scope: ANET (L1) only.</li><li>Use to date, whitepaper v6.2, Section 20: <q>Ten native transfers had been sealed in the whole history of mainnet by block 49,842, all before block 44,650.</q> Send a small amount first.</li></ul>
+    <ul><li>The extension and ANET Core send native ANET transfers today. The extension’s Send screen signs locally and posts to POST /transactions on Layer 1.</li><li>Scope: ANET (L1) here. The extension’s network switcher covers BNB Smart Chain and Ethereum.</li><li>Use to date, whitepaper v6.2, Section 20: <q>Ten native transfers had been sealed in the whole history of mainnet by block 49,842, all before block 44,650.</q> Send a small amount first.</li></ul>
   </div>
   <div id="tip-s1" class="tip" role="dialog" aria-labelledby="tip-s1-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -175,7 +175,7 @@
   </div>
   <div id="tip-sw-ext" class="tip" role="dialog" aria-labelledby="tip-sw-ext-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-sw-ext-title">ANET Wallet extension</h3>
+    <h3 id="tip-sw-ext-title">ANET Core Wallet extension</h3>
     <ul><li>Review &amp; Send shows the recipient, amount, fee and network before it signs and posts the transfer.</li></ul>
   </div>
   <div id="tip-sw-core" class="tip" role="dialog" aria-labelledby="tip-sw-core-title" tabindex="-1" hidden>

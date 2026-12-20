@@ -91,9 +91,9 @@ test('no capability is true without evidence in this repository, and planned net
     else assert.ok(claimed.length > 0, `${at}: live needs at least one capability`);
   }
   assert.ok(proven >= 10);
-  // The pages say that only ANET (L1) is a wallet network: a second one must come with evidence and new wording.
+  // Wallet networks (ANET Core Wallet 1.3.0): another one must come with evidence and new wording on the pages.
   const wallets = registry.networks.filter((n) => n.capabilities.send || n.capabilities.receive || n.capabilities.sign).map((n) => n.id);
-  assert.deepEqual(wallets, ['anet-l1']);
+  assert.deepEqual(wallets, ['anet-l1', 'ethereum', 'bnb-smart-chain']);
   assert.deepEqual(registry.networks.filter((n) => n.availability === 'live').map((n) => n.id), ['anet-l1', 'ethereum', 'bnb-smart-chain', 'solana']);
 });
 

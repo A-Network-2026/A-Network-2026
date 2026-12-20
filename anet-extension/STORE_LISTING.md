@@ -1,5 +1,10 @@
 # ANET Core Wallet 1.3.0 — Chrome Web Store listing
 
+Submitted for review on 21 December 2026 (item `iphcabiclimmobjehlknfoommoiokbon`, publisher
+"A Network LLC", contact info@a-network.net verified; auto-publish after review). Screenshots 1–2 and the
+promo tile were uploaded; `screenshot-3-dex.png` was not (it shows stub data). The store page will be
+https://chromewebstore.google.com/detail/iphcabiclimmobjehlknfoommoiokbon once Google approves it.
+
 Package: `anet-core-wallet-1.3.0.zip` (the contents of `anet-extension/` without `store/`,
 `README.md` and this file). Images: `store/` (1280×800 screenshots, 440×280 promo tile; 24-bit PNG,
 no alpha). Store icon: `icons/icon-128.png`.
@@ -65,14 +70,19 @@ scripts.
 - Financial and payment information: **Yes.** The user's public wallet addresses (to read balances on
   A Network Layer 1, BNB Smart Chain and Ethereum) and the transactions the user approves (sent to those
   networks, where they are public). Nothing else.
+- Location: **Yes**, declared for transparency: like any web server, explorer.a-network.net sees the IP
+  address of each request (the extension privacy policy says so); it is used only to run and secure the
+  service.
 - Personally identifiable information, health, authentication information, personal communications,
-  location, web history, user activity, website content: **No.** Passwords, private keys and recovery
-  phrases never leave the device; the list of connected websites stays in the browser.
+  web history, user activity, website content: **No.** Passwords, private keys and recovery phrases never
+  leave the device; the list of connected websites stays in the browser.
 
 Certify: not sold to third parties; not used or transferred for purposes unrelated to the single purpose;
 not used to determine creditworthiness or for lending.
 
-**Privacy policy URL:** https://a-network.net/privacy.html
+**Privacy policy URL:** https://a-network.net/wallet-extension-privacy.html (the extension's own policy;
+it links to the main policy). The host-permission justification was shortened to the dashboard's 1,000
+characters, and the reviewer instructions below to its 500.
 
 ## Distribution
 

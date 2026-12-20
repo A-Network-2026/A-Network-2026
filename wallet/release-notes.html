@@ -8,12 +8,12 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff">
   <title>Release Notes | A Network Wallet</title>
-  <meta name="description" content="Release notes for ANET Core, the ANET Wallet browser extension and the wallet site, with dates.">
+  <meta name="description" content="Release notes for ANET Core, the ANET Core Wallet browser extension and the wallet site, with dates.">
   <link rel="canonical" href="https://wallet.a-network.net/release-notes.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network Wallet">
   <meta property="og:title" content="Release Notes | A Network Wallet">
-  <meta property="og:description" content="Release notes for ANET Core, the ANET Wallet browser extension and the wallet site, with dates.">
+  <meta property="og:description" content="Release notes for ANET Core, the ANET Core Wallet browser extension and the wallet site, with dates.">
   <meta property="og:url" content="https://wallet.a-network.net/release-notes.html">
   <meta property="og:image" content="https://wallet.a-network.net/assets/img/a-network-logo.png">
   <meta property="og:image:alt" content="A Network logo">
@@ -65,7 +65,9 @@
         <li><span class="row-main"><span class="row-title">ANET Core v0.8.1 to v0.8.3 <span class="hint">2026-12-12 to 12-14</span></span><span class="row-sub">Windows installer; wallet through your node</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Core v0.8.1 to v0.8.3" aria-expanded="false" aria-controls="tip-r-08"></button></span></li>
         <li><span class="row-main"><span class="row-title">ANET Core v0.7.0 and v0.7.1 <span class="hint">2026-12-10</span></span><span class="row-sub">Command-line wallet; AIP-2</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Core v0.7.0 and v0.7.1" aria-expanded="false" aria-controls="tip-r-07"></button></span></li>
       </ul></section>
-      <section class="card" id="ext" aria-labelledby="ext-title"><div class="card-head"><h2 id="ext-title">ANET Wallet extension</h2></div><ul class="list">
+      <section class="card" id="ext" aria-labelledby="ext-title"><div class="card-head"><h2 id="ext-title">ANET Core Wallet extension</h2></div><ul class="list">
+        <li><span class="row-main"><span class="row-title">ANET Core Wallet 1.3.0 <span class="hint">2026-12-21</span></span><span class="row-sub">BNB Smart Chain and Ethereum</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Core Wallet 1.3.0" aria-expanded="false" aria-controls="tip-r-e130"></button></span></li>
+        <li><span class="row-main"><span class="row-title">ANET Wallet 1.2.4 <span class="hint">2026-12-21</span></span><span class="row-sub">Security fixes</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Wallet 1.2.4" aria-expanded="false" aria-controls="tip-r-e124"></button></span></li>
         <li><span class="row-main"><span class="row-title">ANET Wallet 1.2.3 <span class="hint">2026-12-11</span></span><span class="row-sub">Spendable and locked ANET</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Wallet 1.2.3" aria-expanded="false" aria-controls="tip-r-e123"></button></span></li>
         <li><span class="row-main"><span class="row-title">ANET Wallet 1.2.2 <span class="hint">2026-12-08</span></span><span class="row-sub">Phrase as typed or standard form</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Wallet 1.2.2" aria-expanded="false" aria-controls="tip-r-e122"></button></span></li>
         <li><span class="row-main"><span class="row-title">ANET Wallet 1.2.1 <span class="hint">2026-12-05</span></span><span class="row-sub">Approvals survive restarts</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Wallet 1.2.1" aria-expanded="false" aria-controls="tip-r-e121"></button></span></li>
@@ -162,6 +164,16 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-r-07-title">v0.7.x</h3>
     <ul><li>v0.7.0 added the command-line wallet. v0.7.1 carried AIP-2 (locked and unlocked ANET) from block 48,000.</li></ul>
+  </div>
+  <div id="tip-r-e130" class="tip" role="dialog" aria-labelledby="tip-r-e130-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-r-e130-title">Extension 1.3.0</h3>
+    <ul><li>Renamed ANET Core Wallet. BNB Smart Chain and Ethereum next to ANET (L1): balances (BNB, ETH, wANET), Send and Receive, and a standard EIP-1193 provider announced with EIP-6963, so the DEX connects without another wallet.</li><li>Every connection, signature and transaction opens the wallet’s approval window. Token approvals are decoded and unlimited ones are flagged.</li><li>Existing wallets are unchanged: same keystore, same ANET address. A 1.2.x wallet gets the 0x address of the same key.</li><li>Submitted to the Chrome Web Store on 21 December 2026, in review.</li></ul>
+  </div>
+  <div id="tip-r-e124" class="tip" role="dialog" aria-labelledby="tip-r-e124-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-r-e124-title">Extension 1.2.4</h3>
+    <ul><li>Security fixes from the December 2026 audit: the approval window shows the whole payload and the nonce, signing is pinned to anet-private-mainnet-1, only the extension’s own window can approve, and accountsChanged goes only to connected sites.</li></ul>
   </div>
   <div id="tip-r-e123" class="tip" role="dialog" aria-labelledby="tip-r-e123-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
