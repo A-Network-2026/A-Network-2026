@@ -32,6 +32,7 @@ A static website (HTML, CSS and JavaScript, no build step) served by GitHub Page
 - `assets/`: shared CSS, JavaScript modules and images for the pages
 - `whitepaper.html`, `whitepaper-seal.json`, `whitepaper-v4.*`: the current whitepaper, the record of its on-chain seals and earlier versions
 - `anet-extension/`: ANET Wallet, the non-custodial browser extension for A Network Layer 1
+- `wallet/`: the official wallet website (`https://a-network.net/wallet/`, built to be served at the root of `wallet.a-network.net` too): 23 static pages, its own CSS and JavaScript, and the verified network registry `wallet/assets/networks.json` ([notes](docs/WEBSITE_NOTES.md#wallet-website-wallet))
 - `rpc-proxy/`: read-only JSON-RPC relay for the website's chain reads, deployed on Render ([README](rpc-proxy/README.md))
 - `pi-backend/`: Express service for Pi payments, the Pi DEX sandbox (`pi-testnet.html`) and NFT studio routes ([notes](docs/PI_DEX_SANDBOX.md))
 - `bridge-relayer/`: off-chain relayer for the ANET multi-chain mint/burn bridge, a pre-audit scaffold ([README](bridge-relayer/README.md))

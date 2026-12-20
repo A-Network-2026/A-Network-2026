@@ -41,6 +41,19 @@ Public URLs:
 - `https://a-network.net/privacy.html`
 - `https://a-network.net/terms.html`
 - `https://a-network.net/delete-account.html`
+- `https://a-network.net/wallet/` (the wallet website; `https://wallet.a-network.net/` once its DNS record and host exist)
+
+## Wallet website (wallet/)
+
+The official wallet website: 23 static pages (Home, Download, Features, Supported Networks, Buy, Sell, Swap, Send, Receive, Portfolio, ANET Pay, Virtual Card, Digital Accounts, Merchant Services, Developer Portal, Security Center, Quantum Security, Fees, Supported Countries, Support, Legal Center, Release Notes, Status). It is served at `https://a-network.net/wallet/` with the rest of the site. It uses relative links only, so the same folder also works at the root of `wallet.a-network.net`; that needs a DNS record and a static host (GitHub Pages allows one custom domain per site).
+
+- **Design and safety:** the tokens of `assets/css/anet-ui.css` plus a dark theme (`wallet/assets/css/wallet.css`), the official logo copied to `wallet/assets/img/`, and the (i) popovers of `assets/js/anet-ui.js` re-implemented in `wallet/assets/js/wallet-ui.js`. No third-party scripts, and no inline scripts, styles or event handlers: every page sends a meta Content-Security-Policy, and a page's `connect-src` lists exactly the hosts its script reads. Scripts write text with DOM APIs only.
+- **Availability labels:** Live, Built, not live, Planned and Needs approval, with the reason behind an (i). A service is Live only when code in this repository or a released ANET Core does it today. Buy, Sell, ANET Pay, Virtual Card, Digital Accounts and Merchant Services are Needs approval and are not switched on.
+- **Network registry:** `wallet/assets/networks.json` lists ANET (L1) and 34 other networks with chain IDs, native currencies, explorers, logos (source URL and license), a verification status and capability flags (`view`, `send`, `receive`, `swap`, `sign`). A flag is true only with `file:line` evidence in the record's `evidence` field; `wallet/assets/js/networks.js` renders the Supported Networks page from it. Logos are CC0 icons from `spothq/cryptocurrency-icons` at a pinned commit, the official A Network logo, or a neutral placeholder.
+- **Status page:** two read-only GET checks from the browser (`https://explorer.a-network.net/health` and `https://anet-private-mainnet.onrender.com/node/status`), with "Data unavailable" on failure. The explorer answers CORS only for the origins it lists, so add `https://wallet.a-network.net` there before pointing DNS at the new site; until then its card shows "Data unavailable" on the subdomain.
+- **Download page:** static links to the GitHub release pages, upgraded by `wallet/assets/js/download.js` to the assets of the latest `anet-chain` release (`api.github.com`).
+- **Fees page:** only fees that exist, quoted word for word from `whitepaper.html` (v6.2) and found in the code.
+- **Tests:** `tests/frontend/wallet-site.test.mjs` checks the registry schema and evidence lines, logos and SVG sanitising, that every link resolves, the CSP and the absence of inline handlers, the (i) popovers, the availability labels, that every quotation is word for word from a published document, and the status endpoints.
 
 ## On-Chain Trade Terminal (dex.html → Trade)
 
