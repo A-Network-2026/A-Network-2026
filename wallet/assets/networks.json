@@ -1,0 +1,2145 @@
+{
+  "schema_version": 1,
+  "title": "A Network Wallet: network registry",
+  "checked_on": "2026-12-20",
+  "statement": "Only ANET (Layer 1) is supported by A Network wallet software. Ethereum, BNB Smart Chain and Solana are available for swaps on the A Network DEX with the visitor’s own wallet. Every other network is planned and not yet supported.",
+  "capability_definitions": {
+    "view": "A Network software shows the user’s own balance of the network’s native coin (and listed tokens) for a wallet the user holds or connects.",
+    "send": "A Network software builds, signs and broadcasts a native-coin transfer for the user on this network.",
+    "receive": "A Network software gives the user a deposit address on this network, from a key the software holds.",
+    "swap": "A Network software executes swaps on this network. Where the scope says so, the user signs in their own wallet.",
+    "sign": "A Network software holds the user’s key for this network and signs transactions or messages itself."
+  },
+  "availability_definitions": {
+    "live": "Works today and can be checked. The scope says exactly what works.",
+    "planned": "On the list, nothing built. Not yet supported. No date is promised."
+  },
+  "verification_definitions": {
+    "verified": "EVM: the chain id and native currency match chainlist.org’s data (chainid.network/chains.json) and, where listed under sources, the network’s official documentation. Other networks: the native currency symbol and decimals match SLIP-0044 and the wallet-core registry and, where listed, official documentation.",
+    "explorer_basis": {
+      "official": "Operated by A Network.",
+      "official-docs": "Listed in the network’s own documentation page under sources.",
+      "chainlist": "Listed for the chain on chainlist.org’s data; not found in the network’s documentation pages that were checked.",
+      "community": "A widely used third-party explorer. It was not confirmed as official; the network may have no official explorer."
+    }
+  },
+  "logo_sources": [
+    {
+      "id": "spothq",
+      "name": "spothq/cryptocurrency-icons",
+      "url": "https://github.com/spothq/cryptocurrency-icons",
+      "commit": "1a63530be6e374711a8554f31b17e4cb92c25fa5",
+      "license": "CC0-1.0",
+      "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+      "retrieved_on": "2026-12-20",
+      "handling": "Files are unmodified. Each file was checked: only svg, g, circle and path elements (Cardano also uses defs, filter and use with same-file references), no scripts, foreignObject, event handlers or external references."
+    },
+    {
+      "id": "a-network",
+      "name": "A Network official logo",
+      "url": "https://a-network.net/logo.png",
+      "license": "Own asset of A Network, copied unchanged from logo.png in this repository",
+      "retrieved_on": "2026-12-20",
+      "handling": "Byte-identical to logo.png."
+    },
+    {
+      "id": "placeholder",
+      "name": "Neutral placeholder",
+      "url": null,
+      "license": "Own work of this repository (MIT)",
+      "retrieved_on": "2026-12-20",
+      "handling": "Used where no properly licensed logo source was verified."
+    }
+  ],
+  "networks": [
+    {
+      "id": "anet-l1",
+      "name": "ANET (Layer 1)",
+      "official_name": "A Network Layer 1 (anet-private-mainnet-1)",
+      "family": "anet",
+      "native_currency": {
+        "name": "ANET",
+        "symbol": "ANET",
+        "decimals": 8
+      },
+      "evm_chain_id": null,
+      "chain_identifier": "anet-private-mainnet-1",
+      "explorer": {
+        "name": "A Network node explorer",
+        "url": "https://explorer.a-network.net/explorer",
+        "basis": "official"
+      },
+      "logo": {
+        "path": "assets/img/a-network-logo.png",
+        "status": "official",
+        "source_url": "https://a-network.net/logo.png",
+        "license": "Official A Network logo, copied unchanged from logo.png in this repository",
+        "license_url": null,
+        "sha256": "9bc2981db1c231a74a2b344ec7693ea519ead6ec4386e6afc108102b2f4cdf9d",
+        "note": "The official A Network logo, not redesigned."
+      },
+      "availability": "live",
+      "scope": "Wallet: view, send, receive and sign with ANET Wallet and ANET Core. Swap on the native Layer 1 DEX.",
+      "capabilities": {
+        "view": true,
+        "send": true,
+        "receive": true,
+        "swap": true,
+        "sign": true
+      },
+      "evidence": {
+        "view": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 191,
+            "symbol": "async function loadBalance"
+          },
+          {
+            "file": "anet-extension/background.js",
+            "line": 54,
+            "symbol": "case 'getBalance'"
+          }
+        ],
+        "send": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 310,
+            "symbol": "async function doSend"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 335,
+            "symbol": "/transactions"
+          }
+        ],
+        "receive": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 294,
+            "symbol": "$('nav-receive')"
+          }
+        ],
+        "swap": [
+          {
+            "file": "assets/js/dex.js",
+            "line": 985,
+            "symbol": "anetSignAction('dex_swap'"
+          }
+        ],
+        "sign": [
+          {
+            "file": "anet-extension/lib/anet-wallet.js",
+            "line": 418,
+            "symbol": "signTransfer: function"
+          },
+          {
+            "file": "anet-extension/lib/anet-wallet.js",
+            "line": 410,
+            "symbol": "signAction: function"
+          },
+          {
+            "file": "anet-extension/background.js",
+            "line": 72,
+            "symbol": "case 'signAction'"
+          }
+        ]
+      },
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "chain_identifier",
+            "url": "https://explorer.a-network.net/health"
+          },
+          {
+            "field": "chain_identifier",
+            "url": "https://a-network.net/whitepaper.html#layer1-architecture"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://a-network.net/whitepaper.html#ants"
+          }
+        ]
+      },
+      "notes": "Not an EVM chain: it has no EVM JSON-RPC and no smart contracts. 1 ANET = 100,000,000 ANTS. MetaMask and other EVM or Solana wallets cannot hold native ANET."
+    },
+    {
+      "id": "ethereum",
+      "name": "Ethereum",
+      "official_name": "Ethereum Mainnet",
+      "family": "evm",
+      "native_currency": {
+        "name": "Ether",
+        "symbol": "ETH",
+        "decimals": 18
+      },
+      "evm_chain_id": 1,
+      "chain_identifier": "1",
+      "explorer": {
+        "name": "Etherscan",
+        "url": "https://etherscan.io",
+        "basis": "chainlist"
+      },
+      "logo": {
+        "path": "assets/img/networks/ethereum.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/eth.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "1f94df8533f61806f7b17eaf9cd28678cdba66e1d82a9ca8f9fb38d35a907e9c",
+        "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
+      },
+      "availability": "live",
+      "scope": "Swap on the A Network DEX with your own wallet. ANET Wallet and ANET Core do not support this network.",
+      "capabilities": {
+        "view": true,
+        "send": false,
+        "receive": false,
+        "swap": true,
+        "sign": false
+      },
+      "evidence": {
+        "view": [
+          {
+            "file": "assets/js/dex-onchain.js",
+            "line": 848,
+            "symbol": "async function refreshOnchainBalances"
+          }
+        ],
+        "swap": [
+          {
+            "file": "assets/js/dex-onchain.js",
+            "line": 1210,
+            "symbol": "async function executeEvm"
+          }
+        ]
+      },
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://eips.ethereum.org/EIPS/eip-155"
+          },
+          {
+            "field": "explorer",
+            "url": "https://chainid.network/chains.json"
+          }
+        ]
+      },
+      "notes": "Swaps use Uniswap V2 from your own wallet (the fee is a separate transfer before the swap)."
+    },
+    {
+      "id": "bnb-smart-chain",
+      "name": "BNB Smart Chain",
+      "official_name": "BNB Smart Chain Mainnet",
+      "family": "evm",
+      "native_currency": {
+        "name": "BNB",
+        "symbol": "BNB",
+        "decimals": 18
+      },
+      "evm_chain_id": 56,
+      "chain_identifier": "56",
+      "explorer": {
+        "name": "BscScan",
+        "url": "https://bscscan.com",
+        "basis": "chainlist"
+      },
+      "logo": {
+        "path": "assets/img/networks/bnb-smart-chain.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/bnb.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "ce2befc91baa544c13b63d6c02a12cfcf84702a5ec29b650e358a8b4a96c4ce8",
+        "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
+      },
+      "availability": "live",
+      "scope": "Swap on the A Network DEX with your own wallet. ANET Wallet and ANET Core do not support this network.",
+      "capabilities": {
+        "view": true,
+        "send": false,
+        "receive": false,
+        "swap": true,
+        "sign": false
+      },
+      "evidence": {
+        "view": [
+          {
+            "file": "assets/js/dex-onchain.js",
+            "line": 848,
+            "symbol": "async function refreshOnchainBalances"
+          }
+        ],
+        "swap": [
+          {
+            "file": "assets/js/dex-onchain.js",
+            "line": 1210,
+            "symbol": "async function executeEvm"
+          }
+        ]
+      },
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://docs.bnbchain.org/bnb-smart-chain/developers/json_rpc/json-rpc-endpoint/"
+          },
+          {
+            "field": "explorer",
+            "url": "https://chainid.network/chains.json"
+          }
+        ]
+      },
+      "notes": "Swaps use PancakeSwap V2 from your own wallet, with the fee taken inside the swap by the AnetFeeRouter contract. wANET (BNB Chain) is a separate BEP-20 asset, not native ANET."
+    },
+    {
+      "id": "polygon",
+      "name": "Polygon",
+      "official_name": "Polygon PoS",
+      "family": "evm",
+      "native_currency": {
+        "name": "POL",
+        "symbol": "POL",
+        "decimals": 18
+      },
+      "evm_chain_id": 137,
+      "chain_identifier": "137",
+      "explorer": {
+        "name": "PolygonScan",
+        "url": "https://polygonscan.com",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/polygon.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/matic.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "479d03ee43daed6989b6debeff4ca7710411366fec06d9d7641f44710ea80117",
+        "note": "Icon filed under MATIC/POL (Polygon)."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://docs.polygon.technology/pos/reference/rpc-endpoints/"
+          },
+          {
+            "field": "explorer",
+            "url": "https://docs.polygon.technology/pos/reference/rpc-endpoints/"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "arbitrum-one",
+      "name": "Arbitrum One",
+      "official_name": "Arbitrum One",
+      "family": "evm",
+      "native_currency": {
+        "name": "Ether",
+        "symbol": "ETH",
+        "decimals": 18
+      },
+      "evm_chain_id": 42161,
+      "chain_identifier": "42161",
+      "explorer": {
+        "name": "Arbiscan",
+        "url": "https://arbiscan.io",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://docs.arbitrum.io/for-devs/dev-tools-and-resources/chain-info"
+          },
+          {
+            "field": "explorer",
+            "url": "https://docs.arbitrum.io/for-devs/dev-tools-and-resources/chain-info"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "arbitrum-nova",
+      "name": "Arbitrum Nova",
+      "official_name": "Arbitrum Nova",
+      "family": "evm",
+      "native_currency": {
+        "name": "Ether",
+        "symbol": "ETH",
+        "decimals": 18
+      },
+      "evm_chain_id": 42170,
+      "chain_identifier": "42170",
+      "explorer": {
+        "name": "Blockscout",
+        "url": "https://arbitrum-nova.blockscout.com",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://docs.arbitrum.io/for-devs/dev-tools-and-resources/chain-info"
+          },
+          {
+            "field": "explorer",
+            "url": "https://docs.arbitrum.io/for-devs/dev-tools-and-resources/chain-info"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "optimism",
+      "name": "Optimism",
+      "official_name": "OP Mainnet",
+      "family": "evm",
+      "native_currency": {
+        "name": "Ether",
+        "symbol": "ETH",
+        "decimals": 18
+      },
+      "evm_chain_id": 10,
+      "chain_identifier": "10",
+      "explorer": {
+        "name": "Optimism Explorer",
+        "url": "https://explorer.optimism.io",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://docs.optimism.io/op-mainnet/network-information/connecting-to-op"
+          },
+          {
+            "field": "explorer",
+            "url": "https://docs.optimism.io/op-mainnet/network-information/connecting-to-op"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "base",
+      "name": "Base",
+      "official_name": "Base",
+      "family": "evm",
+      "native_currency": {
+        "name": "Ether",
+        "symbol": "ETH",
+        "decimals": 18
+      },
+      "evm_chain_id": 8453,
+      "chain_identifier": "8453",
+      "explorer": {
+        "name": "BaseScan",
+        "url": "https://basescan.org",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://docs.base.org/chain/network-information"
+          },
+          {
+            "field": "explorer",
+            "url": "https://docs.base.org/chain/network-information"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "avalanche-c-chain",
+      "name": "Avalanche C-Chain",
+      "official_name": "Avalanche C-Chain",
+      "family": "evm",
+      "native_currency": {
+        "name": "Avalanche",
+        "symbol": "AVAX",
+        "decimals": 18
+      },
+      "evm_chain_id": 43114,
+      "chain_identifier": "43114",
+      "explorer": {
+        "name": "Avalanche Explorer",
+        "url": "https://explorer.avax.network",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/avalanche-c-chain.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/avax.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "95cf2aa72897c349695944c02f285630be4f9feffae91c138c552ad9112ea5de",
+        "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://build.avax.network/docs/quick-start/networks/mainnet"
+          },
+          {
+            "field": "explorer",
+            "url": "https://build.avax.network/docs/quick-start/networks/mainnet"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "linea",
+      "name": "Linea",
+      "official_name": "Linea",
+      "family": "evm",
+      "native_currency": {
+        "name": "Linea Ether",
+        "symbol": "ETH",
+        "decimals": 18
+      },
+      "evm_chain_id": 59144,
+      "chain_identifier": "59144",
+      "explorer": {
+        "name": "LineaScan",
+        "url": "https://lineascan.build",
+        "basis": "chainlist"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "explorer",
+            "url": "https://chainid.network/chains.json"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "scroll",
+      "name": "Scroll",
+      "official_name": "Scroll",
+      "family": "evm",
+      "native_currency": {
+        "name": "Ether",
+        "symbol": "ETH",
+        "decimals": 18
+      },
+      "evm_chain_id": 534352,
+      "chain_identifier": "534352",
+      "explorer": {
+        "name": "Scrollscan",
+        "url": "https://scrollscan.com",
+        "basis": "chainlist"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://docs.scroll.io/en/developers/"
+          },
+          {
+            "field": "explorer",
+            "url": "https://chainid.network/chains.json"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "zksync-era",
+      "name": "zkSync Era",
+      "official_name": "ZKsync Era Mainnet",
+      "family": "evm",
+      "native_currency": {
+        "name": "Ether",
+        "symbol": "ETH",
+        "decimals": 18
+      },
+      "evm_chain_id": 324,
+      "chain_identifier": "324",
+      "explorer": {
+        "name": "ZKsync Era Explorer",
+        "url": "https://explorer.zksync.io",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://docs.zksync.io/zksync-era/environment"
+          },
+          {
+            "field": "explorer",
+            "url": "https://docs.zksync.io/zksync-era/environment"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "gnosis",
+      "name": "Gnosis",
+      "official_name": "Gnosis Chain",
+      "family": "evm",
+      "native_currency": {
+        "name": "xDAI",
+        "symbol": "XDAI",
+        "decimals": 18
+      },
+      "evm_chain_id": 100,
+      "chain_identifier": "100",
+      "explorer": {
+        "name": "Gnosisscan",
+        "url": "https://gnosisscan.io",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/gnosis.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/gno.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "7494440b4c0df0256aecda9264cb2aa60421577fce6c2334f5d1a71db689e4bc",
+        "note": "Icon filed under GNO (Gnosis brand); the chain’s native currency is xDAI."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://docs.gnosis.io/about/networks/mainnet"
+          },
+          {
+            "field": "explorer",
+            "url": "https://docs.gnosis.io/about/networks/mainnet"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "sonic",
+      "name": "Sonic",
+      "official_name": "Sonic Mainnet",
+      "family": "evm",
+      "native_currency": {
+        "name": "Sonic",
+        "symbol": "S",
+        "decimals": 18
+      },
+      "evm_chain_id": 146,
+      "chain_identifier": "146",
+      "explorer": {
+        "name": "SonicScan",
+        "url": "https://sonicscan.org",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://docs.soniclabs.com/sonic/build-on-sonic/getting-started/"
+          },
+          {
+            "field": "explorer",
+            "url": "https://docs.soniclabs.com/"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "celo",
+      "name": "Celo",
+      "official_name": "Celo Mainnet",
+      "family": "evm",
+      "native_currency": {
+        "name": "CELO",
+        "symbol": "CELO",
+        "decimals": 18
+      },
+      "evm_chain_id": 42220,
+      "chain_identifier": "42220",
+      "explorer": {
+        "name": "CeloScan",
+        "url": "https://celoscan.io",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://docs.celo.org/network/mainnet"
+          },
+          {
+            "field": "explorer",
+            "url": "https://docs.celo.org/"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "cronos",
+      "name": "Cronos",
+      "official_name": "Cronos Mainnet",
+      "family": "evm",
+      "native_currency": {
+        "name": "Cronos",
+        "symbol": "CRO",
+        "decimals": 18
+      },
+      "evm_chain_id": 25,
+      "chain_identifier": "25",
+      "explorer": {
+        "name": "Cronos Explorer",
+        "url": "https://explorer.cronos.org",
+        "basis": "chainlist"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "explorer",
+            "url": "https://chainid.network/chains.json"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "opbnb",
+      "name": "opBNB",
+      "official_name": "opBNB Mainnet",
+      "family": "evm",
+      "native_currency": {
+        "name": "BNB",
+        "symbol": "BNB",
+        "decimals": 18
+      },
+      "evm_chain_id": 204,
+      "chain_identifier": "204",
+      "explorer": {
+        "name": "opBNBScan",
+        "url": "https://opbnbscan.com",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://docs.bnbchain.org/bnb-opbnb/get-started/network-info/"
+          },
+          {
+            "field": "explorer",
+            "url": "https://docs.bnbchain.org/bnb-opbnb/get-started/network-info/"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "mantle",
+      "name": "Mantle",
+      "official_name": "Mantle",
+      "family": "evm",
+      "native_currency": {
+        "name": "Mantle",
+        "symbol": "MNT",
+        "decimals": 18
+      },
+      "evm_chain_id": 5000,
+      "chain_identifier": "5000",
+      "explorer": {
+        "name": "Mantle Explorer",
+        "url": "https://explorer.mantle.xyz",
+        "basis": "chainlist"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "explorer",
+            "url": "https://chainid.network/chains.json"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "blast",
+      "name": "Blast",
+      "official_name": "Blast",
+      "family": "evm",
+      "native_currency": {
+        "name": "Ether",
+        "symbol": "ETH",
+        "decimals": 18
+      },
+      "evm_chain_id": 81457,
+      "chain_identifier": "81457",
+      "explorer": {
+        "name": "Blastscan",
+        "url": "https://blastscan.io",
+        "basis": "chainlist"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "explorer",
+            "url": "https://chainid.network/chains.json"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "bitcoin",
+      "name": "Bitcoin",
+      "official_name": "Bitcoin",
+      "family": "other",
+      "native_currency": {
+        "name": "Bitcoin",
+        "symbol": "BTC",
+        "decimals": 8
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "mempool.space",
+        "url": "https://mempool.space",
+        "basis": "community"
+      },
+      "logo": {
+        "path": "assets/img/networks/bitcoin.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/btc.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "5a8131ecdf855b12cb56080aeeeefea266976529c45b2d58c284a13b7519f4ca",
+        "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "solana",
+      "name": "Solana",
+      "official_name": "Solana",
+      "family": "other",
+      "native_currency": {
+        "name": "SOL",
+        "symbol": "SOL",
+        "decimals": 9
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "Solana Explorer",
+        "url": "https://explorer.solana.com",
+        "basis": "community"
+      },
+      "logo": {
+        "path": "assets/img/networks/solana.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/sol.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "94e47e7c108a338cc4a79b82673d66cfbadfcf4c934ccb9c2ca8f13e8ea7dbb2",
+        "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
+      },
+      "availability": "live",
+      "scope": "Swap on the A Network DEX with your own wallet. ANET Wallet and ANET Core do not support this network.",
+      "capabilities": {
+        "view": true,
+        "send": false,
+        "receive": false,
+        "swap": true,
+        "sign": false
+      },
+      "evidence": {
+        "view": [
+          {
+            "file": "assets/js/dex-onchain.js",
+            "line": 1413,
+            "symbol": "async function solBalanceOf"
+          }
+        ],
+        "swap": [
+          {
+            "file": "assets/js/dex-onchain.js",
+            "line": 1490,
+            "symbol": "async function executeSolana"
+          }
+        ]
+      },
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          }
+        ]
+      },
+      "notes": "Swaps use Jupiter from your own wallet (Phantom), with the fee settled inside the swap."
+    },
+    {
+      "id": "tron",
+      "name": "TRON",
+      "official_name": "TRON",
+      "family": "other",
+      "native_currency": {
+        "name": "TRX",
+        "symbol": "TRX",
+        "decimals": 6
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "TRONSCAN",
+        "url": "https://tronscan.org",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/tron.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/trx.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "5b6b648320b6e99b8e60d447271f753dc9989183e3a07f0300ee44d0743130f0",
+        "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://developers.tron.network/docs/tron-protocol-transaction"
+          },
+          {
+            "field": "explorer",
+            "url": "https://developers.tron.network/docs/getting-started-tronscan"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "ton",
+      "name": "TON",
+      "official_name": "The Open Network",
+      "family": "other",
+      "native_currency": {
+        "name": "Toncoin",
+        "symbol": "TON",
+        "decimals": 9
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "Tonviewer",
+        "url": "https://tonviewer.com",
+        "basis": "community"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "sui",
+      "name": "Sui",
+      "official_name": "Sui",
+      "family": "other",
+      "native_currency": {
+        "name": "SUI",
+        "symbol": "SUI",
+        "decimals": 9
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "Suiscan",
+        "url": "https://suiscan.xyz/mainnet",
+        "basis": "community"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "aptos",
+      "name": "Aptos",
+      "official_name": "Aptos",
+      "family": "other",
+      "native_currency": {
+        "name": "Aptos Coin",
+        "symbol": "APT",
+        "decimals": 8
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "Aptos Explorer",
+        "url": "https://explorer.aptoslabs.com",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          },
+          {
+            "field": "explorer",
+            "url": "https://aptos.dev/en/network/nodes/networks"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "xrp-ledger",
+      "name": "XRP Ledger",
+      "official_name": "XRP Ledger",
+      "family": "other",
+      "native_currency": {
+        "name": "XRP",
+        "symbol": "XRP",
+        "decimals": 6
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "XRPL Explorer",
+        "url": "https://livenet.xrpl.org",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/xrp-ledger.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/xrp.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "31fe41b6b3a4d98c9b46d7c37d60dea97fa5d9ebbd235ac5bfe23e4fd1eb8361",
+        "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://xrpl.org/docs/references/protocol/data-types/currency-formats"
+          },
+          {
+            "field": "explorer",
+            "url": "https://xrpl.org/resources/dev-tools/xrp-ledger-explorer"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "cardano",
+      "name": "Cardano",
+      "official_name": "Cardano",
+      "family": "other",
+      "native_currency": {
+        "name": "ada",
+        "symbol": "ADA",
+        "decimals": 6
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "Cardanoscan",
+        "url": "https://cardanoscan.io",
+        "basis": "community"
+      },
+      "logo": {
+        "path": "assets/img/networks/cardano.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/ada.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "db824768c06f9d2e7cfe0c361da4e67eb6106b9d962f4190068b778e7314894e",
+        "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "litecoin",
+      "name": "Litecoin",
+      "official_name": "Litecoin",
+      "family": "other",
+      "native_currency": {
+        "name": "Litecoin",
+        "symbol": "LTC",
+        "decimals": 8
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "Litecoin Space",
+        "url": "https://litecoinspace.org",
+        "basis": "community"
+      },
+      "logo": {
+        "path": "assets/img/networks/litecoin.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/ltc.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "21b1ffe201826ba5d027f814baab9103938898c0be374d3cc948bd119b55ce66",
+        "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "dogecoin",
+      "name": "Dogecoin",
+      "official_name": "Dogecoin",
+      "family": "other",
+      "native_currency": {
+        "name": "Dogecoin",
+        "symbol": "DOGE",
+        "decimals": 8
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "Dogechain",
+        "url": "https://dogechain.info",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/dogecoin.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/doge.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "bad8366eea35df4e3185ba24aeaedf4b5ab702d1bb959de47085fb762916d16f",
+        "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          },
+          {
+            "field": "explorer",
+            "url": "https://dogecoin.com/"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "stellar",
+      "name": "Stellar",
+      "official_name": "Stellar",
+      "family": "other",
+      "native_currency": {
+        "name": "Lumens",
+        "symbol": "XLM",
+        "decimals": 7
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "StellarExpert",
+        "url": "https://stellar.expert/explorer/public",
+        "basis": "community"
+      },
+      "logo": {
+        "path": "assets/img/networks/stellar.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/xlm.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "65b922105452f2c5276a2da9c289ac839b8a4d1b94d716c1aa5dd5b7f06fe52e",
+        "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "cosmos",
+      "name": "Cosmos",
+      "official_name": "Cosmos Hub",
+      "family": "other",
+      "native_currency": {
+        "name": "ATOM",
+        "symbol": "ATOM",
+        "decimals": 6
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "Mintscan",
+        "url": "https://www.mintscan.io/cosmos",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/cosmos.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/atom.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "e4ad7c3bdc0e8106ac66d57461d3d9f34fa19cf9d42e65b7ffc8f6c8066640e3",
+        "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          },
+          {
+            "field": "explorer",
+            "url": "https://hub.cosmos.network/"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "polkadot",
+      "name": "Polkadot",
+      "official_name": "Polkadot",
+      "family": "other",
+      "native_currency": {
+        "name": "DOT",
+        "symbol": "DOT",
+        "decimals": 10
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "Subscan",
+        "url": "https://polkadot.subscan.io",
+        "basis": "community"
+      },
+      "logo": {
+        "path": "assets/img/networks/polkadot.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/dot.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "28b435de1f05fb44e8fa6af6980777d71482c2bea13db52cffebafd98d45ccb3",
+        "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://wiki.polkadot.com/learn/learn-DOT/"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "near",
+      "name": "NEAR",
+      "official_name": "NEAR Protocol",
+      "family": "other",
+      "native_currency": {
+        "name": "NEAR",
+        "symbol": "NEAR",
+        "decimals": 24
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "NearBlocks",
+        "url": "https://nearblocks.io",
+        "basis": "community"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "tezos",
+      "name": "Tezos",
+      "official_name": "Tezos",
+      "family": "other",
+      "native_currency": {
+        "name": "tez",
+        "symbol": "XTZ",
+        "decimals": 6
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "TzKT",
+        "url": "https://tzkt.io",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/tezos.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/xtz.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "70dae521a69f174fdb626814add9e9082a9a0354112f1f14ae785eac99df57cf",
+        "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          },
+          {
+            "field": "explorer",
+            "url": "https://docs.tezos.com/developing/information/block-explorers"
+          }
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "algorand",
+      "name": "Algorand",
+      "official_name": "Algorand",
+      "family": "other",
+      "native_currency": {
+        "name": "Algo",
+        "symbol": "ALGO",
+        "decimals": 6
+      },
+      "evm_chain_id": null,
+      "chain_identifier": null,
+      "explorer": {
+        "name": "Lora",
+        "url": "https://lora.algokit.io/mainnet",
+        "basis": "community"
+      },
+      "logo": {
+        "path": "assets/img/networks/algorand.svg",
+        "status": "licensed",
+        "source_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/svg/color/algo.svg",
+        "license": "CC0-1.0",
+        "license_url": "https://github.com/spothq/cryptocurrency-icons/blob/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+        "sha256": "40e5b4857131bc975581026267ffce1a5e057282d75115d048a6bc12b405d69b",
+        "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
+      },
+      "availability": "planned",
+      "scope": "Planned: no A Network software supports this network yet.",
+      "capabilities": {
+        "view": false,
+        "send": false,
+        "receive": false,
+        "swap": false,
+        "sign": false
+      },
+      "evidence": {},
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-20",
+        "sources": [
+          {
+            "field": "native_currency",
+            "url": "https://github.com/satoshilabs/slips/blob/master/slip-0044.md"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://github.com/trustwallet/wallet-core/blob/master/registry.json"
+          }
+        ]
+      },
+      "notes": ""
+    }
+  ]
+}
