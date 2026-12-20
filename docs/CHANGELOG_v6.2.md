@@ -4,7 +4,7 @@
 **Document:** <https://a-network.net/whitepaper.html> · Markdown source: [WHITEPAPER_v6.2.md](WHITEPAPER_v6.2.md) · PDF: [WHITEPAPER_v6.2.pdf](WHITEPAPER_v6.2.pdf)
 **Layer 1 seal:** pending. The SHA-256 digest of the published page is recorded in a `ProtocolUpdate` record after publication and listed in [whitepaper-seal.json](../whitepaper-seal.json). Version 6.1 stays online byte for byte as [whitepaper-v6.1.html](../whitepaper-v6.1.html) (SHA-256 `d36bd8dda134be9fe452818d58612d81b1b6395bcc98c5cf0a446e146d450b02`).
 
-Version 6.2, Retired Bootstrap Seats and Native Burns, describes AIP-8, which the owner approved on 20 December 2026 and which activates at Layer 1 block 66,000 in ANET Core 0.11.0. From that block the two bootstrap seats' network-fee shares go to the owner's signing wallet, block 66,000 retires both seats once, any wallet can burn its own unlocked ANET, and cumulative issuance, burns included, never exceeds 21,000,000 ANET. AIP-8 is not a soft fork: every node, the phone node in the A Network app included, must run ANET Core 0.11.0 before block 66,000. Until then, blocks, balances, fees and vesting rules stay as they are, and AIP-2 (block 48,000), AIP-3 (53,000), AIP-4 (58,000), and AIP-5 and AIP-7 (60,000) keep their heights.
+Version 6.2, Retired Bootstrap Seats and Native Burns, describes AIP-8, which the owner approved on 20 December 2026 and which activates at Layer 1 block 66,000 in ANET Core 0.11.0. From that block the two bootstrap seats' network-fee shares go to the owner's signing wallet, block 66,000 retires both seats once, any wallet can burn its own unlocked ANET, and cumulative issuance, burns included, never exceeds 21,000,000 ANET. AIP-8 is not a soft fork: every node, the phone node in the A Network app included, must run ANET Core 0.11.0 before block 66,000. ANET Core 0.11.0 was released on 20 December 2026, and the standby follower, the producer and the Mac follower run it. Until block 66,000, blocks, balances, fees and vesting rules stay as they are, and AIP-2 (block 48,000), AIP-3 (53,000), AIP-4 (58,000), and AIP-5 and AIP-7 (60,000) keep their heights.
 
 ## A. Structure
 
@@ -14,9 +14,10 @@ Version 6.2, Retired Bootstrap Seats and Native Burns, describes AIP-8, which th
 - Section 1: "What Version 6.2 establishes" opens with the retired seats, native burns and the cap, the mandatory upgrade and what AIP-8 cannot burn; "What does not change" names the activation heights and the two seats as the only balances that change.
 - The changelog inside the paper lists the changes of Version 6.2 only. The Version 6.1 changelog stays in [CHANGELOG_v6.1.md](CHANGELOG_v6.1.md) and in the archived page.
 - Archive: Version 6.1 is added as `whitepaper-v6.1.html`, the exact bytes sealed at block 50,121 (SHA-256 `d36bd8dd…0b02`, as in `whitepaper-seal.json`).
+- New roadmap row: A Network app 1.0.143 (build 216) with the ANET Core 0.11.0 phone node, Built, not live. Section 21 states which public follower runs which version.
 - The four Version 6.0 charts are used unchanged.
 
-## B. Retired bootstrap seats (AIP-8 R1 and R2; Sections 1, 5, 13, 28)
+## B. Retired bootstrap seats (AIP-8 R1, R2 and R6; Sections 1, 5, 13, 28, 34)
 
 - The two bootstrap seats compiled into the validator set (AIP-3) are legacy addresses: no signature recovers to them, so their coins can never be spent, and from block 58,000 (AIP-4) no wallet migration can empty them. Until 21 organic validators exist they earn a share of every network fee.
 - R1: from block 66,000 each seat's fee share is paid to the owner's signing wallet `ANET467DB4EEB1513402D5ACA10A3177FD669CAA`, the wallet of the info@a-network.net account; a part paid with coins still vesting keeps its unlock dates. The seats stay in the validator list (`miners`) and keep their sealed session counts.
@@ -24,6 +25,8 @@ Version 6.2, Retired Bootstrap Seats and Native Burns, describes AIP-8, which th
   - `ANETE53B24FD164529753D5B2CEA1251D616C923`, the legacy address of the owner's own key, is burned whole, its 1,000 ANTS still vesting included.
   - `ANET0F4BD255A4B665F4E702DA3508AB2C0FCA44`, the legacy address of another member's key, which the owner holds no authorization to burn, is moved whole to that member's signing wallet `ANET6944C13C29BAD50748B19D83E7B79CB06CC1`; coins still vesting, if any, keep their unlock dates.
   - After block 50,162 the seats held 26,000 ANTS (1,000 still vesting) and 27,000 ANTS. The amounts retired are what they hold after block 65,999. ANET sent to a retired seat afterwards can never be spent.
+  - Each record spends only what the seat held after block 65,999, as every follower replays it, so an activation credit still pending for a seat when block 66,000 is sealed stays in the seat and the block always seals. A code review before the release found that such a credit would otherwise have made the producer refuse block 66,000; 0.11.0 fixes it.
+- R6, a producer policy: from block 66,000 the producer credits no new activation to a retired seat. Its key cannot sign, so the coins would strand; the seat's row in the mining ledger stays pending and nothing is minted for it. Followers do not check this policy.
 - Ownership evidence: the re-sweep memos `migration:resweep:<legacy address>` at blocks 4,768 (`ANET0F4B…CA44` to `ANET6944…6CC1`) and 4,770 (`ANETE53B…C923` to `ANET467D…9CAA`), the NFT Identity claim signed by `ANET6944…6CC1` and sealed at block 44,702, and the operator's derivation of both seats from the recovery phrases stored for the two accounts (20 December 2026). No phrase or key is published.
 - Section 28: the rule that no AIP may change the cap, the issuance schedule or existing balances now names AIP-8's one-time retirement of the two seats as the one exception the owner approved, and so does the principle of continuity in Section 2 (upgrades keep balances). The validator seats table adds a Bootstrap seats row, and Section 5 adds block 66,000 to the heights at which followers check more.
 
@@ -51,9 +54,11 @@ Version 6.2, Retired Bootstrap Seats and Native Burns, describes AIP-8, which th
 
 ## F. Mandatory upgrade (Sections 3, 5, 13, 28, 31, 32)
 
-- AIP-8 is not a soft fork. Every node must run ANET Core 0.11.0 before block 66,000: the producer, the standby, the public followers and the phone node in the A Network app, which needs the app release that ships ANET Core 0.11.0. A node on 0.10.x follows the chain to block 65,999, rejects block 66,000 and stops there, still serving the chain it verified, until it is upgraded.
+- AIP-8 is not a soft fork. Every node must run ANET Core 0.11.0 before block 66,000. A node on 0.10.x follows the chain to block 65,999, rejects block 66,000 and stops there, still serving the chain it verified, until it is upgraded.
+- ANET Core 0.11.0 was released on 20 December 2026 (tag `v0.11.0`, commit `f2a8962`; the GitHub release, published at 01:41 UTC, has `SHA256SUMS`, a software bill of materials and SLSA build provenance). That day the standby follower moved to it at about 01:41 UTC and the producer at about 01:50 UTC; block 50,180, the first block of the 0.11.0 producer, was accepted by every follower. The Mac follower runs 0.11.0; the Windows follower and every other node must upgrade before block 66,000.
+- The phone node needs A Network app 1.0.143 (build 216), which is built with the ANET Core 0.11.0 phone node. Its store submission is pending, so the roadmap lists it as Built, not live.
 - Block 66,000 is expected around early February 2027, at about 14 to 16 blocks an hour; the block height, not the date, is what counts.
-- Section 13 adds the 0.11.0 release, and Section 3 notes that the phone node needs the app release that ships it; the roadmap adds AIP-8 as Scheduled; the risk of upgrades names AIP-8.
+- Section 13 adds the 0.11.0 release with its date and status (Live on the producer; AIP-8 scheduled for block 66,000), and Section 3 notes that phones need app 1.0.143; the roadmap adds AIP-8 as Scheduled and the app as Built, not live; the risk of upgrades names AIP-8 and the nodes already upgraded.
 
 ## G. Corrections of record
 
@@ -75,6 +80,11 @@ The 21,000,000 ANET (L1) maximum native supply; zero native premine and zero nat
 | Native burn route, records and errors | `POST /native/burn`, `native_burn`, `AnetBurned`, `SeatRetired` | AIP-8 §2.2 to §2.4; anet-chain `docs/API.md` |
 | Supply reports | `GET /supply` fields, `GET /burns` | anet-chain `docs/API.md`, "Supply and burn reports (0.11.0)"; AIP-8 §2.6 |
 | Block 66,000 rehearsal | Burned 26,000 ANTS, moved 27,000 ANTS, issuance and `remaining_ants` unchanged | AIP-8 §5 and §6 (`burn::tests::rehearse_aip8_on_downloaded_history`, full replay of 50,170 blocks) |
+| Release | Tag `v0.11.0` (commit `f2a8962`), GitHub release published 20 December 2026, 01:41 UTC, with `SHA256SUMS`, SBOM and SLSA provenance | anet-chain releases; `FREEZE.md` row "Release 0.11.0" of 20 December 2026 |
+| Deployment | Standby about 01:41 UTC and producer about 01:50 UTC on 20 December 2026; block 50,180, the first block of the 0.11.0 producer, accepted by every follower; Mac follower on 0.11.0, Windows follower on 0.10.0 | anet-chain `FREEZE.md` row "Deployed 0.11.0" of 20 December 2026 |
+| R6 and the block 66,000 review fix | No new activation credit to a retired seat from block 66,000; a credit pending for a seat when block 66,000 is sealed stays in the seat and the block seals | AIP-8 §2.5 (R2, R6) and §9; anet-chain commit `ea09fbd`, test `the_aip8_block_seals_with_a_web2_credit_pending_for_a_seat` |
+| Burn records on the Tokenomics page | Listed from `GET /burns` | Website commit `cb22ace` (`assets/js/tokenomics.js`, `tokenomics/index.html`) |
+| App with the 0.11.0 phone node | A Network app 1.0.143 (build 216); store submission pending | anet-mobile-app commit `924e4f9`: `my_app/pubspec.yaml` 1.0.143+216, `my_app/codemagic.yaml` `ANET_NODE_VERSION` v0.11.0 |
 | Compatibility | A 0.10.x node stops at block 65,999 | AIP-8 §3; devnet `scripts/devnet/aip8-test.sh`, 90 of 90 checks, with the deployed 0.10.0 binary as the old follower |
 | Block rate | About 14 to 16 blocks an hour (blocks 47,865 to 50,162) | AIP-8 §4 |
 | Holders of the legacy-era issuance | Figures at block 50,134 | A follower's `GET /supply`, `GET /accounts/<address>`, `/dex/pools` and `/tokens/anrc20/WANET`, reproduced to the ANTS by a replay of every block (internal accounting audit of 20 December 2026) |
