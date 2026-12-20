@@ -112,11 +112,22 @@ function resolveChainApiBase() {
   try {
     localStorage.removeItem(LEGACY_CHAIN_API_OVERRIDE_KEY);
     const stored = localStorage.getItem(CHAIN_API_OVERRIDE_KEY);
-    if (stored && /^https:\/\//i.test(stored)) {
+    if (stored && /^https:\/\//i.test(stored) && cspAllowsConnect(stored)) {
       return stored.replace(/\/+$/, '');
     }
   } catch (_) {}
   return DEFAULT_CHAIN_API;
+}
+
+// The page CSP lists the hosts it may call (connect-src); the browser blocks every other node.
+function cspAllowsConnect(url) {
+  try {
+    const meta = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+    const match = meta && /(?:^|;)\s*connect-src\s+([^;]*)/i.exec(meta.content);
+    return !!match && match[1].trim().split(/\s+/).includes(new URL(url).origin);
+  } catch (_) {
+    return false;
+  }
 }
 
 let CHAIN_API = resolveChainApiBase();
@@ -207,7 +218,8 @@ function applyInvestorViewMode() {
   const evmBtn = document.getElementById('evm-wallet-btn');
   if (evmBtn) {
     evmBtn.innerHTML = '<span class="dot"></span><span>Open Wallet App</span>';
-    evmBtn.onclick = () => openWalletApp('connect');
+    evmBtn.dataset.click = 'openWalletApp';
+    evmBtn.dataset.arg = 'connect';
     evmBtn.setAttribute('aria-label', 'Open wallet app');
   }
 
@@ -1237,8 +1249,8 @@ function renderAnrc20TokenStudio() {
     const owner = String(token.owner || '');
     const supply = token.total_supply_units ?? String(token.total_supply ?? '0');
     const action = pool
-      ? `<button class="btn btn-ghost btn-sm" type="button" onclick="openTokenMarket('${escapeHtml(symbol)}')">Trade</button>`
-      : `<button class="btn btn-ghost btn-sm" type="button" onclick="openTokenPool('${escapeHtml(symbol)}')">Create pool</button>`;
+      ? `<button class="btn btn-ghost btn-sm" type="button" data-click="openTokenMarket" data-arg="${escapeHtml(symbol)}">Trade</button>`
+      : `<button class="btn btn-ghost btn-sm" type="button" data-click="openTokenPool" data-arg="${escapeHtml(symbol)}">Create pool</button>`;
     return `<tr>
       <td><div class="token-registry-name"><strong>${escapeHtml(token.name)}</strong><span class="mono">${escapeHtml(symbol)}</span></div></td>
       <td class="mono">${escapeHtml(formatTokenUnits(supply, Number(token.decimals) || 0))}</td>
@@ -1610,11 +1622,11 @@ function rpcAdvancedHtml() {
         <input class="form-input" id="anet-rpc-input" type="text" spellcheck="false"
                autocomplete="off" value="${rpc}" placeholder="https://explorer.a-network.net">
         <div style="display:flex;gap:8px;margin-top:8px;">
-          <button class="btn btn-outline btn-sm" type="button" onclick="setCustomRpc(document.getElementById('anet-rpc-input').value)">Use this node</button>
-          <button class="btn btn-ghost btn-sm" type="button" onclick="setCustomRpc('')">Reset to default</button>
+          <button class="btn btn-outline btn-sm" type="button" data-click="useCustomRpc">Use this node</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-click="resetCustomRpc">Reset to default</button>
         </div>
         <p style="font-size:11px;color:var(--muted-2);margin:8px 0 0;">
-          Point the DEX at your own A Network node (Bitcoin-Core style) or the public RPC. Page reloads on change.
+          Point the DEX at the public RPC or another node this page's security policy (connect-src) lists. Page reloads on change.
         </p>
       </div>
     </details>`;
@@ -1639,7 +1651,7 @@ function renderAnetWalletModal() {
       </div>
       <a class="btn btn-primary btn-full" href="${escapeHtml(metaMaskDappUrl())}" rel="noopener">Open in MetaMask</a>
       <div class="info-box">Native ANET lives in the A Network app (or the ANET Wallet extension on desktop).</div>
-      <button class="btn btn-outline btn-full" type="button" onclick="closeAnetWalletModal();openWalletApp('connect')">Open the A Network app</button>`;
+      <button class="btn btn-outline btn-full" type="button" data-click="openAppFromModal">Open the A Network app</button>`;
     return;
   }
 
@@ -1661,7 +1673,7 @@ function renderAnetWalletModal() {
       </div>
       ${mobile ? `<a class="btn btn-primary btn-full" href="${escapeHtml(deepLink)}">Open the A Network app</a>` : ''}
       <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);"><span class="spinner"></span> Waiting for approval…</div>
-      <button class="btn btn-ghost btn-full" type="button" onclick="closeAnetWalletModal()">Hide</button>`;
+      <button class="btn btn-ghost btn-full" type="button" data-click="closeAnetWalletModal">Hide</button>`;
     return;
   }
 
@@ -1679,9 +1691,9 @@ function renderAnetWalletModal() {
         You can still unlock it here with its password, or move it into the ANET Wallet extension
         (unlock it, then use Show private key).
       </div>` : ''}
-      <button class="btn btn-primary btn-full" type="button" onclick="continueWithAnetwork()">Continue with A Network</button>
-      ${hasVault ? `<button class="btn btn-outline btn-full" type="button" onclick="switchAnetWalletMode('unlock')">Unlock saved wallet</button>` : ''}
-      <button class="btn btn-ghost btn-full" type="button" onclick="closeAnetWalletModal()">Got it</button>`;
+      <button class="btn btn-primary btn-full" type="button" data-click="continueWithAnetwork">Continue with A Network</button>
+      ${hasVault ? `<button class="btn btn-outline btn-full" type="button" data-click="switchAnetWalletMode" data-arg="unlock">Unlock saved wallet</button>` : ''}
+      <button class="btn btn-ghost btn-full" type="button" data-click="closeAnetWalletModal">Got it</button>`;
     return;
   }
 
@@ -1708,8 +1720,8 @@ function renderAnetWalletModal() {
       ? `<div class="success-box">✓ Wallet ownership verified. Transactions are signed by ${a.extensionMatch ? 'the ANET Wallet extension' : 'the A Network app'}.</div>`
       : !(window.AnetAuth && window.AnetAuth.session())
         ? `<div class="warn-box">Your A Network sign-in expired. Continue with A Network again to verify this wallet.</div>
-          <button class="btn btn-primary btn-full" type="button" onclick="continueWithAnetwork()">Continue with A Network</button>`
-        : `<button class="btn btn-primary btn-full" id="anet-auth-verify-btn" type="button" onclick="verifyAnetAuthWallet()">Verify wallet ownership</button>
+          <button class="btn btn-primary btn-full" type="button" data-click="continueWithAnetwork">Continue with A Network</button>`
+        : `<button class="btn btn-primary btn-full" id="anet-auth-verify-btn" type="button" data-click="verifyAnetAuthWallet">Verify wallet ownership</button>
           <div class="info-box">Required once before your first transaction: ${a.extensionMatch ? 'your ANET Wallet extension' : 'the A Network app'} signs a one-time challenge.</div>`;
     body.innerHTML = `
       <div class="info-box">
@@ -1717,10 +1729,10 @@ function renderAnetWalletModal() {
         ${walletHtml}
       </div>
       ${proofHtml}
-      ${wallet && hasAnetExtension() && !a.extensionMatch ? `<button class="btn btn-outline btn-full" type="button" onclick="useExtensionForAuthWallet()">Sign with the ANET Wallet extension</button>` : ''}
+      ${wallet && hasAnetExtension() && !a.extensionMatch ? `<button class="btn btn-outline btn-full" type="button" data-click="useExtensionForAuthWallet">Sign with the ANET Wallet extension</button>` : ''}
       ${fee ? `<div class="info-box">${escapeHtml(fee)} per signed action.</div>` : ''}
       <div class="info-box">Signing in identifies your account only and never authorizes a transaction. Every action is approved and signed by your wallet.</div>
-      <button class="btn btn-ghost btn-full" type="button" onclick="signOutAnetAuth()">Sign out</button>
+      <button class="btn btn-ghost btn-full" type="button" data-click="signOutAnetAuth">Sign out</button>
       ${rpcAdvancedHtml()}`;
     return;
   }
@@ -1739,10 +1751,10 @@ function renderAnetWalletModal() {
         <a href="${escapeHtml(CHAIN_API)}/explorer/accounts/${encodeURIComponent(addr)}" target="_blank" rel="noopener" style="font-size:11.5px;">View on Explorer ↗</a>
       </div>
       <div class="info-box">This wallet was saved in this browser by an earlier version of the DEX. To move it into the ANET Wallet extension, use Show private key and import it in the extension.</div>
-      <button class="btn btn-primary btn-full" type="button" onclick="lockAnetWallet()" style="margin-top:12px;">Lock wallet</button>
+      <button class="btn btn-primary btn-full" type="button" data-click="lockAnetWallet" style="margin-top:12px;">Lock wallet</button>
       <div style="display:flex;gap:8px;margin-top:8px;">
-        <button class="btn btn-outline btn-sm" type="button" onclick="switchAnetWalletMode('reveal')" style="flex:1;">Show private key</button>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="forgetAnetWallet()" style="flex:1;color:#c5221f;">Remove from device</button>
+        <button class="btn btn-outline btn-sm" type="button" data-click="switchAnetWalletMode" data-arg="reveal" style="flex:1;">Show private key</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-click="forgetAnetWallet" style="flex:1;color:#c5221f;">Remove from device</button>
       </div>
       ${rpcAdvancedHtml()}`;
     return;
@@ -1757,9 +1769,9 @@ function renderAnetWalletModal() {
         <label class="form-label" for="anet-reveal-pw">Password</label>
         <input class="form-input" id="anet-reveal-pw" type="password" autocomplete="off" placeholder="Your wallet password">
       </div>
-      <button class="btn btn-primary btn-full" type="button" onclick="revealAnetPrivateKey()">Reveal</button>
+      <button class="btn btn-primary btn-full" type="button" data-click="revealAnetPrivateKey">Reveal</button>
       <div id="anet-reveal-output" style="display:none;margin-top:12px;"></div>
-      <button class="btn btn-ghost btn-sm" type="button" onclick="switchAnetWalletMode('manage')" style="margin-top:10px;">← Back</button>`;
+      <button class="btn btn-ghost btn-sm" type="button" data-click="switchAnetWalletMode" data-arg="manage" style="margin-top:10px;">← Back</button>`;
     return;
   }
 
@@ -1773,12 +1785,12 @@ function renderAnetWalletModal() {
       <div class="form-group" style="margin-top:12px;">
         <label class="form-label" for="anet-unlock-password">Password</label>
         <input class="form-input" id="anet-unlock-password" type="password" autocomplete="current-password"
-               placeholder="Your wallet password" onkeydown="if(event.key==='Enter')submitAnetUnlock()">
+               placeholder="Your wallet password">
       </div>
-      <button class="btn btn-primary btn-full" type="button" onclick="submitAnetUnlock()">Unlock</button>
+      <button class="btn btn-primary btn-full" type="button" data-click="submitAnetUnlock">Unlock</button>
       <div style="display:flex;gap:8px;margin-top:10px;">
-        <button class="btn btn-ghost btn-sm" type="button" onclick="switchAnetWalletMode('connect')" style="flex:1;">← Back</button>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="forgetAnetWallet()" style="flex:1;color:#c5221f;">Forget</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-click="switchAnetWalletMode" data-arg="connect" style="flex:1;">← Back</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-click="forgetAnetWallet" style="flex:1;color:#c5221f;">Forget</button>
       </div>
       ${rpcAdvancedHtml()}`;
     return;
@@ -1790,18 +1802,18 @@ function renderAnetWalletModal() {
   body.innerHTML = `
     ${extConnected ? `<div class="info-box">
       Connected with the ANET Wallet extension:<br><strong style="font-size:12.5px;word-break:break-all;">${escapeHtml(state.anetWallet.address)}</strong><br>
-      <button class="btn btn-ghost btn-sm" type="button" onclick="disconnectAnetWallet()" style="margin-top:8px;">Disconnect</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-click="disconnectAnetWallet" style="margin-top:8px;">Disconnect</button>
     </div>` : ''}
-    <button class="btn btn-primary btn-full" type="button" onclick="continueWithAnetwork()">Continue with A Network</button>
+    <button class="btn btn-primary btn-full" type="button" data-click="continueWithAnetwork">Continue with A Network</button>
     <div class="info-box">
       Sign in with your A Network account. Your wallet address loads automatically. Trades are
       signed in the ANET Wallet extension that holds this wallet; the A Network app approves sign-ins and transfers.
     </div>
-    ${hasAnetExtension() && !extConnected ? `<button class="btn btn-outline btn-full" type="button" onclick="closeAnetWalletModal();connectAnetExtension()">Connect ANET Wallet extension</button>` : ''}
-    <button class="btn btn-ghost btn-full" type="button" onclick="openWalletApp('connect')">Open the A Network app</button>
+    ${hasAnetExtension() && !extConnected ? `<button class="btn btn-outline btn-full" type="button" data-click="connectExtensionFromModal">Connect ANET Wallet extension</button>` : ''}
+    <button class="btn btn-ghost btn-full" type="button" data-click="openWalletApp" data-arg="connect">Open the A Network app</button>
     ${hasVault && !unlocked ? `<div class="info-box">
       Wallet saved in this browser by an earlier version:<br><strong style="font-size:12.5px;word-break:break-all;">${escapeHtml(W.vaultAddress())}</strong><br>
-      <button class="btn btn-ghost btn-sm" type="button" onclick="switchAnetWalletMode('unlock')" style="margin-top:8px;">Unlock saved wallet</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-click="switchAnetWalletMode" data-arg="unlock" style="margin-top:8px;">Unlock saved wallet</button>
     </div>` : ''}
     <div class="warn-box">A Network never asks for your recovery phrase or private key on a website. Never paste them into any site.</div>
     ${rpcAdvancedHtml()}`;
@@ -1906,6 +1918,10 @@ function forgetAnetWallet() {
 function setCustomRpc(url) {
   const u = String(url || '').trim().replace(/\/+$/, '');
   if (u && !/^https:\/\//i.test(u)) { toast('RPC URL must start with https://', 'error'); return; }
+  if (u && u !== DEFAULT_CHAIN_API && !cspAllowsConnect(u)) {
+    toast('This page may only call the nodes its security policy lists; the browser would block that one.', 'error', 6000);
+    return;
+  }
   if (u && u !== DEFAULT_CHAIN_API && !window.confirm(
     `Use ${u} as your A Network node?\n\nOnly use a node you run or fully trust. ` +
     'A dishonest node can show false balances, prices and pools.'
@@ -2685,7 +2701,7 @@ function renderPoolsSidebar() {
     const feePct = ((pool.fee_bps || 30) / 100).toFixed(2);
     const holders = pool.lp_holders ?? 0;
     return `
-    <div class="pool-card ${state.selectedPool === sym ? 'active' : ''}" onclick="selectPool('${sym}')">
+    <div class="pool-card ${state.selectedPool === sym ? 'active' : ''}" data-click="selectPool" data-arg="${escapeHtml(sym)}">
       <div class="pool-card-header">
         <div class="pool-pair">
           <div class="pool-icons">
@@ -2739,7 +2755,7 @@ function renderLiqPoolList() {
           ${fmt(anetRes,2)} ANET · ${fmt(tokRes,4)} ${sym} · Fee: ${feePct}%
         </div>
       </div>
-      <button class="btn btn-ghost btn-sm" onclick="setTab('swap');selectPool('${sym}')">Trade →</button>
+      <button class="btn btn-ghost btn-sm" data-click="tradePool" data-arg="${escapeHtml(sym)}">Trade →</button>
     </div>`;
   }).join('');
 }
@@ -2793,6 +2809,14 @@ function updateSwapFromBalance() {
     el.textContent = `Balance: ${fmt(tokenUnitsToAmount(state.fromToken, state.anetWallet.assets[state.fromToken]), 6)} ${state.fromToken}`;
   } else {
     el.textContent = state.anetWallet.address ? 'Balance: —' : 'Connect wallet to see balance';
+  }
+}
+
+function setSwapMax() {
+  if (state.anetWallet.balance && state.fromToken === 'ANET') {
+    const max = (state.anetWallet.balance / 100000000 * 0.999).toFixed(8);
+    document.getElementById('from-amount').value = max;
+    onAmountChange();
   }
 }
 
@@ -3007,8 +3031,8 @@ function renderSwapReceipt({ result, inputAmountDisplay, outputAmountDisplay, fr
     <div style="margin:8px 0 6px;color:var(--muted-2);">Post-trade reserves</div>
     ${poolHtml}
     <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end;">
-      <button class="btn btn-ghost btn-sm" type="button" onclick="copySwapReceiptJson()" aria-label="Copy swap receipt JSON">Copy JSON</button>
-      <button class="btn btn-ghost btn-sm" type="button" onclick="downloadSwapReceiptJson()" aria-label="Download swap receipt JSON">Download JSON</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-click="copySwapReceiptJson" aria-label="Copy swap receipt JSON">Copy JSON</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-click="downloadSwapReceiptJson" aria-label="Download swap receipt JSON">Download JSON</button>
     </div>
   `;
 }
@@ -3189,7 +3213,7 @@ function renderPortfolioAssets() {
       </div>
       <div style="text-align:right;">
         <div style="font-size:14px;font-weight:700;color:var(--accent-2);">${fmt(r.amount, 6)}</div>
-        <button class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:10.5px;" onclick="setTab('swap')">Trade →</button>
+        <button class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:10.5px;" data-click="setTab" data-arg="swap">Trade →</button>
       </div>
     </div>`).join('');
 }
@@ -3342,7 +3366,7 @@ function renderTokenDropdownItems(side, filter) {
   list.innerHTML = filtered.map(sym => {
     const info = KNOWN_TOKENS.find(t => t.symbol === sym) || { name: sym + ' Token', chain: 'DEX' };
     const isSel = side === 'from' ? state.fromToken === sym : state.toToken === sym;
-    return `<div class="token-list-item ${isSel ? 'selected' : ''}" onclick="selectToken('${side}','${sym}')">
+    return `<div class="token-list-item ${isSel ? 'selected' : ''}" data-click="selectToken" data-side="${side}" data-sym="${escapeHtml(sym)}">
       <div class="token-icon-placeholder" style="font-size:8px;width:28px;height:28px;flex-shrink:0;">${tokenInitials(sym)}</div>
       <div class="token-info-col">
         <div class="token-sym">${sym}</div>
@@ -3671,13 +3695,20 @@ function renderMarketsTable() {
       <td class="mono">${fmt(tokenReserve, 6)} ${escapeHtml(symbol)}</td>
       <td class="mono">${fdv == null ? '—' : fmt(fdv, 4)}</td>
       <td>${fee}%</td>
-      <td><button class="btn btn-ghost btn-sm" type="button" onclick="event.stopPropagation();openTokenMarket('${escapeHtml(symbol)}')">Trade</button></td>
+      <td><button class="btn btn-ghost btn-sm" type="button" data-trade="${escapeHtml(symbol)}">Trade</button></td>
     </tr>`;
   }).join('');
   tbody.querySelectorAll('tr[data-symbol]').forEach(row => {
     row.addEventListener('click', () => {
       state.marketPair = row.dataset.symbol;
       refreshSelectedMarketViews();
+    });
+  });
+  // The row selects its pair on click; its Trade button must not.
+  tbody.querySelectorAll('button[data-trade]').forEach(btn => {
+    btn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openTokenMarket(btn.dataset.trade);
     });
   });
   hydrateMarketPairSelector();
@@ -4661,7 +4692,7 @@ function renderMultiChainTab() {
       <td style="color:var(--muted);font-size:12px;">${speedMap[cid] || '~3s'}</td>
       <td>
         <button class="btn btn-ghost btn-sm" style="font-size:11px;padding:5px 10px;"
-                onclick="setTab('bridge');selectBridgeChain(${cid})">
+                data-click="openBridgeChain" data-arg="${cid}">
           Select →
         </button>
       </td>
@@ -4775,6 +4806,91 @@ function initNativeWallet() {
     window.addEventListener(evt, () => window.AnetWallet.touch(), { passive: true })
   );
 }
+
+/* ── UI events ──────────────────────────────── */
+/* The page CSP allows no inline event handlers (script-src 'self'). Markup names its click handler in
+   data-click (argument in data-arg or other data-*) and one delegated listener runs it; only the names
+   below can run. It listens on the capture phase so a handler runs before listeners other modules bind
+   to the same element, as an inline onclick did. */
+const CLICK_ACTIONS = {
+  openAnetWalletModal: () => openAnetWalletModal(),
+  closeAnetWalletModal: () => closeAnetWalletModal(),
+  connectAnetExtension: () => connectAnetExtension(),
+  connectEvmWallet: () => connectEvmWallet(),
+  disconnectEvmWallet: () => disconnectEvmWallet(),
+  openWalletApp: (el) => openWalletApp(el.dataset.arg),
+  openAppFromModal: () => { closeAnetWalletModal(); openWalletApp('connect'); },
+  connectExtensionFromModal: () => { closeAnetWalletModal(); connectAnetExtension(); },
+  continueWithAnetwork: () => continueWithAnetwork(),
+  signOutAnetAuth: () => signOutAnetAuth(),
+  verifyAnetAuthWallet: () => verifyAnetAuthWallet(),
+  useExtensionForAuthWallet: () => useExtensionForAuthWallet(),
+  switchAnetWalletMode: (el) => switchAnetWalletMode(el.dataset.arg),
+  lockAnetWallet: () => lockAnetWallet(),
+  revealAnetPrivateKey: () => revealAnetPrivateKey(),
+  submitAnetUnlock: () => submitAnetUnlock(),
+  forgetAnetWallet: () => forgetAnetWallet(),
+  disconnectAnetWallet: () => disconnectAnetWallet(),
+  useCustomRpc: () => setCustomRpc(document.getElementById('anet-rpc-input').value),
+  resetCustomRpc: () => setCustomRpc(''),
+  setTab: (el) => setTab(el.dataset.arg),
+  toggleSlippageSettings: () => document.getElementById('slippage-settings').classList.toggle('show'),
+  setSlippage: (el) => setSlippage(Number(el.dataset.arg)),
+  openTokenDropdown: (el) => openTokenDropdown(el.dataset.arg),
+  closeTokenDropdown: () => closeTokenDropdown(),
+  selectToken: (el) => selectToken(el.dataset.side, el.dataset.sym),
+  setSwapMax: () => setSwapMax(),
+  swapDirection: () => swapDirection(),
+  doSwap: () => doSwap(),
+  copySwapReceiptJson: () => copySwapReceiptJson(),
+  downloadSwapReceiptJson: () => downloadSwapReceiptJson(),
+  refreshPools: () => refreshPools(),
+  refreshMarkets: () => { refreshPools(); refreshMarketActivity(); },
+  selectPool: (el) => selectPool(el.dataset.arg),
+  tradePool: (el) => { setTab('swap'); selectPool(el.dataset.arg); },
+  setDexChartTimeframe: (el) => setDexChartTimeframe(el.dataset.arg),
+  refreshAnrc20Tokens: () => refreshAnrc20Tokens(),
+  openTokenMarket: (el) => openTokenMarket(el.dataset.arg),
+  openTokenPool: (el) => openTokenPool(el.dataset.arg),
+  setL1MarketPair: (el) => setL1MarketPair(el.dataset.arg),
+  openL1MarketSeedOneClick: () => openL1MarketSeedOneClick(),
+  openL1MarketWrap: () => openL1MarketWrap(),
+  openL1MarketCreate: () => openL1MarketCreate(),
+  doAddLiquidity: () => doAddLiquidity(),
+  quickCreateStablePool: (el) => quickCreateStablePool(el.dataset.arg),
+  useAvailableAnetForCreatePool: () => useAvailableAnetForCreatePool(),
+  doCreatePool: () => doCreatePool(),
+  openBridgeChain: (el) => { setTab('bridge'); selectBridgeChain(Number(el.dataset.arg)); },
+  refreshPortfolio: () => refreshPortfolio(),
+  loadMorePortfolioHistory: () => loadMorePortfolioHistory(),
+  setCashoutMax: () => setCashoutMax(),
+  doCashout: () => doCashout(),
+};
+
+document.addEventListener('click', (event) => {
+  const el = event.target && event.target.closest ? event.target.closest('[data-click]') : null;
+  if (!el || el.disabled || !Object.prototype.hasOwnProperty.call(CLICK_ACTIONS, el.dataset.click)) return;
+  if (el.tagName === 'A') event.preventDefault();
+  CLICK_ACTIONS[el.dataset.click](el);
+}, true);
+
+// Input, change, submit and key handlers of the static markup.
+function onElement(selector, type, handler) {
+  const el = document.querySelector(selector);
+  if (el) el.addEventListener(type, handler);
+}
+onElement('#from-amount', 'input', () => onAmountChange());
+onElement('#co-anet-in', 'input', () => getCashoutQuote());
+onElement('#co-stable-token', 'change', () => getCashoutQuote());
+onElement('#market-search', 'input', () => renderMarketsTable());
+onElement('#create-discovery-mode', 'change', () => syncCreatePoolPegDraft());
+onElement('#token-create-form', 'submit', (event) => submitCreateToken(event));
+onElement('#token-mint-form', 'submit', (event) => submitMintToken(event));
+onElement('#token-transfer-form', 'submit', (event) => submitTransferToken(event));
+onElement('#token-dropdown .token-search input', 'input', (event) => renderTokenDropdownItems(activeDropdown, event.target.value));
+onElement('#anet-wallet-modal-body', 'keydown', (event) => {
+  if (event.key === 'Enter' && event.target.id === 'anet-unlock-password') submitAnetUnlock();
+});
 
 /* ── Init ───────────────────────────────────── */
 async function init() {

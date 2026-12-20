@@ -7,7 +7,7 @@
   <title>A Network DEX | Native Layer 1 Decentralized Exchange</title>
   <meta name="description" content="Trade on the A Network native Layer 1 DEX. Swap ANET, provide liquidity, and use one-way native-to-external bridge workflows under the v4.4 policy.">
   <meta name="theme-color" content="#ffffff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https://widget.rango.exchange; manifest-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://explorer.a-network.net https://api.a-network.net https://rpc.a-network.net https://bsc-dataseed.binance.org https://bsc-dataseed1.defibit.io https://bsc-dataseed1.ninicoin.io https://bsc-rpc.publicnode.com https://1rpc.io https://bsc.meowrpc.com https://ethereum-rpc.publicnode.com https://eth.drpc.org https://eth.meowrpc.com https://eth-mainnet.public.blastapi.io https://solana-rpc.publicnode.com https://api.mainnet-beta.solana.com https://lite-api.jup.ag https://api.dexscreener.com https://api.coingecko.com https://api.binance.com; frame-src https://widget.rango.exchange; manifest-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network">
@@ -34,17 +34,17 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="anet-modal-title">
       <div class="modal-header">
         <span class="modal-title" id="anet-modal-title">CONNECT ANET WALLET</span>
-        <button class="modal-close" onclick="closeAnetWalletModal()" aria-label="Close">✕</button>
+        <button class="modal-close" data-click="closeAnetWalletModal" aria-label="Close">✕</button>
       </div>
       <div class="modal-body" id="anet-wallet-modal-body"><!-- rendered by dex.js --></div>
     </div>
   </div>
 
   <!-- Token picker (positioned next to its button by dex.js) -->
-  <div id="token-dropdown-overlay" class="token-dropdown-overlay" onclick="closeTokenDropdown()"></div>
+  <div id="token-dropdown-overlay" class="token-dropdown-overlay" data-click="closeTokenDropdown"></div>
   <div id="token-dropdown" class="token-dropdown" role="listbox" aria-label="Tokens">
     <div class="token-search">
-      <input type="text" placeholder="Search tokens…" aria-label="Search tokens" oninput="renderTokenDropdownItems(activeDropdown, this.value)">
+      <input type="text" placeholder="Search tokens…" aria-label="Search tokens">
     </div>
     <div class="token-list" id="token-list-items"></div>
   </div>
@@ -80,19 +80,19 @@
         <li class="plain">Reserve <span class="v" id="stat-tvl">—</span></li>
       </ul>
       <div class="wallet-row">
-        <button class="wallet-btn" id="anet-wallet-btn" onclick="openAnetWalletModal()" aria-label="Connect ANET wallet">
+        <button class="wallet-btn" id="anet-wallet-btn" data-click="openAnetWalletModal" aria-label="Connect ANET wallet">
           <span class="dot"></span>
           <span>Connect ANET Wallet</span>
         </button>
-        <button class="wallet-btn" id="anet-ext-btn" onclick="connectAnetExtension()" style="display: none" aria-label="Connect the ANET Wallet browser extension">
+        <button class="wallet-btn" id="anet-ext-btn" data-click="connectAnetExtension" style="display: none" aria-label="Connect the ANET Wallet browser extension">
           <span class="dot"></span>
           <span>Connect extension</span>
         </button>
-        <button class="wallet-btn" id="evm-wallet-btn" onclick="connectEvmWallet()" aria-label="Connect MetaMask or EVM wallet (optional, for bridging)" title="Optional — only needed for bridging assets from other chains">
+        <button class="wallet-btn" id="evm-wallet-btn" data-click="connectEvmWallet" aria-label="Connect MetaMask or EVM wallet (optional, for bridging)" title="Optional — only needed for bridging assets from other chains">
           <span class="dot"></span>
           <span>Connect EVM Wallet</span>
         </button>
-        <button class="wallet-btn" id="evm-disconnect-btn" onclick="disconnectEvmWallet()" style="display: none" aria-label="Disconnect the external EVM wallet" title="Disconnect MetaMask / EVM wallet from this site">
+        <button class="wallet-btn" id="evm-disconnect-btn" data-click="disconnectEvmWallet" style="display: none" aria-label="Disconnect the external EVM wallet" title="Disconnect MetaMask / EVM wallet from this site">
           <span>Disconnect</span>
         </button>
         <button type="button" class="tip-btn" aria-label="About wallets" aria-expanded="false" aria-controls="tip-wallets"></button>
@@ -103,16 +103,16 @@
 
     <!-- Tabs -->
     <div class="dex-tabs" role="tablist" aria-label="DEX sections">
-      <button class="tab-btn active" role="tab" data-tab="trade" onclick="setTab('trade')" aria-selected="true" aria-controls="tab-trade">Trade</button>
-      <button class="tab-btn" role="tab" data-tab="crosschain" onclick="setTab('crosschain')" aria-selected="false" aria-controls="tab-crosschain" hidden>Cross-chain</button>
-      <button class="tab-btn" role="tab" data-tab="markets" onclick="setTab('markets')" aria-selected="false" aria-controls="tab-markets">L1 Markets</button>
-      <button class="tab-btn" role="tab" data-tab="swap" onclick="setTab('swap')" aria-selected="false" aria-controls="tab-swap">L1 Swap</button>
-      <button class="tab-btn" role="tab" data-tab="p2p" onclick="setTab('p2p')" aria-selected="false" aria-controls="tab-p2p">P2P</button>
-      <button class="tab-btn" role="tab" data-tab="tokens" onclick="setTab('tokens')" aria-selected="false" aria-controls="tab-tokens">Tokens</button>
-      <button class="tab-btn" role="tab" data-tab="portfolio" onclick="setTab('portfolio')" aria-selected="false" aria-controls="tab-portfolio">Portfolio</button>
-      <button class="tab-btn" role="tab" data-tab="bridge" onclick="setTab('bridge')" aria-selected="false" aria-controls="tab-bridge">Bridge <span class="tab-badge" id="bridge-tab-badge">Export</span></button>
-      <button class="tab-btn" role="tab" data-tab="liquidity" onclick="setTab('liquidity')" aria-selected="false" aria-controls="tab-liquidity">Liquidity</button>
-      <button class="tab-btn" role="tab" data-tab="cashout" onclick="setTab('cashout')" aria-selected="false" aria-controls="tab-cashout">Cash out</button>
+      <button class="tab-btn active" role="tab" data-tab="trade" data-click="setTab" data-arg="trade" aria-selected="true" aria-controls="tab-trade">Trade</button>
+      <button class="tab-btn" role="tab" data-tab="crosschain" data-click="setTab" data-arg="crosschain" aria-selected="false" aria-controls="tab-crosschain" hidden>Cross-chain</button>
+      <button class="tab-btn" role="tab" data-tab="markets" data-click="setTab" data-arg="markets" aria-selected="false" aria-controls="tab-markets">L1 Markets</button>
+      <button class="tab-btn" role="tab" data-tab="swap" data-click="setTab" data-arg="swap" aria-selected="false" aria-controls="tab-swap">L1 Swap</button>
+      <button class="tab-btn" role="tab" data-tab="p2p" data-click="setTab" data-arg="p2p" aria-selected="false" aria-controls="tab-p2p">P2P</button>
+      <button class="tab-btn" role="tab" data-tab="tokens" data-click="setTab" data-arg="tokens" aria-selected="false" aria-controls="tab-tokens">Tokens</button>
+      <button class="tab-btn" role="tab" data-tab="portfolio" data-click="setTab" data-arg="portfolio" aria-selected="false" aria-controls="tab-portfolio">Portfolio</button>
+      <button class="tab-btn" role="tab" data-tab="bridge" data-click="setTab" data-arg="bridge" aria-selected="false" aria-controls="tab-bridge">Bridge <span class="tab-badge" id="bridge-tab-badge">Export</span></button>
+      <button class="tab-btn" role="tab" data-tab="liquidity" data-click="setTab" data-arg="liquidity" aria-selected="false" aria-controls="tab-liquidity">Liquidity</button>
+      <button class="tab-btn" role="tab" data-tab="cashout" data-click="setTab" data-arg="cashout" aria-selected="false" aria-controls="tab-cashout">Cash out</button>
     </div>
 
     <!-- ════ TAB: TRADE (self-custody terminal: BNB Chain / Ethereum / Solana) ════
@@ -142,7 +142,7 @@
             <h2 class="card-title" id="swap-title">Swap <button type="button" class="tip-btn" aria-label="About L1 swaps" aria-expanded="false" aria-controls="tip-swap"></button></h2>
             <div class="card-actions">
               <span class="pill live green">Live quotes</span>
-              <button class="settings-btn" type="button" title="Settings" onclick="document.getElementById('slippage-settings').classList.toggle('show')" aria-label="Slippage settings">
+              <button class="settings-btn" type="button" title="Settings" data-click="toggleSlippageSettings" aria-label="Slippage settings">
                 <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
               </button>
             </div>
@@ -153,10 +153,10 @@
             <div class="slippage-row">
               <span class="form-label">Slippage tolerance</span>
               <div class="slippage-btns">
-                <button class="slip-btn" data-slip="0.5" onclick="setSlippage(0.5)">0.5%</button>
-                <button class="slip-btn active" data-slip="1" onclick="setSlippage(1)">1%</button>
-                <button class="slip-btn" data-slip="2" onclick="setSlippage(2)">2%</button>
-                <button class="slip-btn" data-slip="5" onclick="setSlippage(5)">5%</button>
+                <button class="slip-btn" data-slip="0.5" data-click="setSlippage" data-arg="0.5">0.5%</button>
+                <button class="slip-btn active" data-slip="1" data-click="setSlippage" data-arg="1">1%</button>
+                <button class="slip-btn" data-slip="2" data-click="setSlippage" data-arg="2">2%</button>
+                <button class="slip-btn" data-slip="5" data-click="setSlippage" data-arg="5">5%</button>
               </div>
             </div>
             <p class="hint">Transactions revert if the price moves more than the chosen tolerance.</p>
@@ -167,30 +167,25 @@
               <div class="token-field-label">You pay</div>
               <div class="token-field-row">
                 <div class="token-select-wrap">
-                  <button class="token-select-btn" id="from-token-btn" onclick="openTokenDropdown('from')" aria-haspopup="listbox" aria-label="Select token to sell">Loading…</button>
+                  <button class="token-select-btn" id="from-token-btn" data-click="openTokenDropdown" data-arg="from" aria-haspopup="listbox" aria-label="Select token to sell">Loading…</button>
                 </div>
-                <input class="amount-input" id="from-amount" type="number" placeholder="0.00" min="0" step="any" oninput="onAmountChange()" aria-label="Amount to sell">
+                <input class="amount-input" id="from-amount" type="number" placeholder="0.00" min="0" step="any" aria-label="Amount to sell">
               </div>
               <div class="token-balance-row">
                 <span id="from-balance">Connect wallet to see balance</span>
-                <button type="button" class="balance-max" onclick="
-                  if(state.anetWallet.balance && state.fromToken==='ANET'){
-                    const max = (state.anetWallet.balance / 100000000 * 0.999).toFixed(8);
-                    document.getElementById('from-amount').value = max;
-                    onAmountChange();
-                  }">MAX</button>
+                <button type="button" class="balance-max" data-click="setSwapMax">MAX</button>
               </div>
             </div>
 
             <div class="swap-arrow-row">
-              <button class="swap-arrow-btn" onclick="swapDirection()" aria-label="Reverse swap direction" title="Reverse">↕</button>
+              <button class="swap-arrow-btn" data-click="swapDirection" aria-label="Reverse swap direction" title="Reverse">↕</button>
             </div>
 
             <div class="token-field">
               <div class="token-field-label">You receive</div>
               <div class="token-field-row">
                 <div class="token-select-wrap">
-                  <button class="token-select-btn" id="to-token-btn" onclick="openTokenDropdown('to')" aria-haspopup="listbox" aria-label="Select token to receive">Loading…</button>
+                  <button class="token-select-btn" id="to-token-btn" data-click="openTokenDropdown" data-arg="to" aria-haspopup="listbox" aria-label="Select token to receive">Loading…</button>
                 </div>
                 <div class="amount-input amount-out" id="to-amount-display">—</div>
               </div>
@@ -200,14 +195,14 @@
             <div class="swap-status" id="swap-status"></div>
             <div class="info-box" id="swap-receipt" style="display: none"></div>
 
-            <button class="btn btn-primary btn-full" id="do-swap-btn" onclick="doSwap()" disabled>Enter an amount</button>
+            <button class="btn btn-primary btn-full" id="do-swap-btn" data-click="doSwap" disabled>Enter an amount</button>
 
             <p class="swap-hint" id="wallet-hint">Connect a wallet to swap · unlocks at <span class="nowrap"><strong>1,000 verified sessions</strong> <button type="button" class="tip-btn" aria-label="About swapping with your wallet" aria-expanded="false" aria-controls="tip-swap-wallet"></button></span></p>
           </div>
 
           <div class="card-footer">
             <span>Layer 1 AMM · ~2 s settlement · <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener">Explorer ↗</a></span>
-            <button class="btn btn-outline btn-sm" type="button" onclick="openWalletApp('swap')">Open wallet app</button>
+            <button class="btn btn-outline btn-sm" type="button" data-click="openWalletApp" data-arg="swap">Open wallet app</button>
           </div>
         </section>
 
@@ -215,7 +210,7 @@
           <div class="section-heading">
             <h3 id="pools-title">Liquidity pools</h3>
             <div class="line"></div>
-            <button class="btn btn-ghost btn-sm" onclick="refreshPools()" title="Refresh pools" aria-label="Refresh pools">↺</button>
+            <button class="btn btn-ghost btn-sm" data-click="refreshPools" title="Refresh pools" aria-label="Refresh pools">↺</button>
           </div>
           <div id="pools-sidebar" class="pools-sidebar">
             <div class="loading-row"><span class="spinner"></span> Loading pools…</div>
@@ -241,8 +236,8 @@
           <h2>Connect your ANET wallet <button type="button" class="tip-btn" aria-label="About the portfolio" aria-expanded="false" aria-controls="tip-portfolio"></button></h2>
           <p class="muted">See your balance, tokens and on-chain history.</p>
           <div class="btn-row">
-            <button class="btn btn-primary" onclick="openAnetWalletModal()">Connect ANET Wallet</button>
-            <button class="btn btn-outline" onclick="connectAnetExtension()">Use Extension</button>
+            <button class="btn btn-primary" data-click="openAnetWalletModal">Connect ANET Wallet</button>
+            <button class="btn btn-outline" data-click="connectAnetExtension">Use Extension</button>
           </div>
         </div>
       </section>
@@ -258,7 +253,7 @@
         <section class="card" aria-labelledby="pf-wallet-title">
           <div class="card-header">
             <h2 class="card-title" id="pf-wallet-title">Wallet</h2>
-            <button class="btn btn-ghost btn-sm" onclick="refreshPortfolio()" title="Refresh" aria-label="Refresh portfolio">↺</button>
+            <button class="btn btn-ghost btn-sm" data-click="refreshPortfolio" title="Refresh" aria-label="Refresh portfolio">↺</button>
           </div>
           <div class="card-body wallet-line">
             <div class="wallet-line-main">
@@ -277,7 +272,7 @@
         <section class="card" aria-labelledby="pf-history-title">
           <div class="card-header">
             <h2 class="card-title" id="pf-history-title">Transaction history</h2>
-            <button class="btn btn-ghost btn-sm" onclick="refreshPortfolio()" title="Refresh history" aria-label="Refresh history">↺</button>
+            <button class="btn btn-ghost btn-sm" data-click="refreshPortfolio" title="Refresh history" aria-label="Refresh history">↺</button>
           </div>
           <div class="markets-table-wrap">
             <table class="markets-table" aria-label="Wallet transaction history">
@@ -291,7 +286,7 @@
           </div>
           <div class="card-footer">
             <span id="pf-history-count">—</span>
-            <button class="btn btn-outline btn-sm" id="pf-load-more-btn" onclick="loadMorePortfolioHistory()" style="display: none">Load more</button>
+            <button class="btn btn-outline btn-sm" id="pf-load-more-btn" data-click="loadMorePortfolioHistory" style="display: none">Load more</button>
           </div>
         </section>
       </div>
@@ -312,7 +307,7 @@
       <div class="token-studio-grid">
         <section class="card" aria-labelledby="token-create-title">
           <div class="card-header"><h2 class="card-title" id="token-create-title">Create token</h2></div>
-          <form class="card-body token-form" id="token-create-form" onsubmit="submitCreateToken(event)">
+          <form class="card-body token-form" id="token-create-form">
             <label class="form-group">
               <span class="form-label">Name</span>
               <input class="form-input" id="token-create-name" maxlength="64" required placeholder="Example Token">
@@ -343,7 +338,7 @@
 
         <section class="card" aria-labelledby="token-mint-title">
           <div class="card-header"><h2 class="card-title" id="token-mint-title">Mint token</h2></div>
-          <form class="card-body token-form" id="token-mint-form" onsubmit="submitMintToken(event)">
+          <form class="card-body token-form" id="token-mint-form">
             <label class="form-group">
               <span class="form-label">Token</span>
               <select class="form-input" id="token-mint-symbol" required>
@@ -366,7 +361,7 @@
 
         <section class="card" aria-labelledby="token-send-title">
           <div class="card-header"><h2 class="card-title" id="token-send-title">Send token</h2></div>
-          <form class="card-body token-form" id="token-transfer-form" onsubmit="submitTransferToken(event)">
+          <form class="card-body token-form" id="token-transfer-form">
             <label class="form-group">
               <span class="form-label">Token</span>
               <select class="form-input" id="token-transfer-symbol" required>
@@ -391,7 +386,7 @@
       <section class="card token-directory" aria-labelledby="token-registry-title">
         <div class="card-header">
           <h2 class="card-title" id="token-registry-title">Token registry</h2>
-          <button class="btn btn-ghost btn-sm" type="button" onclick="refreshAnrc20Tokens()" title="Refresh tokens" aria-label="Refresh tokens">↻</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-click="refreshAnrc20Tokens" title="Refresh tokens" aria-label="Refresh tokens">↻</button>
         </div>
         <div class="markets-table-wrap">
           <table class="markets-table" aria-label="ANRC-20 token registry">
@@ -421,9 +416,9 @@
         </div>
         <div class="card-body stack">
           <div id="l1-pair-row" class="pair-row" role="group" aria-label="Pair">
-            <button class="net-btn active" data-pair="WANET" onclick="setL1MarketPair('WANET')">ANET / wANET <small>1:1 on-ramp</small></button>
-            <button class="net-btn" data-pair="USDT" onclick="setL1MarketPair('USDT')">ANET / USDT <small>$ priced</small></button>
-            <button class="net-btn" data-pair="USDC" onclick="setL1MarketPair('USDC')">ANET / USDC <small>$ priced</small></button>
+            <button class="net-btn active" data-pair="WANET" data-click="setL1MarketPair" data-arg="WANET">ANET / wANET <small>1:1 on-ramp</small></button>
+            <button class="net-btn" data-pair="USDT" data-click="setL1MarketPair" data-arg="USDT">ANET / USDT <small>$ priced</small></button>
+            <button class="net-btn" data-pair="USDC" data-click="setL1MarketPair" data-arg="USDC">ANET / USDC <small>$ priced</small></button>
           </div>
 
           <div class="info-box" id="l1-market-status">Connect your ANET wallet (or the extension) to begin.</div>
@@ -433,7 +428,7 @@
             <div class="step-title">One-click: open the ANET/wANET market <button type="button" class="tip-btn" aria-label="About the one-click market" aria-expanded="false" aria-controls="tip-l1-oneclick"></button></div>
             <div class="input-row">
               <input class="form-input" id="l1-seed-amount" type="number" placeholder="ANET per side" min="0" step="any" aria-label="ANET per side">
-              <button class="btn btn-primary btn-sm" id="l1-seed-btn" onclick="openL1MarketSeedOneClick()">Seed market</button>
+              <button class="btn btn-primary btn-sm" id="l1-seed-btn" data-click="openL1MarketSeedOneClick">Seed market</button>
             </div>
           </div>
 
@@ -445,7 +440,7 @@
             <div class="step-title"><span class="step-num">2</span>Wrap ANET → wANET</div>
             <div class="input-row">
               <input class="form-input" id="l1-wrap-amount" type="number" placeholder="ANET to wrap" min="0" step="any" aria-label="ANET to wrap">
-              <button class="btn btn-outline btn-sm" id="l1-wrap-btn" onclick="openL1MarketWrap()">Wrap on L1</button>
+              <button class="btn btn-outline btn-sm" id="l1-wrap-btn" data-click="openL1MarketWrap">Wrap on L1</button>
             </div>
           </div>
 
@@ -456,7 +451,7 @@
               <input class="form-input" id="l1-pool-pair" type="number" placeholder="wANET amount" min="0" step="any" aria-label="Paired token amount">
             </div>
             <p class="hint">The market sets the price; it is not guaranteed to stay 1:1 · 0.30% pool fee <button type="button" class="tip-btn" aria-label="About seeding the pool" aria-expanded="false" aria-controls="tip-l1-step3"></button></p>
-            <button class="btn btn-primary btn-full" id="l1-create-btn" onclick="openL1MarketCreate()">Create &amp; Open Market</button>
+            <button class="btn btn-primary btn-full" id="l1-create-btn" data-click="openL1MarketCreate">Create &amp; Open Market</button>
           </div>
 
           <div class="swap-status" id="l1-market-msg"></div>
@@ -488,7 +483,7 @@
                 </div>
               </div>
               <div class="info-box" data-network-fee-note style="display: none"></div>
-              <button class="btn btn-primary btn-full" id="add-liq-btn" onclick="doAddLiquidity()">Add Liquidity</button>
+              <button class="btn btn-primary btn-full" id="add-liq-btn" data-click="doAddLiquidity">Add Liquidity</button>
             </div>
           </section>
 
@@ -503,12 +498,12 @@
                 <input class="form-input" id="create-token-sym" type="text" placeholder="e.g. WBNB, WETH, USDT" maxlength="16">
               </div>
               <div class="chip-row">
-                <button class="btn btn-ghost btn-sm" type="button" onclick="quickCreateStablePool('USDT')">Quick 1:1 ANET/USDT</button>
-                <button class="btn btn-ghost btn-sm" type="button" onclick="quickCreateStablePool('USDC')">Quick 1:1 ANET/USDC</button>
-                <button class="btn btn-ghost btn-sm" type="button" onclick="useAvailableAnetForCreatePool()">Use available ANET</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-click="quickCreateStablePool" data-arg="USDT">Quick 1:1 ANET/USDT</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-click="quickCreateStablePool" data-arg="USDC">Quick 1:1 ANET/USDC</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-click="useAvailableAnetForCreatePool">Use available ANET</button>
               </div>
               <label class="toggle-row" for="create-discovery-mode">
-                <input id="create-discovery-mode" type="checkbox" onchange="syncCreatePoolPegDraft()" checked>
+                <input id="create-discovery-mode" type="checkbox" checked>
                 <span><strong>Discovery mode</strong> <small>Market price. Off: 1:1 for stable pairs.</small></span>
               </label>
               <div class="input-grid">
@@ -536,7 +531,7 @@
                 <span class="hint">30 bps = 0.30% per swap</span>
               </div>
               <div class="info-box" data-network-fee-note style="display: none"></div>
-              <button class="btn btn-outline btn-full" id="create-pool-btn" onclick="doCreatePool()">Create Pool</button>
+              <button class="btn btn-outline btn-full" id="create-pool-btn" data-click="doCreatePool">Create Pool</button>
             </div>
           </section>
 
@@ -546,7 +541,7 @@
           <section class="card" aria-labelledby="all-pools-title">
             <div class="card-header">
               <h2 class="card-title" id="all-pools-title">All pools</h2>
-              <button class="btn btn-ghost btn-sm" onclick="refreshPools()">↺ Refresh</button>
+              <button class="btn btn-ghost btn-sm" data-click="refreshPools">↺ Refresh</button>
             </div>
             <div class="card-body">
               <div id="liq-pool-list">
@@ -561,7 +556,7 @@
               <div id="liq-positions">
                 <div class="empty-state">
                   <p>Connect your ANET wallet to view your LP positions.</p>
-                  <button class="btn btn-outline btn-sm" onclick="openAnetWalletModal()">Connect ANET Wallet</button>
+                  <button class="btn btn-outline btn-sm" data-click="openAnetWalletModal">Connect ANET Wallet</button>
                 </div>
               </div>
             </div>
@@ -610,7 +605,7 @@
           <div class="card-body stack">
             <p class="muted">Native USDC from Circle exists on 7 of the 12 supported chains. Inbound bridging is currently disabled under the one-way bridge policy (whitepaper v4.4) — L1 stablecoin markets use disclosed, reserve-backed L1 tokens instead.</p>
             <div class="chips start"><span class="chip plain">ETH</span><span class="chip plain">BNB Chain</span><span class="chip plain">Polygon</span><span class="chip plain">Arbitrum</span><span class="chip plain">Avalanche</span><span class="chip plain">Optimism</span><span class="chip plain">Base</span><span class="chip plain">zkSync</span><span class="chip plain">Fantom</span><span class="chip plain">Cronos</span><span class="chip plain">Linea</span></div>
-            <button class="btn btn-outline btn-sm" onclick="setTab('bridge')">View one-way policy →</button>
+            <button class="btn btn-outline btn-sm" data-click="setTab" data-arg="bridge">View one-way policy →</button>
           </div>
         </section>
         <section class="card">
@@ -618,7 +613,7 @@
           <div class="card-body stack">
             <p class="muted">Tether USDT is the most bridged stablecoin in the world. Inbound bridging is currently disabled under the one-way bridge policy (whitepaper v4.4) — L1 stablecoin markets use disclosed, reserve-backed L1 tokens instead.</p>
             <div class="chips start"><span class="chip good">ETH</span><span class="chip good">BNB Chain</span><span class="chip good">Polygon</span><span class="chip good">Arbitrum</span><span class="chip good">Avalanche</span><span class="chip good">Optimism</span><span class="chip good">Base</span><span class="chip good">zkSync</span><span class="chip good">Fantom</span><span class="chip good">Cronos</span><span class="chip good">Linea</span></div>
-            <button class="btn btn-outline btn-sm" onclick="setTab('bridge')">View one-way policy →</button>
+            <button class="btn btn-outline btn-sm" data-click="setTab" data-arg="bridge">View one-way policy →</button>
           </div>
         </section>
       </div>
@@ -629,7 +624,7 @@
           <p class="muted">Bridge contracts launch in Phase 2. Join the ANTS Program to stay updated.</p>
         </div>
         <div class="btn-row">
-          <button class="btn btn-primary btn-sm" onclick="setTab('swap')">Swap on L1 →</button>
+          <button class="btn btn-primary btn-sm" data-click="setTab" data-arg="swap">Swap on L1 →</button>
           <a class="btn btn-outline btn-sm" href="ants-program.html">ANTS Program</a>
         </div>
       </section>
@@ -682,7 +677,7 @@
                   <div class="hint locked-anet" hidden>Locked: <span class="locked-anet-amount"></span> ANET <button type="button" class="tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="tip-locked"></button></div>
                 </div>
               </div>
-              <button class="btn btn-primary btn-full" id="co-connect-btn" onclick="openAnetWalletModal()">Connect ANET Wallet</button>
+              <button class="btn btn-primary btn-full" id="co-connect-btn" data-click="openAnetWalletModal">Connect ANET Wallet</button>
               <p class="hint">No seed phrase is used on the web: wallet actions need app authorization and a short-lived session token.</p>
             </div>
           </section>
@@ -696,13 +691,13 @@
               <div class="co-swap-row">
                 <div class="form-group">
                   <label class="form-label" for="co-anet-in">Amount (ANET)</label>
-                  <input class="form-input" id="co-anet-in" type="number" placeholder="0.00" min="0" step="any" oninput="getCashoutQuote()" />
-                  <button type="button" class="link-btn" onclick="setCashoutMax()">Use max</button>
+                  <input class="form-input" id="co-anet-in" type="number" placeholder="0.00" min="0" step="any" />
+                  <button type="button" class="link-btn" data-click="setCashoutMax">Use max</button>
                 </div>
                 <div class="co-arrow" aria-hidden="true">→</div>
                 <div class="form-group">
                   <label class="form-label" for="co-stable-token">Receive</label>
-                  <select class="form-input" id="co-stable-token" onchange="getCashoutQuote()">
+                  <select class="form-input" id="co-stable-token">
                     <option value="USDT">USDT</option>
                     <option value="USDC">USDC</option>
                     <option value="DAI">DAI</option>
@@ -720,8 +715,8 @@
 
               <div class="swap-status" id="co-swap-status"></div>
 
-              <button class="btn btn-primary btn-full" id="co-swap-btn" onclick="doCashout()" disabled>Get a quote first</button>
-              <button class="btn btn-outline btn-sm" type="button" onclick="openWalletApp('cashout')">Open wallet app</button>
+              <button class="btn btn-primary btn-full" id="co-swap-btn" data-click="doCashout" disabled>Get a quote first</button>
+              <button class="btn btn-outline btn-sm" type="button" data-click="openWalletApp" data-arg="cashout">Open wallet app</button>
             </div>
           </section>
 
@@ -742,7 +737,7 @@
                 <li>Per-tx cap 10,000 ANET · 0.00001 ANET validator fee · 24h release deadline.</li>
               </ul>
               <div class="route-line"><span id="co-route-logos"></span> ANET L1 → wANET · BNB Chain</div>
-              <button class="btn btn-primary btn-full" type="button" onclick="setTab('bridge')">Open the Bridge tab →</button>
+              <button class="btn btn-primary btn-full" type="button" data-click="setTab" data-arg="bridge">Open the Bridge tab →</button>
             </div>
           </section>
 
@@ -755,7 +750,7 @@
               </details>
               <details>
                 <summary>Where does my USDT go after the swap?</summary>
-                <p>It stays in your ANET L1 wallet. Verify on the <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener">explorer</a>. Native ANET can be exported to BNB Chain as wANET from the <a href="#" onclick="setTab('bridge');return false;">Bridge tab</a> once the L1 export switch is enabled by the node operator.</p>
+                <p>It stays in your ANET L1 wallet. Verify on the <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener">explorer</a>. Native ANET can be exported to BNB Chain as wANET from the <a href="#" data-click="setTab" data-arg="bridge">Bridge tab</a> once the L1 export switch is enabled by the node operator.</p>
               </details>
               <details>
                 <summary>Is there a minimum cashout amount?</summary>
@@ -778,11 +773,11 @@
       <div class="market-toolbar">
         <label class="market-search-wrap">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
-          <input id="market-search" type="search" placeholder="Search token or pair" autocomplete="off" oninput="renderMarketsTable()" aria-label="Search markets">
+          <input id="market-search" type="search" placeholder="Search token or pair" autocomplete="off" aria-label="Search markets">
         </label>
         <div class="market-toolbar-actions">
-          <button class="btn btn-outline btn-sm" type="button" onclick="setTab('tokens')">Create token</button>
-          <button class="btn btn-ghost btn-sm" type="button" onclick="refreshPools();refreshMarketActivity()" title="Refresh markets" aria-label="Refresh markets">↻</button>
+          <button class="btn btn-outline btn-sm" type="button" data-click="setTab" data-arg="tokens">Create token</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-click="refreshMarkets" title="Refresh markets" aria-label="Refresh markets">↻</button>
         </div>
       </div>
       <p class="market-data-note" id="market-env-note" role="status" aria-live="polite"></p>
@@ -816,11 +811,11 @@
         <div class="card-header">
           <h2 class="card-title" id="spot-title">Observed spot price</h2>
           <div id="dex-chart-timeframes" class="tf-row">
-            <button class="tm-chip active" data-timeframe="1m" onclick="setDexChartTimeframe('1m')">1m</button>
-            <button class="tm-chip" data-timeframe="5m" onclick="setDexChartTimeframe('5m')">5m</button>
-            <button class="tm-chip" data-timeframe="15m" onclick="setDexChartTimeframe('15m')">15m</button>
-            <button class="tm-chip" data-timeframe="1h" onclick="setDexChartTimeframe('1h')">1h</button>
-            <button class="tm-chip" data-timeframe="1d" onclick="setDexChartTimeframe('1d')">1d</button>
+            <button class="tm-chip active" data-timeframe="1m" data-click="setDexChartTimeframe" data-arg="1m">1m</button>
+            <button class="tm-chip" data-timeframe="5m" data-click="setDexChartTimeframe" data-arg="5m">5m</button>
+            <button class="tm-chip" data-timeframe="15m" data-click="setDexChartTimeframe" data-arg="15m">15m</button>
+            <button class="tm-chip" data-timeframe="1h" data-click="setDexChartTimeframe" data-arg="1h">1h</button>
+            <button class="tm-chip" data-timeframe="1d" data-click="setDexChartTimeframe" data-arg="1d">1d</button>
           </div>
         </div>
         <div class="card-body">
@@ -1189,7 +1184,7 @@
   <script src="assets/js/app-download.js?v=20261104-app"></script>
   <script src="assets/js/anet-wallet.js?v=20261202-auth"></script>
   <script src="assets/js/anet-auth.js?v=20261215"></script>
-  <script src="assets/js/dex.js?v=20261219b"></script>
+  <script src="assets/js/dex.js?v=20261221-csp"></script>
   <!-- TradingView Lightweight Charts™ (Apache-2.0, self-hosted — see assets/js/vendor/README-crypto.md) -->
   <script src="assets/js/vendor/lightweight-charts.standalone.production.js?v=5.2.1"></script>
   <script src="assets/js/dex-terminal.js?v=20261216"></script>

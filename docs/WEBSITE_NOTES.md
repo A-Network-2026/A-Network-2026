@@ -84,6 +84,22 @@ Files:
 - `tests/frontend/` — Node test harness for the browser modules (`node --test 'tests/frontend/*.test.mjs'`).
 - `rpc-proxy/` — read-only JSON-RPC relay deployed as its own Render service (`cd rpc-proxy && npm test`).
 
+## Wallet pages and their CSP (dex.html, domains.html)
+
+Both pages hold the web keystore (`assets/js/anet-wallet.js`), so their Content Security Policy is strict:
+`script-src 'self'` (no inline `<script>`, no `on*=` attributes, no `javascript:` URLs) and a `connect-src` that
+names every host their scripts call (`tests/frontend/wallet-pages-csp.test.mjs` enforces both).
+
+- `dex.html` wires clicks with `data-click="name"` (argument in `data-arg`); `assets/js/dex.js` runs the name from
+  `CLICK_ACTIONS` through one delegated listener, also for markup it renders. Add a handler there, never an
+  `onclick`. Input, change, submit and key handlers of the static markup are bound with `onElement(...)` in the
+  same file.
+- A new host (a `fetch`, an RPC fallback) needs its origin in `connect-src` of the page that loads the script,
+  or the browser blocks it. Hosts today: the A Network node, API and relay; the BNB Chain, Ethereum and Solana
+  RPC fallbacks of `anet-rpc.js`; Jupiter, DEX Screener, CoinGecko and Binance market data.
+- The DEX's "Advanced: RPC endpoint" only accepts a node whose origin is listed in `connect-src` (the official
+  node today); a stored override for any other host is ignored.
+
 ## Proof of Reserves (reserves.html)
 
 Phase 4 first deliverable. `reserves.html` + `assets/js/reserves.js` read the published

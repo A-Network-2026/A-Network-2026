@@ -122,7 +122,7 @@
         "swap": [
           {
             "file": "assets/js/dex.js",
-            "line": 985,
+            "line": 997,
             "symbol": "anetSignAction('dex_swap'"
           }
         ],
