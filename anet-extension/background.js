@@ -209,9 +209,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return sendResponse({ ok: true });
     }
     if (msg.type === 'WALLET_CHANGED') {
-      // popup unlocked/created/imported/forgot — refresh connected pages
+      // popup unlocked/created/imported/forgot — tell the sites the user approved. A page that only made a
+      // request (and was never connected) learns nothing, not even the address.
       const addr = await walletAddress();
-      ports.forEach((pt) => { if (pt._origin) broadcastPort(pt, 'accountsChanged', addr ? [addr] : []); });
+      const sites = await connectedSites();
+      ports.forEach((pt) => { if (pt._origin && sites[pt._origin]) broadcastPort(pt, 'accountsChanged', addr ? [addr] : []); });
       return sendResponse({ ok: true });
     }
   })();

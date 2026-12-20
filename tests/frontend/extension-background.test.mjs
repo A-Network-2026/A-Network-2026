@@ -175,3 +175,25 @@ test('request ids are random UUIDs, not Math.random', async () => {
   assert.equal(keys.length, 2);
   for (const key of keys) assert.match(key, /^pending_[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 });
+
+test('WALLET_CHANGED tells only the connected sites, never a page that merely made a request', async () => {
+  const local = { walletAddress: ADDRESS, connectedSites: { 'https://a-network.net': true } };
+  const on = bootWorker({}, local, []);
+  const heard = { approved: [], stranger: [] };
+  const approved = openPort(on, { origin: 'https://a-network.net' }, (m) => heard.approved.push(m));
+  const stranger = openPort(on, { origin: 'https://evil.example' }, (m) => heard.stranger.push(m));
+  approved({ id: 1, method: 'getAddress' });
+  stranger({ id: 2, method: 'getAddress' });
+  await waitFor(() => heard.approved.length && heard.stranger.length); // both made a request
+  const walletChanged = () => new Promise((resolve) => on.message[0]({ type: 'WALLET_CHANGED' }, { url: 'chrome-extension://anet/popup.html' }, resolve));
+  const accounts = (list) => list.filter((m) => m.type === 'event' && m.event === 'accountsChanged').map((m) => Array.from(m.payload));
+
+  await walletChanged();
+  assert.deepEqual(accounts(heard.approved), [[ADDRESS]]);
+  assert.deepEqual(accounts(heard.stranger), [], 'a page that was never connected is not told the address');
+
+  local.walletAddress = ''; // the wallet was removed in the popup
+  await walletChanged();
+  assert.deepEqual(accounts(heard.approved), [[ADDRESS], []], 'a connected site hears that the account is gone');
+  assert.deepEqual(accounts(heard.stranger), []);
+});
