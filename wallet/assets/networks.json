@@ -96,7 +96,7 @@
           },
           {
             "file": "anet-extension/background.js",
-            "line": 54,
+            "line": 64,
             "symbol": "case 'getBalance'"
           }
         ],
@@ -139,7 +139,7 @@
           },
           {
             "file": "anet-extension/background.js",
-            "line": 72,
+            "line": 82,
             "symbol": "case 'signAction'"
           }
         ]

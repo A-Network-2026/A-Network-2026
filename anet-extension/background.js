@@ -40,12 +40,22 @@ chrome.runtime.onConnect.addListener((port) => {
   port.onDisconnect.addListener(() => ports.delete(port));
 });
 
+// The page's origin as the browser reports it for the connection. The `origin` field in the message
+// body comes from the page's side of the port and is never trusted.
+function senderOrigin(port) {
+  const sender = port.sender || {};
+  if (sender.origin && sender.origin !== 'null') return sender.origin;
+  try { return new URL(sender.url).origin; } catch (_) { return ''; }
+}
+
 async function handlePageRequest(port, msg) {
-  const { id, method, params, origin } = msg || {};
+  const { id, method, params } = msg || {};
+  const origin = senderOrigin(port);
   port._origin = origin;
   const reply = (result, error) => { try { port.postMessage({ type: 'response', id, result, error }); } catch (_) {} };
 
   try {
+    if (!origin) throw new Error('Unknown page origin.');
     switch (method) {
       case 'getAddress': {
         const addr = await walletAddress();
@@ -128,7 +138,7 @@ async function buildAssetBalanceView(rawBalances) {
 
 /* ── approval windows ────────────────────────────────────────────── */
 async function openApproval(port, pageId, method, params, origin) {
-  const reqId = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+  const reqId = crypto.randomUUID();
   const route = { tabId: port.sender && port.sender.tab ? port.sender.tab.id : null, frameId: (port.sender && port.sender.frameId) || 0, pageId };
   pending.set(reqId, { port, pageId, method, params, origin, route });
   // persist so the approval document and a restarted worker can still answer it
@@ -155,9 +165,21 @@ function replyTo(p, body) {
   }
 }
 
+// Only the approval window may read or answer a request. A content script lives inside the web page
+// and also reaches this listener, so the sender's URL has to be the extension's own approve.html.
+const APPROVE_PAGE = chrome.runtime.getURL('approve.html');
+const APPROVAL_MESSAGES = ['GET_PENDING', 'APPROVE', 'REJECT'];
+function fromApprovalWindow(sender) {
+  const url = String((sender && sender.url) || '');
+  return url === APPROVE_PAGE || url.startsWith(APPROVE_PAGE + '?') || url.startsWith(APPROVE_PAGE + '#');
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
     if (!msg || !msg.type) return;
+    if (APPROVAL_MESSAGES.includes(msg.type) && !fromApprovalWindow(sender)) {
+      return sendResponse({ ok: false, error: 'Not allowed.' });
+    }
     if (msg.type === 'GET_PENDING') {
       const stored = (await chrome.storage.session.get('pending_' + msg.reqId))['pending_' + msg.reqId];
       const p = pending.get(msg.reqId);
