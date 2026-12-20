@@ -12,7 +12,11 @@
     56: {
       id: 56, hex: '0x38', name: 'BNB Smart Chain', symbol: 'BNB', explorer: 'https://bscscan.com', explorerName: 'BscScan', eip1559: false,
       rpcs: ['https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com', 'https://bsc-dataseed1.defibit.io', 'https://bsc-dataseed1.ninicoin.io', 'https://1rpc.io/bnb'],
-      tokens: [{ symbol: 'wANET', address: '0x791055A7d52AA392eaE8De04250497f33807E46A', decimals: 18 }],
+      tokens: [
+        { symbol: 'wANET', address: '0x791055A7d52AA392eaE8De04250497f33807E46A', decimals: 18 },
+        { symbol: 'USDT', address: '0x55d398326f99059fF775485246999027B3197955', decimals: 18 },
+        { symbol: 'USDC', address: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', decimals: 18 },
+      ],
     },
     1: {
       id: 1, hex: '0x1', name: 'Ethereum', symbol: 'ETH', explorer: 'https://etherscan.io', explorerName: 'Etherscan', eip1559: true,

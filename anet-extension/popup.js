@@ -1,7 +1,8 @@
 /**
  * ANET Core Wallet — popup logic
  * ANET L1 reuses window.AnetWallet (same key derivation + signing the L1 verifies); BNB Smart Chain and
- * Ethereum use the keyring's EVM account (lib/keyring.js) and the fixed RPCs (lib/evm-core.js).
+ * Ethereum use the keyring's EVM account (lib/keyring.js) and the fixed RPCs (lib/evm-core.js), and Swap on
+ * BNB Smart Chain goes through A Network's fee router (lib/swap.js).
  * The keys stay encrypted in this extension's storage and are only decrypted in memory here to sign;
  * they are never sent anywhere.
  */
@@ -191,7 +192,10 @@ function renderAccount() {
   $('evm-tip-btn').hidden = !isEvm();
   $('evm-tip-text').textContent = K() && K().evmSource() === 'phrase' ? TIP_PHRASE : TIP_KEY;
   toggleTip('evm-tip', false);
+  toggleTip('tip-buy', false);
   $('names-link').hidden = isEvm();
+  $('buy-row').hidden = isEvm();
+  $('nav-swap').hidden = net !== '56';
 }
 
 async function loadEvmBalance() {
@@ -390,7 +394,7 @@ function initDashboard() {
   $('receive-back').addEventListener('click', openDashboard);
   $('receive-copy').addEventListener('click', () => { navigator.clipboard.writeText(currentAddress()); toast('Address copied', 'ok'); });
   $('nav-send').addEventListener('click', openSend);
-  $('send-asset').addEventListener('change', showEvmAvailable);
+  $('send-asset').addEventListener('change', () => showEvmAvailable());
   $('send-back').addEventListener('click', openDashboard);
   $('send-max').addEventListener('click', async () => {
     if (isEvm()) { $('send-amount').value = await evmMax(); return; }
@@ -399,6 +403,14 @@ function initDashboard() {
     $('send-amount').value = Math.max(0, avail - fee).toFixed(8);
   });
   $('send-btn').addEventListener('click', doSend);
+  $('nav-swap').addEventListener('click', openSwap);
+  $('swap-back').addEventListener('click', openDashboard);
+  ['swap-from', 'swap-to', 'swap-amount'].forEach((id) => $(id).addEventListener('input', refreshSwap));
+  $('swap-max').addEventListener('click', swapMax);
+  $('swap-btn').addEventListener('click', reviewSwap);
+  $('swc-ok').addEventListener('click', confirmSwap);
+  $('swc-cancel').addEventListener('click', () => { show('view-swap'); renderSwapQuote(); });
+  $('swc-done').addEventListener('click', openDashboard);
   $('reveal-btn').addEventListener('click', doReveal);
   $('sites-btn').addEventListener('click', openSites);
   $('sites-back').addEventListener('click', openDashboard);
@@ -456,13 +468,14 @@ function openSend() {
 
 function sendToken() { return evmChain().tokens.find((t) => t.address === $('send-asset').value) || null; }
 
-async function showEvmAvailable() {
-  const chain = evmChain(), token = sendToken();
-  $('send-avail').textContent = 'Available: …';
+// "Available: …" of a token (null: the native coin) under Send or Swap.
+async function showEvmAvailable(el = 'send-avail', token = sendToken()) {
+  const chain = evmChain();
+  $(el).textContent = 'Available: …';
   try {
     const v = await evmAvailable(chain, token);
-    $('send-avail').textContent = `Available: ${EVM().formatUnits(v, token ? token.decimals : 18, 6)} ${token ? token.symbol : chain.symbol}`;
-  } catch (_) { $('send-avail').textContent = 'Balance unavailable'; }
+    $(el).textContent = `Available: ${EVM().formatUnits(v, token ? token.decimals : 18, 6)} ${token ? token.symbol : chain.symbol}`;
+  } catch (_) { $(el).textContent = 'Balance unavailable'; }
 }
 
 // All of a token; the native coin minus twice a plain transfer's fee at today's gas price.
@@ -503,11 +516,8 @@ async function doSendEvm() {
     btn.textContent = 'Signing…';
     prep.request.nonce = Number(BigInt(await EVM().rpc(chain.id, 'eth_getTransactionCount', [from, 'pending'])));
     const hash = await K().broadcast(chain.id, await K().signTransaction(prep.request));
-    const link = document.createElement('a');
-    link.href = EVM().explorerTx(chain.id, hash); link.target = '_blank'; link.rel = 'noopener';
-    link.textContent = `${hash.slice(0, 18)}… on ${chain.explorerName}`;
     $('send-info').textContent = '✓ Sent. ';
-    $('send-info').appendChild(link);
+    $('send-info').appendChild(txLink(chain.id, hash));
     toast('Transaction sent', 'ok');
     $('send-to').value = ''; $('send-amount').value = '';
     setTimeout(showEvmAvailable, 3000);
@@ -562,6 +572,186 @@ async function doSendAnet() {
     $('send-info').textContent = '';
     toast(e.message || 'Send failed', 'err');
   } finally { btn.disabled = false; btn.textContent = 'Review & Send'; }
+}
+
+// A transaction's explorer link (BscScan / Etherscan).
+function txLink(chainId, hash) {
+  const link = document.createElement('a');
+  link.href = EVM().explorerTx(chainId, hash); link.target = '_blank'; link.rel = 'noopener';
+  link.textContent = `${hash.slice(0, 18)}… on ${EVM().CHAINS[chainId].explorerName}`;
+  return link;
+}
+
+// The receipt of a transaction, or null when it is not mined within about 90 seconds.
+async function waitReceipt(chainId, hash) {
+  for (let i = 0; i < 30; i++) {
+    const receipt = await EVM().rpc(chainId, 'eth_getTransactionReceipt', [hash]).catch(() => null);
+    if (receipt) return receipt;
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+  }
+  return null;
+}
+
+/* ── swap (BNB Smart Chain only, through A Network's fee router: lib/swap.js) ── */
+const S = () => window.AnetSwap;
+let swapPlan = null; // what the confirm screen signs
+let swapTimer = 0;
+let swapSeq = 0;
+const swapAsset = (id) => S().assets()[Number($(id).value)];
+const units = (v, asset) => `${EVM().formatUnits(v, asset.decimals, 8)} ${asset.symbol}`;
+const bnb = (wei) => `${EVM().formatUnits(wei, 18, 8)} BNB`;
+const impactText = (pct) => (pct == null ? '—' : pct < 0.01 ? '<0.01 %' : `${pct.toFixed(2)} %`);
+
+function openSwap() {
+  try { S().guard(Number(net)); } catch (e) { return toast(e.message, 'err'); }
+  ['swap-from', 'swap-to'].forEach((id, i) => {
+    const sel = $(id);
+    sel.textContent = '';
+    S().assets().forEach((a, n) => {
+      const o = document.createElement('option'); o.value = String(n); o.textContent = a.symbol; sel.appendChild(o);
+    });
+    sel.value = String(i); // BNB → wANET
+  });
+  $('swap-amount').value = '';
+  show('view-swap');
+  renderSwapQuote();
+}
+
+function refreshSwap() { clearTimeout(swapTimer); swapTimer = setTimeout(renderSwapQuote, 400); }
+
+function swapOrder() {
+  const from = swapAsset('swap-from'), to = swapAsset('swap-to');
+  return { from, to, amountIn: EVM().parseUnits($('swap-amount').value, from.decimals) };
+}
+
+// What to sign next for a quoted swap: the exact approval when the fee router's allowance is short
+// (step 1 of 2), else the swap itself. Checks the balances and that the transaction would not fail.
+async function planSwap(order, q) {
+  const { from, to, amountIn } = order, owner = K().evmAddress(), chain = EVM().CHAINS[S().CHAIN_ID];
+  if ((await evmAvailable(chain, from.address ? from : null)) < amountIn) throw new Error(`Not enough ${from.symbol}.`);
+  const needsApproval = !!from.address && (await S().allowance(from, owner)) < amountIn;
+  const until = S().deadline();
+  const tx = needsApproval ? S().approveTx(from, amountIn) : S().swapTx({ from, to, amountIn, amountOutMin: q.minOut, deadline: until });
+  const prep = await EVM().prepareTx(chain.id, { from: owner, to: tx.to, value: EVM().toHex(tx.value), data: tx.data });
+  if (prep.request.gasLimit == null) throw new Error(`This ${needsApproval ? 'approval' : 'swap'} would fail: ${prep.estimateError}`);
+  const gasWei = prep.feeWei + (needsApproval ? S().SWAP_GAS * prep.request.gasPrice : 0n);
+  if (prep.balanceWei < (from.address ? 0n : amountIn) + gasWei) throw new Error('Not enough BNB for the network fee.');
+  return { ...order, q, needsApproval, until, prep, gasWei };
+}
+
+async function renderSwapQuote() {
+  const seq = ++swapSeq;
+  const from = swapAsset('swap-from');
+  $('swap-btn').disabled = true;
+  $('swap-quote').hidden = true;
+  $('swap-info').textContent = '';
+  showEvmAvailable('swap-avail', from.address ? from : null);
+  if (!(parseFloat($('swap-amount').value) > 0)) return;
+  try {
+    const order = swapOrder();
+    const q = await S().quote(order);
+    if (seq !== swapSeq) return;
+    $('sq-out').textContent = '≈ ' + units(q.out, order.to);
+    $('sq-min').textContent = units(q.minOut, order.to);
+    $('sq-impact').textContent = impactText(q.impact);
+    $('sq-impact').className = q.impact > 3 ? 'warn' : '';
+    $('sq-fee').textContent = units(q.fee, from);
+    $('sq-gas').textContent = '…';
+    $('swap-quote').hidden = false;
+    const plan = await planSwap(order, q);
+    if (seq !== swapSeq) return;
+    $('sq-gas').textContent = '≈ ' + bnb(plan.gasWei);
+    $('swap-btn').disabled = false;
+  } catch (e) {
+    if (seq !== swapSeq) return;
+    $('sq-gas').textContent = '—';
+    $('swap-info').textContent = e.message || 'No quote';
+  }
+}
+
+// All of a token; BNB less the gas of two swaps at today's price.
+async function swapMax() {
+  const from = swapAsset('swap-from'), chain = EVM().CHAINS[S().CHAIN_ID];
+  try {
+    let v = await evmAvailable(chain, from.address ? from : null);
+    if (!from.address) v -= 2n * S().SWAP_GAS * BigInt(await EVM().rpc(chain.id, 'eth_gasPrice', []));
+    $('swap-amount').value = v > 0n ? EVM().formatUnits(v, from.decimals, 18).replace(/,/g, '') : '0';
+  } catch (_) {}
+  renderSwapQuote();
+}
+
+// Checks the fee router and quotes again, then shows what will be signed.
+async function reviewSwap() {
+  const btn = $('swap-btn');
+  btn.disabled = true; btn.textContent = 'Checking…';
+  try {
+    S().guard(Number(net));
+    await S().verifyFeeRouter().catch((e) => {
+      throw new Error(`Swap stopped: the A Network fee router could not be verified (${e.message}). Nothing was sent.`);
+    });
+    const order = swapOrder();
+    swapPlan = await planSwap(order, await S().quote(order));
+    showSwapConfirm(false);
+  } catch (e) {
+    $('swap-info').textContent = e.message;
+  } finally { btn.disabled = false; btn.textContent = 'Review swap'; }
+}
+
+function showSwapConfirm(step2) {
+  const p = swapPlan, router = `A Network fee router ${shortAddr(S().FEE_ROUTER)}`;
+  $('swc-title').textContent = p.needsApproval ? `Approve ${p.from.symbol}` : 'Confirm swap';
+  $('swc-step').textContent = p.needsApproval
+    ? 'Step 1 of 2: allow the fee router to use exactly this amount. The swap follows.'
+    : step2 ? 'Step 2 of 2: the swap.' : '';
+  const rows = p.needsApproval
+    ? [['Allowance', units(p.amountIn, p.from)], ['Spender', router]]
+    : [['You pay', units(p.amountIn, p.from)], ['You receive', '≈ ' + units(p.q.out, p.to)], ['Minimum received', units(p.q.minOut, p.to)],
+      ['Price impact', impactText(p.q.impact)], ['A Network fee 0.875 %', units(p.q.fee, p.from)], ['Contract', router]];
+  const dl = $('swc-rows');
+  dl.textContent = '';
+  [['Network', 'BNB Smart Chain'], ...rows, ['Network fee', `≈ ${bnb(p.prep.feeWei)} (max)`]].forEach(([k, v]) => {
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd'); dd.textContent = v;
+    dl.append(dt, dd);
+  });
+  $('swc-info').textContent = '';
+  $('swc-buttons').hidden = false;
+  $('swc-ok').disabled = false;
+  $('swc-done').hidden = true;
+  show('view-swap-confirm');
+}
+
+// Signs exactly what the confirm screen shows (unlocked wallet, chain 56) and follows it on chain.
+async function confirmSwap() {
+  const p = swapPlan, id = S().CHAIN_ID, info = $('swc-info');
+  let sent = false;
+  $('swc-ok').disabled = true;
+  try {
+    S().guard(Number(net));
+    if (!p.needsApproval && Date.now() / 1000 > Number(p.until) - 300) throw new Error('This quote is too old. Cancel and review the swap again.');
+    p.prep.request.nonce = Number(BigInt(await EVM().rpc(id, 'eth_getTransactionCount', [K().evmAddress(), 'pending'])));
+    const hash = await K().broadcast(id, await K().signTransaction(p.prep.request));
+    sent = true;
+    $('swc-buttons').hidden = true;
+    const say = (text) => { info.textContent = text; info.appendChild(txLink(id, hash)); };
+    say('Sent, waiting for BNB Smart Chain… ');
+    const receipt = await waitReceipt(id, hash);
+    const ok = !!receipt && receipt.status === '0x1';
+    if (p.needsApproval && ok) {
+      swapPlan = await planSwap(p, await S().quote(p));
+      if (swapPlan.needsApproval) throw new Error('The approval is confirmed, but BNB Smart Chain does not show it yet. Review the swap again in a moment.');
+      return showSwapConfirm(true);
+    }
+    if (p.needsApproval) say(receipt ? '✕ The approval failed, so the swap was not sent. ' : 'The approval is not confirmed yet, so the swap was not sent. ');
+    else if (ok) say('✓ Swapped. ');
+    else say(receipt ? '✕ The swap failed on chain: only the network fee was spent, no A Network fee was taken. ' : 'Sent, not confirmed yet. ');
+    if (ok) toast('Swap confirmed', 'ok');
+  } catch (e) {
+    toast(e.message || 'Swap failed', 'err');
+    if (!sent) { $('swc-ok').disabled = false; return; }
+    info.append(' ' + (e.message || 'Swap failed'));
+  }
+  $('swc-done').hidden = false;
 }
 
 // Backup: the recovery phrase when the wallet has one, else the private key. Needs the password.

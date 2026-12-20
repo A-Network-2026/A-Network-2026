@@ -108,6 +108,8 @@ textarea { resize: vertical; font-family: var(--mono); font-size: 13px; }
 .actions { display: flex; gap: 8px; align-items: center; }
 .btn.action { flex: 1; color: #fff; background: linear-gradient(180deg, #2f6bff 0%, #1d4ed8 100%); }
 .actions .icon-btn { width: 44px; height: 44px; border-radius: 14px; }
+.buy { display: flex; align-items: center; gap: 8px; }
+.buy .btn { flex: 1; }
 .asset-list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 .asset-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; font-size: 13px; }
 .asset-row + .asset-row { border-top: 1px solid var(--line); }
@@ -125,6 +127,16 @@ textarea { resize: vertical; font-family: var(--mono); font-size: 13px; }
 
 .send-meta { display: flex; justify-content: space-between; font-size: 12px; }
 .link { color: var(--blue); cursor: pointer; }
+
+/* swap: the asset next to the amount, and the quote lines with their (i) tips */
+.inline .pick { flex: 0 0 104px; }
+.inline input { min-width: 0; }
+h3 .tip-btn { vertical-align: middle; margin-left: 4px; }
+.quote { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; font-size: 12.5px; }
+.q-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.q-row > span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.q-row b { text-align: right; overflow-wrap: anywhere; }
+.q-row b.warn { color: var(--amber); }
 .info { font-size: 12.5px; color: var(--muted); background: var(--soft); border-radius: 12px; padding: 10px; min-height: 8px; overflow-wrap: anywhere; }
 .info:empty { display: none; }
 .info.mono { white-space: pre-wrap; max-height: 220px; overflow: auto; font: 11.5px/1.5 var(--mono); }

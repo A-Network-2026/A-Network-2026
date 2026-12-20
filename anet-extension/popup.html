@@ -116,9 +116,17 @@
       <div class="actions">
         <button class="btn action" id="nav-send">Send</button>
         <button class="btn action" id="nav-receive">Receive</button>
+        <button class="btn action" id="nav-swap" hidden>Swap</button>
         <button class="icon-btn" id="refresh-btn" title="Refresh" aria-label="Refresh">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
         </button>
+      </div>
+      <div class="buy" id="buy-row">
+        <a class="btn ghost" id="buy-anet" href="https://a-network.net/dex.html#p2p" target="_blank" rel="noopener">Buy ANET</a>
+        <button type="button" class="tip-btn" data-tip="tip-buy" aria-label="About Buy ANET" aria-expanded="false"></button>
+      </div>
+      <div class="tip" id="tip-buy" hidden>
+        <p>Buy mined ANET from miners for USDT, USDC or wANET (BNB Chain) on the DEX P2P market. It opens at Layer 1 block 60,000. Each trade is an atomic swap: both sides complete or both are refunded. The buyer pays a 0.25 % fee.</p>
       </div>
       <div class="ant-name" id="dash-name" hidden></div>
       <div class="asset-list" id="asset-list" hidden></div>
@@ -145,6 +153,53 @@
       </div>
       <div class="info" id="send-info"></div>
       <button class="btn primary" id="send-btn">Review &amp; Send</button>
+    </section>
+
+    <!-- SWAP (BNB Smart Chain, through the A Network fee router: lib/swap.js) -->
+    <section id="view-swap" class="view" hidden>
+      <button class="btn link back" id="swap-back">← Back</button>
+      <h3>Swap <button type="button" class="tip-btn" data-tip="tip-swap" aria-label="About Swap" aria-expanded="false"></button></h3>
+      <div class="tip" id="tip-swap" hidden>
+        <p>On BNB Smart Chain, through A Network's fee router on PancakeSwap V2. In one transaction, 0.875 % of what you swap goes to the A Network treasury and the rest is swapped. If the swap fails, no fee is taken.</p>
+        <p>Prices are read from the chain. Nothing is sent until you confirm.</p>
+      </div>
+      <label for="swap-amount">From</label>
+      <div class="inline">
+        <select id="swap-from" class="pick" aria-label="From asset"></select>
+        <input type="number" id="swap-amount" placeholder="0.00" min="0" step="any">
+      </div>
+      <div class="send-meta">
+        <span id="swap-avail" class="muted"></span>
+        <span class="link" id="swap-max">MAX</span>
+      </div>
+      <label for="swap-to">To</label>
+      <select id="swap-to"></select>
+      <div class="quote" id="swap-quote" hidden>
+        <div class="q-row"><span>You receive</span><b id="sq-out"></b></div>
+        <div class="q-row"><span>Minimum received <button type="button" class="tip-btn" data-tip="tip-sq-min" aria-label="About the minimum" aria-expanded="false"></button></span><b id="sq-min"></b></div>
+        <div class="tip" id="tip-sq-min" hidden><p>The estimate less 2 % slippage. If the price moves further before the swap is included, the swap fails: only the network fee is spent and no A Network fee is taken.</p></div>
+        <div class="q-row"><span>Price impact <button type="button" class="tip-btn" data-tip="tip-sq-impact" aria-label="About price impact" aria-expanded="false"></button></span><b id="sq-impact"></b></div>
+        <div class="tip" id="tip-sq-impact" hidden><p>How much the size of this swap moves the pool price against you. PancakeSwap's own pool fee (0.25 % per pool) goes to its liquidity providers and is already in the estimate.</p></div>
+        <div class="q-row"><span>A Network fee 0.875 % <button type="button" class="tip-btn" data-tip="tip-sq-fee" aria-label="About the A Network fee" aria-expanded="false"></button></span><b id="sq-fee"></b></div>
+        <div class="tip" id="tip-sq-fee" hidden><p>Taken from the amount you swap by A Network's fee router (AnetFeeRouter 0x3eb8…9774, a contract with no owner) and sent to the A Network treasury in the same transaction.</p></div>
+        <div class="q-row"><span>Network fee (gas) <button type="button" class="tip-btn" data-tip="tip-sq-gas" aria-label="About the network fee" aria-expanded="false"></button></span><b id="sq-gas"></b></div>
+        <div class="tip" id="tip-sq-gas" hidden><p>Paid in BNB to BNB Smart Chain, not to A Network. Swapping a token may first need an exact approval (step 1 of 2); the estimate then includes it.</p></div>
+      </div>
+      <div class="info" id="swap-info"></div>
+      <button class="btn primary" id="swap-btn" disabled>Review swap</button>
+    </section>
+
+    <!-- SWAP: what will be signed, before signing -->
+    <section id="view-swap-confirm" class="view" hidden>
+      <h3 id="swc-title">Confirm swap</h3>
+      <p class="muted" id="swc-step"></p>
+      <dl class="rows" id="swc-rows"></dl>
+      <div class="info" id="swc-info"></div>
+      <div class="btn-row" id="swc-buttons">
+        <button class="btn" id="swc-cancel">Cancel</button>
+        <button class="btn primary" id="swc-ok">Confirm</button>
+      </div>
+      <button class="btn primary" id="swc-done" hidden>Done</button>
     </section>
 
     <!-- RECEIVE -->
@@ -199,6 +254,7 @@
   <script src="lib/vesting.js"></script>
   <script src="vendor/ethers-6.17.0.umd.min.js"></script>
   <script src="lib/evm-core.js"></script>
+  <script src="lib/swap.js"></script>
   <script src="lib/keyring.js"></script>
   <script src="popup.js"></script>
 </body>

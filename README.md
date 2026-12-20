@@ -39,7 +39,7 @@ A static website (HTML, CSS and JavaScript, no build step) served by GitHub Page
 - `contracts/`: EVM contracts (Hardhat), including the wANET bridge vault and the interface-fee router ([audit package](contracts/AUDIT_PACKAGE.md))
 - `solana/`: Anchor program for the Solana side of the mint/burn bridge, not audited
 - `scripts/`: daily jobs run by `.github/workflows/`: the public [Layer 1 history archive](https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive) and the colony snapshots in `data/`
-- `tests/`: Node tests for the browser modules and scripts, run from the repository root with `node --test tests/frontend/*.test.mjs` (the `dex-onchain`, `dex-terminal`, `reserves` and `extension-evm` tests first need `cd contracts && npm ci && npx hardhat compile`)
+- `tests/`: Node tests for the browser modules and scripts, run from the repository root with `node --test tests/frontend/*.test.mjs` (the `dex-onchain`, `dex-terminal`, `reserves`, `extension-evm` and `extension-swap` tests first need `cd contracts && npm ci && npx hardhat compile`)
 
 ## Documentation
 
