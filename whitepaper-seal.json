@@ -3,6 +3,17 @@
   "how_to_verify": "SHA-256 of the exact bytes of the document must equal document_sha256, and the ProtocolUpdate event with that digest must be in block_height on A Network Layer 1 (https://explorer.a-network.net/blocks/height/<block_height>).",
   "versions": [
     {
+      "version": "6.2",
+      "title": "A Network White Paper v6.2: Retired Bootstrap Seats and Native Burns",
+      "document_sha256": "26942a774aa15ccac7f88dd1e81dde88ceb5fd36dfb3f8d346673c03c84a539a",
+      "block_height": 50189,
+      "block_hash": "f8aefe2327ba6e905d83edaba9a54dae1034013ff23c6f409471c5e3e1859ac9",
+      "sealed_at": "2026-12-20T02:30:22Z",
+      "event": "ProtocolUpdate",
+      "block_url": "https://explorer.a-network.net/blocks/height/50189",
+      "explorer_url": "https://explorer.a-network.net/explorer/blocks/50189"
+    },
+    {
       "version": "6.1",
       "title": "A Network White Paper v6.1: Platform Separation and Production Release",
       "document_sha256": "d36bd8dda134be9fe452818d58612d81b1b6395bcc98c5cf0a446e146d450b02",
