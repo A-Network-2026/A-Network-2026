@@ -111,6 +111,7 @@
       feeWei: prep && prep.feeWei, balanceWei: prep && prep.balanceWei, estimateError: prep && prep.estimateError,
     });
     if (!blocked && prep && prep.request.gasLimit == null) blocked = 'The network fee cannot be estimated, so this transaction cannot be sent.';
+    $('ap-title').textContent = view.title;
     setRows(view.rows);
     $('ap-exact').hidden = !(view.call.kind === 'approve' && token && token.decimals != null);
     if (tx.data && tx.data !== '0x') {

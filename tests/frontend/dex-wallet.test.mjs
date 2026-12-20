@@ -133,3 +133,48 @@ test('standardPhrase offers the lowercase single-spaced form only when it opens 
   assert.notEqual(W.previewAddress('Apple banana cherry'), W.previewAddress('apple banana cherry'));
   assert.equal(W.previewAddress('  apple banana cherry '), W.previewAddress('apple banana cherry'), 'outer spaces never mattered');
 });
+
+test('the BNB / ETH wallet picker finds ANET Core Wallet by its EIP-6963 rdns and keeps other wallets', () => {
+  const listeners = {};
+  const saved = new Map();
+  const win = {
+    addEventListener: (type, fn) => { (listeners[type] ||= []).push(fn); },
+    dispatchEvent: (e) => { (listeners[e.type] || []).forEach((fn) => fn(e)); return true; },
+    localStorage: { getItem: (k) => (saved.has(k) ? saved.get(k) : null), setItem: (k, v) => saved.set(k, String(v)) },
+  };
+  const wallet = (name) => {
+    const listeners = {};
+    return {
+      name, listeners, request: async () => name,
+      on: (e, f) => { (listeners[e] ||= []).push(f); },
+      removeListener: (e, f) => { listeners[e] = (listeners[e] || []).filter((x) => x !== f); },
+    };
+  };
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  const legacy = wallet('legacy');
+  win.ethereum = legacy;
+  vm.runInContext(read('assets/js/evm-wallets.js'), vm.createContext({ window: win, Event: class { constructor(type) { this.type = type; } } }));
+  const picker = win.AnetEvmWallets;
+  assert.equal(picker.provider(), null, 'no ANET Core Wallet and nothing chosen yet');
+  assert.deepEqual(plain(picker.others().map((w) => w.info.rdns)), ['injected'], 'a window.ethereum that announces nothing is still offered');
+
+  const core = wallet('core'), other = wallet('other');
+  const announce = (rdns, name, provider, icon = 'data:image/png;base64,AAAA') =>
+    win.dispatchEvent({ type: 'eip6963:announceProvider', detail: { info: { uuid: rdns, rdns, name, icon }, provider } });
+  announce('io.metamask', 'MetaMask', other, 'https://tracker.example/icon.png');
+  announce('net.a-network.wallet', 'ANET Core Wallet', core);
+  assert.equal(picker.provider(), core, 'ANET Core Wallet is the default');
+  assert.equal(picker.core().info.name, 'ANET Core Wallet');
+  assert.deepEqual(plain(picker.others().map((w) => [w.info.name, w.info.icon])), [['MetaMask', ''], ['Browser wallet', '']], 'icons only as data URIs');
+
+  const heard = [];
+  picker.on('chainChanged', (c) => heard.push(c));
+  core.listeners.chainChanged[0]('0x1');
+  picker.choose('io.metamask');
+  assert.equal(picker.provider(), other);
+  assert.equal(core.listeners.chainChanged.length, 0, 'events move to the chosen wallet');
+  other.listeners.chainChanged[0]('0x38');
+  assert.deepEqual(heard, ['0x1', '0x38']);
+  picker.choose('injected');
+  assert.equal(picker.provider(), legacy);
+});

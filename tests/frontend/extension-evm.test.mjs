@@ -1,0 +1,454 @@
+// anet-extension 1.3.0 (ANET Core Wallet): keyring vectors (BIP-39/BIP-44, a 1.2.x keystore unchanged), EIP-155 and
+// EIP-1559 signing, the EVM provider's routing and permission checks in the worker, the approval window (unlimited
+// approvals, typed-data domains) and the EIP-6963 announcement.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import vm from 'node:vm';
+import { createRequire } from 'node:module';
+import { read, ROOT } from './harness.mjs';
+
+const ext = (file) => read('anet-extension/' + file);
+const PASSWORD = 'correct horse 1';
+const ACCOUNT = '0x2c7536E3605D9C16a7a3D7b1898e529396a65c23'; // web3.js docs: the address of key 0x4c08…2318
+const KEY = '4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318';
+const WANET = '0x791055A7d52AA392eaE8De04250497f33807E46A';
+const SPENDER = '0x10ED43C718714eb63d5aA57B78B54704E256024E';
+const MAX_UINT256 = (1n << 256n) - 1n;
+const tick = () => new Promise((resolve) => setTimeout(resolve, 2));
+
+function memoryStorage() {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+}
+
+// chrome.storage areas that report changes like Chrome does (the worker listens for them).
+function storageArea(store, name, listeners) {
+  const fire = (changes) => listeners.forEach((f) => f(changes, name));
+  return {
+    get: async (k) => {
+      const keys = k == null ? Object.keys(store) : (Array.isArray(k) ? k : [k]);
+      return Object.fromEntries(keys.filter((x) => x in store).map((x) => [x, store[x]]));
+    },
+    set: async (o) => {
+      const changes = {};
+      for (const [k, v] of Object.entries(o)) { changes[k] = { oldValue: store[k], newValue: v }; store[k] = v; }
+      fire(changes);
+    },
+    remove: async (k) => { const changes = { [k]: { oldValue: store[k] } }; delete store[k]; fire(changes); },
+  };
+}
+
+/* ── the keyring of an extension page, with the vendored libraries ─────────── */
+function keyringPage() {
+  const listeners = [];
+  const local = {}, session = {};
+  const ctx = {
+    console, crypto: globalThis.crypto, TextEncoder, TextDecoder, Uint8Array, localStorage: memoryStorage(),
+    setTimeout: (fn, ms) => { const t = setTimeout(fn, ms); t.unref(); return t; }, clearTimeout,
+    chrome: { storage: { local: storageArea(local, 'local', listeners), session: storageArea(session, 'session', listeners) }, runtime: { sendMessage: async () => ({}) } },
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  for (const f of ['vendor/anet-crypto.bundle.js', 'lib/anet-wallet.js', 'vendor/ethers-6.17.0.umd.min.js', 'lib/evm-core.js', 'lib/keyring.js']) {
+    vm.runInContext(ext(f), ctx, { filename: f });
+  }
+  return { ctx, K: ctx.AnetKeyring, W: ctx.AnetWallet, local, session };
+}
+
+test('BIP-39 "abandon ×11 about" gives 0x9858…aEda94 (m/44\'/60\'/0\'/0/0); ANET stays the phrase\'s 1.2.x address', async () => {
+  const { ctx, K, W, local, session } = keyringPage();
+  const phrase = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
+  const anet = await K.importSecret(phrase, PASSWORD);
+  assert.equal(K.evmAddress(), '0x9858EfFD232B4033E47d90003D41EC34EcaEda94');
+  assert.equal(K.evmSource(), 'phrase');
+  assert.equal(anet, W.previewAddress(phrase), 'ANET: SHA-256 of the phrase, as in 1.2.x and the A Network app');
+  assert.deepEqual({ walletAddress: local.walletAddress, evmAddress: local.evmAddress, evmSource: local.evmSource },
+    { walletAddress: anet, evmAddress: '0x9858EfFD232B4033E47d90003D41EC34EcaEda94', evmSource: 'phrase' }, 'only public addresses are mirrored');
+  const sealed = ctx.localStorage.getItem('anet:web:phrase:v1');
+  assert.ok(sealed && !/abandon|about/.test(sealed), 'the phrase is stored encrypted only');
+  assert.equal(JSON.parse(ctx.localStorage.getItem('anet:web:keystore:v1')).type, 'anet-web-keystore', 'the 1.2.x keystore format');
+  assert.ok(session['acw:session'].until > Date.now(), 'unlocked until auto-lock');
+
+  K.lockHere();
+  assert.equal(await K.resume(), true, 'another extension page reopens the session');
+  assert.equal(K.evmAddress(), '0x9858EfFD232B4033E47d90003D41EC34EcaEda94');
+  assert.deepEqual(JSON.parse(JSON.stringify(await K.reveal(PASSWORD))), { kind: 'phrase', secret: phrase });
+  await K.lock();
+  assert.equal(session['acw:session'], undefined);
+  assert.equal(await K.resume(), false);
+  assert.equal(K.isUnlocked(), false);
+});
+
+test('a wallet saved by 1.2.x unlocks unchanged, and its EVM address is the same secp256k1 key\'s', async () => {
+  const { ctx, K, W } = keyringPage();
+  const anet = await W.importSecret({ secret: KEY, persist: true, password: PASSWORD }); // exactly what 1.2.4 stored
+  W.lock();
+  const before = ctx.localStorage.getItem('anet:web:keystore:v1');
+  assert.equal(await K.unlock(PASSWORD), anet);
+  assert.equal(ctx.localStorage.getItem('anet:web:keystore:v1'), before, 'the keystore is not rewritten');
+  assert.equal(ctx.localStorage.getItem('anet:web:phrase:v1'), null);
+  assert.equal(K.evmAddress(), ACCOUNT);
+  assert.equal(K.evmSource(), 'key');
+  assert.equal(JSON.parse(JSON.stringify(await K.reveal(PASSWORD))).kind, 'key');
+  await assert.rejects(K.unlock('wrong password'), /Incorrect password/);
+});
+
+test('EIP-155: the specification\'s example transaction signs byte for byte', async () => {
+  const { K } = keyringPage();
+  await K.importSecret('46'.repeat(32), PASSWORD);
+  const raw = await K.signTransaction({
+    type: 0, chainId: 1, nonce: 9, gasPrice: 20000000000n, gasLimit: 21000n, to: '0x' + '35'.repeat(20), value: 10n ** 18n, data: '0x',
+  });
+  assert.equal(raw, '0xf86c098504a817c800825208943535353535353535353535353535353535353535880de0b6b3a76400008025a028ef61340bd939bc2195fe537567866003e1a15d3c71ff63e1590620aa636276a067cbe9d8997f761aecb703304b3800ccf555c9f3dc64214b297fb1966a3b6d83');
+});
+
+test('EIP-1559: the signed transaction equals an independent RLP + secp256k1 (libsecp256k1/elliptic) build', async () => {
+  const req = createRequire(path.join(ROOT, 'contracts', 'package.json'));
+  const { RLP } = req('@ethereumjs/rlp');
+  const { keccak256 } = req('ethereum-cryptography/keccak');
+  const secp = req('ethereum-cryptography/secp256k1');
+  const int = (v) => (v === 0n ? Buffer.alloc(0) : Buffer.from(v.toString(16).padStart(Math.ceil(v.toString(16).length / 2) * 2, '0'), 'hex'));
+  const tx = { chainId: 1n, nonce: 7n, tip: 1500000000n, maxFee: 30000000000n, gas: 21000n, to: '35'.repeat(20), value: 10n ** 16n };
+  const fields = [int(tx.chainId), int(tx.nonce), int(tx.tip), int(tx.maxFee), int(tx.gas), Buffer.from(tx.to, 'hex'), int(tx.value), Buffer.alloc(0), []];
+  const digest = keccak256(Buffer.concat([Buffer.from([2]), Buffer.from(RLP.encode(fields))]));
+  const { signature, recid } = secp.ecdsaSign(digest, Buffer.from(KEY, 'hex'));
+  const r = BigInt('0x' + Buffer.from(signature.slice(0, 32)).toString('hex'));
+  const s = BigInt('0x' + Buffer.from(signature.slice(32)).toString('hex'));
+  const expected = '0x02' + Buffer.from(RLP.encode([...fields, int(BigInt(recid)), int(r), int(s)])).toString('hex');
+
+  const { K } = keyringPage();
+  await K.importSecret(KEY, PASSWORD);
+  const raw = await K.signTransaction({
+    type: 2, chainId: 1, nonce: 7, maxPriorityFeePerGas: tx.tip, maxFeePerGas: tx.maxFee, gasLimit: tx.gas, to: '0x' + tx.to, value: tx.value, data: '0x',
+  });
+  assert.equal(raw, expected);
+  await assert.rejects(K.signTransaction({ type: 2, chainId: 137, nonce: 0, gasLimit: 21000n, to: '0x' + tx.to }), /Unsupported chain/);
+});
+
+/* ── the service worker: EIP-1193 routing and permissions ──────────────────── */
+const EVM_ADDR = '0x9858EfFD232B4033E47d90003D41EC34EcaEda94';
+const OTHER = '0x' + '11'.repeat(20);
+const DEX = 'https://a-network.net';
+
+function bootWorker({ local = {}, fetch } = {}) {
+  const listeners = [];
+  const on = { connect: [], message: [] };
+  const session = {}, opened = [], fetched = [];
+  const chrome = {
+    runtime: { onConnect: { addListener: (f) => on.connect.push(f) }, onMessage: { addListener: (f) => on.message.push(f) }, getURL: (p) => 'chrome-extension://anet/' + p },
+    storage: { local: storageArea(local, 'local', listeners), session: storageArea(session, 'session', listeners), onChanged: { addListener: (f) => listeners.push(f) } },
+    windows: { create: (o) => opened.push(o) },
+    tabs: { sendMessage: async () => {} },
+    alarms: { create: () => {}, clear: () => {}, onAlarm: { addListener: () => {} } },
+  };
+  const rpc = fetch || (async () => { throw new Error('offline'); });
+  const worker = vm.createContext({
+    chrome, console, URL, crypto: globalThis.crypto,
+    fetch: async (url, init) => { fetched.push({ url, body: JSON.parse(init.body) }); return rpc(url, init); },
+  });
+  worker.importScripts = (...files) => files.forEach((f) => vm.runInContext(ext(f), worker, { filename: f }));
+  vm.runInContext(ext('background.js'), worker, { filename: 'background.js' });
+
+  // A tab of `origin`: request() resolves with the response, or null while an approval window is open.
+  function tab(origin, tabId = 7) {
+    const got = [];
+    let send = null;
+    on.connect[0]({
+      name: 'anet-page', sender: { origin, tab: { id: tabId }, frameId: 0 },
+      onMessage: { addListener: (f) => { send = f; } }, onDisconnect: { addListener: () => {} },
+      postMessage: (m) => got.push(JSON.parse(JSON.stringify(m))),
+    });
+    let n = 0;
+    const request = async (method, params) => {
+      const id = 'q' + (++n);
+      send({ id, ns: 'evm', method, params });
+      for (let i = 0; i < 60; i++) {
+        const m = got.find((x) => x.type === 'response' && x.id === id);
+        if (m) return m;
+        await tick();
+      }
+      return null;
+    };
+    return { got, request, events: (name) => got.filter((m) => m.type === 'event' && m.ns === 'evm' && (!name || m.event === name)) };
+  }
+  const pendingIds = () => Object.keys(session).filter((k) => k.startsWith('pending_')).map((k) => k.slice(8));
+  const answer = (type, reqId, result) => new Promise((resolve) => on.message[0]({ type, reqId, result }, { url: `chrome-extension://anet/approve.html?req=${reqId}` }, resolve));
+  return { tab, session, local, opened, fetched, pendingIds, answer, chrome };
+}
+
+const wallet = (extra = {}) => ({ walletAddress: 'ANET' + 'AB12'.repeat(9), evmAddress: EVM_ADDR, ...extra });
+const code = (m) => m && m.error && m.error.code;
+
+test('an unconnected site sees no account, cannot sign, send or switch chains, and a rejected connection is 4001', async () => {
+  const w = bootWorker({ local: wallet() });
+  const site = w.tab('https://evil.example');
+  assert.equal((await site.request('eth_chainId')).result, '0x38');
+  assert.equal((await site.request('net_version')).result, '56');
+  assert.deepEqual((await site.request('eth_accounts')).result, []);
+  const tx = { from: EVM_ADDR, to: OTHER, value: '0x1' };
+  assert.equal(code(await site.request('eth_sendTransaction', [tx])), 4100);
+  assert.equal(code(await site.request('personal_sign', ['0x68656c6c6f', EVM_ADDR])), 4100);
+  assert.equal(code(await site.request('eth_signTypedData_v4', [EVM_ADDR, '{}'])), 4100);
+  assert.equal(code(await site.request('wallet_switchEthereumChain', [{ chainId: '0x1' }])), 4100);
+  assert.equal(w.opened.length + w.pendingIds().length, 0, 'no approval window for any of them');
+
+  assert.equal(await site.request('eth_requestAccounts'), null, 'waits for the approval window');
+  const [reqId] = w.pendingIds();
+  assert.deepEqual(JSON.parse(JSON.stringify(w.session['pending_' + reqId])).ns, 'evm');
+  assert.equal(w.session['pending_' + reqId].origin, 'https://evil.example');
+  assert.equal(w.session['pending_' + reqId].chainId, 56);
+  await w.answer('REJECT', reqId);
+  const rejected = site.got.filter((m) => m.type === 'response').at(-1);
+  assert.equal(rejected.error.code, 4001);
+  assert.equal(rejected.result, undefined, 'no account');
+  assert.deepEqual(w.local.evmSites, undefined, 'still not connected');
+});
+
+test('an approved site gets the account; chains switch between 56 and 1 only, and only connected sites hear it', async () => {
+  const w = bootWorker({ local: wallet() });
+  const dex = w.tab(DEX), stranger = w.tab('https://stranger.example', 9);
+  assert.equal(await dex.request('eth_requestAccounts'), null);
+  await w.answer('APPROVE', w.pendingIds()[0], ['0xforged']);
+  assert.deepEqual(dex.got.find((m) => m.type === 'response').result, [EVM_ADDR], 'the account comes from the wallet, not the message');
+  assert.deepEqual(dex.events('accountsChanged').map((m) => m.payload), [[EVM_ADDR]]);
+  assert.deepEqual(dex.events('connect').map((m) => m.payload), [{ chainId: '0x38' }]);
+  assert.deepEqual((await dex.request('eth_accounts')).result, [EVM_ADDR]);
+
+  assert.equal((await dex.request('wallet_switchEthereumChain', [{ chainId: '0x1' }])).result, null);
+  assert.equal((await dex.request('eth_chainId')).result, '0x1');
+  assert.equal((await stranger.request('eth_chainId')).result, '0x1');
+  await tick();
+  assert.deepEqual(dex.events('chainChanged').map((m) => m.payload), ['0x1']);
+  assert.deepEqual(stranger.events(), [], 'an unconnected page hears nothing');
+  assert.equal(code(await dex.request('wallet_switchEthereumChain', [{ chainId: '0x89' }])), 4902);
+  assert.equal(code(await dex.request('wallet_addEthereumChain', [{ chainId: '0x89', rpcUrls: ['https://polygon-rpc.com'] }])), 4200);
+  assert.equal((await dex.request('wallet_addEthereumChain', [{ chainId: '0x38' }])).result, null, 'a supported chain: switches');
+  assert.equal((await dex.request('eth_chainId')).result, '0x38');
+
+  const sites = { ...w.local.evmSites };
+  delete sites[DEX];
+  await w.chrome.storage.local.set({ evmSites: sites }); // "Disconnect" in the popup's connected sites
+  await tick();
+  assert.deepEqual(dex.events('accountsChanged').map((m) => m.payload).at(-1), [], 'the site hears the account is gone');
+  assert.deepEqual((await dex.request('eth_accounts')).result, []);
+  assert.equal(code(await dex.request('eth_sendTransaction', [{ from: EVM_ADDR, to: OTHER }])), 4100);
+});
+
+test('requests for another chain or another account are refused before any window opens', async () => {
+  const w = bootWorker({ local: wallet({ evmSites: { [DEX]: { since: 1 } } }) });
+  const dex = w.tab(DEX);
+  const tx = { from: EVM_ADDR, to: OTHER, value: '0x2386f26fc10000' };
+  assert.equal(code(await dex.request('eth_sendTransaction', [{ ...tx, chainId: '0x1' }])), 4901, 'a transaction for Ethereum while on BNB Smart Chain');
+  assert.equal(code(await dex.request('eth_sendTransaction', [{ ...tx, from: OTHER }])), 4100);
+  assert.equal(code(await dex.request('eth_sendTransaction', [{ ...tx, to: 'not-an-address' }])), -32602);
+  assert.equal(code(await dex.request('personal_sign', ['0x68656c6c6f', OTHER])), 4100);
+  const typed = (chainId) => JSON.stringify({
+    types: { EIP712Domain: [{ name: 'chainId', type: 'uint256' }], Mail: [{ name: 'text', type: 'string' }] },
+    primaryType: 'Mail', domain: { chainId }, message: { text: 'hi' },
+  });
+  assert.equal(code(await dex.request('eth_signTypedData_v4', [EVM_ADDR, typed(1)])), 4901, 'a domain on another chain');
+  assert.equal(code(await dex.request('eth_signTypedData_v4', [OTHER, typed(56)])), 4100);
+  assert.equal(w.opened.length + w.pendingIds().length, 0);
+
+  assert.equal(await dex.request('eth_sendTransaction', [{ ...tx, gas: '0x5208', chainId: '0x38' }]), null);
+  assert.equal(await dex.request('eth_signTypedData_v4', [EVM_ADDR, typed('0x38')]), null);
+  assert.equal(await dex.request('personal_sign', [EVM_ADDR, '0x68656c6c6f']), null, 'reversed params are accepted');
+  const pending = w.pendingIds().map((id) => w.session['pending_' + id]);
+  assert.deepEqual(pending.map((p) => p.method).sort(), ['eth_sendTransaction', 'eth_signTypedData_v4', 'personal_sign']);
+  const send = pending.find((p) => p.method === 'eth_sendTransaction');
+  assert.deepEqual(JSON.parse(JSON.stringify(send.params.tx)), { from: EVM_ADDR, to: OTHER, value: '0x2386f26fc10000', data: '0x', gas: '0x5208' });
+  assert.equal(send.chainId, 56);
+  assert.equal(pending.find((p) => p.method === 'personal_sign').params.message, '0x68656c6c6f');
+  assert.equal(w.opened.length, 3);
+});
+
+test('only allowlisted read methods reach the fixed RPCs; anything else is refused', async () => {
+  const fetch = async () => ({ ok: true, json: async () => ({ jsonrpc: '2.0', id: 1, result: '0x2a' }) });
+  const w = bootWorker({ local: wallet(), fetch });
+  const site = w.tab('https://any.example');
+  assert.equal((await site.request('eth_blockNumber')).result, '0x2a', 'reads need no connection');
+  assert.equal(w.fetched[0].url, 'https://bsc-dataseed.binance.org');
+  assert.equal(w.fetched[0].body.method, 'eth_blockNumber');
+  for (const method of ['eth_sign', 'eth_sendRawTransaction', 'eth_getTransactionCount', 'debug_traceTransaction', 'wallet_watchAsset', 'eth_subscribe']) {
+    assert.equal(code(await site.request(method, [])), 4200, method);
+  }
+  assert.equal(code(await site.request('eth_getLogs', [{ fromBlock: '0x1', toBlock: '0x2711' }])), -32602, '10,000 blocks');
+  assert.equal(code(await site.request('eth_getLogs', [{ fromBlock: '0x1', toBlock: 'latest' }])), -32602, 'an open range');
+  assert.equal(w.fetched.length, 1, 'nothing refused reached an RPC');
+  assert.equal((await site.request('eth_getLogs', [{ address: WANET, fromBlock: '0x100', toBlock: '0x1000' }])).result, '0x2a');
+  assert.equal(w.fetched.length, 2);
+});
+
+/* ── the approval window (approve-evm.js) against a fake page, keyring and RPC ── */
+function fakeElement(id) {
+  return {
+    id, textContent: '', hidden: false, disabled: false, value: '', className: '', href: '', style: {}, children: [], listeners: {},
+    addEventListener(type, fn) { this.listeners[type] = fn; },
+    append(...nodes) { this.children.push(...nodes); },
+    appendChild(node) { this.children.push(node); },
+  };
+}
+
+function erc20Rpc({ symbol = 'wANET', decimals = 18 } = {}) {
+  const abiString = (s) => '0x' + '20'.padStart(64, '0') + s.length.toString(16).padStart(64, '0') + Buffer.from(s).toString('hex').padEnd(64, '0');
+  return async (url, init) => {
+    const { method, params } = JSON.parse(init.body);
+    const results = {
+      eth_getTransactionCount: '0x5', eth_getBalance: '0xde0b6b3a7640000', eth_estimateGas: '0xb411', eth_gasPrice: '0x3b9aca00',
+      eth_call: params && params[0] && params[0].data === '0x95d89b41' ? abiString(symbol) : '0x' + decimals.toString(16).padStart(64, '0'),
+    };
+    return { ok: true, json: async () => ({ jsonrpc: '2.0', id: 1, result: results[method] }) };
+  };
+}
+
+async function approvalWindow(pending, { unlocked = true } = {}) {
+  const els = {};
+  const element = (id) => (els[id] ||= fakeElement(id));
+  const calls = { messages: [], signed: [], typed: [], toasts: [], closed: false };
+  const keyring = {
+    isUnlocked: () => unlocked, evmAddress: () => (unlocked ? EVM_ADDR : ''),
+    unlock: async () => { unlocked = true; },
+    signTransaction: async (request) => { calls.signed.push(request); return '0xsigned'; },
+    broadcast: async () => '0x' + 'ab'.repeat(32),
+    signMessage: async (m) => { calls.signed.push(m); return '0xsig'; },
+    signTypedData: async (d) => { calls.typed.push(d); return '0xtyped'; },
+  };
+  const ctx = vm.createContext({
+    console, TextDecoder, Uint8Array, setTimeout, clearTimeout,
+    fetch: erc20Rpc(),
+    document: { getElementById: element, createElement: (tag) => fakeElement(tag) },
+    chrome: { runtime: { sendMessage: async (m) => { calls.messages.push(JSON.parse(JSON.stringify(m))); return { ok: true }; } }, storage: { local: { get: async () => ({ evmAddress: EVM_ADDR }) } } },
+  });
+  ctx.window = ctx;
+  ctx.AnetKeyring = keyring;
+  ctx.toast = (m) => calls.toasts.push(m);
+  ctx.close = () => { calls.closed = true; };
+  ctx.addEventListener = () => {};
+  vm.runInContext(ext('lib/evm-core.js'), ctx, { filename: 'evm-core.js' });
+  vm.runInContext(ext('approve-evm.js'), ctx, { filename: 'approve-evm.js' });
+  await ctx.AnetApproveEvm.start(pending, 'req-1');
+  const rows = () => {
+    const kids = els['ap-rows'].children;
+    const out = {};
+    for (let i = 0; i < kids.length; i += 2) out[kids[i].textContent] = kids[i + 1].textContent;
+    return out;
+  };
+  return { ctx, els, el: element, calls, rows, E: ctx.AnetEvmCore, api: ctx.AnetApproveEvm };
+}
+
+test('an unlimited ERC-20 approval is decoded, flagged, and can be replaced by an exact amount before signing', async () => {
+  const E = (() => { const c = vm.createContext({}); vm.runInContext(ext('lib/evm-core.js'), c); return c.AnetEvmCore; })();
+  const data = E.encodeApprove(SPENDER, MAX_UINT256);
+  const w = await approvalWindow({ ns: 'evm', method: 'eth_sendTransaction', chainId: 56, origin: DEX, params: { tx: { from: EVM_ADDR, to: WANET, value: '0x0', data } } });
+  assert.equal(w.els['ap-title'].textContent, 'Approve wANET spending');
+  assert.equal(w.els['ap-chain'].textContent, 'BNB Smart Chain');
+  const rows = w.rows();
+  assert.equal(rows.Network, 'BNB Smart Chain');
+  assert.equal(rows.From, EVM_ADDR);
+  assert.equal(rows.Token, `wANET · ${WANET}`);
+  assert.equal(rows.Spender, SPENDER.toLowerCase());
+  assert.equal(rows.Allowance, 'Unlimited');
+  assert.match(rows['Network fee'], /^≈ 0\.00005531 BNB \(max\)$/, '55,316 gas (46,097 + 20%) at 1 gwei');
+  assert.match(w.els['ap-warning'].textContent, /Unlimited approval: .* could move all your wANET, now and later/);
+  assert.equal(w.els['ap-warning'].className, 'note warn');
+  assert.equal(w.els['ap-exact'].hidden, false, 'the exact-amount field is offered');
+  assert.equal(w.els['ap-approve'].disabled, false);
+
+  w.el('ap-exact-amt').value = '5';
+  await w.api.setExact();
+  assert.equal(w.api.state().tx.data, E.encodeApprove(SPENDER, 5n * 10n ** 18n));
+  assert.equal(w.rows().Allowance, '5 wANET');
+  assert.doesNotMatch(w.els['ap-warning'].textContent, /Unlimited/);
+
+  await w.api.approve();
+  assert.equal(w.calls.signed.length, 1);
+  const signed = w.calls.signed[0];
+  assert.equal(signed.data, E.encodeApprove(SPENDER, 5n * 10n ** 18n), 'the exact amount is what gets signed');
+  assert.equal(signed.chainId, 56);
+  assert.equal(signed.type, 0, 'BNB Smart Chain: a legacy EIP-155 transaction');
+  assert.equal(signed.nonce, 5);
+  assert.deepEqual(w.calls.messages, [{ type: 'APPROVE', reqId: 'req-1', result: '0x' + 'ab'.repeat(32) }]);
+  assert.equal(w.els['ap-result'].hidden, false);
+  assert.equal(w.els['ap-result-link'].href, 'https://bscscan.com/tx/0x' + 'ab'.repeat(32));
+});
+
+test('typed data whose domain names another chain cannot be signed in the window', async () => {
+  const typed = (chainId) => JSON.stringify({
+    types: { EIP712Domain: [{ name: 'name', type: 'string' }, { name: 'chainId', type: 'uint256' }], Permit: [{ name: 'value', type: 'uint256' }] },
+    primaryType: 'Permit', domain: { name: 'wANET', chainId }, message: { value: '1' },
+  });
+  const wrong = await approvalWindow({ ns: 'evm', method: 'eth_signTypedData_v4', chainId: 56, origin: DEX, params: { data: typed(1) } });
+  assert.match(wrong.els['ap-warning'].textContent, /This signature is for chain 1, but the wallet is on BNB Smart Chain \(56\)\. Nothing will be signed\./);
+  assert.equal(wrong.els['ap-warning'].className, 'note bad');
+  assert.equal(wrong.els['ap-approve'].disabled, true);
+  await wrong.api.approve();
+  assert.equal(wrong.calls.typed.length, 0);
+  assert.equal(wrong.calls.messages.length, 0, 'nothing is sent to the site');
+
+  const right = await approvalWindow({ ns: 'evm', method: 'eth_signTypedData_v4', chainId: 56, origin: DEX, params: { data: typed('0x38') } });
+  assert.equal(right.els['ap-approve'].disabled, false);
+  assert.match(right.els['ap-warning'].textContent, /^Permit: /, 'a permit is called out');
+  assert.equal(right.rows().Name, 'wANET');
+  assert.match(right.els['ap-details'].textContent, /"value": "1"/);
+  await right.api.approve();
+  assert.equal(right.calls.typed.length, 1);
+  assert.equal(right.calls.messages[0].result, '0xtyped');
+  assert.equal(right.calls.closed, true);
+});
+
+test('personal_sign shows readable text; a locked wallet asks for the password first', async () => {
+  const hex = '0x' + Buffer.from('Sign in to A Network DEX').toString('hex');
+  const w = await approvalWindow({ ns: 'evm', method: 'personal_sign', chainId: 1, origin: DEX, params: { message: hex } }, { unlocked: false });
+  assert.equal(w.els['ap-details'].textContent, 'Sign in to A Network DEX');
+  assert.equal(w.els['ap-chain'].textContent, 'Ethereum');
+  assert.equal(w.els['ap-unlock'].hidden, false);
+  await w.api.approve();
+  assert.deepEqual(w.calls.signed, [], 'no password: nothing signed');
+  assert.deepEqual(w.calls.toasts, ['Enter your password']);
+  w.el('ap-pw').value = 'pw';
+  await w.api.approve();
+  assert.deepEqual(w.calls.signed, [hex]);
+  assert.equal(w.calls.messages[0].result, '0xsig');
+});
+
+/* ── inpage.js: the EIP-6963 announcement and window.ethereum ─────────────── */
+function runInpage(existing) {
+  const listeners = {}, events = [], posted = [];
+  const win = {
+    crypto: globalThis.crypto,
+    addEventListener: (t, f) => { (listeners[t] ||= []).push(f); },
+    dispatchEvent: (e) => { events.push(e); (listeners[e.type] || []).forEach((f) => f(e)); return true; },
+    postMessage: (m) => posted.push(m),
+  };
+  if (existing) win.ethereum = existing;
+  const ctx = vm.createContext({
+    window: win, Promise, Object, Math, Date, Error, String,
+    Event: class { constructor(type) { this.type = type; } },
+    CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init && init.detail; } },
+  });
+  vm.runInContext(ext('inpage.js'), ctx, { filename: 'inpage.js' });
+  return { win, events, posted, announced: () => events.filter((e) => e.type === 'eip6963:announceProvider') };
+}
+
+test('the provider is announced via EIP-6963 and never replaces another wallet\'s window.ethereum', async () => {
+  const alone = runInpage();
+  const [first] = alone.announced();
+  assert.deepEqual({ ...first.detail.info, icon: first.detail.info.icon.slice(0, 22), uuid: typeof first.detail.info.uuid },
+    { name: 'ANET Core Wallet', rdns: 'net.a-network.wallet', icon: 'data:image/png;base64,', uuid: 'string' });
+  assert.ok(first.detail.info.icon.length > 1000, 'the official logo');
+  assert.equal(first.detail.provider.isAnetCoreWallet, true);
+  assert.equal(alone.win.ethereum, first.detail.provider, 'set only because nothing else was there');
+  alone.win.dispatchEvent({ type: 'eip6963:requestProvider' });
+  assert.equal(alone.announced().length, 2, 'announced again on request');
+  assert.equal(alone.announced()[1].detail.provider, first.detail.provider);
+
+  const other = { request: async () => null, isOtherWallet: true };
+  const withOther = runInpage(other);
+  assert.equal(withOther.win.ethereum, other, 'the other wallet keeps window.ethereum');
+  assert.equal(withOther.announced().length, 1, 'still discoverable through EIP-6963');
+
+  withOther.announced()[0].detail.provider.request({ method: 'eth_chainId' });
+  assert.deepEqual(JSON.parse(JSON.stringify({ ...withOther.posted[0], id: typeof withOther.posted[0].id })), { channel: 'ANET_WALLET', direction: 'to-extension', id: 'string', ns: 'evm', method: 'eth_chainId', params: [] });
+  await assert.rejects(withOther.announced()[0].detail.provider.request({}), (e) => e.code === -32600);
+});
