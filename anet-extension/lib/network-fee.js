@@ -1,5 +1,5 @@
 /**
- * ANET Wallet — fixed network fee (protocol amendment v4.9, node 0.4.0).
+ * ANET Core Wallet — fixed network fee (protocol amendment v4.9, node 0.4.0).
  * GET /network/fee → { active, fixed_fee_ants, legacy_min_fee_ants, fee_routes, payload_key, … }.
  * An old node (404) or a network error means "not active" (legacy rules).
  */

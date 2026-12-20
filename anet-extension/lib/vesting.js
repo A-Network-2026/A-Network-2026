@@ -1,5 +1,5 @@
 /**
- * ANET Wallet — spendable and locked ANET (AIP-2, from block 48,000).
+ * ANET Core Wallet — spendable and locked ANET (AIP-2, from block 48,000).
  * GET /accounts/:address → ants_balance (total) and, once AIP-2 is active, locked_ants, unlocked_ants,
  * spendable_ants (unlocked minus queued transfers; the producer only) and unlocks ([{ unlock_ms, ants }],
  * earliest first). Before activation they are absent: everything is spendable and nothing is locked.
