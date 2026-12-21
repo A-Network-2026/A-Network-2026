@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.a-network.net https://testnet.a-network.net; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.a-network.net https://anet-testnet.onrender.com; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#ffffff">
   <title>Testnet | A Network Developers</title>
@@ -61,7 +61,7 @@
       <div class="card-head"><h2 id="tn-net-title">Network</h2></div>
       <ul class="list">
         <li><span class="row-main"><span class="row-label">Chain ID</span><code>anet-testnet-1</code></span><button type="button" class="tip-btn" aria-label="About the testnet chain ID" aria-expanded="false" aria-controls="tip-tn-chain"></button></li>
-        <li><span class="row-main"><span class="row-label">Node API</span><code>https://testnet.a-network.net</code></span><button type="button" class="tip-btn" aria-label="About the testnet node" aria-expanded="false" aria-controls="tip-tn-node"></button></li>
+        <li><span class="row-main"><span class="row-label">Node API</span><code>https://anet-testnet.onrender.com</code></span><button type="button" class="tip-btn" aria-label="About the testnet node" aria-expanded="false" aria-controls="tip-tn-node"></button></li>
         <li><span class="row-main"><span class="row-label">Status</span><span id="tn-status">Checking…</span></span></li>
         <li><span class="row-main"><span class="row-label">Network fee</span><span>25,000 ANTS (0.00025 test ANET)</span></span></li>
         <li><span class="row-main"><span class="row-label">Rules</span><span>Mainnet's, from block 1</span></span><button type="button" class="tip-btn" aria-label="About the testnet rules" aria-expanded="false" aria-controls="tip-tn-rules"></button></li>
@@ -87,16 +87,16 @@
       <section class="card" id="curl" aria-labelledby="tn-lv-beginner">
         <p class="dev-level" id="tn-lv-beginner">Beginner</p>
         <p>Read the testnet with curl: the chain, your balance, a transaction.</p>
-        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://testnet.a-network.net/sync/head
-curl -s https://testnet.a-network.net/accounts/ANET…
-curl -s https://testnet.a-network.net/transactions/&lt;tx_hash&gt;</code></pre></div>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://anet-testnet.onrender.com/sync/head
+curl -s https://anet-testnet.onrender.com/accounts/ANET…
+curl -s https://anet-testnet.onrender.com/transactions/&lt;tx_hash&gt;</code></pre></div>
       </section>
       <section class="card" id="sdk" aria-labelledby="tn-lv-expert">
         <p class="dev-level" id="tn-lv-expert">Expert</p>
         <p>Give the SDK the testnet node and chain ID; everything else is the same as on mainnet. <a href="sdk.html#install">Install</a></p>
         <div class="code"><div class="code-head">JavaScript</div><pre tabindex="0"><code>import { AnetClient, parseAnet } from "@a-network/anet-sdk";
 
-const testnet = new AnetClient("https://testnet.a-network.net", "anet-testnet-1");
+const testnet = new AnetClient("https://anet-testnet.onrender.com", "anet-testnet-1");
 const sent = await testnet.transfer(process.env.ANET_TESTNET_KEY, "ANET…", Number(parseAnet("1")));
 console.log(sent); // { transaction_id: "&lt;tx_hash&gt;", status: "queued" }</code></pre></div>
       </section>
@@ -105,7 +105,7 @@ console.log(sent); // { transaction_id: "&lt;tx_hash&gt;", status: "queued" }</c
         <p>Run ANET Core on the testnet next to your mainnet node, then use the command-line wallet with it. <button type="button" class="tip-btn" aria-label="About a testnet node" aria-expanded="false" aria-controls="tip-tn-core"></button></p>
         <div class="code"><div class="code-head">Shell</div><pre tabindex="0"><code>curl -fsSLO https://raw.githubusercontent.com/A-Network-2026/anet-chain/main/scripts/testnet/testnet.env
 set -a; . ./testnet.env; set +a
-./anet-private-mainnet --follow-peer https://testnet.a-network.net \
+./anet-private-mainnet --follow-peer https://anet-testnet.onrender.com \
   --expect-chain-id anet-testnet-1 \
   --follower-store ./testnet-store \
   --rpc-bind 127.0.0.1:9091
@@ -113,7 +113,7 @@ set -a; . ./testnet.env; set +a
 # a second terminal: a test wallet and its balance, verified by your node
 ./anet-private-mainnet wallet new test
 ./anet-private-mainnet balance test --chain-id anet-testnet-1 \
-  --producer https://testnet.a-network.net --node http://127.0.0.1:9091</code></pre></div>
+  --producer https://anet-testnet.onrender.com --node http://127.0.0.1:9091</code></pre></div>
       </section>
     </div>
 
