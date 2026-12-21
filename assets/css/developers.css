@@ -1,0 +1,67 @@
+/* Developer hub (developers/), layered on anet-ui.css: the hub's page links, level paths, endpoint entries and
+   code blocks with a Copy button (assets/js/developers.js). Colours come from the anet-ui.css tokens, so the
+   light and dark themes need nothing here. */
+.dev { max-width: 880px; }
+.dev .card { margin-top: 16px; scroll-margin-top: 76px; }
+.dev .card > p, .dev .ep > p { margin: 10px 0 0; }
+.dev .card > p:first-child { margin-top: 0; }
+.dev h3 { margin: 24px 0 0; font-size: 16px; font-weight: 700; scroll-margin-top: 76px; }
+.dev .data-table code, .dev p code, .dev li code, .dev dd code { font-size: 0.92em; }
+
+/* Links between the hub pages */
+.dev-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; margin-top: 14px; font-size: 15px; }
+.dev-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; color: var(--muted); white-space: nowrap; border-radius: 999px; }
+.dev-nav a:hover { color: var(--text); text-decoration: none; background: var(--soft); }
+.dev-nav a[aria-current] { color: var(--blue-2); background: var(--blue-soft); }
+
+/* Start page: one card per level */
+.dev-levels { display: grid; gap: 16px; margin-top: 16px; }
+.dev-levels .card { margin-top: 0; }
+.dev-level { margin: 0 0 2px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--label); }
+
+/* Contents of a long page */
+.dev-toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dev-toc a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--blue-2); background: var(--blue-soft); border-radius: 999px; }
+.dev-toc a:hover { text-decoration: none; }
+
+/* Code blocks: a label and the Copy button above a scrolling <pre> */
+.code { margin: 12px 0 0; min-width: 0; overflow: hidden; background: var(--soft-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.code-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 38px; padding: 3px 6px 3px 14px; font-size: 12.5px; font-weight: 650; color: var(--label); border-bottom: 1px solid var(--line); }
+.code pre { margin: 0; padding: 12px 14px; overflow-x: auto; font: 13px/1.55 var(--mono); color: var(--text); white-space: pre; tab-size: 2; }
+.code pre code { overflow-wrap: normal; }
+.copy-btn { min-height: 30px; padding: 0 12px; font: 600 12.5px/1 var(--font); color: var(--text); background: var(--panel); border: 1px solid var(--line-2); border-radius: 999px; cursor: pointer; }
+.copy-btn:hover { background: var(--soft); }
+
+/* API reference entries */
+.ep { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--line); scroll-margin-top: 76px; }
+.ep:first-of-type { margin-top: 6px; }
+.ep h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; font-size: 15px; }
+.ep h3 code { font-size: 15px; overflow-wrap: anywhere; }
+.verb { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; font: 700 12px/1 var(--mono); color: var(--green); background: var(--green-soft); border-radius: 6px; }
+.verb.post { color: var(--blue-2); background: var(--blue-soft); }
+.where { font-size: 12.5px; font-weight: 600; color: var(--label); }
+.params { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; font-size: 14px; }
+.params > div { display: grid; grid-template-columns: minmax(84px, max-content) 1fr; gap: 12px; }
+.params dt { margin: 0; }
+.params dd { margin: 0; color: var(--muted); }
+.dev .table-scroll { margin-top: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.dev .data-table td { vertical-align: top; }
+.dev .data-table code { overflow-wrap: normal; }
+.dev .nowrap { white-space: nowrap; }
+.dev .dev-points { margin: 10px 0 0; padding-left: 20px; }
+.dev .dev-points li { margin: 6px 0; }
+
+@media (min-width: 720px) {
+  .dev-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Phones: table rows become stacked blocks, so nothing scrolls sideways */
+@media (max-width: 599px) {
+  .dev .data-table, .dev .data-table tbody, .dev .data-table tr, .dev .data-table td, .dev .data-table th[scope="row"] { display: block; }
+  .dev .data-table thead { display: none; }
+  .dev .data-table tr { padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .dev .data-table tbody tr:last-child { border-bottom: 0; }
+  .dev .data-table td, .dev .data-table th[scope="row"] { padding: 0; border: 0; white-space: normal; background: none; }
+  .dev .data-table td + td { margin-top: 4px; color: var(--muted); }
+  .dev .data-table code { overflow-wrap: anywhere; }
+}

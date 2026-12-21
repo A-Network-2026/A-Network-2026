@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>API reference | A Network Developers</title>
+  <meta name="description" content="Every public route of the A Network Layer 1 node: parameters, example requests and real responses for blocks, accounts, supply, tokens, DEX, .ant names, NFTs and HTLCs, and the signed write routes.">
+  <link rel="canonical" href="https://a-network.net/developers/api.html">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
+  <script src="../assets/js/theme-init.js?v=20261221"></script>
+  <link rel="stylesheet" href="../assets/css/developers.css?v=20261221">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page dev">
+    <section class="page-hero" aria-labelledby="api-title">
+      <h1 id="api-title">API reference</h1>
+      <p class="lead">Every public route of the node, with real answers. <button type="button" class="tip-btn" aria-label="About these responses" aria-expanded="false" aria-controls="tip-api-real"></button></p>
+      <nav class="dev-nav" aria-label="Developer hub">
+        <a href="./">Start</a>
+        <a href="quickstart.html">Quickstart</a>
+        <a href="api.html" aria-current="page">API</a>
+        <a href="sdk.html">SDK and wallets</a>
+        <a href="tokens.html">Tokens and names</a>
+        <a href="nodes.html">Nodes and protocol</a>
+      </nav>
+    </section>
+
+    <section class="card" id="conventions" aria-labelledby="conv-title">
+      <div class="card-head"><h2 id="conv-title">Conventions</h2></div>
+      <ul class="list">
+        <li><span class="row-main"><span class="row-label">Base URL</span><code>https://explorer.a-network.net</code></span><button type="button" class="tip-btn" aria-label="About the base URL" aria-expanded="false" aria-controls="tip-api-base"></button></li>
+        <li><span class="row-main"><span class="row-label">Format</span><span>JSON. Send <code>Accept: application/json</code></span></span><button type="button" class="tip-btn" aria-label="About the format" aria-expanded="false" aria-controls="tip-api-format"></button></li>
+        <li><span class="row-main"><span class="row-label">Amounts</span><span>Whole ANTS or token units</span></span><button type="button" class="tip-btn" aria-label="About amounts" aria-expanded="false" aria-controls="tip-api-amounts"></button></li>
+        <li><span class="row-main"><span class="row-label">Errors</span><span><code>{"error": "…"}</code> with 400, 401, 404, 409 or 503</span></span><button type="button" class="tip-btn" aria-label="About errors" aria-expanded="false" aria-controls="tip-api-errors"></button></li>
+        <li><span class="row-main"><span class="row-label">Keys and limits</span><span>No API key</span></span></li>
+      </ul>
+      <h3 id="cors">Access from a browser</h3>
+      <!-- CORS rule: written here only (tests/frontend/developers.test.mjs checks it). When the node update that opens
+           the public GET routes ships, replace this one paragraph, for example with:
+           "Any website can call the public GET routes from the browser; signed POST routes stay as they are." -->
+      <p id="cors-rule">Today the node answers browser requests (CORS) only from <code>https://a-network.net</code>; calls from a server or a terminal work from anywhere. A node update that opens the public GET routes to every website is being prepared.</p>
+      <p>Follower nodes answer GET requests from any website: run your own, or read a public follower listed by <a href="#get-network-seeds"><code>GET /network/seeds</code></a>.</p>
+    </section>
+
+    <section class="card" aria-labelledby="toc-title">
+      <div class="card-head"><h2 id="toc-title">Routes</h2></div>
+      <ul class="dev-toc">
+        <li><a href="#chain">Chain</a></li>
+        <li><a href="#blocks">Blocks</a></li>
+        <li><a href="#accounts">Accounts</a></li>
+        <li><a href="#network">Network</a></li>
+        <li><a href="#supply">Supply</a></li>
+        <li><a href="#tokens">Tokens</a></li>
+        <li><a href="#dex">DEX</a></li>
+        <li><a href="#names">Names</a></li>
+        <li><a href="#nfts">NFTs</a></li>
+        <li><a href="#htlc">HTLC</a></li>
+        <li><a href="#genesis">Genesis</a></li>
+        <li><a href="#operator">Bridge and operator</a></li>
+        <li><a href="#pages">Explorer pages</a></li>
+        <li><a href="#follower">Follower only</a></li>
+        <li><a href="#write">Write routes</a></li>
+      </ul>
+    </section>
+
+    <section class="card" id="chain" aria-labelledby="chain-title">
+      <div class="card-head"><h2 id="chain-title">Chain</h2></div>
+      <article class="ep" id="get-health">
+        <h3><span class="verb">GET</span> <code>/health</code> <span class="where">Producer · followers</span></h3>
+        <p>Liveness and the tip. A follower answers with its role, sync status (<code>ok</code> or <code>degraded</code>), tip and last error.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/health</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{ "status": "ok", "chain_id": "anet-private-mainnet-1", "latest_block_height": 50713 }</code></pre></div>
+      </article>
+      <article class="ep" id="get-ready">
+        <h3><span class="verb">GET</span> <code>/ready</code> <span class="where">Producer</span></h3>
+        <p>Whether the producer's database answers; <code>503</code> while it does not.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/ready</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{ "status": "ready", "postgres": "ok", "genesis_accounts": 5382 }</code></pre></div>
+      </article>
+      <article class="ep" id="get-sync-head">
+        <h3><span class="verb">GET</span> <code>/sync/head</code> <span class="where">Producer · followers</span></h3>
+        <p>Chain ID, genesis hash, tip and block count. Check the first two at startup.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/sync/head</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{
+  "chain_id": "anet-private-mainnet-1",
+  "genesis_hash": "24f8723fe1ea0b186d28b5574979fdd91236328e6c1c733ae93989389bb9d49b",
+  "tip_height": 50713,
+  "tip_hash": "2a4ea811f30d65efac77048041b76115e8e9ad3169596b5955296586896a9ccd",
+  "block_count": 50721
+}</code></pre></div>
+      </article>
+    </section>
+
+    <section class="card" id="blocks" aria-labelledby="blocks-title">
+      <div class="card-head">
+        <h2 id="blocks-title">Blocks</h2>
+        <button type="button" class="tip-btn" aria-label="About block fields" aria-expanded="false" aria-controls="tip-api-block"></button>
+      </div>
+      <article class="ep" id="get-blocks">
+        <h3><span class="verb">GET</span> <code>/blocks</code> <span class="where">Producer · followers</span></h3>
+        <p>The latest blocks, or a range.</p>
+        <dl class="params">
+          <div><dt><code>limit</code></dt><dd>Latest blocks, oldest first: 1 to 128, default 128. Producer only.</dd></div>
+          <div><dt><code>from</code>, <code>to</code></dt><dd>Inclusive range, at most 256 blocks: heights, or chain positions with <code>position=true</code>. Followers take positions and need both.</dd></div>
+          <div><dt><code>position</code></dt><dd><code>true</code> for chain positions. Use it on every node.</dd></div>
+        </dl>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s "https://explorer.a-network.net/blocks?from=50719&amp;to=50720&amp;position=true"</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>[
+  {
+    "hash_version": 4,
+    "block_height": 50712,
+    "epoch_start": "2026-12-21T12:59:50Z",
+    "epoch_end": "2026-12-21T12:59:52Z",
+    "previous_hash": "188c464fd9b42bb0ba74dbc57e61a61f2ba64dfc6461a9ac2bb16849d3d55662",
+    "hash": "8a61a3d595762daa0d0732b5250f008adf1eea17c10d21c7e30e907fe94b1620",
+    "transactions": [],
+    "activated_supply_ants": 0,
+    "total_fees_ants": 0,
+    "miners": ["ANET799255073DA8C2138CD62AF53FFE1E88D29E", …],
+    "fee_per_miner": 0,
+    "block_event": "Identity: NFT Identity issued",
+    "events": [{ "event_type": "NftIdentity", "timestamp": "2026-12-21T12:59:50.498531189Z", "attributes": { … } }],
+    "account_state_changes": {},
+    "dex_pools": { … },
+    "token_registry": { … },
+    …
+    "state_root": "f65f4793b3912bf7b426408af64633f62926522eab4654aec5f7d2fd08304fc7",
+    "proof_root": "0000000000000000000000000000000000000000000000000000000000000000",
+    "producer_signature": "fd16f0e5e69872d8…dbed33a0b6e8c00"
+  },
+  { "block_height": 50713, "hash": "2a4ea811f30d65efac77048041b76115e8e9ad3169596b5955296586896a9ccd", … }
+]</code></pre></div>
+      </article>
+      <article class="ep" id="get-block">
+        <h3><span class="verb">GET</span> <code>/blocks/{id}</code> <span class="where">Producer</span></h3>
+        <p>One block by height or by hash; <code>404</code> if there is none.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/blocks/8a61a3d595762daa0d0732b5250f008adf1eea17c10d21c7e30e907fe94b1620</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{ "hash_version": 4, "block_height": 50712, …, "hash": "8a61a3d595762daa0d0732b5250f008adf1eea17c10d21c7e30e907fe94b1620", … }</code></pre></div>
+      </article>
+      <article class="ep" id="get-block-height">
+        <h3><span class="verb">GET</span> <code>/blocks/height/{height}</code> <span class="where">Producer</span></h3>
+        <p>The first block with that height. Heights 73, 74, 92, 94, 1193, 1381 and 1602 appear twice: reach the second by position or hash.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/blocks/height/73</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{
+  "hash_version": 0,
+  "block_height": 73,
+  "epoch_start": "2026-05-25T08:11:04Z",
+  "epoch_end": "2026-05-25T08:11:06Z",
+  "previous_hash": "6bc0fab73e34922b239210d37f9182983c6dd4c9de3a919f9302b9bb6d8649d2",
+  "hash": "68bafd90efb1b8c840b265018ee3d4afa4539a298ef18e0c02ed92b08b533d60",
+  …
+}</code></pre></div>
+      </article>
+    </section>
+
+    <section class="card" id="accounts" aria-labelledby="accounts-title">
+      <div class="card-head"><h2 id="accounts-title">Accounts</h2></div>
+      <article class="ep" id="get-account">
+        <h3><span class="verb">GET</span> <code>/accounts/{address}</code> <span class="where">Producer · followers</span></h3>
+        <p>Balance, vesting, sessions and token balances. <code>404</code> for an address with no account yet. Followers leave out <code>spendable_ants</code>, which needs the producer's queue.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/accounts/ANETB7D253831AFBB32891FB29F9A18860F5C508</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{
+  "address": "ANETB7D253831AFBB32891FB29F9A18860F5C508",
+  "ants_balance": 13727231652,
+  "anet_balance": "137.27231652",
+  "asset_balances": { "WANET": 23018931 },
+  "sessions": 0,
+  "mined_proofs": 0,
+  "is_validator": false,
+  "total_activated_ants": 0,
+  "vesting_anchor_ms": null,
+  "swap_vested_bps": 10000,
+  "swap_locked_ants": 0,
+  "locked_ants": 0,
+  "unlocked_ants": 13727231652,
+  "spendable_ants": 13727231652,
+  "unlocks": []
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-account-activity">
+        <h3><span class="verb">GET</span> <code>/accounts/{address}/activity</code> <span class="where">Producer</span></h3>
+        <p>History, newest first, from blocks and the queue, and <code>next_nonce</code> for the next transfer.</p>
+        <dl class="params">
+          <div><dt><code>limit</code></dt><dd>1 to 500, default 100.</dd></div>
+          <div><dt><code>offset</code></dt><dd>Default 0.</dd></div>
+        </dl>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s "https://explorer.a-network.net/accounts/ANETE53B24FD164529753D5B2CEA1251D616C923/activity?limit=1"</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{
+  "address": "ANETE53B24FD164529753D5B2CEA1251D616C923",
+  "source": "anet_l1_blocks_and_mempool",
+  "next_nonce": 1,
+  "count": 1,
+  "total": 53,
+  "history": [
+    {
+      "transaction_type": "wallet_transfer",
+      "direction": "outgoing",
+      "amount": 10230799007,
+      "fee_ants": 1000,
+      "total_debit_ants": 10230800007,
+      "from_address": "ANETE53B24FD164529753D5B2CEA1251D616C923",
+      "to_address": "ANET467DB4EEB1513402D5ACA10A3177FD669CAA",
+      "description": "migration:resweep:ANETE53B24FD164529753D5B2CEA1251D616C923",
+      "status": "confirmed",
+      "tx_hash": "3f70b1115ea75ab3e53197630b1ad8230c9aa4fb4c0c3de016796b617e7f0d65",
+      "block_number": 4770,
+      "block_hash": "26d0863f29afd71991193dbebfd929de4608f73803b6c83058d9dd00012d5ae7",
+      "confirmations": 45949,
+      "created_at": "2026-06-28T16:18:49.227093235+00:00",
+      "confirmed_at": "2026-06-28T16:18:52+00:00"
+    }
+  ]
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-unlock-status">
+        <h3><span class="verb">GET</span> <code>/accounts/{address}/unlock-status</code> <span class="where">Producer</span></h3>
+        <p>What the wallet may do now (transfer, swap, bridge) and why, with its locked and unlocked ANTS.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/accounts/ANETB7D253831AFBB32891FB29F9A18860F5C508/unlock-status</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{
+  "tier": "swap_enabled",
+  "sessions": 0,
+  …
+  "bridge_funded": true,
+  "p2p_enabled": true,
+  "swap_enabled": true,
+  "bridge_enabled": false,
+  "bridge_unlock_condition": "Bridging to external networks awaits an official mainnet unlock announcement.",
+  …
+  "available_actions": ["view_balance", "p2p_transfer", "native_dex_swap"],
+  "unavailable_actions": ["bridge_to_external_network"],
+  "locked_ants": 0,
+  "unlocked_ants": 13727231652,
+  "spendable_ants": 13727231652,
+  "unlocks": []
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-eligible">
+        <h3><span class="verb">GET</span> <code>/accounts/eligible</code> <span class="where">Producer · followers</span></h3>
+        <p>Wallets with 1,000 sealed sessions, by sessions.</p>
+        <dl class="params">
+          <div><dt><code>limit</code></dt><dd>1 to 500, default 100.</dd></div>
+          <div><dt><code>offset</code></dt><dd>Default 0.</dd></div>
+        </dl>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s "https://explorer.a-network.net/accounts/eligible?limit=2"</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{
+  "accounts": [
+    { "address": "ANET799255073DA8C2138CD62AF53FFE1E88D29E", "ants_balance": 698321827, "is_bootstrap": false, "sessions": 1007, "unlocked_ants": 0 },
+    { "address": "ANET0F4BD255A4B665F4E702DA3508AB2C0FCA44", "ants_balance": 27000, "is_bootstrap": true, "sessions": 1000, "unlocked_ants": 27000 }
+  ],
+  "limit": 2,
+  "offset": 0,
+  "threshold_sessions": 1000,
+  "total": 3
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-web2-account">
+        <h3><span class="verb">GET</span> <code>/web2/account/{address}</code> <span class="where">Producer</span></h3>
+        <p>Sessions and ANTS from the mining app's ledger, not from blocks.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/web2/account/ANETB7D253831AFBB32891FB29F9A18860F5C508</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{ "address": "ANETB7D253831AFBB32891FB29F9A18860F5C508", "sessions": 56, "ants_balance": 14680064, "is_eligible": false, "referrals": 11 }</code></pre></div>
+      </article>
+      <article class="ep" id="get-account-full">
+        <h3><span class="verb">GET</span> <code>/account/full/{address}</code> <span class="where">Producer</span></h3>
+        <p>The on-chain balance and the mining app's view together.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/account/full/ANETB7D253831AFBB32891FB29F9A18860F5C508</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{
+  "address": "ANETB7D253831AFBB32891FB29F9A18860F5C508",
+  "onchain": { "ants_balance": 13727231652 },
+  "web2": { "address": "ANETB7D253831AFBB32891FB29F9A18860F5C508", "sessions": 56, "ants_balance": 14680064, "is_eligible": false, "referrals": 11 },
+  "status": "ACTIVATED"
+}</code></pre></div>
+      </article>
+    </section>
+
+    <section class="card" id="network" aria-labelledby="network-title">
+      <div class="card-head"><h2 id="network-title">Network</h2></div>
+      <article class="ep" id="get-network-fee">
+        <h3><span class="verb">GET</span> <code>/network/fee</code> <span class="where">Producer</span></h3>
+        <p>The fixed fee, whether it applies to the next block, and the signed actions that pay it.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/network/fee</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{
+  "activation_height": 44650,
+  "active": true,
+  "chain_id": "anet-private-mainnet-1",
+  …
+  "fee_routes": ["dex_wrap", "dex_unwrap", …, "anrc20_create", "anrc20_mint", "anrc20_transfer", "ant_register", …, "cnft_buy", "htlc_lock", "native_burn"],
+  "fixed_fee_anet": "0.00025000",
+  "fixed_fee_ants": 25000,
+  "legacy_min_fee_ants": 1000,
+  "next_block_height": 50714,
+  "payload_key": "network_fee_ants",
+  "sealed_as": "NetworkFee",
+  "transfers": "signed fee_ants must equal fixed_fee_ants"
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-network-capabilities">
+        <h3><span class="verb">GET</span> <code>/network/capabilities</code> <span class="where">Producer</span></h3>
+        <p>The modules built into Layer 1, and what is not there (smart contracts, an EVM).</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/network/capabilities</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{
+  "chain_id": "anet-private-mainnet-1",
+  "protocol_profile": "bitcoin_inspired_fixed_function_l1",
+  "native_l1_modules": ["signed_transfers", "proof_of_work_mining", "fixed_supply_accounting", "anrc20_assets", "ant_domains", "native_dex", "liquidity_withdrawal", "external_bridge_commitments", "fixed_network_fee", "nft_identity_records", "creator_nfts"],
+  "tpow": { … },
+  "bitcoin": { … },
+  "arbitrary_smart_contracts": { "status": "disabled_not_implemented", "runtime": null, "operator_toggle_allowed": false, … },
+  "evm": { "execution_location": "external_evm_network_only", … }
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-network-consensus">
+        <h3><span class="verb">GET</span> <code>/network/consensus</code> <span class="where">Producer</span></h3>
+        <p>The published rule set: issuance, eligibility, block format, verification, fees.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/network/consensus</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{
+  "chain_id": "anet-private-mainnet-1",
+  "profile": "bitcoin_inspired_fixed_function_l1",
+  "rules_are_ungovernable": true,
+  "issuance": { "monetary_policy": "fixed_capped_schedule_no_admin_mint", "max_supply_anet": 21000000, "max_supply_ants": 2100000000000000, "ants_per_anet": 100000000, … },
+  "eligibility": { "rule": "sessions >= MIN_SESSIONS_FOR_ANET", "min_sessions_for_activation": 1000, "max_validators": 2100, … },
+  "proof_of_work": { … },
+  "block": { "canonical_hash_version": 4, "hash_algorithm": "sha256_over_sorted_key_canonical_json", "chaining": "previous_hash_linked", … },
+  "verification": { "independent_verifier": "standalone_read_only_no_database", … },
+  "ant_domains": { … },
+  "network_fee": { … },
+  "nft_identity": { … },
+  "creator_nft": { … }
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-network-seeds">
+        <h3><span class="verb">GET</span> <code>/network/seeds</code> <span class="where">Producer · followers</span></h3>
+        <p>Nodes to sync from. Followers answer with their own peers.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/network/seeds</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{
+  "chain_id": "anet-private-mainnet-1",
+  "seeds": ["https://anet-i5.tailaadc35.ts.net", "https://anet-private-mainnet.onrender.com", "https://explorer.a-network.net"]
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-network-discovery">
+        <h3><span class="verb">GET</span> <code>/network/discovery</code> <span class="where">Producer</span></h3>
+        <p>Seeds, public RPC endpoints, the fee-recipient validators and their recent heartbeats.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/network/discovery</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{
+  "chain_id": "anet-private-mainnet-1",
+  "seed_nodes": ["https://anet-i5.tailaadc35.ts.net", "https://anet-private-mainnet.onrender.com", "https://explorer.a-network.net"],
+  "public_rpc_endpoints": ["https://explorer.a-network.net"],
+  "eligible_validators": ["ANET799255073DA8C2138CD62AF53FFE1E88D29E", "ANET0F4BD255A4B665F4E702DA3508AB2C0FCA44", "ANETE53B24FD164529753D5B2CEA1251D616C923"],
+  "active_validator_heartbeats": []
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-network-rpc-endpoints">
+        <h3><span class="verb">GET</span> <code>/network/rpc/endpoints</code> <span class="where">Producer</span></h3>
+        <p>Public RPC endpoints of the chain.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/network/rpc/endpoints</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{ "chain_id": "anet-private-mainnet-1", "endpoints": ["https://explorer.a-network.net"] }</code></pre></div>
+      </article>
+      <article class="ep" id="get-network-treasury">
+        <h3><span class="verb">GET</span> <code>/network/treasury</code> <span class="where">Producer</span></h3>
+        <p>The declared reserve treasury and the market scope of Layer 1.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/network/treasury</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{
+  "chain_id": "anet-private-mainnet-1",
+  "l1_reserve_treasury_evm_address": "0x9C7C1058fdc9b710f688ECb7562924D9AE771417",
+  "l1_reserve_chain": "BNB Smart Chain",
+  "l1_reserve_chain_id": 56,
+  "l1_bitcoin_reserve_treasury_address": null,
+  …
+  "l1_market_scope": "native_anet_l1_only",
+  "l2_market_separate": true,
+  …
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-validators">
+        <h3><span class="verb">GET</span> <code>/validators</code> <span class="where">Producer</span></h3>
+        <p>The fee-recipient validator set: sessions, voting power, bootstrap or organic, online status.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/validators</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{
+  "threshold_sessions": 1000,
+  "max_validators": 2100,
+  "total_eligible": 3,
+  "bootstrap_count": 2,
+  "organic_count": 1,
+  "online_count": 0,
+  …
+  "validators": [
+    { "rank": 1, "address": "ANET799255073DA8C2138CD62AF53FFE1E88D29E", "sessions": 1007, "ants_balance": 698321827, "eligible": true, "is_bootstrap": false, "voting_power_bps": 3348, "online": false, … },
+    …
+  ]
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-validators-heartbeats">
+        <h3><span class="verb">GET</span> <code>/validators/heartbeats</code> <span class="where">Producer</span></h3>
+        <p>Validators that sent a signed heartbeat in the last two minutes.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/validators/heartbeats</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>[]</code></pre></div>
+      </article>
+    </section>
+
+    <section class="card" id="supply" aria-labelledby="supply-title">
+      <div class="card-head"><h2 id="supply-title">Supply</h2></div>
+      <article class="ep" id="get-supply">
+        <h3><span class="verb">GET</span> <code>/supply</code> <span class="where">Producer · followers</span></h3>
+        <p>Native supply as the node verified it from every block. <code>reconciles</code>: issued − burned = outstanding.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/supply</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{
+  "activation_issued_ants": 698321827,
+  "block_time": "2026-12-21T13:05:54+00:00",
+  "burn_records": 0,
+  "burned_ants": 0,
+  "burned_by_kind": {},
+  "chain_id": "anet-private-mainnet-1",
+  "height": 50714,
+  "issued_ants": 25887343542,
+  "legacy_issuance_ants": 25189021715,
+  "locked_ants": 698322827,
+  "max_supply_ants": 2100000000000000,
+  "outstanding_ants": 25887343542,
+  "reconciles": true,
+  "remaining_ants": 2099974112656458,
+  "remaining_basis": "max_supply_ants - issued_ants: cumulative issuance, which burns never lower",
+  "seat_moved_ants": 0,
+  "source": "ANET Core producer: every sealed block replayed and verified by this node's follower ledger",
+  "spendable_ants": 25189020715
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-burns">
+        <h3><span class="verb">GET</span> <code>/burns</code> <span class="where">Producer · followers</span></h3>
+        <p>Every record that burned native ANET, newest first; the total equals <code>burned_ants</code> of <code>/supply</code>.</p>
+        <dl class="params">
+          <div><dt><code>limit</code></dt><dd>1 to 500, default 50.</dd></div>
+          <div><dt><code>offset</code></dt><dd>Default 0. A value that is not a whole number gets <code>400</code>.</dd></div>
+        </dl>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s "https://explorer.a-network.net/burns?limit=2"</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{
+  "burned_ants_total": 0,
+  "burned_by_kind": {},
+  "chain_id": "anet-private-mainnet-1",
+  "count": 0,
+  "height": 50714,
+  "limit": 2,
+  "moved_ants_total": 0,
+  "offset": 0,
+  "records": []
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-stats-investor">
+        <h3><span class="verb">GET</span> <code>/stats/investor</code> <span class="where">Producer</span></h3>
+        <p>Network figures. <code>activated_supply_ants</code> is the sum of wallet balances only; <code>native_supply_ants</code> is all native ANET.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/stats/investor</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{
+  "chain_id": "anet-private-mainnet-1",
+  "activated_supply_ants": 14428554766,
+  "activated_supply_anet": "144.28554766",
+  "wallet_balances_ants": 14428554766,
+  "native_supply_ants": 25887343542,
+  "latest_block_height": 50714,
+  …
+  "metrics": { "total_registered_accounts": 194731, "total_sessions": 28516435, "halving_stage": 0, "current_reward_per_session_ants": 262144, … }
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-sessions-root">
+        <h3><span class="verb">GET</span> <code>/sessions/root</code> <span class="where">Producer</span></h3>
+        <p>The Merkle root of every miner's session count, as committed on chain.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/sessions/root</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{ "root": "8b5d16336d61b401a2fe6e0cae7085288661acfd0928c0666d6c4cb4285e8f8d", "leaf_count": 156083, "as_of": "2026-12-21T13:03:06.789870619Z", "proofs_available": true }</code></pre></div>
+      </article>
+      <article class="ep" id="get-sessions-proof">
+        <h3><span class="verb">GET</span> <code>/sessions/proof/{wallet}</code> <span class="where">Producer</span></h3>
+        <p>A wallet's inclusion proof against that root; <code>404</code> before its first committed session.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/sessions/proof/ANETB7D253831AFBB32891FB29F9A18860F5C508</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{
+  "wallet": "ANETB7D253831AFBB32891FB29F9A18860F5C508",
+  "sessions": 56,
+  "leaf": "d4a8cc746f97b098a412e25587a6f1f5b290b5cee0679985dfa92e436639b42a",
+  "leaf_index": 111922,
+  "leaf_count": 156086,
+  "path": [{ "hash": "bcc12527ff2bfabfdc2e97c1fec8d4a001a2c51d7ee2b313c8ed82e92d35db3b", "position": "right" }, …],
+  "root": "7a76b5ad3e5648c83c855e3f7e75d89a05b4369b1c16dddd83228224acd35bc8"
+}</code></pre></div>
+      </article>
+    </section>
+
+    <section class="card" id="tokens" aria-labelledby="tokens-title">
+      <div class="card-head"><h2 id="tokens-title">Tokens</h2></div>
+      <article class="ep" id="get-tokens">
+        <h3><span class="verb">GET</span> <code>/tokens/anrc20</code> <span class="where">Producer · followers</span></h3>
+        <p>The ANRC-20 registry. <a href="tokens.html#anrc20">Token rules</a></p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/tokens/anrc20</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>[
+  …
+  { "symbol": "DG", "name": "Digital Gold", "decimals": 8, "total_supply": 100000000000000, "total_supply_units": "100000000000000", "owner": "ANETF67F3FE42A7032A976B25915C03058D755BF", "mintable": false, "holders": 1 },
+  { "symbol": "WANET", "name": "Wrapped ANET", "decimals": 8, "total_supply": 100000000, "total_supply_units": "100000000", "owner": "ANET000000000000000000000000000000000000", "mintable": false, "holders": 3 }
+]</code></pre></div>
+      </article>
+      <article class="ep" id="get-token">
+        <h3><span class="verb">GET</span> <code>/tokens/anrc20/{symbol}</code> <span class="where">Producer · followers</span></h3>
+        <p>One token; the symbol is not case-sensitive.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/tokens/anrc20/DG</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{ "symbol": "DG", "name": "Digital Gold", "decimals": 8, "total_supply": 100000000000000, "total_supply_units": "100000000000000", "owner": "ANETF67F3FE42A7032A976B25915C03058D755BF", "mintable": false, "holders": 1 }</code></pre></div>
+      </article>
+    </section>
+
+    <section class="card" id="dex" aria-labelledby="dex-title">
+      <div class="card-head"><h2 id="dex-title">DEX</h2></div>
+      <article class="ep" id="get-dex-pools">
+        <h3><span class="verb">GET</span> <code>/dex/pools</code> <span class="where">Producer</span></h3>
+        <p>Native pools whose reserves were funded from wallets and match their escrow.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/dex/pools</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>[
+  {
+    "pair_id": "ANET-WANET",
+    "token_symbol": "WANET",
+    "anet_reserve_ants": "10358788776",
+    "anet_reserve_anet": "103.58788776",
+    "token_reserve_units": "968966",
+    "total_lp_units": "100000000",
+    "fee_bps": 30,
+    "lp_holders": 1,
+    "lp_positions": { "ANETB7D253831AFBB32891FB29F9A18860F5C508": "100000000" },
+    "l1_price_discovery": true,
+    "price_discovery_source": "native_l1_amm_reserves",
+    "l1_market_scope": "native_anet_l1_only",
+    "l2_price_separate": true,
+    "spot_token_units_per_anet": "9354",
+    "spot_anet_ants_per_token_unit": "10690",
+    "updated_at": "2026-12-17T19:30:21.838642733Z"
+  }
+]</code></pre></div>
+      </article>
+      <article class="ep" id="get-dex-pool">
+        <h3><span class="verb">GET</span> <code>/dex/pools/{symbol}</code> <span class="where">Producer</span></h3>
+        <p>One pool, by its token symbol; the same fields.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/dex/pools/WANET</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{ "pair_id": "ANET-WANET", "token_symbol": "WANET", "anet_reserve_ants": "10358788776", "token_reserve_units": "968966", "fee_bps": 30, … }</code></pre></div>
+      </article>
+      <article class="ep" id="get-dex-pool-audit">
+        <h3><span class="verb">GET</span> <code>/dex/pools/{symbol}/audit</code> <span class="where">Producer</span></h3>
+        <p>How the pool was funded, whether its escrow matches its reserves, and warnings.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/dex/pools/WANET/audit</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{
+  "pair_id": "ANET-WANET",
+  "token_symbol": "WANET",
+  "creation_block_height": 19582,
+  "creation_source": "wallet_debited",
+  …
+  "token_pool_escrow_matches_reserve": true,
+  "admin_top_up_detected": false,
+  …
+  "suitable_for_l1_price_discovery": true,
+  "suitable_for_external_price_discovery": false,
+  "status": "l1_price_discovery",
+  "warnings": ["external reserve backing is not part of native L1 AMM price discovery; do not present this pool as a USD redeemability guarantee without separate reserve proof"]
+}</code></pre></div>
+      </article>
+      <article class="ep" id="post-dex-quote">
+        <h3><span class="verb post">POST</span> <code>/dex/swap/quote</code> <span class="where">Producer · read only, unsigned</span></h3>
+        <p>A swap quote; nothing is signed or changed.</p>
+        <dl class="params">
+          <div><dt><code>token_symbol</code></dt><dd>The pool's token.</dd></div>
+          <div><dt><code>amount_in</code></dt><dd>ANTS when <code>anet_to_token</code> is true, else token units.</dd></div>
+          <div><dt><code>anet_to_token</code></dt><dd>Direction of the swap.</dd></div>
+        </dl>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s -X POST https://explorer.a-network.net/dex/swap/quote \
+  -H "content-type: application/json" \
+  -d '{"token_symbol":"WANET","amount_in":100000000,"anet_to_token":true}'</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{ "pair_id": "ANET-WANET", "direction": "ANET->WANET", "amount_in": "100000000", "amount_out": "9237", "fee_paid": "300000", "min_out_1pct_slippage": "9144", "price_impact_bps": 95 }</code></pre></div>
+      </article>
+    </section>
+
+    <section class="card" id="names" aria-labelledby="names-title">
+      <div class="card-head"><h2 id="names-title">Names</h2></div>
+      <article class="ep" id="get-domain">
+        <h3><span class="verb">GET</span> <code>/domains/name/{name}</code> <span class="where">Producer · followers</span></h3>
+        <p>A <code>.ant</code> record: owner, resolver, listing. The suffix is optional; an invalid name gets <code>400</code>. <code>pending</code> (producer only) is true while an operation awaits its block. <a href="tokens.html#names">Name rules</a></p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/domains/name/anet.ant</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{
+  "name": "anet.ant",
+  "reserved": true,
+  "registered": false,
+  "available": false,
+  "owner": null,
+  "resolver": null,
+  "is_primary": false,
+  "registered_at": null,
+  "updated_at": null,
+  "listing": null,
+  "pending": false
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-domain-history">
+        <h3><span class="verb">GET</span> <code>/domains/name/{name}/history</code> <span class="where">Producer</span></h3>
+        <p>The name's sealed operations, newest first.</p>
+        <dl class="params"><div><dt><code>limit</code></dt><dd>1 to 500, default 100.</dd></div></dl>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s "https://explorer.a-network.net/domains/name/digitalgold.ant/history?limit=2"</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{ "events": [], "name": "digitalgold.ant", "tip_height": 50714 }</code></pre></div>
+      </article>
+      <article class="ep" id="get-domain-reverse">
+        <h3><span class="verb">GET</span> <code>/domains/reverse/{address}</code> <span class="where">Producer · followers</span></h3>
+        <p>The wallet's primary name, only while that name resolves to the wallet.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/domains/reverse/ANETF67F3FE42A7032A976B25915C03058D755BF</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{ "address": "ANETF67F3FE42A7032A976B25915C03058D755BF", "name": null }</code></pre></div>
+      </article>
+      <article class="ep" id="get-domain-owner">
+        <h3><span class="verb">GET</span> <code>/domains/owner/{address}</code> <span class="where">Producer · followers</span></h3>
+        <p>The names a wallet owns, as full records.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/domains/owner/ANETF67F3FE42A7032A976B25915C03058D755BF</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{ "address": "ANETF67F3FE42A7032A976B25915C03058D755BF", "domains": [] }</code></pre></div>
+      </article>
+      <article class="ep" id="get-domain-market">
+        <h3><span class="verb">GET</span> <code>/domains/market</code> <span class="where">Producer · followers</span></h3>
+        <p>Open listings, the escrow balance and the open bids.</p>
+        <dl class="params"><div><dt><code>kind</code></dt><dd><code>fixed</code>, <code>auction</code> or <code>domain-auction</code>; any other value gets <code>400</code>.</dd></div></dl>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s "https://explorer.a-network.net/domains/market?kind=fixed"</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{ "escrow_ants": 0, "listings": [], "open_bids_ants": "0" }</code></pre></div>
+      </article>
+    </section>
+
+    <section class="card" id="nfts" aria-labelledby="nfts-title">
+      <div class="card-head"><h2 id="nfts-title">NFTs</h2></div>
+      <article class="ep" id="get-identity-id">
+        <h3><span class="verb">GET</span> <code>/identity/nft/id/{identity_id}</code> <span class="where">Producer · followers</span></h3>
+        <p>A sealed NFT Identity record, or <code>"status": "rejected"</code> with the reason.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/identity/nft/id/ANID-A6A5BAF81216BC391478</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{
+  "artwork_hash": "fa0e197160941d27e08d87cac19de12cf73261cc94e461f765fa89801a37004f",
+  "block_hash": "8a61a3d595762daa0d0732b5250f008adf1eea17c10d21c7e30e907fe94b1620",
+  "block_height": 50712,
+  "identity_id": "ANID-A6A5BAF81216BC391478",
+  "metadata_hash": "37d57a10f695e7822465b22d3076e82f57588047491bea3f2c1f71e9050ae198",
+  "owner": "ANET61F153D05B1E4ECE121D9BED91571AD6BF54",
+  "sealed_at": "2026-12-21T12:59:50.498531189Z",
+  "standard": "anet-nft-identity-v1",
+  "status": "sealed"
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-identity-owner">
+        <h3><span class="verb">GET</span> <code>/identity/nft/owner/{wallet}</code> <span class="where">Producer · followers</span></h3>
+        <p>The same record, found by its owner; <code>404</code> if the wallet has none.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/identity/nft/owner/ANET61F153D05B1E4ECE121D9BED91571AD6BF54</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{ "identity_id": "ANID-A6A5BAF81216BC391478", "owner": "ANET61F153D05B1E4ECE121D9BED91571AD6BF54", "status": "sealed", … }</code></pre></div>
+      </article>
+      <article class="ep" id="get-cnft-config">
+        <h3><span class="verb">GET</span> <code>/creator-nft/config</code> <span class="where">Producer · followers</span></h3>
+        <p>Creator NFT rules: activation, price and royalty limits, signed actions.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/creator-nft/config</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{
+  "activation_height": 45000,
+  "active": true,
+  "chain_id": "anet-private-mainnet-1",
+  "event_type": "CreatorNft",
+  "max_price_ants": 9007199254740991,
+  "max_royalty_bps": 1000,
+  "min_price_ants": 10000,
+  "next_block_height": 50715,
+  "signed_actions": ["cnft_mint", "cnft_transfer", "cnft_list", "cnft_cancel", "cnft_buy"],
+  "standard": "anet-creator-nft-v1"
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-cnft-token">
+        <h3><span class="verb">GET</span> <code>/creator-nft/token/{token_id}</code> <span class="where">Producer · followers</span></h3>
+        <p>One Creator NFT. The ID is <code>ACN-</code> and 20 hex characters; another form gets <code>400</code>.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/creator-nft/token/ACN-00000000000000000000</code></pre></div>
+        <div class="code"><div class="code-head">Response (404)</div><pre tabindex="0"><code>{ "error": "Creator NFT ACN-00000000000000000000 not found" }</code></pre></div>
+      </article>
+      <article class="ep" id="get-cnft-wallet">
+        <h3><span class="verb">GET</span> <code>/creator-nft/owner/{wallet}</code>, <code>/creator-nft/creator/{wallet}</code> <span class="where">Producer · followers</span></h3>
+        <p>Creator NFTs a wallet owns, or created.</p>
+        <dl class="params">
+          <div><dt><code>limit</code></dt><dd>1 to 100, default 100.</dd></div>
+          <div><dt><code>offset</code></dt><dd>Default 0.</dd></div>
+        </dl>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s "https://explorer.a-network.net/creator-nft/owner/ANETB7D253831AFBB32891FB29F9A18860F5C508?limit=2"</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{ "limit": 2, "offset": 0, "tokens": [], "total": 0, "wallet": "ANETB7D253831AFBB32891FB29F9A18860F5C508" }</code></pre></div>
+      </article>
+      <article class="ep" id="get-cnft-listings">
+        <h3><span class="verb">GET</span> <code>/creator-nft/listings</code> <span class="where">Producer · followers</span></h3>
+        <p>Open Creator NFT listings, with the same <code>limit</code> and <code>offset</code>.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s "https://explorer.a-network.net/creator-nft/listings?limit=2"</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{ "limit": 2, "listings": [], "offset": 0, "total": 0 }</code></pre></div>
+      </article>
+    </section>
+
+    <section class="card" id="htlc" aria-labelledby="htlc-title">
+      <div class="card-head">
+        <h2 id="htlc-title">HTLC</h2>
+        <button type="button" class="tip-btn" aria-label="About hash time-locked transfers" aria-expanded="false" aria-controls="tip-api-htlc"></button>
+      </div>
+      <article class="ep" id="get-htlc">
+        <h3><span class="verb">GET</span> <code>/htlc/{id}</code> <span class="where">Producer · followers</span></h3>
+        <p>One lock; the ID is 64 hex characters (else <code>400</code>). <code>"pending": true</code> while an operation on it awaits its block.</p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/htlc/0000000000000000000000000000000000000000000000000000000000000000</code></pre></div>
+        <div class="code"><div class="code-head">Response (404)</div><pre tabindex="0"><code>{ "error": "HTLC 0000000000000000000000000000000000000000000000000000000000000000 not found" }</code></pre></div>
+      </article>
+      <article class="ep" id="get-htlcs">
+        <h3><span class="verb">GET</span> <code>/htlc</code> <span class="where">Producer · followers</span></h3>
+        <p>The locks a wallet sends or receives.</p>
+        <dl class="params">
+          <div><dt><code>wallet</code></dt><dd>An ANET address.</dd></div>
+          <div><dt><code>status</code></dt><dd><code>open</code>, <code>claimed</code> or <code>refunded</code>.</dd></div>
+        </dl>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s "https://explorer.a-network.net/htlc?wallet=ANETB7D253831AFBB32891FB29F9A18860F5C508"</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{ "locks": [], "status": null, "wallet": "ANETB7D253831AFBB32891FB29F9A18860F5C508" }</code></pre></div>
+      </article>
+    </section>
+
+    <section class="card" id="genesis" aria-labelledby="genesis-title">
+      <div class="card-head"><h2 id="genesis-title">Genesis</h2></div>
+      <p>The published genesis files, to verify block 0 yourself. Producer.</p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>GET</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><code>/genesis</code></td><td>Verification page (HTML)</td></tr>
+            <tr><td><code>/genesis/genesis.json</code></td><td>Genesis allocations (JSON)</td></tr>
+            <tr><td><code>/genesis/genesis.sha256</code></td><td>SHA-256 of <code>genesis.json</code> (text)</td></tr>
+            <tr><td><code>/genesis/genesis.sig</code>, <code>/genesis/genesis.pubkey</code></td><td>ed25519 signature and public key (hex text)</td></tr>
+            <tr><td><code>/genesis/manifest.txt</code></td><td>Manifest (text)</td></tr>
+            <tr><td><code>/genesis/producer-config.json</code></td><td>The producer's genesis configuration (JSON)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/genesis/genesis.sha256</code></pre></div>
+      <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>f8719ae352bdc77b40390580ef2149f271f823635da2a928c766e639fd13d27a  genesis.json</code></pre></div>
+    </section>
+
+    <section class="card" id="operator" aria-labelledby="operator-title">
+      <div class="card-head"><h2 id="operator-title">Bridge and operator</h2></div>
+      <p>Routes for the bridge, its vault signers and the operator. Apps rarely need them.</p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>GET</th><th>Use</th><th>Public node today</th></tr></thead>
+          <tbody>
+            <tr><td><code>/bridge/evm/credit/{evm_tx_hash}</code></td><td>Whether a BNB Chain bridge transaction was credited</td><td><code>{"ok": true, "processed": false, "evm_tx_hash": "0x…", "tx_id": "bridge:evm:0x…"}</code></td></tr>
+            <tr><td><code>/bridge/x/reconciliation</code></td><td>ANTS locked by portal locks</td><td><code>{"chain_id": "anet-private-mainnet-1", "locked_ants": 0, "max_supply_ants": 2100000000000000, "portal_credit_enabled": false}</code></td></tr>
+            <tr><td><code>/wallet/migrate-legacy/{legacy_address}</code></td><td>A legacy wallet's migration record</td><td><code>{"legacy_address": "ANETDD3E…D54C", "secp_address": "ANETB7D2…C508", "status": "revealed", …}</code></td></tr>
+            <tr><td><code>/bridge/burns/{id}</code> (<code>?wait_ms=</code>), <code>/bridge/burns/{id}/digest</code>, <code>/bridge/burns/{id}/sigs</code>, <code>/bridge/burns/by-sender/{address}</code>, <code>/bridge/x/pending-locks</code>, <code>/bridge/x/locks/{id}/attestations</code></td><td>Bridge exports and vault signatures</td><td><code>404</code>: <code>{"error": "bridge burn endpoint is disabled on this node"}</code></td></tr>
+            <tr><td><code>/bridge/burns</code>, <code>/wallet/migrations/stranded</code></td><td>Operator lists</td><td>Admin key only</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="pages" aria-labelledby="pages-title">
+      <div class="card-head"><h2 id="pages-title">Explorer pages</h2></div>
+      <p>HTML for people, served by the producer. Use the JSON routes in code.</p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>GET</th><th>Page</th></tr></thead>
+          <tbody>
+            <tr><td><code>/</code>, <code>/explorer</code></td><td>Dashboard</td></tr>
+            <tr><td><code>/explorer/blocks</code>, <code>/explorer/blocks/{height}</code></td><td>Blocks</td></tr>
+            <tr><td><code>/explorer/accounts/{address}</code>, <code>/explorer/domains/{name}</code></td><td>Account, name</td></tr>
+            <tr><td><code>/explorer/search?q=</code></td><td>Redirects to the matching page</td></tr>
+            <tr><td><code>/explorer/api</code>, <code>/explorer/health</code></td><td>Endpoint index, health</td></tr>
+            <tr><td><code>/explorer/territories/{slug}</code>, <code>/explorer/colonies/{slug}</code>, <code>/explorer/rooms/{room_key}</code></td><td>Colony pages</td></tr>
+            <tr><td><code>/robots.txt</code></td><td>Crawler rules</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="follower" aria-labelledby="follower-title">
+      <div class="card-head"><h2 id="follower-title">Follower only</h2></div>
+      <article class="ep" id="get-node-status">
+        <h3><span class="verb">GET</span> <code>/node/status</code> <span class="where">Followers</span></h3>
+        <p>A follower's own verification report: peers and the ledger it recomputed. <code>GET /</code> on a follower is its dashboard. <a href="nodes.html#node">Run a node</a></p>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://anet-private-mainnet.onrender.com/node/status</code></pre></div>
+        <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{
+  "role": "follower",
+  "produces_blocks": false,
+  "can_mint_native_anet": false,
+  "head": { "chain_id": "anet-private-mainnet-1", "tip_height": 50715, "block_count": 50723, … },
+  "peers": [{ "url": "https://explorer.a-network.net", "state": "in_sync", "block_count": 50723, … }, …],
+  "last_sync_at": "2026-12-21T13:11:47.887709052Z",
+  "last_error": null,
+  "ledger": { "blocks_replayed": 50723, "native_supply_ants": 25887343542, "max_supply_ants": 2100000000000000, "aip5_height": 60000, "aip8_height": 66000, … },
+  "target_block_count": 50723,
+  "version": "0.11.0"
+}</code></pre></div>
+      </article>
+    </section>
+
+    <section class="card" id="write" aria-labelledby="write-title">
+      <div class="card-head">
+        <h2 id="write-title">Write routes</h2>
+        <button type="button" class="tip-btn" aria-label="About signed routes" aria-expanded="false" aria-controls="tip-api-signed"></button>
+      </div>
+      <p>Producer only. Every write is signed on the user's device; the node checks the signature, the chain ID and the nonce. <a href="sdk.html#signing">Signing format</a></p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>POST</th><th>Signed as</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>/transactions</code></td><td>Transfer (<code>v1|transfer|…</code>)</td><td>Native ANET. Answers <code>202</code> <code>{"transaction_id", "status": "queued"}</code></td></tr>
+            <tr><td><code>/tokens/anrc20/create</code>, <code>/mint</code>, <code>/transfer</code></td><td><code>anrc20_create</code>, <code>anrc20_mint</code>, <code>anrc20_transfer</code></td><td><a href="tokens.html#anrc20">ANRC-20</a></td></tr>
+            <tr><td><code>/domains/register</code>, <code>/transfer</code>, <code>/resolver</code>, <code>/primary</code></td><td><code>ant_register</code>, <code>ant_transfer</code>, <code>ant_set_resolver</code>, <code>ant_set_primary</code></td><td><a href="tokens.html#names">.ant names</a></td></tr>
+            <tr><td><code>/domains/market/list</code>, <code>/cancel</code>, <code>/buy</code>, <code>/bid</code>, <code>/settle</code></td><td><code>ant_list</code>, <code>ant_cancel</code>, <code>ant_buy</code>, <code>ant_bid</code>, <code>ant_settle</code></td><td>Name marketplace</td></tr>
+            <tr><td><code>/creator-nft/mint</code>, <code>/transfer</code>, <code>/list</code>, <code>/cancel</code>, <code>/buy</code></td><td><code>cnft_mint</code>, <code>cnft_transfer</code>, <code>cnft_list</code>, <code>cnft_cancel</code>, <code>cnft_buy</code></td><td><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/CREATOR_NFT_SPEC.md" target="_blank" rel="noopener noreferrer">Creator NFT spec ↗</a></td></tr>
+            <tr><td><code>/dex/wrap</code>, <code>/dex/unwrap</code>, <code>/dex/pools/create</code>, <code>/dex/pools/add-liquidity</code>, <code>/dex/pools/remove-liquidity</code>, <code>/dex/swap/execute</code></td><td><code>dex_wrap</code>, <code>dex_unwrap</code>, <code>dex_create_pool</code>, <code>dex_add_liquidity</code>, <code>dex_remove_liquidity</code>, <code>dex_swap</code></td><td>Native DEX</td></tr>
+            <tr><td><code>/htlc/lock</code></td><td><code>htlc_lock</code></td><td>AIP-5, from block 60,000</td></tr>
+            <tr><td><code>/htlc/claim</code>, <code>/htlc/refund</code></td><td>Unsigned: <code>{"id", "preimage"}</code>, <code>{"id"}</code></td><td>AIP-5, anyone may send them</td></tr>
+            <tr><td><code>/native/burn</code></td><td><code>native_burn</code></td><td>AIP-8, from block 66,000</td></tr>
+            <tr><td><code>/bridge/burn</code></td><td><code>bridge_burn</code></td><td>Export to BNB Chain; off until an official announcement</td></tr>
+            <tr><td><code>/validators/heartbeat</code>, <code>/mining/submit-proof</code></td><td><code>validator_heartbeat</code>, <code>proof-v1</code></td><td>Validator wallets</td></tr>
+            <tr><td><code>/app/activity</code> (<code>/ui/activity</code>)</td><td>Signed <code>auth</code> or an explorer session</td><td>App telemetry sealed as <code>AppActivity</code>; existing accounts only</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">Operator routes (<code>/admin/…</code>, <code>/oracle/session-snapshot</code>, bridge signer and portal routes, legacy migration) are not for apps; <code>/pi/settlement</code> is retired (<code>410</code>).</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-network">
+        <p id="ft-network" class="footer-title">Network</p>
+        <a href="../whitepaper.html">Whitepaper</a>
+        <a href="../tokenomics/">Tokenomics</a>
+        <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
+        <a href="../reserves.html">Proof of reserves</a>
+        <a href="../miners.html">Miners</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer">Chain archive</a>
+        <a href="../node/">Run a node</a>
+        <a href="../wanet/">wANET (BNB Chain)</a>
+      </nav>
+      <nav aria-labelledby="ft-apps">
+        <p id="ft-apps" class="footer-title">Apps</p>
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../nft.html">NFT gallery</a>
+        <a href="../portal.html">Member Portal</a>
+      </nav>
+      <nav aria-labelledby="ft-learn">
+        <p id="ft-learn" class="footer-title">Learn</p>
+        <a href="../guide/">Guide</a>
+        <a href="../developers/">Developers</a>
+        <a href="../ants-program.html">ANTS Program</a>
+        <a href="../web4.html">Web4</a>
+        <a href="../web5.html">Web5</a>
+        <a href="../support.html">Support</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <nav aria-labelledby="ft-legal">
+        <p id="ft-legal" class="footer-title">Legal</p>
+        <a href="../terms.html">Terms of Service</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../nft-identity-terms.html">NFT Identity Terms</a>
+        <a href="../nft-payment-policy.html">Payment Policy</a>
+        <a href="../badge-policy.html">Badge Policy</a>
+        <a href="../marketplace-terms.html">Marketplace Terms</a>
+        <a href="../wallet-extension-privacy.html">Wallet Extension Privacy</a>
+        <a href="../delete-account.html">Delete Account</a>
+      </nav>
+    </div>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">Routes from ANET Core 0.11.0 (src/rpc.rs); responses read from the live node on 21 December 2026 and trimmed (…).</p>
+  </footer>
+
+  <!-- (i) popovers (assets/js/anet-ui.js) -->
+  <div id="tip-api-real" class="tip" role="dialog" aria-labelledby="tip-api-real-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-real-title">About these responses</h3>
+    <ul>
+      <li>The routes are those of ANET Core 0.11.0. Every response was read from the live node on 21 December 2026, at blocks 50,712 to 50,718, and long parts are trimmed with “…”.</li>
+      <li>Figures change with every block; the field names do not.</li>
+    </ul>
+  </div>
+  <div id="tip-api-base" class="tip" role="dialog" aria-labelledby="tip-api-base-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-base-title">Base URL</h3>
+    <ul>
+      <li><code>https://explorer.a-network.net</code> is the producer: every route below, and the only node that accepts writes.</li>
+      <li>A follower node serves the routes marked “followers” from the copy of the chain it verified itself.</li>
+    </ul>
+    <p class="tip-links"><a href="nodes.html#node">Run a node</a></p>
+  </div>
+  <div id="tip-api-format" class="tip" role="dialog" aria-labelledby="tip-api-format-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-format-title">Format</h3>
+    <ul>
+      <li>Requests and answers are JSON. A browser that asks for HTML on <code>/blocks</code>, <code>/accounts</code> and some other routes is redirected to the explorer pages, so send <code>Accept: application/json</code>.</li>
+      <li>Addresses are uppercase: <code>/accounts/{address}</code> does not find a lowercase address.</li>
+    </ul>
+  </div>
+  <div id="tip-api-amounts" class="tip" role="dialog" aria-labelledby="tip-api-amounts-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-amounts-title">Amounts</h3>
+    <ul>
+      <li>ANET amounts are whole ANTS: 1 ANET = 100,000,000 ANTS. Token amounts are whole units; <code>decimals</code> is for display.</li>
+      <li>Values that can pass 2<sup>53</sup> come as strings, for example <code>total_supply_units</code> and pool reserves. Parse them with BigInt.</li>
+    </ul>
+  </div>
+  <div id="tip-api-errors" class="tip" role="dialog" aria-labelledby="tip-api-errors-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-errors-title">Errors</h3>
+    <ul>
+      <li><code>400</code> a rule or a parameter, <code>401</code> a bad signature or a payload that differs from the request, <code>404</code> not found, <code>409</code> a replayed nonce, <code>503</code> the node is not ready.</li>
+      <li>A POST body that does not match the route gets <code>422</code> with a plain-text message.</li>
+    </ul>
+    <p>Example: <code>{"error": "account ANET… not found"}</code></p>
+  </div>
+  <div id="tip-api-block" class="tip" role="dialog" aria-labelledby="tip-api-block-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-block-title">Block fields</h3>
+    <ul>
+      <li><code>transactions</code>: signed native transfers (<code>tx_type</code>, <code>from</code>, <code>to</code>, <code>amount_ants</code>, <code>fee_ants</code>, <code>nonce</code>, <code>signature</code>, <code>tx_hash</code>).</li>
+      <li><code>events</code>: everything else, by <code>event_type</code>, for example <code>TokenTransferred</code>, <code>AntDomain</code>, <code>NftIdentity</code>, <code>SessionActivation</code>, <code>NetworkFee</code>, with the signed <code>auth</code> in their attributes.</li>
+      <li><code>producer_signature</code>: required on every block from height 44,677.</li>
+    </ul>
+  </div>
+  <div id="tip-api-htlc" class="tip" role="dialog" aria-labelledby="tip-api-htlc-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-htlc-title">Hash time-locked transfers</h3>
+    <ul>
+      <li>AIP-5: ANET locked for a recipient under a SHA-256 hashlock until an expiry height, for P2P atomic swaps with BNB Chain.</li>
+      <li>Locks can be created from block 60,000; the read routes answer before that.</li>
+    </ul>
+    <p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-5.md" target="_blank" rel="noopener noreferrer">AIP-5 ↗</a></p>
+  </div>
+  <div id="tip-api-signed" class="tip" role="dialog" aria-labelledby="tip-api-signed-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-signed-title">Signed routes</h3>
+    <ul>
+      <li>Signed actions carry an <code>auth</code> envelope whose payload must equal the request fields. The node refuses another chain ID, a changed amount or recipient, and a nonce that is not higher than the last one for that wallet and action.</li>
+      <li>Fee routes add <code>"network_fee_ants": 25000</code> to the signed payload.</li>
+      <li>Seed phrases and private keys are never sent.</li>
+    </ul>
+    <p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer">API.md ↗</a></p>
+  </div>
+
+  <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
+  <script src="../assets/js/developers.js?v=20261221"></script>
+</body>
+</html>

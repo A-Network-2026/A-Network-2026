@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>SDK and wallets | A Network Developers</title>
+  <meta name="description" content="The A Network TypeScript SDK (@a-network/anet-sdk), the signing format of transfers and actions with a test vector, and ANET Core Wallet integration: window.anet and EIP-1193 with EIP-6963.">
+  <link rel="canonical" href="https://a-network.net/developers/sdk.html">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
+  <script src="../assets/js/theme-init.js?v=20261221"></script>
+  <link rel="stylesheet" href="../assets/css/developers.css?v=20261221">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page dev">
+    <section class="page-hero" aria-labelledby="sdk-title">
+      <h1 id="sdk-title">SDK and wallets</h1>
+      <p class="lead">Sign on the device, send to the node. <button type="button" class="tip-btn" aria-label="About keys" aria-expanded="false" aria-controls="tip-sdk-keys"></button></p>
+      <nav class="dev-nav" aria-label="Developer hub">
+        <a href="./">Start</a>
+        <a href="quickstart.html">Quickstart</a>
+        <a href="api.html">API</a>
+        <a href="sdk.html" aria-current="page">SDK and wallets</a>
+        <a href="tokens.html">Tokens and names</a>
+        <a href="nodes.html">Nodes and protocol</a>
+      </nav>
+    </section>
+
+    <section class="card" id="sdk" aria-labelledby="ts-title">
+      <div class="card-head">
+        <h2 id="ts-title">TypeScript SDK</h2>
+        <button type="button" class="tip-btn" aria-label="About the SDK" aria-expanded="false" aria-controls="tip-sdk-about"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-main"><span class="row-label">Package</span><code>@a-network/anet-sdk</code></span></li>
+        <li><span class="row-main"><span class="row-label">Version</span><span>0.3.0 · MIT · Node.js 22.18 or newer</span></span></li>
+      </ul>
+
+      <h3 id="install">Install</h3>
+      <!-- npm: the only install instructions of the hub (tests/frontend/developers.test.mjs). After the first npm release
+           (tag sdk-v0.3.0 in anet-chain), replace the block below with "npm i @a-network/anet-sdk" and the hint with
+           "From npm, published with provenance." -->
+      <div class="code" id="sdk-install"><div class="code-head">Shell</div><pre tabindex="0"><code>git clone https://github.com/A-Network-2026/anet-chain.git
+cd anet-chain/sdk/typescript
+npm ci &amp;&amp; npm test &amp;&amp; npm run build &amp;&amp; npm pack
+cd /path/to/your-app &amp;&amp; npm install /path/to/anet-chain/sdk/typescript/a-network-anet-sdk-0.3.0.tgz</code></pre></div>
+      <p class="hint" id="sdk-install-note">Not on npm yet: build it from the repository.</p>
+
+      <h3 id="read">Read</h3>
+      <div class="code"><div class="code-head">JavaScript</div><pre tabindex="0"><code>import { AnetClient, formatAnet } from "@a-network/anet-sdk";
+
+const client = new AnetClient(); // https://explorer.a-network.net, anet-private-mainnet-1
+const head = await client.syncHead();
+const account = await client.account("ANETB7D253831AFBB32891FB29F9A18860F5C508");
+console.log(head.tip_height, formatAnet(account.ants_balance), "ANET");</code></pre></div>
+
+      <h3 id="send">Send</h3>
+      <p><code>transfer</code> reads <code>next_nonce</code> and the fee rule, signs locally and posts to <code>/transactions</code>.</p>
+      <div class="code"><div class="code-head">JavaScript</div><pre tabindex="0"><code>import { AnetClient, parseAnet } from "@a-network/anet-sdk";
+
+const client = new AnetClient();
+const sent = await client.transfer(process.env.ANET_PRIVATE_KEY, "ANET…", Number(parseAnet("1.5")), "invoice 42");
+console.log(sent); // { transaction_id: "&lt;tx_hash&gt;", status: "queued" }</code></pre></div>
+      <p><a href="quickstart.html#watch">Watch it until it is in a block</a></p>
+
+      <h3 id="reference">Reference</h3>
+      <div class="table-scroll">
+        <table class="data-table">
+          <tbody>
+            <tr><th scope="row">Client</th><td><code>new AnetClient(baseUrl?, chainId?)</code>: <code>health</code>, <code>syncHead</code>, <code>blocks(from, to)</code>, <code>account</code>, <code>nextNonce</code>, <code>tokens</code>, <code>token</code>, <code>networkFee</code>, <code>nodeStatus</code> (followers)</td></tr>
+            <tr><th scope="row">Writes</th><td><code>transfer</code>, <code>createToken</code>, <code>mintToken</code>, <code>transferToken</code>, <code>domainAction</code></td></tr>
+            <tr><th scope="row">Names</th><td><code>domain</code>, <code>domainHistory</code>, <code>reverseDomain</code>, <code>domainsOwnedBy</code>, <code>domainMarket</code>, <code>resolveDomain</code></td></tr>
+            <tr><th scope="row">Signing</th><td><code>signTransfer</code>, <code>signAction</code>, <code>verifyAction</code>, <code>canonicalJson</code>, <code>createTokenRequest</code>, <code>tokenMoveRequest</code>, <code>domainRequest</code>, <code>withNetworkFee</code></td></tr>
+            <tr><th scope="row">Keys and units</th><td><code>addressFromPrivateKey</code>, <code>addressFromPublicKey</code>, <code>isValidAddress</code>, <code>normalizeSymbol</code>, <code>normalizeDomain</code>, <code>isDomainName</code>, <code>formatAnet</code>, <code>parseAnet</code></td></tr>
+            <tr><th scope="row">Constants</th><td><code>MAINNET_RPC</code>, <code>MAINNET_CHAIN_ID</code>, <code>ANTS_PER_ANET</code>, <code>FIXED_NETWORK_FEE_ANTS</code>, <code>FEE_ROUTES</code>, <code>DOMAIN_ROUTES</code></td></tr>
+            <tr><th scope="row">Errors</th><td><code>AnetError</code>: <code>status</code> (HTTP) and the node's message</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="signing" aria-labelledby="signing-title">
+      <div class="card-head">
+        <h2 id="signing-title">Signing format</h2>
+        <button type="button" class="tip-btn" aria-label="About the signing rules" aria-expanded="false" aria-controls="tip-sdk-rules"></button>
+      </div>
+      <p>For any language: SHA-256 of a text preimage, signed with secp256k1.</p>
+      <div class="code"><div class="code-head">Transfer (POST /transactions)</div><pre tabindex="0"><code>preimage  = "v1|transfer|" + from + "|" + to + "|" + amount_ants + "|" + fee_ants + "|" + nonce
+            + "|" + timestamp_ms + "|" + chain_id + "|" + canonical_json(payload)
+tx_hash   = hex(sha256(preimage))
+signature = hex(r || s || recovery_id)   65 bytes: RFC 6979, low-s</code></pre></div>
+      <div class="code"><div class="code-head">Action (auth envelope)</div><pre tabindex="0"><code>preimage    = "action-v1|" + action + "|" + wallet + "|" + nonce + "|" + timestamp_ms
+              + "|" + chain_id + "|" + canonical_json(payload)
+action_hash = hex(sha256(preimage))
+signature   = hex(r || s || recovery_id)</code></pre></div>
+      <div class="code"><div class="code-head">Signed transfer body</div><pre tabindex="0"><code>{
+  "tx_type": "transfer",
+  "from": "ANET…",
+  "to": "ANET…",
+  "amount_ants": 100000000,
+  "fee_ants": 25000,
+  "nonce": 7,
+  "timestamp": "2026-12-08T00:00:00.000Z",
+  "chain_id": "anet-private-mainnet-1",
+  "payload": { "memo": "customer-tag" },
+  "signature": "&lt;130 hex&gt;",
+  "tx_hash": "&lt;64 hex&gt;"
+}</code></pre></div>
+      <div class="code"><div class="code-head">Signed action body (POST /tokens/anrc20/transfer)</div><pre tabindex="0"><code>{
+  "auth": {
+    "wallet": "ANET…",
+    "nonce": 1797857970125,
+    "timestamp": "2026-12-21T12:59:30.125Z",
+    "chain_id": "anet-private-mainnet-1",
+    "payload": { "route": "anrc20_transfer", "symbol": "TKN", "to": "ANET…", "amount": "400", "network_fee_ants": 25000 },
+    "signature": "&lt;130 hex&gt;",
+    "action_hash": "&lt;64 hex&gt;"
+  },
+  "symbol": "TKN",
+  "to": "ANET…",
+  "amount": "400"
+}</code></pre></div>
+
+      <h3 id="vector">Test vector</h3>
+      <p>The node's and the SDK's test suites check these values. Never fund this key.</p>
+      <div class="code"><div class="code-head">Text</div><pre tabindex="0"><code>private key  4f3edf983ac636a65a842ce7c78d9aa706d3b113bce036f7a4f6f7d6f7f6f7f6
+address      ANET7BD9723DB3CE4D6BFF7E02F4DEE5B0DCE36C
+
+action-v1|anrc20_transfer|ANET7BD9723DB3CE4D6BFF7E02F4DEE5B0DCE36C|7|1794528000000|anet-private-mainnet-1|{"amount":"400","route":"anrc20_transfer","symbol":"TKN","to":"ANETFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"}
+action_hash  1fee74658248d60195dc0727ee015290038fb1c29dc9d494f7fcb285c728e931
+signature    1af9b8bca5a10ffd3f6c4ad70cd9ffe5aaa0579605f30fd83dbaca0659b81398007b14ae530fc9e3b18db7b7c02ddb4ffe586ca4510f922732137e581f7578be00
+
+v1|transfer|ANET7BD9723DB3CE4D6BFF7E02F4DEE5B0DCE36C|ANETFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF|1000|1000|1|1794528000000|anet-private-mainnet-1|{"memo":"vector"}
+tx_hash      6d67a01224553f1c57e4eb04ddafe4ec6537ef97d6b24ec5f48524772e485ebe</code></pre></div>
+      <p>Other references: Python <a href="https://github.com/A-Network-2026/anet-chain/tree/main/sdk/python" target="_blank" rel="noopener noreferrer">sdk/python ↗</a> and the node's command-line wallet, <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/CLI_WALLET.md" target="_blank" rel="noopener noreferrer">CLI_WALLET.md ↗</a>.</p>
+    </section>
+
+    <section class="card" id="wallet" aria-labelledby="wallet-title">
+      <div class="card-head">
+        <h2 id="wallet-title">Wallet integration</h2>
+        <button type="button" class="tip-btn" aria-label="About ANET Core Wallet" aria-expanded="false" aria-controls="tip-sdk-wallet"></button>
+      </div>
+      <p>ANET Core Wallet, the A Network browser extension, gives web pages two providers. Every connection, signature and transaction opens its approval window.</p>
+
+      <h3 id="window-anet">Layer 1: <code>window.anet</code></h3>
+      <div class="code"><div class="code-head">JavaScript</div><pre tabindex="0"><code>if (!window.anet) {
+  // Not installed: link to https://a-network.net/wallet/download.html
+}
+const { address } = await window.anet.connect();   // approval window the first time
+const balance = await window.anet.getBalance();    // { address, ants, anet, assets }
+window.anet.on("accountsChanged", (accounts) => { /* … */ });
+
+// Signs, sends and returns the signed transfer with its tx_hash
+const tx = await window.anet.signTransfer({ to: "ANET…", amountAnts: 100000000 });
+
+// Signs exactly this payload: add network_fee_ants yourself on fee routes
+const auth = await window.anet.signAction("anrc20_transfer", {
+  route: "anrc20_transfer", symbol: "TKN", to: "ANET…", amount: "400", network_fee_ants: 25000,
+});</code></pre></div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Method</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><code>connect()</code></td><td><code>{ address }</code></td></tr>
+            <tr><td><code>getAddress()</code></td><td>The address, or <code>null</code> for a site that is not connected</td></tr>
+            <tr><td><code>getBalance()</code></td><td><code>{ address, ants, anet, assets }</code>: spendable ANET, plus <code>locked_ants</code> while some is vesting</td></tr>
+            <tr><td><code>signTransfer({ to, amountAnts })</code></td><td>The signed transfer, sent to the node. Optional <code>feeAnts</code>, <code>nonce</code>, <code>payload</code>, and <code>broadcast: false</code> to sign only</td></tr>
+            <tr><td><code>signAction(type, payload)</code></td><td>The signed <code>auth</code> envelope. <code>type</code> is the route name: a–z, 0–9 and _, at most 48 characters</td></tr>
+            <tr><td><code>disconnect()</code></td><td>Disconnects the site</td></tr>
+            <tr><td><code>on(event, fn)</code>, <code>removeListener(event, fn)</code></td><td><code>accountsChanged</code>, <code>connect</code>, <code>disconnect</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="evm">BNB Smart Chain and Ethereum: EIP-1193 with EIP-6963</h3>
+      <div class="code"><div class="code-head">JavaScript</div><pre tabindex="0"><code>let core = null;
+window.addEventListener("eip6963:announceProvider", (event) => {
+  if (event.detail.info.rdns === "net.a-network.wallet") core = event.detail.provider;
+});
+window.dispatchEvent(new Event("eip6963:requestProvider"));
+
+if (core) {
+  const [account] = await core.request({ method: "eth_requestAccounts" }); // approval window
+  await core.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x38" }] }); // BNB Smart Chain
+}</code></pre></div>
+      <ul class="dev-points">
+        <li>Announced as “ANET Core Wallet”, rdns <code>net.a-network.wallet</code>, with <code>isAnetCoreWallet: true</code>. It sets <code>window.ethereum</code> only when no other wallet did.</li>
+        <li>Chains <code>0x38</code> (56) and <code>0x1</code> (1); another chain gets <code>4902</code>. Errors use EIP-1193 codes: <code>4001</code> rejected, <code>4100</code> not connected, <code>4200</code> unsupported, <code>4901</code> wrong chain.</li>
+      </ul>
+      <ul class="list links">
+        <li><a href="../wallet/developers.html"><span class="row-main"><span>Wallet Developer Portal</span><span class="row-sub">On the wallet site</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/anet-extension/README.md#for-dapp-developers" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Every method</span><span class="row-sub">Extension README, for dapp developers</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+        <li><a href="../wallet/download.html"><span class="row-main"><span>Get ANET Core Wallet</span><span class="row-sub">Download</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-network">
+        <p id="ft-network" class="footer-title">Network</p>
+        <a href="../whitepaper.html">Whitepaper</a>
+        <a href="../tokenomics/">Tokenomics</a>
+        <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
+        <a href="../reserves.html">Proof of reserves</a>
+        <a href="../miners.html">Miners</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer">Chain archive</a>
+        <a href="../node/">Run a node</a>
+        <a href="../wanet/">wANET (BNB Chain)</a>
+      </nav>
+      <nav aria-labelledby="ft-apps">
+        <p id="ft-apps" class="footer-title">Apps</p>
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../nft.html">NFT gallery</a>
+        <a href="../portal.html">Member Portal</a>
+      </nav>
+      <nav aria-labelledby="ft-learn">
+        <p id="ft-learn" class="footer-title">Learn</p>
+        <a href="../guide/">Guide</a>
+        <a href="../developers/">Developers</a>
+        <a href="../ants-program.html">ANTS Program</a>
+        <a href="../web4.html">Web4</a>
+        <a href="../web5.html">Web5</a>
+        <a href="../support.html">Support</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <nav aria-labelledby="ft-legal">
+        <p id="ft-legal" class="footer-title">Legal</p>
+        <a href="../terms.html">Terms of Service</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../nft-identity-terms.html">NFT Identity Terms</a>
+        <a href="../nft-payment-policy.html">Payment Policy</a>
+        <a href="../badge-policy.html">Badge Policy</a>
+        <a href="../marketplace-terms.html">Marketplace Terms</a>
+        <a href="../wallet-extension-privacy.html">Wallet Extension Privacy</a>
+        <a href="../delete-account.html">Delete Account</a>
+      </nav>
+    </div>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">From the SDK (sdk/typescript, 0.3.0) and the ANET Core Wallet extension source, 21 December 2026.</p>
+  </footer>
+
+  <!-- (i) popovers (assets/js/anet-ui.js) -->
+  <div id="tip-sdk-keys" class="tip" role="dialog" aria-labelledby="tip-sdk-keys-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-sdk-keys-title">Keys</h3>
+    <ul>
+      <li>Keys are 32-byte secp256k1 private keys. They never leave the device: only signatures go to the node.</li>
+      <li>The node refuses seed phrases and private keys.</li>
+    </ul>
+  </div>
+  <div id="tip-sdk-about" class="tip" role="dialog" aria-labelledby="tip-sdk-about-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-sdk-about-title">About the SDK</h3>
+    <ul>
+      <li>Native transfers, ANRC-20 tokens, .ant names and reads from producer and follower nodes, in <code>anet-chain/sdk/typescript</code>.</li>
+      <li>It uses the audited <code>@noble/curves</code> and <code>@noble/hashes</code>. Its signatures match the node byte for byte: one test vector runs in both test suites.</li>
+    </ul>
+    <p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/tree/main/sdk/typescript" target="_blank" rel="noopener noreferrer">sdk/typescript ↗</a></p>
+  </div>
+  <div id="tip-sdk-rules" class="tip" role="dialog" aria-labelledby="tip-sdk-rules-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-sdk-rules-title">Signing rules</h3>
+    <ul>
+      <li><code>canonical_json</code> sorts keys and has no spaces. A transfer's payload is <code>{}</code> or <code>{"memo":"…"}</code>.</li>
+      <li>Transfer <code>nonce</code>: the sender's <code>next_nonce</code> from <code>/accounts/{address}/activity</code>. Nonces are sequential, so a transfer sent twice is refused the second time. <code>fee_ants</code> is exactly 25,000.</li>
+      <li>Action <code>nonce</code>: higher than the wallet's last one for that action (the SDK uses milliseconds). The signed payload must equal the request fields; fee routes add <code>"network_fee_ants": 25000</code>.</li>
+      <li>The body carries the ISO 8601 <code>timestamp</code>; the preimage carries its milliseconds.</li>
+    </ul>
+  </div>
+  <div id="tip-sdk-wallet" class="tip" role="dialog" aria-labelledby="tip-sdk-wallet-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-sdk-wallet-title">ANET Core Wallet</h3>
+    <ul>
+      <li>The keys stay in the extension; pages get addresses and signatures only. Connected sites can be revoked in the wallet.</li>
+      <li><code>signTransfer</code> sends through the wallet itself. A signed action from <code>signAction</code> is posted by your app: from a web page, the access rule of the API applies.</li>
+    </ul>
+    <p class="tip-links"><a href="api.html#cors">Access from a browser</a></p>
+  </div>
+
+  <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
+  <script src="../assets/js/developers.js?v=20261221"></script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>Tokens and names | A Network Developers</title>
+  <meta name="description" content="ANRC-20 tokens and .ant names on A Network Layer 1: rules, signed actions, on-chain records and SDK examples.">
+  <link rel="canonical" href="https://a-network.net/developers/tokens.html">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
+  <script src="../assets/js/theme-init.js?v=20261221"></script>
+  <link rel="stylesheet" href="../assets/css/developers.css?v=20261221">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page dev">
+    <section class="page-hero" aria-labelledby="tn-title">
+      <h1 id="tn-title">Tokens and names</h1>
+      <p class="lead">Built into Layer 1: no contract to deploy. <button type="button" class="tip-btn" aria-label="About native modules" aria-expanded="false" aria-controls="tip-tn-native"></button></p>
+      <nav class="dev-nav" aria-label="Developer hub">
+        <a href="./">Start</a>
+        <a href="quickstart.html">Quickstart</a>
+        <a href="api.html">API</a>
+        <a href="sdk.html">SDK and wallets</a>
+        <a href="tokens.html" aria-current="page">Tokens and names</a>
+        <a href="nodes.html">Nodes and protocol</a>
+      </nav>
+    </section>
+
+    <section class="card" id="anrc20" aria-labelledby="anrc20-title">
+      <div class="card-head">
+        <h2 id="anrc20-title">ANRC-20 tokens</h2>
+        <button type="button" class="tip-btn" aria-label="About ANRC-20 and native ANET" aria-expanded="false" aria-controls="tip-tn-anrc20"></button>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Field</th><th>Rule</th></tr></thead>
+          <tbody>
+            <tr><td><code>symbol</code></td><td>1–16 of A–Z, 0–9, _ and -, stored uppercase, unique. <code>ANET</code> and <code>WANET</code> are reserved</td></tr>
+            <tr><td><code>name</code></td><td>1–64 characters</td></tr>
+            <tr><td><code>decimals</code></td><td>0–18, for display; balances are whole units</td></tr>
+            <tr><td><code>owner</code>, <code>mintable</code></td><td>The creating wallet; whether it may mint later. Set at creation</td></tr>
+            <tr><td><code>total_supply</code></td><td>Whole units, at most 18,446,744,073,709,551,615; equals the sum of balances</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>POST</th><th>Who</th><th>Signed payload</th></tr></thead>
+          <tbody>
+            <tr><td><code>/tokens/anrc20/create</code></td><td>A wallet with 1,000 sessions, not a bootstrap seat</td><td><code>anrc20_create</code>: <code>route</code>, <code>symbol</code>, <code>name</code>, <code>decimals</code>, <code>initial_supply</code>, <code>mintable</code></td></tr>
+            <tr><td><code>/tokens/anrc20/mint</code></td><td>The owner, if mintable</td><td><code>anrc20_mint</code>: <code>route</code>, <code>to</code>, <code>symbol</code>, <code>amount</code></td></tr>
+            <tr><td><code>/tokens/anrc20/transfer</code></td><td>A holder</td><td><code>anrc20_transfer</code>: <code>route</code>, <code>to</code>, <code>symbol</code>, <code>amount</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Each pays the 25,000 ANTS network fee (<code>"network_fee_ants": 25000</code> in the signed payload). There is no burn and no administrator override.</p>
+      <div class="code"><div class="code-head">JavaScript</div><pre tabindex="0"><code>import { AnetClient } from "@a-network/anet-sdk";
+
+const client = new AnetClient();
+const key = process.env.ANET_PRIVATE_KEY;
+await client.createToken(key, { symbol: "MYTKN", name: "My Token", decimals: 8, initialSupply: 1_000_000n, mintable: false });
+await client.transferToken(key, "MYTKN", "ANET…", 250n);</code></pre></div>
+      <h3 id="anrc20-record">On chain</h3>
+      <p>Every operation is sealed as a <code>TokenTransferred</code> event: <code>symbol</code>, <code>amount</code>, <code>from</code> (<code>MINT</code> for create and mint), <code>to</code>, <code>op</code> and the signed <code>auth</code>. Show who authorized it:</p>
+      <div class="code"><div class="code-head">JavaScript</div><pre tabindex="0"><code>import { verifyAction } from "@a-network/anet-sdk";
+
+const signer = verifyAction(JSON.parse(event.attributes.auth), "anrc20_" + event.attributes.op);</code></pre></div>
+      <ul class="list links">
+        <li><a href="api.html#get-tokens"><span class="row-main"><span>Read tokens</span><span class="row-sub">GET /tokens/anrc20</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/ANRC20_SPEC.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>ANRC-20 specification</span><span class="row-sub">Rules, records, follower checks</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </section>
+
+    <section class="card" id="names" aria-labelledby="names-title">
+      <div class="card-head">
+        <h2 id="names-title">.ant names</h2>
+        <button type="button" class="tip-btn" aria-label="About .ant names and DNS" aria-expanded="false" aria-controls="tip-tn-dns"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-main"><span class="row-label">Name</span><span><code>&lt;label&gt;.ant</code>: 1–62 of a–z, 0–9 and inner single hyphens</span></span><button type="button" class="tip-btn" aria-label="About name rules" aria-expanded="false" aria-controls="tip-tn-label"></button></li>
+        <li><span class="row-main"><span class="row-label">Records</span><span>Owner, resolver, primary name</span></span><button type="button" class="tip-btn" aria-label="About name records" aria-expanded="false" aria-controls="tip-tn-records"></button></li>
+        <li><span class="row-main"><span class="row-label">Cost</span><span>No registration fee or renewal; 25,000 ANTS per action</span></span></li>
+        <li><span class="row-main"><span class="row-label">Who</span><span>Register, buy, bid, receive: 1,000 sessions</span></span><button type="button" class="tip-btn" aria-label="About eligibility" aria-expanded="false" aria-controls="tip-tn-eligible"></button></li>
+      </ul>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>POST</th><th>Signed payload</th><th>Signer</th></tr></thead>
+          <tbody>
+            <tr><td><code>/domains/register</code></td><td><code>ant_register</code>: <code>name</code></td><td>Registrant</td></tr>
+            <tr><td><code>/domains/transfer</code></td><td><code>ant_transfer</code>: <code>name</code>, <code>to</code></td><td>Owner</td></tr>
+            <tr><td><code>/domains/resolver</code></td><td><code>ant_set_resolver</code>: <code>name</code>, <code>address</code></td><td>Owner</td></tr>
+            <tr><td><code>/domains/primary</code></td><td><code>ant_set_primary</code>: <code>name</code> (<code>""</code> clears)</td><td>The wallet it resolves to</td></tr>
+            <tr><td><code>/domains/market/list</code></td><td><code>ant_list</code>: <code>name</code>, <code>kind</code>, <code>price_ants</code>, <code>duration_hours</code></td><td>Owner</td></tr>
+            <tr><td><code>/domains/market/cancel</code></td><td><code>ant_cancel</code>: <code>name</code>, <code>listing_id</code></td><td>Seller</td></tr>
+            <tr><td><code>/domains/market/buy</code></td><td><code>ant_buy</code>: <code>name</code>, <code>listing_id</code>, <code>price_ants</code></td><td>Buyer</td></tr>
+            <tr><td><code>/domains/market/bid</code></td><td><code>ant_bid</code>: <code>name</code>, <code>listing_id</code>, <code>amount_ants</code></td><td>Bidder</td></tr>
+            <tr><td><code>/domains/market/settle</code></td><td><code>ant_settle</code>: <code>name</code>, <code>listing_id</code></td><td>Seller or highest bidder</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Every payload also has <code>route</code> (the action) and <code>network_fee_ants</code>. Listing kinds: <code>fixed</code> (duration 0), <code>auction</code> (1–168 hours) and <code>domain-auction</code> (minimum bid 10,000 ANTS, 1–168 hours).</p>
+      <h3 id="send-to-name">Send to a name</h3>
+      <p>Resolve, show the name, the address, the amount and the fee, get a confirmation, resolve again, and sign to the <strong>address</strong>, never to the name.</p>
+      <div class="code"><div class="code-head">JavaScript</div><pre tabindex="0"><code>import { AnetClient } from "@a-network/anet-sdk";
+
+const client = new AnetClient();
+const to = await client.resolveDomain("digitalgold.ant"); // the resolver wallet right now
+// … show name, address, amount and fee; the user confirms …
+if ((await client.resolveDomain("digitalgold.ant")) !== to) throw new Error("The name changed: ask again");
+await client.transfer(process.env.ANET_PRIVATE_KEY, to, 100_000_000);
+
+await client.domainAction(process.env.ANET_PRIVATE_KEY, "ant_register", "mycolony");</code></pre></div>
+      <ul class="list links">
+        <li><a href="api.html#names"><span class="row-main"><span>Read names</span><span class="row-sub">GET /domains/…</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="../domains.html"><span class="row-main"><span>Names app</span><span class="row-sub">Search, register, trade</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/ANT_DOMAINS_SPEC.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>.ant specification</span><span class="row-sub">Rules, marketplace, follower checks</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-network">
+        <p id="ft-network" class="footer-title">Network</p>
+        <a href="../whitepaper.html">Whitepaper</a>
+        <a href="../tokenomics/">Tokenomics</a>
+        <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
+        <a href="../reserves.html">Proof of reserves</a>
+        <a href="../miners.html">Miners</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer">Chain archive</a>
+        <a href="../node/">Run a node</a>
+        <a href="../wanet/">wANET (BNB Chain)</a>
+      </nav>
+      <nav aria-labelledby="ft-apps">
+        <p id="ft-apps" class="footer-title">Apps</p>
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../nft.html">NFT gallery</a>
+        <a href="../portal.html">Member Portal</a>
+      </nav>
+      <nav aria-labelledby="ft-learn">
+        <p id="ft-learn" class="footer-title">Learn</p>
+        <a href="../guide/">Guide</a>
+        <a href="../developers/">Developers</a>
+        <a href="../ants-program.html">ANTS Program</a>
+        <a href="../web4.html">Web4</a>
+        <a href="../web5.html">Web5</a>
+        <a href="../support.html">Support</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <nav aria-labelledby="ft-legal">
+        <p id="ft-legal" class="footer-title">Legal</p>
+        <a href="../terms.html">Terms of Service</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../nft-identity-terms.html">NFT Identity Terms</a>
+        <a href="../nft-payment-policy.html">Payment Policy</a>
+        <a href="../badge-policy.html">Badge Policy</a>
+        <a href="../marketplace-terms.html">Marketplace Terms</a>
+        <a href="../wallet-extension-privacy.html">Wallet Extension Privacy</a>
+        <a href="../delete-account.html">Delete Account</a>
+      </nav>
+    </div>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">From the ANRC-20 and .ant specifications of ANET Core, 21 December 2026.</p>
+  </footer>
+
+  <!-- (i) popovers (assets/js/anet-ui.js) -->
+  <div id="tip-tn-native" class="tip" role="dialog" aria-labelledby="tip-tn-native-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-tn-native-title">Native modules</h3>
+    <ul>
+      <li>ANRC-20 and .ant are fixed-function modules of the node: no virtual machine and no user code. The producer applies every rule and every follower checks it again.</li>
+      <li>Every change is a signed action sealed in a block with its signature.</li>
+    </ul>
+  </div>
+  <div id="tip-tn-anrc20" class="tip" role="dialog" aria-labelledby="tip-tn-anrc20-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-tn-anrc20-title">ANRC-20 and native ANET</h3>
+    <ul>
+      <li>Token balances are separate from ANET. No token operation creates, destroys or moves native ANET, except the 25,000 ANTS fee.</li>
+      <li>Tokens are not EVM tokens and do not move to other chains by themselves.</li>
+    </ul>
+  </div>
+  <div id="tip-tn-dns" class="tip" role="dialog" aria-labelledby="tip-tn-dns-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-tn-dns-title">Not internet DNS</h3>
+    <ul>
+      <li><code>.ant</code> is a naming system of A Network Layer 1, not a top-level domain. Browsers do not resolve it; wallets, explorers and apps resolve it through the node.</li>
+      <li>Names are permanent: no expiry and no renewal.</li>
+    </ul>
+  </div>
+  <div id="tip-tn-label" class="tip" role="dialog" aria-labelledby="tip-tn-label-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-tn-label-title">Name rules</h3>
+    <ul>
+      <li>ASCII only, so look-alike Unicode names are refused. No hyphen first, last or twice in a row.</li>
+      <li>Input is trimmed and lowercased; the <code>.ant</code> suffix is optional. <code>anet.ant</code> and <code>wanet.ant</code> are reserved.</li>
+    </ul>
+  </div>
+  <div id="tip-tn-records" class="tip" role="dialog" aria-labelledby="tip-tn-records-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-tn-records-title">Records</h3>
+    <ul>
+      <li><code>owner</code> controls the name. <code>resolver</code> is the wallet it points to: the owner at registration, and the new owner after every transfer or sale.</li>
+      <li>A wallet may choose one primary name, which reverse lookups show only while that name resolves to it.</li>
+    </ul>
+  </div>
+  <div id="tip-tn-eligible" class="tip" role="dialog" aria-labelledby="tip-tn-eligible-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-tn-eligible-title">Eligibility</h3>
+    <ul>
+      <li>To register, buy, bid or receive a name: at least 1,000 completed sessions, an earlier Layer 1 settlement (an activation credit or a signed transfer it sent), and not a bootstrap seat.</li>
+      <li>Owners can always transfer, change the resolver, list and cancel.</li>
+    </ul>
+  </div>
+
+  <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
+  <script src="../assets/js/developers.js?v=20261221"></script>
+</body>
+</html>

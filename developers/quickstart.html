@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>Quickstart | A Network Developers</title>
+  <meta name="description" content="Read an ANET balance, list blocks and watch a transaction on A Network Layer 1, with curl and JavaScript.">
+  <link rel="canonical" href="https://a-network.net/developers/quickstart.html">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
+  <script src="../assets/js/theme-init.js?v=20261221"></script>
+  <link rel="stylesheet" href="../assets/css/developers.css?v=20261221">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page dev">
+    <section class="page-hero" aria-labelledby="qs-title">
+      <h1 id="qs-title">Quickstart</h1>
+      <p class="lead">Read the chain in three steps. <button type="button" class="tip-btn" aria-label="How to run the examples" aria-expanded="false" aria-controls="tip-qs-run"></button></p>
+      <nav class="dev-nav" aria-label="Developer hub">
+        <a href="./">Start</a>
+        <a href="quickstart.html" aria-current="page">Quickstart</a>
+        <a href="api.html">API</a>
+        <a href="sdk.html">SDK and wallets</a>
+        <a href="tokens.html">Tokens and names</a>
+        <a href="nodes.html">Nodes and protocol</a>
+      </nav>
+    </section>
+
+    <section class="card" id="balance" aria-labelledby="balance-title">
+      <div class="card-head">
+        <h2 id="balance-title">1. Read a balance</h2>
+        <button type="button" class="tip-btn" aria-label="About balances" aria-expanded="false" aria-controls="tip-qs-balance"></button>
+      </div>
+      <p><code>GET /accounts/{address}</code>: ANTS, spendable and still vesting.</p>
+      <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/accounts/ANETB7D253831AFBB32891FB29F9A18860F5C508</code></pre></div>
+      <div class="code"><div class="code-head">JavaScript</div><pre tabindex="0"><code>const NODE = "https://explorer.a-network.net";
+const address = "ANETB7D253831AFBB32891FB29F9A18860F5C508";
+
+const res = await fetch(`${NODE}/accounts/${address}`, {
+  headers: { accept: "application/json" },
+});
+if (res.status === 404) throw new Error("No account on chain for this address yet");
+const account = await res.json();
+console.log(`${account.anet_balance} ANET, ${account.spendable_ants} ANTS spendable`);</code></pre></div>
+      <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{
+  "address": "ANETB7D253831AFBB32891FB29F9A18860F5C508",
+  "ants_balance": 13727231652,
+  "anet_balance": "137.27231652",
+  "asset_balances": { "WANET": 23018931 },
+  "sessions": 0,
+  …
+  "locked_ants": 0,
+  "unlocked_ants": 13727231652,
+  "spendable_ants": 13727231652,
+  "unlocks": []
+}</code></pre></div>
+    </section>
+
+    <section class="card" id="blocks" aria-labelledby="blocks-title">
+      <div class="card-head">
+        <h2 id="blocks-title">2. List blocks</h2>
+        <button type="button" class="tip-btn" aria-label="About block heights and positions" aria-expanded="false" aria-controls="tip-qs-blocks"></button>
+      </div>
+      <p>The latest blocks with <code>limit</code>, any range by chain position with <code>from</code>, <code>to</code> and <code>position=true</code>.</p>
+      <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s "https://explorer.a-network.net/blocks?limit=5"
+curl -s "https://explorer.a-network.net/blocks?from=50700&amp;to=50720&amp;position=true"</code></pre></div>
+      <div class="code"><div class="code-head">JavaScript</div><pre tabindex="0"><code>const NODE = "https://explorer.a-network.net";
+async function get(path) {
+  const res = await fetch(NODE + path, { headers: { accept: "application/json" } });
+  return res.json();
+}
+
+const head = await get("/sync/head");
+const last = head.block_count - 1; // chain position of the tip
+const blocks = await get(`/blocks?from=${last - 4}&amp;to=${last}&amp;position=true`);
+for (const b of blocks) {
+  const counts = `${b.transactions.length} tx, ${b.events.length} events`;
+  console.log(b.block_height, b.hash.slice(0, 16), b.epoch_end, counts);
+}</code></pre></div>
+      <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>[
+  {
+    "hash_version": 4,
+    "block_height": 50712,
+    "epoch_start": "2026-12-21T12:59:50Z",
+    "epoch_end": "2026-12-21T12:59:52Z",
+    "previous_hash": "188c464fd9b42bb0ba74dbc57e61a61f2ba64dfc6461a9ac2bb16849d3d55662",
+    "hash": "8a61a3d595762daa0d0732b5250f008adf1eea17c10d21c7e30e907fe94b1620",
+    "transactions": [],
+    "total_fees_ants": 0,
+    "block_event": "Identity: NFT Identity issued",
+    "events": [{ "event_type": "NftIdentity", … }],
+    …
+    "state_root": "f65f4793b3912bf7b426408af64633f62926522eab4654aec5f7d2fd08304fc7",
+    "producer_signature": "fd16f0e5e69872d8…dbed33a0b6e8c00"
+  },
+  …
+]</code></pre></div>
+    </section>
+
+    <section class="card" id="watch" aria-labelledby="watch-title">
+      <div class="card-head">
+        <h2 id="watch-title">3. Watch a transaction</h2>
+        <button type="button" class="tip-btn" aria-label="About confirmations" aria-expanded="false" aria-controls="tip-qs-watch"></button>
+      </div>
+      <p>The node has no lookup by transaction hash. <code>POST /transactions</code> answers <code>202</code> with the hash of your signed transfer; then read the sender's history until that hash is <code>confirmed</code>.</p>
+      <div class="code"><div class="code-head">Answer of POST /transactions</div><pre tabindex="0"><code>{ "transaction_id": "&lt;tx_hash&gt;", "status": "queued" }</code></pre></div>
+      <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s "https://explorer.a-network.net/accounts/ANETE53B24FD164529753D5B2CEA1251D616C923/activity?limit=50"</code></pre></div>
+      <div class="code"><div class="code-head">JavaScript</div><pre tabindex="0"><code>const NODE = "https://explorer.a-network.net";
+
+// Resolves with the sender's history entry once the transfer is sealed in a block.
+async function waitForTransfer(from, txHash, { everyMs = 15_000, timeoutMs = 30 * 60_000 } = {}) {
+  const until = Date.now() + timeoutMs;
+  while (Date.now() &lt; until) {
+    const url = `${NODE}/accounts/${from}/activity?limit=50`;
+    const res = await fetch(url, { headers: { accept: "application/json" } });
+    const { history } = await res.json();
+    const entry = history.find((item) => item.tx_hash === txHash);
+    if (entry?.status === "confirmed") return entry;
+    await new Promise((resolve) => setTimeout(resolve, everyMs));
+  }
+  throw new Error(`${txHash} is not in a block yet`);
+}
+
+const entry = await waitForTransfer(
+  "ANETE53B24FD164529753D5B2CEA1251D616C923",
+  "3f70b1115ea75ab3e53197630b1ad8230c9aa4fb4c0c3de016796b617e7f0d65",
+);
+console.log(`block ${entry.block_number}, ${entry.confirmations} confirmations`);</code></pre></div>
+      <div class="code"><div class="code-head">Response (trimmed)</div><pre tabindex="0"><code>{
+  "address": "ANETE53B24FD164529753D5B2CEA1251D616C923",
+  "source": "anet_l1_blocks_and_mempool",
+  "next_nonce": 1,
+  …
+  "history": [
+    {
+      "transaction_type": "wallet_transfer",
+      "direction": "outgoing",
+      "amount": 10230799007,
+      "fee_ants": 1000,
+      "from_address": "ANETE53B24FD164529753D5B2CEA1251D616C923",
+      "to_address": "ANET467DB4EEB1513402D5ACA10A3177FD669CAA",
+      …
+      "status": "confirmed",
+      "tx_hash": "3f70b1115ea75ab3e53197630b1ad8230c9aa4fb4c0c3de016796b617e7f0d65",
+      "block_number": 4770,
+      "block_hash": "26d0863f29afd71991193dbebfd929de4608f73803b6c83058d9dd00012d5ae7",
+      "confirmations": 45946,
+      …
+    },
+    …
+  ]
+}</code></pre></div>
+    </section>
+
+    <section class="card" aria-labelledby="next-title">
+      <div class="card-head"><h2 id="next-title">Next</h2></div>
+      <ul class="list links">
+        <li><a href="sdk.html#sdk"><span class="row-main"><span>Send a transfer</span><span class="row-sub">Sign with the SDK, then POST /transactions</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="api.html"><span class="row-main"><span>API reference</span><span class="row-sub">Every public route</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="nodes.html#node"><span class="row-main"><span>Run a node</span><span class="row-sub">The same API from your own verified copy</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-network">
+        <p id="ft-network" class="footer-title">Network</p>
+        <a href="../whitepaper.html">Whitepaper</a>
+        <a href="../tokenomics/">Tokenomics</a>
+        <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
+        <a href="../reserves.html">Proof of reserves</a>
+        <a href="../miners.html">Miners</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer">Chain archive</a>
+        <a href="../node/">Run a node</a>
+        <a href="../wanet/">wANET (BNB Chain)</a>
+      </nav>
+      <nav aria-labelledby="ft-apps">
+        <p id="ft-apps" class="footer-title">Apps</p>
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../nft.html">NFT gallery</a>
+        <a href="../portal.html">Member Portal</a>
+      </nav>
+      <nav aria-labelledby="ft-learn">
+        <p id="ft-learn" class="footer-title">Learn</p>
+        <a href="../guide/">Guide</a>
+        <a href="../developers/">Developers</a>
+        <a href="../ants-program.html">ANTS Program</a>
+        <a href="../web4.html">Web4</a>
+        <a href="../web5.html">Web5</a>
+        <a href="../support.html">Support</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <nav aria-labelledby="ft-legal">
+        <p id="ft-legal" class="footer-title">Legal</p>
+        <a href="../terms.html">Terms of Service</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../nft-identity-terms.html">NFT Identity Terms</a>
+        <a href="../nft-payment-policy.html">Payment Policy</a>
+        <a href="../badge-policy.html">Badge Policy</a>
+        <a href="../marketplace-terms.html">Marketplace Terms</a>
+        <a href="../wallet-extension-privacy.html">Wallet Extension Privacy</a>
+        <a href="../delete-account.html">Delete Account</a>
+      </nav>
+    </div>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">Every example ran against the live node on 21 December 2026; responses are trimmed (…).</p>
+  </footer>
+
+  <!-- (i) popovers (assets/js/anet-ui.js) -->
+  <div id="tip-qs-run" class="tip" role="dialog" aria-labelledby="tip-qs-run-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-qs-run-title">Running the examples</h3>
+    <ul>
+      <li>curl: any terminal.</li>
+      <li>JavaScript: save as <code>example.mjs</code> and run <code>node example.mjs</code> (Node.js 18 or newer), or run it on your server.</li>
+      <li>From a web page, read the access rule first.</li>
+    </ul>
+    <p class="tip-links"><a href="api.html#cors">Access from a browser</a></p>
+  </div>
+  <div id="tip-qs-balance" class="tip" role="dialog" aria-labelledby="tip-qs-balance-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-qs-balance-title">Balances</h3>
+    <ul>
+      <li><code>ants_balance</code> is the total in ANTS (1 ANET = 100,000,000 ANTS); <code>anet_balance</code> is the same amount as a decimal string.</li>
+      <li><code>locked_ants</code> is still vesting (AIP-2) and <code>unlocks</code> lists when; <code>spendable_ants</code> is what the wallet can send now, after its queued transfers.</li>
+      <li>404 means the address has no account on chain yet. Addresses are uppercase.</li>
+    </ul>
+  </div>
+  <div id="tip-qs-blocks" class="tip" role="dialog" aria-labelledby="tip-qs-blocks-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-qs-blocks-title">Heights and positions</h3>
+    <ul>
+      <li><code>limit</code> returns the latest blocks, oldest first, at most 128.</li>
+      <li>A range returns at most 256 blocks. The chain position of the tip is <code>block_count - 1</code> from <code>GET /sync/head</code>.</li>
+      <li>Heights 73, 74, 92, 94, 1193, 1381 and 1602 appear twice in early history, so index blocks by position or by hash.</li>
+    </ul>
+  </div>
+  <div id="tip-qs-watch" class="tip" role="dialog" aria-labelledby="tip-qs-watch-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-qs-watch-title">Confirmations</h3>
+    <ul>
+      <li><code>queued</code>: accepted by the producer, waiting for a block. <code>confirmed</code>: sealed in block <code>block_number</code>.</li>
+      <li><code>confirmations</code> is the tip height minus the block height, plus one. A block is sealed when there is work, every few minutes on mainnet.</li>
+      <li>There are no reorganizations. Exchanges credit a deposit once their own follower node has verified its block.</li>
+    </ul>
+    <p class="tip-links"><a href="nodes.html#exchange">Exchange integration</a></p>
+  </div>
+
+  <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
+  <script src="../assets/js/developers.js?v=20261221"></script>
+</body>
+</html>

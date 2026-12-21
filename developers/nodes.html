@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>Nodes and protocol | A Network Developers</title>
+  <meta name="description" content="Run an ANET Core follower node and its read-only API, integrate native ANET in an exchange, and follow the protocol: AIPs, activation heights and the security model.">
+  <link rel="canonical" href="https://a-network.net/developers/nodes.html">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
+  <script src="../assets/js/theme-init.js?v=20261221"></script>
+  <link rel="stylesheet" href="../assets/css/developers.css?v=20261221">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page dev">
+    <section class="page-hero" aria-labelledby="np-title">
+      <h1 id="np-title">Nodes and protocol</h1>
+      <p class="lead">Verify the chain yourself. <button type="button" class="tip-btn" aria-label="About producer and followers" aria-expanded="false" aria-controls="tip-np-roles"></button></p>
+      <nav class="dev-nav" aria-label="Developer hub">
+        <a href="./">Start</a>
+        <a href="quickstart.html">Quickstart</a>
+        <a href="api.html">API</a>
+        <a href="sdk.html">SDK and wallets</a>
+        <a href="tokens.html">Tokens and names</a>
+        <a href="nodes.html" aria-current="page">Nodes and protocol</a>
+      </nav>
+    </section>
+
+    <section class="card" id="node" aria-labelledby="node-title">
+      <div class="card-head">
+        <h2 id="node-title">Run a node</h2>
+        <button type="button" class="tip-btn" aria-label="About follower nodes" aria-expanded="false" aria-controls="tip-np-follower"></button>
+      </div>
+      <p>ANET Core runs a follower: it downloads the chain, checks every block and serves the read-only API on your computer. Free; it never mines.</p>
+      <ul class="list links">
+        <li><a href="../node/"><span class="row-main"><span>Download ANET Core</span><span class="row-sub">Windows, Mac, Linux, phone</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/releases" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>All releases</span><span class="row-sub">Binaries with SHA256SUMS</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+      </ul>
+      <p>With no arguments it follows mainnet and serves its API and dashboard at <code>http://127.0.0.1:9090</code>. On a server, name everything:</p>
+      <div class="code"><div class="code-head">Shell</div><pre tabindex="0"><code>./anet-private-mainnet \
+  --follow-peer https://explorer.a-network.net \
+  --expect-chain-id anet-private-mainnet-1 \
+  --follower-store ./anet-store \
+  --rpc-bind 127.0.0.1:9090
+
+curl -s http://127.0.0.1:9090/sync/head</code></pre></div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>--follow-peer URL[,URL…]</code></td><td>Producer and other followers; the node syncs from the furthest one whose blocks verify</td></tr>
+            <tr><td><code>--expect-chain-id ID</code></td><td>Refuses a peer on another chain. Default <code>anet-private-mainnet-1</code></td></tr>
+            <tr><td><code>--follower-store DIR</code></td><td>The verified chain (<code>ANET_FOLLOWER_STORE</code>)</td></tr>
+            <tr><td><code>--rpc-bind ADDR</code></td><td>Serves the read-only API (<code>ANET_FOLLOWER_RPC_BIND</code>)</td></tr>
+            <tr><td><code>--follow-once</code></td><td>Syncs once and exits</td></tr>
+            <tr><td><code>--verify-peer URL --verify-once</code></td><td>Audits a node's whole history without keeping a store</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="follower-api">Its API</h3>
+      <p>Read-only, and any website may call it. Send transactions to the producer.</p>
+      <p><code>/</code> (dashboard), <code>/health</code>, <code>/sync/head</code>, <code>/blocks?from=&amp;to=</code>, <code>/node/status</code>, <code>/supply</code>, <code>/burns</code>, <code>/accounts/eligible</code>, <code>/accounts/{address}</code>, <code>/tokens/anrc20</code>, <code>/tokens/anrc20/{symbol}</code>, <code>/domains/name/{name}</code>, <code>/domains/reverse/{address}</code>, <code>/domains/owner/{address}</code>, <code>/domains/market</code>, <code>/identity/nft/id/{id}</code>, <code>/identity/nft/owner/{wallet}</code>, <code>/creator-nft/…</code>, <code>/htlc</code>, <code>/htlc/{id}</code>, <code>/network/seeds</code>.</p>
+      <h3 id="devnet">Local devnet</h3>
+      <p>There is no public testnet. This script starts PostgreSQL, a producer (chain <code>anet-devnet-1</code>, <code>http://127.0.0.1:18080</code>), three followers and two hostile peers, runs signed operations through the SDK and reports PASS or FAIL.</p>
+      <div class="code"><div class="code-head">Shell</div><pre tabindex="0"><code>PG_BIN=/path/to/postgresql/bin scripts/devnet/multinode-test.sh</code></pre></div>
+      <ul class="list links">
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/NODE_OPERATOR_GUIDE.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Node operator guide</span><span class="row-sub">Services, peers, monitoring, recovery</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </section>
+
+    <section class="card" id="exchange" aria-labelledby="exchange-title">
+      <div class="card-head">
+        <h2 id="exchange-title">Exchange integration</h2>
+        <button type="button" class="tip-btn" aria-label="About deposits under AIP-2" aria-expanded="false" aria-controls="tip-np-aip2"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-main"><span class="row-label">Identify mainnet</span><span>Chain ID and genesis hash from <code>/sync/head</code></span></span></li>
+        <li><span class="row-main"><span class="row-label">Block producer</span><code>ANET42B8FE58FF57D3F095B5C26294DCD785C2B0</code></span><button type="button" class="tip-btn" aria-label="About the producer signature" aria-expanded="false" aria-controls="tip-np-producer"></button></li>
+        <li><span class="row-main"><span class="row-label">Address check</span><span><code>^ANET[0-9A-F]{36}$</code>, no checksum</span></span></li>
+      </ul>
+      <ol class="dev-points">
+        <li><strong>Run your own followers</strong>, two on separate machines if you can, and read only blocks they verified.</li>
+        <li><strong>Deposits:</strong> read blocks by chain position from your last one; a deposit is a <code>transfer</code> to your address. Credit each <code>tx_hash</code> once.</li>
+        <li><strong>Withdrawals:</strong> get <code>next_nonce</code> and the fee, sign offline, store the signed transfer, then <code>POST /transactions</code> to the producer. A retry resends the same signed transfer.</li>
+        <li><strong>Finality:</strong> one producer, no reorganizations. Credit once your follower verified the block; for large amounts wait one more block and compare <code>/sync/head</code> on a second node. Stop on a <code>divergent</code> or <code>rejected</code> peer.</li>
+      </ol>
+      <p class="hint">Not available: lookup by transaction hash, a mempool feed, push notifications, sending through followers.</p>
+      <ul class="list links">
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/EXCHANGE_INTEGRATION_KIT.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Exchange integration kit</span><span class="row-sub">Formats, flows, simulator, security</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </section>
+
+    <section class="card" id="protocol" aria-labelledby="protocol-title">
+      <div class="card-head">
+        <h2 id="protocol-title">Protocol</h2>
+        <button type="button" class="tip-btn" aria-label="About AIPs" aria-expanded="false" aria-controls="tip-np-aip"></button>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>AIP</th><th>Title</th><th>Activation</th></tr></thead>
+          <tbody>
+            <tr><td class="nowrap"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-1.md" target="_blank" rel="noopener noreferrer">AIP-1</a></td><td>PI/ANET peer-to-peer market</td><td>Draft</td></tr>
+            <tr><td class="nowrap"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-2.md" target="_blank" rel="noopener noreferrer">AIP-2</a></td><td>Vesting follows the coins; unlocked ANET moves freely</td><td>Block 48,000 · 0.7.1</td></tr>
+            <tr><td class="nowrap"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-3.md" target="_blank" rel="noopener noreferrer">AIP-3</a></td><td>Followers derive the fee-recipient validator set</td><td>Block 53,000 · 0.9.0</td></tr>
+            <tr><td class="nowrap"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-4.md" target="_blank" rel="noopener noreferrer">AIP-4</a></td><td>Followers attribute every balance change</td><td>Block 58,000 · 0.9.0</td></tr>
+            <tr><td class="nowrap"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-5.md" target="_blank" rel="noopener noreferrer">AIP-5</a></td><td>Hash time-locked transfers for P2P atomic swaps</td><td>Block 60,000 · 0.10.0</td></tr>
+            <tr><td class="nowrap"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-6.md" target="_blank" rel="noopener noreferrer">AIP-6</a></td><td>Reversible bridge for miners</td><td>Draft</td></tr>
+            <tr><td class="nowrap"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-7.md" target="_blank" rel="noopener noreferrer">AIP-7</a></td><td>White Paper v6.0: circulating ANET for every wallet</td><td>Block 60,000 · 0.10.0</td></tr>
+            <tr><td class="nowrap"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-8.md" target="_blank" rel="noopener noreferrer">AIP-8</a></td><td>Retired bootstrap seats, native burns and a burn-proof issuance cap</td><td>Block 66,000 · 0.11.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">Earlier amendments: 4.9 fixed fee and NFT Identity (block 44,650), 5.1 Creator NFTs (45,000), 5.2 value range and 5.3 block signing authority (whole history). Compare a height with the tip in <code>GET /sync/head</code>.</p>
+
+      <h3 id="security">Security model</h3>
+      <ul class="dev-points">
+        <li><strong>Who:</strong> one producer orders and signs every block (required from height 44,677); every follower re-verifies every block from the published genesis.</li>
+        <li><strong>Double spending:</strong> a signature over the whole transfer, sequential nonces, a balance check that counts queued transfers, vesting and the supply cap, checked by the producer and every follower.</li>
+        <li><strong>Replay:</strong> the chain ID is signed, so a signature from another chain is refused; signed actions have a nonce per wallet and action.</li>
+        <li><strong>Copies:</strong> the genesis block and the producer's signature are pinned; a copied chain cannot create ANET on mainnet.</li>
+        <li><strong>Finality:</strong> no reorganizations. A block is final once the producer signed it and your follower verified it, unless the producer signs two blocks at one height, which comparing nodes detects.</li>
+        <li><strong>Trusted:</strong> the session counts behind mining credits and a few off-chain facts, within caps that followers check.</li>
+      </ul>
+      <ul class="list links">
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/SECURITY_MODEL.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Security model</span><span class="row-sub">Double spending, replay, cloning, finality</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/AIP.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>AIP process</span><span class="row-sub">Propose a change</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+        <li><a href="../whitepaper.html"><span class="row-main"><span>Whitepaper</span><span class="row-sub">Sealed on Layer 1</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-network">
+        <p id="ft-network" class="footer-title">Network</p>
+        <a href="../whitepaper.html">Whitepaper</a>
+        <a href="../tokenomics/">Tokenomics</a>
+        <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
+        <a href="../reserves.html">Proof of reserves</a>
+        <a href="../miners.html">Miners</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer">Chain archive</a>
+        <a href="../node/">Run a node</a>
+        <a href="../wanet/">wANET (BNB Chain)</a>
+      </nav>
+      <nav aria-labelledby="ft-apps">
+        <p id="ft-apps" class="footer-title">Apps</p>
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../nft.html">NFT gallery</a>
+        <a href="../portal.html">Member Portal</a>
+      </nav>
+      <nav aria-labelledby="ft-learn">
+        <p id="ft-learn" class="footer-title">Learn</p>
+        <a href="../guide/">Guide</a>
+        <a href="../developers/">Developers</a>
+        <a href="../ants-program.html">ANTS Program</a>
+        <a href="../web4.html">Web4</a>
+        <a href="../web5.html">Web5</a>
+        <a href="../support.html">Support</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <nav aria-labelledby="ft-legal">
+        <p id="ft-legal" class="footer-title">Legal</p>
+        <a href="../terms.html">Terms of Service</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../nft-identity-terms.html">NFT Identity Terms</a>
+        <a href="../nft-payment-policy.html">Payment Policy</a>
+        <a href="../badge-policy.html">Badge Policy</a>
+        <a href="../marketplace-terms.html">Marketplace Terms</a>
+        <a href="../wallet-extension-privacy.html">Wallet Extension Privacy</a>
+        <a href="../delete-account.html">Delete Account</a>
+      </nav>
+    </div>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">From the ANET Core node guide, exchange kit, AIPs and security model, 21 December 2026.</p>
+  </footer>
+
+  <!-- (i) popovers (assets/js/anet-ui.js) -->
+  <div id="tip-np-roles" class="tip" role="dialog" aria-labelledby="tip-np-roles-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-np-roles-title">Producer and followers</h3>
+    <ul>
+      <li>The producer, run by A Network, orders transactions and seals and signs the blocks. It is the only node that accepts transactions.</li>
+      <li>Followers, run by anyone, re-verify every block and serve their own copy. They make the producer auditable, not replaceable.</li>
+    </ul>
+  </div>
+  <div id="tip-np-follower" class="tip" role="dialog" aria-labelledby="tip-np-follower-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-np-follower-title">Follower nodes</h3>
+    <ul>
+      <li>No keys and no database. About 200 MB of disk; the first sync takes about two minutes.</li>
+      <li>A block that fails any check is rejected, and the peer that served it is marked <code>rejected</code>.</li>
+    </ul>
+  </div>
+  <div id="tip-np-aip2" class="tip" role="dialog" aria-labelledby="tip-np-aip2-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-np-aip2-title">Deposits since AIP-2</h3>
+    <ul>
+      <li>Since block 48,000 any wallet, even one with no sessions, receives, holds and sends unlocked ANET. Coins still vesting move only to wallets with 1,000 sessions, keeping their unlock dates.</li>
+      <li>The kit's “current blocker” note, about the 1,000-session rule for every recipient, was written before AIP-2.</li>
+    </ul>
+    <p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-7.md" target="_blank" rel="noopener noreferrer">AIP-7, section 1 ↗</a></p>
+  </div>
+  <div id="tip-np-producer" class="tip" role="dialog" aria-labelledby="tip-np-producer-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-np-producer-title">Producer signature</h3>
+    <ul>
+      <li>Every block from height 44,677 carries this address's signature, and every node checks it (amendment 5.3). A designated successor key is published.</li>
+    </ul>
+  </div>
+  <div id="tip-np-aip" class="tip" role="dialog" aria-labelledby="tip-np-aip-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-np-aip-title">ANET Improvement Proposals</h3>
+    <ul>
+      <li>Like Bitcoin's BIPs: no change to what a node accepts ships without an accepted AIP.</li>
+      <li>A consensus change activates at a published block height, after a release that every node installs first. Nothing may change the 21,000,000 ANET cap, the issuance schedule or existing balances.</li>
+    </ul>
+  </div>
+
+  <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
+  <script src="../assets/js/developers.js?v=20261221"></script>
+</body>
+</html>
