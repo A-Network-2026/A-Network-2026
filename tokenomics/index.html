@@ -294,6 +294,7 @@
       </div>
       <p class="hint tok-foot">Every other address circulates, the PancakeSwap pool included. <button type="button" class="tip-btn" aria-label="How this differs from Outside vault and pool" aria-expanded="false" aria-controls="tip-api-vs-external"></button></p>
       <p class="hint">ANET (L1): no excluded addresses; every figure comes from the node’s <a href="https://explorer.a-network.net/supply" target="_blank" rel="noopener noreferrer">/supply ↗</a> · <a href="../scan.html#/supply">AnetScan supply</a></p>
+      <p class="hint">Scheduled owner burn: 102.30 ANET at block 66,000 (AIP-8) <button type="button" class="tip-btn" aria-label="About the scheduled owner burn" aria-expanded="false" aria-controls="tip-owner-burn"></button></p>
     </section>
 
     <section class="card" aria-labelledby="verify-title">
@@ -450,6 +451,16 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-burned-title">Cumulative burns</h3>
     <p>ANET (L1) removed for good, for example by an export to wANET (BNB Chain), which burns ANET (L1) one for one (exports are currently closed). From block 66,000 (AIP-8), also native burns signed by a wallet and the retired bootstrap seat of the owner. Burned coins never count as supply again, and they do not free room for new issuance.</p>
+    <p>At block 50,787 (21 December 2026), the owner’s signing wallet <a href="../scan.html?q=ANET467DB4EEB1513402D5ACA10A3177FD669CAA">ANET467D…9CAA</a> swapped its 0.76012103 wANET (L1) into the ANET–wANET pool for 102.28014605 ANET to restore pool parity before block 60,000; all 102.29949836 ANET in that wallet (less the 0.00025 ANET network fee) is held for signed native burn once AIP-8 activates at block 66,000.</p>
+  </div>
+  <div id="tip-owner-burn" class="tip" role="dialog" aria-labelledby="tip-owner-burn-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-owner-burn-title">Pool-parity swap and scheduled burn (21 December 2026)</h3>
+    <ul>
+      <li><strong>What changed from White Paper v6.2 Section 30:</strong> White Paper v6.2 (sealed at block 50,189) planned to unwrap 0.76012103 wANET (L1) in <a href="../scan.html?q=ANET467DB4EEB1513402D5ACA10A3177FD669CAA">ANET467D…9CAA</a> after block 66,000 and burn ~0.78 ANET, which would have left ~102 ANET of pool imbalance open to arbitrage at block 60,000 (AIP-7).</li>
+      <li><strong>On-chain execution (block 50,787):</strong> On 21 December 2026 18:22:28 UTC (block <code>79883e73cca7a13cb050d4f7f6da0c5d7f9472c5b7bbb8cb3c641e72b3c533e2</code>, action <code>eac09e0999e9413989284cd782cbd7a160fecdd659bf4209e2d52f85c60578b6</code>), <code>ANET467D…9CAA</code> swapped 0.76012103 wANET (L1) into the <code>ANET-WANET</code> pool for 102.28014605 ANET (25,000 ANTS network fee), restoring pool reserves to 1.30774171 ANET and 0.76981069 wANET (L1).</li>
+      <li><strong>Scheduled AIP-8 burn (block 66,000):</strong> <code>ANET467D…9CAA</code> now holds 102.29949836 ANET (0 wANET). Instead of burning ~0.78 ANET, the owner commits to burn all 102.29924836 ANET (after the 0.00025 ANET burn fee)—40.61% of all legacy-era native issuance—via signed <code>native_burn</code> (<code>AnetBurned</code>) once AIP-8 activates at block 66,000. Until then those coins remain counted in <code>/supply/anet/circulating</code>.</li>
+    </ul>
   </div>
   <div id="tip-burn-records" class="tip" role="dialog" aria-labelledby="tip-burn-records-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -483,7 +494,7 @@
     <ul>
       <li>Issued ANET (L1) that is not locked: outstanding − locked. The whitepaper calls it issued and spendable, or circulating.</li>
       <li>It is held in wallets, in DEX pool reserves and as the ANET (L1) backing wANET (L1). Pool and escrow coins are not in any wallet.</li>
-      <li>As of block 50,134: 137.30 ANET in wallets, 113.59 ANET in DEX pool reserves (including the 10 ANET operator reserve, which is excluded from markets) and 1.00 ANET backing wANET (L1).</li>
+      <li>As of block 50,787: 239.58 ANET in wallets (including 102.30 ANET in <a href="../scan.html?q=ANET467DB4EEB1513402D5ACA10A3177FD669CAA">ANET467D…9CAA</a> held for the block-66,000 AIP-8 native burn), 11.31 ANET in DEX pool reserves (including the 10 ANET operator reserve, which is excluded from markets) and 1.00 ANET backing wANET (L1).</li>
       <li>Unlocked coins in a wallet can be sent to any wallet, even one with 0 mining sessions (since AIP-2, block 48,000).</li>
     </ul>
   </div>
