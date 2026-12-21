@@ -1,13 +1,16 @@
 /* AnetScan — the A Network Layer 1 explorer (scan.html), Etherscan-style. The home page shows the network figures
  * and the latest blocks and transactions; hash routes (#/block/:height, #/tx/:hash, #/address/:addr, #/blocks,
- * #/txs, #/tokens, #/token/:symbol, #/validators, #/supply, #/dex, #/charts) make every view a shareable link on
- * GitHub Pages. Everything is read live from the chain node's JSON API; pure helpers are in scan-lib.js. What
+ * #/txs, #/accounts, #/tokens, #/token/:symbol, #/validators, #/supply, #/dex, #/charts) make every view a shareable
+ * link on GitHub Pages. Everything is read live from the chain node's JSON API; pure helpers are in scan-lib.js. What
  * comes from the node, the URL or the search box is escaped before it reaches innerHTML. */
 (function () {
   "use strict";
 
   const L = window.AnetScanLib;
   const CHAIN_NODE = "https://explorer.a-network.net";
+  // The node's Web2 views (/account/full) answer browsers only on the website's own origins (ANET Core 0.11.1 CORS);
+  // AnetScan served from anywhere else reads the public routes alone.
+  const SITE_ORIGIN = /^https:\/\/(www\.)?a-network\.net$/.test(location.origin);
   const API_TIMEOUT_MS = 8000;
   const RANGE_TIMEOUT_MS = 30000; // 256 blocks can be megabytes when they carry many events
   const WINDOW = 256; // the largest range GET /blocks?from=&to= returns
@@ -20,7 +23,7 @@
     const t = setTimeout(() => ctl.abort(), timeoutMs);
     try {
       const r = await fetch(url, { cache: "no-store", signal: ctl.signal, headers: { accept: "application/json" } });
-      if (!r.ok) throw new Error("HTTP " + r.status);
+      if (!r.ok) throw Object.assign(new Error("HTTP " + r.status), { status: r.status, body: await r.json().catch(() => null) });
       const j = await r.json();
       if (j && j.error) throw new Error(j.error);
       return j;
@@ -101,6 +104,7 @@
   const copy = (v) => (v ? `<button type="button" class="copy" data-copy="${esc(v)}" aria-label="Copy">${ICON.copy}</button>` : "");
   const mono = (v) => (v ? `<span class="mono">${esc(v)}</span>${copy(v)}` : "—");
   const blockA = (h) => `<a href="${to("block", h)}">${esc(num(h))}</a>`;
+  const confirmations = (n) => `${num(n)} confirmation${Number(n) === 1 ? "" : "s"}`;
   const txA = (hash, height) => (hash ? `<a class="mono" href="${to("tx", hash, height != null ? { block: height } : null)}" title="${esc(hash)}">${esc(shortHash(hash, 10, 6))}</a>` : "—");
   function addrA(a, full) {
     const s = String(a || "");
@@ -110,6 +114,7 @@
     return `<a class="mono" href="${to("address", s)}" title="${esc(s)}">${text}</a>` + (full ? copy(s) : "");
   }
   const pre = (value) => `<pre class="json">${esc(JSON.stringify(value == null ? {} : value, null, 2))}</pre>`;
+  const details = (e) => esc(Object.entries((e && e.attributes) || {}).map(([k, v]) => `${k}: ${v}`).join(" · "));
   const card = (title, body, extra = "") => `<section class="card">${title || extra ? `<div class="card-head"><h2>${title}</h2>${extra}</div>` : ""}${body}</section>`;
 
   // Etherscan-style overview rows: [label, value HTML, tip key].
@@ -153,9 +158,9 @@
     supply: ["Supply issued", "ANET (L1) issued so far against the fixed cap of 21,000,000 ANET. 1 ANET = 100,000,000 ANTS. Burns never lower the issued total."],
     validators: ["Validators", "The live validator set, derived on chain from session counts (most sessions first): session weight, voting power, bootstrap or organic origin, and online status from validator heartbeats."],
     latest: ["Latest transactions", "Transactions in the latest 64 blocks. When they hold none, the latest block events are listed instead, marked Event."],
-    txs: ["Transactions", "The node keeps no transaction index, so this list reads 256 blocks per page and shows their transactions, with DEX and token actions recorded as events with a transaction hash.", "Most blocks carry only events (sessions, NFT Identity): open a block to see them."],
-    txscan: ["Finding a transaction", "The node has no transaction-by-hash index. AnetScan reads the block named in the link (…?block=height), else the latest 512 blocks. Links from AnetScan pages always name the block."],
-    status: ["Status", "Sealed: the block producer signed this block and the chain built on it. Confirmations count the blocks sealed after it."],
+    txs: ["Transactions", "This list reads the chain 256 blocks per page and shows their transactions, with DEX and token actions recorded as events with a transaction hash.", "Most blocks carry only events (sessions, NFT Identity): open a block to see them. Any transaction or signed action opens from the search box by its hash."],
+    txscan: ["Finding a transaction", "AnetScan asks the chain node for the hash (GET /transactions/:hash, ANET Core 0.11.1). It finds a transaction in any block, a signed action (NFT Identity, .ant name, ANRC-20, DEX and more) by the hash its events carry, and a transfer or action that the producer has queued for its next block.", "A hash that is neither may be a block's: AnetScan then opens that block.", "If the node cannot answer, AnetScan reads the block named in the link (…?block=height), else the latest 512 blocks."],
+    status: ["Status", "Sealed: the block producer signed the block and the chain built on it. Pending: the producer accepted it for its next block.", "Confirmations count the blocks from this block to the latest one, both included."],
     miners: ["Fee recipients", "The block's miners. The block's network fees are split equally over them; from the AIP-8 height a bootstrap seat's share goes to the chain's payout wallet."],
     stateRoot: ["State root", "Hash of the whole chain state after this block. Every node that replays the chain reaches the same root."],
     size: ["Size", "Bytes of the block's JSON as the node serves it."],
@@ -171,7 +176,8 @@
     tokens: ["Tokens", "ANET is the native coin of A Network L1. ANRC-20 tokens are created on L1. wANET is the BEP-20 mirror of ANET on BNB Chain; the vault releases it with 2-of-3 EIP-712 signatures."],
     holders: ["Holders", "Balances from the token registry of the latest block."],
     dex: ["DEX pools", "Native L1 AMM pools: ANET against ANRC-20 tokens, priced by their reserves. They are separate from wANET on BNB Chain."],
-    charts: ["Charts", "Built in your browser from the blocks of the chosen window, grouped by UTC day. The node has no daily statistics, so days before the window are not shown and the first day may be partial."]
+    charts: ["Charts", "Daily totals from the chain node (GET /stats/daily, ANET Core 0.11.1), by each block's time in UTC: blocks, transactions, events, network fees and new accounts, for up to 90 days.", "A day is complete once the node holds a block of a later day. The charts show complete days; the table marks the last day Partial while it can still grow."],
+    accounts: ["Top accounts", "Every account in the chain node's verified ledger, ranked by total balance, locked ANET included (GET /accounts/top, ANET Core 0.11.1). Nothing is left out: addresses that no key controls are listed with their kind.", "Kinds: Wallet; Bootstrap seat (a bootstrap validator seat of the chain); Fee reserve, HTLC escrow and .ant market escrow (system addresses); Bridge treasury (ANET000…000, the sender of bridge credits, which nets to zero).", "% of issued: the balance against the ANET (L1) issued so far (/supply). Balances add up to less: the rest is in DEX pool reserves or wrapped as WANET (L1), which are not accounts.", "Spendable and locked: AIP-2 vesting at this moment. Sessions: sealed on chain. Validator: a fee recipient of the latest block."]
   };
   function tip(key) {
     const id = "tip-x-" + key;
@@ -225,10 +231,12 @@
     return out;
   }
 
-  async function findTx(hash, blocks) {
+  // The record GET /transactions/:hash gives, from the first of these blocks that seals the hash (the fallback).
+  async function recordAmong(hash, blocks, top) {
     for (const b of blocks) {
-      for (const t of b.transactions || []) if (await L.txId(t) === hash) return { b, t };
-      for (const e of b.events || []) if (String(e.tx_hash || "").toLowerCase() === hash) return { b, e };
+      const ids = await Promise.all((b.transactions || []).map(L.txId));
+      const rec = L.recordIn(hash, b, ids.indexOf(hash), top);
+      if (rec) return rec;
     }
     return null;
   }
@@ -237,7 +245,7 @@
     // Both chain views in parallel: /account/full also knows wallets that mined in the app but are not on chain
     // yet (their sessions); /accounts is the on-chain state (balances, AIP-2 vesting, tokens, validator flag).
     const [full, onchain] = await Promise.all([
-      get("/account/full/" + encodeURIComponent(addr)).catch(() => null),
+      SITE_ORIGIN ? get("/account/full/" + encodeURIComponent(addr)).catch(() => null) : null,
       get("/accounts/" + encodeURIComponent(addr)).catch(() => null),
     ]);
     if (!full && !onchain) return null;
@@ -303,6 +311,7 @@
       stat("Network fee", "fee", `${anet(d.fee)} ANET`, `${num(d.fee)} ANTS, fixed`),
       stat("Supply issued", "supply", s ? `<a href="#/supply">${esc(short(s.issued_ants))} ANET</a>` : "—", s ? `${esc(pct(s.issued_ants / s.max_supply_ants))} of 21M` : ""),
       stat("Validators", "validators", v ? `<a href="#/validators">${num(v.total_eligible)}</a>` : "—", v ? (v.online_count ? `${num(v.online_count)} online` : `${num(v.bootstrap_count || 0)} bootstrap · ${num(v.organic_count || 0)} organic`) : ""),
+      stat("Accounts", "accounts", d.accounts ? `<a href="#/accounts">${num(d.accounts.total)}</a>` : "—", d.accounts ? "Top accounts by balance" : ""),
     ].join("");
   }
 
@@ -314,13 +323,13 @@
   }
 
   async function renderHome() {
-    const [blocks, supply, validators, fee, price] = await Promise.all([
+    const [blocks, supply, validators, fee, price, accounts] = await Promise.all([
       get("/blocks?limit=64").catch(() => null), get("/supply").catch(() => null), get("/validators").catch(() => null),
-      get("/network/fee").catch(() => null), anetPrice()]);
+      get("/network/fee").catch(() => null), anetPrice(), get("/accounts/top?limit=1").catch(() => null)]);
     const list = Array.isArray(blocks) ? blocks.slice().reverse() : [];
     const latest = list[0];
     const gap = list.length > 1 ? (toMs(latest.epoch_end) - toMs(list[list.length - 1].epoch_end)) / 1000 / (list.length - 1) : 0;
-    fill("#homeStats", statsHtml({ price, supply, validators, latest, gap, fee: fee && fee.fixed_fee_ants != null ? fee.fixed_fee_ants : FIXED_FEE_ANTS }));
+    fill("#homeStats", statsHtml({ price, supply, validators, latest, gap, accounts, fee: fee && fee.fixed_fee_ants != null ? fee.fixed_fee_ants : FIXED_FEE_ANTS }));
     const net = $("#scanNet");
     net.className = blocks ? "good live" : "bad";
     net.textContent = blocks ? "Mainnet" : "Node unreachable";
@@ -360,7 +369,7 @@
     const step = (n, label, name) => `<a class="btn btn-alt btn-sm step" href="${to("block", n)}" aria-label="${name}">${label}</a>`;
     const overview = rows([
       ["Block height", `<b>${esc(num(h))}</b>${h > 0 ? step(h - 1, "‹", "Previous block") : ""}${h < top ? step(h + 1, "›", "Next block") : ""}`],
-      ["Status", `${tag("Sealed", "good")} <span class="muted">${num(Math.max(0, top - h))} confirmations</span>`, "status"],
+      ["Status", `${tag("Sealed", "good")} <span class="muted">${confirmations(Math.max(0, top - h) + 1)}</span>`, "status"],
       ["Timestamp", when(b.epoch_end)],
       ["Transactions", `${num((b.transactions || []).length)} transactions and ${num(events.length)} events`],
       ["Fee recipients", miners.length ? miners.map((m) => `<span class="line">${addrA(m, true)}</span>`).join("") : "—", "miners"],
@@ -374,8 +383,7 @@
     const txTable = table(["Txn hash", "Type", "From", "To", "Value (ANET)|r", "Fee (ANET)|r"],
       txs.map((t) => [txA(t.hash, h), tag(t.type), addrA(t.from), addrA(t.to), t.ants != null ? anet(t.ants) : "—", t.fee != null ? anet(t.fee) : "—"]), "No transactions in this block.");
     const chips = `<ul class="chips ev-chips">${[...counts].map(([type, n]) => `<li class="plain">${esc(type)} <b>${num(n)}</b></li>`).join("")}</ul>`;
-    const evTable = table(["Type", "Txn", "Details|wrap"], events.slice(0, 50).map((e) => [tag(e.event_type), e.tx_hash ? txA(e.tx_hash, h) : "—",
-      esc(Object.entries(e.attributes || {}).map(([k, v]) => `${k}: ${v}`).join(" · "))]), "No events in this block.");
+    const evTable = table(["Type", "Txn", "Details|wrap"], events.slice(0, 50).map((e) => [tag(e.event_type), txA(L.eventHashes(e)[0], h), details(e)]), "No events in this block.");
     const raw = `<a class="btn btn-alt btn-sm" href="${esc(`${CHAIN_NODE}/blocks/${h}`)}" target="_blank" rel="noopener">Raw JSON ↗</a>`;
     return [`Block #${num(h)}`, view([["Blocks", "#/blocks"], [`#${num(h)}`]], `Block <span class="muted">#${esc(num(h))}</span>`, "",
       card("Overview", overview, raw) + card("Transactions", txTable) +
@@ -398,49 +406,102 @@
   async function pageTx(id, q) {
     const hash = String(id).toLowerCase();
     if (!/^[0-9a-f]{64}$/.test(hash)) return notFound(`“${id}” is not a transaction hash.`);
-    const [top, named] = await Promise.all([tipHeight(),
-      /^\d{1,15}$/.test(q.block || "") ? get("/blocks/" + q.block, RANGE_TIMEOUT_MS).catch(() => null) : null]);
-    let hit = named && await findTx(hash, [named]);
-    const first = Math.max(0, top - 2 * WINDOW + 1);
-    let scanned = [];
-    if (!hit) {
-      const near = Math.max(first, top - WINDOW + 1);
-      scanned = (await Promise.all([range(near, top), first < near ? range(first, near - 1) : []])).flat();
-      hit = await findTx(hash, scanned);
-    }
     const trail = [["Transactions", "#/txs"], [shortHash(hash, 8, 6)]];
-    if (!hit && !named) {
-      // The hash of a block: recent ones are already loaded; older ones are asked from the node.
-      const blk = scanned.find((b) => String(b.hash || "").toLowerCase() === hash)
-        || await get("/blocks/" + hash, RANGE_TIMEOUT_MS).catch(() => null);
-      if (blk && blk.block_height != null) {
-        location.replace("#/block/" + Number(blk.block_height));
-        return ["Block", view(trail, "Block", "", card("", "<p>Opening the block…</p>"))];
-      }
+    // ANET Core 0.11.1 looks the hash up in every block and the producer's queue. Its 404 JSON means that no
+    // transaction or action has it, so it may be a block's; any other failure falls back to reading blocks.
+    let rec = null;
+    try {
+      rec = await get("/transactions/" + hash);
+    } catch (err) {
+      if (!(err.status === 404 && err.body && err.body.error)) return scanForTx(hash, q, trail);
     }
-    if (!hit) {
-      return ["Transaction", view(trail, "Transaction", mono(hash), card("", `<p>Not found in ${named ? `block #${esc(num(q.block))} or ` : ""}the latest 512 blocks (#${num(first)} to #${num(top)}).${tip("txscan")}</p>`))];
-    }
-    const { b, t, e } = hit;
-    const a = (e && e.attributes) || {};
-    const h = Number(b.block_height);
-    const overview = rows([
-      ["Transaction hash", mono(hash), "txscan"],
-      ["Status", tag("Sealed", "good"), "status"],
-      ["Block", `${blockA(h)} <span class="muted">${num(Math.max(0, top - h))} confirmations</span>`],
-      ["Timestamp", when(b.epoch_end)],
-      ["Type", tag(t ? t.tx_type : e.event_type)],
-      ["From", addrA(t ? t.from : a.from || a.wallet || a.owner, true)],
-      ["To", addrA(t ? t.to : a.to, true)],
-      t ? ["Value", `${anet(t.amount_ants)} ANET`] : null,
-      t ? ["Transaction fee", `${anet(t.fee_ants)} ANET`, "fee"] : null,
-      t ? ["Nonce", num(t.nonce)] : null,
-      t && t.memo ? ["Memo", esc(t.memo)] : null,
-    ]);
-    return ["Transaction", view(trail, "Transaction details", "", card("Overview", overview) + card(t ? "Input data" : "Event attributes", pre(t ? t.payload : a)))];
+    if (rec) return txPage(hash, rec, trail, true);
+    const blk = await blockByHash(hash);
+    if (blk) return openBlock(blk, trail);
+    return ["Transaction", view(trail, "Transaction", mono(hash), card("", `<p>No transaction, action or block on the chain has this hash.${tip("txscan")}</p>`))];
   }
 
-  /* ── Addresses ────────────────────────────────────── */
+  // The fallback when the node cannot answer GET /transactions/:hash: the block named in the link, else the latest
+  // 512 blocks, then a block with this hash.
+  async function scanForTx(hash, q, trail) {
+    const [top, named] = await Promise.all([tipHeight(),
+      /^\d{1,15}$/.test(q.block || "") ? get("/blocks/" + q.block, RANGE_TIMEOUT_MS).catch(() => null) : null]);
+    let rec = named && await recordAmong(hash, [named], top);
+    const first = Math.max(0, top - 2 * WINDOW + 1);
+    let scanned = [];
+    if (!rec) {
+      const near = Math.max(first, top - WINDOW + 1);
+      scanned = (await Promise.all([range(near, top), first < near ? range(first, near - 1) : []])).flat();
+      rec = await recordAmong(hash, scanned, top);
+    }
+    if (rec) return txPage(hash, rec, trail, false);
+    if (!named) {
+      // The hash of a block: recent ones are already loaded; older ones are asked from the node.
+      const blk = scanned.find((b) => String(b.hash || "").toLowerCase() === hash) || await blockByHash(hash);
+      if (blk) return openBlock(blk, trail);
+    }
+    return ["Transaction", view(trail, "Transaction", mono(hash), card("", `<p>Not found in ${named ? `block #${esc(num(q.block))} or ` : ""}the latest 512 blocks (#${num(first)} to #${num(top)}).${tip("txscan")}</p>`))];
+  }
+
+  // The block with this hash, or null (GET /blocks/:id reads an id of digits only as a height).
+  const blockByHash = (hash) => get("/blocks/" + hash, RANGE_TIMEOUT_MS)
+    .then((b) => (b && b.block_height != null && String(b.hash || "").toLowerCase() === hash ? b : null), () => null);
+
+  function openBlock(b, trail) {
+    location.replace("#/block/" + Number(b.block_height));
+    return ["Block", view(trail, "Block", "", card("", "<p>Opening the block…</p>"))];
+  }
+
+  // A record of GET /transactions/:hash (or the fallback's copy): a block transaction, or a signed action that the
+  // block records as events. A pending one is queued by the producer for its next block.
+  function txPage(hash, rec, trail, fromNode) {
+    const s = L.txSummary(rec);
+    const t = rec.transaction;
+    const pending = rec.status === "pending";
+    const h = rec.block_height;
+    const block = h == null ? "—" : `<a href="${to("block", rec.block_hash || h)}">${esc(num(h))}</a>`;
+    const events = Array.isArray(rec.events) ? rec.events : [];
+    const overview = rows([
+      ["Transaction hash", mono(hash), "txscan"],
+      ["Status", pending ? tag("Pending", "warn") : tag("Sealed", "good"), "status"],
+      ["Block", pending ? '<span class="muted">Next block</span>' : `${block} <span class="muted">${confirmations(rec.confirmations)}</span>`],
+      ["Timestamp", when(rec.block_time || s.time)],
+      ["Type", tag(s.type || "—") + (rec.kind === "action" ? " " + tag("Action", "plain") : "")],
+      ["From", addrA(s.from, true)],
+      ["To", addrA(s.to, true)],
+      s.ants != null ? ["Value", `${anet(s.ants)} ANET`] : null,
+      s.fee != null ? ["Transaction fee", `${anet(s.fee)} ANET`, "fee"] : null,
+      t ? ["Nonce", num(s.nonce)] : null,
+      s.memo ? ["Memo", esc(s.memo)] : null,
+    ]);
+    const raw = fromNode ? `<a class="btn btn-alt btn-sm" href="${esc(`${CHAIN_NODE}/transactions/${hash}`)}" target="_blank" rel="noopener">Raw JSON ↗</a>` : "";
+    return ["Transaction", view(trail, "Transaction details", "", card("Overview", overview, raw) + (t ? card("Input data", pre(t.payload)) : "") +
+      card("Events", table(["Type", "Index|r", "Details|wrap"], events.map((e) => [tag(e.event_type), e.index != null ? num(e.index) : "—", details(e)]), "No event carries this hash.")))];
+  }
+
+  /* ── Top accounts and addresses ───────────────────── */
+  const KINDS = { wallet: ["Wallet", "plain"], bootstrap_seat: ["Bootstrap seat", "warn"], fee_reserve: ["Fee reserve", ""], htlc_escrow: ["HTLC escrow", ""],
+    ant_market_escrow: [".ant market escrow", ""], bridge_treasury: ["Bridge treasury", ""], other: ["Other", "plain"] };
+  const SIZES = [25, 50, 100];
+
+  async function pageAccounts(_, q) {
+    const size = SIZES.includes(Number(q.ps)) ? Number(q.ps) : PER_PAGE;
+    const [r, supply] = await Promise.all([get(`/accounts/top?limit=${size}&offset=${(pageOf(q, Infinity) - 1) * size}`), get("/supply").catch(() => null)]);
+    const pages = Math.ceil((Number(r.total) || 0) / size), p = pageOf(q, pages);
+    const query = (n) => Object.assign(size === PER_PAGE ? {} : { ps: size }, n > 1 ? { p: n } : {});
+    const data = (r.accounts || []).map((a) => {
+      const [label, kind] = KINDS[a.kind] || [String(a.kind || "—"), "plain"];
+      // System names such as __tpow_fee_reserve__ are shown whole; addresses are shortened.
+      return [num(a.rank), addrA(a.address, !/^ANET/i.test(a.address)), tag(label, kind), anet(a.ants_balance), supply ? esc(L.share(a.ants_balance, supply.issued_ants)) : "—",
+        anet(a.spendable_ants), anet(a.locked_ants), num(a.sessions), a.validator ? tag("Yes", "good") : "—"];
+    });
+    const sizes = SIZES.map((n) => `<a href="${to("accounts", "", n === PER_PAGE ? null : { ps: n })}"${n === size ? ' aria-current="page"' : ""}>${n} rows</a>`).join("");
+    return ["Top accounts", view([["Top accounts"]], `Top accounts${tip("accounts")}`, `${num(r.total)} accounts by balance${r.height != null ? ` · as of block ${blockA(r.height)}` : ""}`,
+      card("", `<nav class="tabs" aria-label="Rows per page">${sizes}</nav><div class="rich">` +
+        table(["#|r", "Address", "Kind", "Balance (ANET)|r", "% of issued|r", "Spendable|r", "Locked|r", "Sessions|r", "Validator"], data, "No accounts on this page.") +
+        "</div>" + pager(p, pages, (n) => L.href("accounts", "", query(n)))))];
+  }
+
   const ADDRESS_TABS = {
     async txs(a, q) {
       const r = await get(`/accounts/${a}/activity?limit=${PER_PAGE}&offset=${(pageOf(q, Infinity) - 1) * PER_PAGE}`);
@@ -628,37 +689,26 @@
   }
 
   async function pageCharts(_, q) {
-    const size = [512, 1024, 2048].includes(Number(q.blocks)) ? Number(q.blocks) : 512;
-    const top = await tipHeight();
-    const first = Math.max(0, top - size + 1);
-    const parts = [];
-    for (let last = top; last >= first; last -= WINDOW) parts.push(range(Math.max(first, last - WINDOW + 1), last));
-    const days = new Map();
-    for (const b of (await Promise.all(parts)).flat()) {
-      const day = String(b.epoch_end || "").slice(0, 10);
-      if (!day) continue;
-      const d = days.get(day) || { blocks: 0, txs: 0, events: 0, fees: 0 };
-      d.blocks += 1;
-      d.txs += (b.transactions || []).length;
-      d.events += (b.events || []).length;
-      d.fees += Number(b.total_fees_ants) || 0;
-      days.set(day, d);
-    }
-    const list = [...days].sort(([x], [y]) => (x < y ? -1 : 1));
-    const box = (title, key) => `<figure class="chart-box"><figcaption>${esc(title)}</figcaption>${chartSvg(list.map(([, d]) => d[key]), title + " per UTC day")}` +
-      `<div class="chart-axis" aria-hidden="true"><span>${esc(list.length ? list[0][0] : "")}</span><span>${esc(list.length ? list[list.length - 1][0] : "")}</span></div></figure>`;
-    const windows = [512, 1024, 2048].map((n) => `<a href="${to("charts", "", { blocks: n })}"${n === size ? ' aria-current="page"' : ""}>${num(n)} blocks</a>`).join("");
-    const data = list.slice().reverse().map(([day, d]) => [esc(day), num(d.blocks), num(d.txs), num(d.events), anet(d.fees)]);
-    return ["Charts", view([["Charts"]], `Charts${tip("charts")}`, `Daily, from blocks #${num(first)} to #${num(top)}`,
-      card("", `<nav class="tabs" aria-label="Window">${windows}</nav><div class="chart-grid">${box("Blocks", "blocks")}${box("Transactions", "txs")}${box("Events", "events")}${box("Fees (ANTS)", "fees")}</div>`) +
-      card("Per day", table(["Day (UTC)", "Blocks|r", "Txns|r", "Events|r", "Fees (ANET)|r"], data, "No blocks in this window.")))];
+    const span = [7, 30, 90].includes(Number(q.days)) ? Number(q.days) : 30;
+    const r = await get(`/stats/daily?days=${span}`);
+    const list = Array.isArray(r.days) ? r.days : [];
+    const done = list.filter((d) => d.complete); // the last day can still grow
+    const box = (title, key) => `<figure class="chart-box"><figcaption>${esc(title)}</figcaption>` + (done.length
+      ? `${chartSvg(done.map((d) => Number(d[key]) || 0), title + " per UTC day")}<div class="chart-axis" aria-hidden="true"><span>${esc(done[0].date)}</span><span>${esc(done[done.length - 1].date)}</span></div>`
+      : '<p class="empty-note">No complete day yet.</p>') + "</figure>";
+    const spans = [7, 30, 90].map((n) => `<a href="${to("charts", "", n === 30 ? null : { days: n })}"${n === span ? ' aria-current="page"' : ""}>${n} days</a>`).join("");
+    const data = list.slice().reverse().map((d) => [esc(d.date) + (d.complete ? "" : " " + tag("Partial", "warn")), num(d.blocks), num(d.transactions),
+      num(d.events), anet(d.fees_ants), num(d.new_accounts)]);
+    return ["Charts", view([["Charts"]], `Charts${tip("charts")}`, list.length ? `Daily, ${esc(list[0].date)} to ${esc(list[list.length - 1].date)} (UTC)` : "",
+      card("", `<nav class="tabs" aria-label="Days">${spans}</nav><div class="chart-grid">${box("Blocks", "blocks")}${box("Transactions", "transactions")}${box("Events", "events")}${box("Fees (ANTS)", "fees_ants")}</div>`) +
+      card("Per day", table(["Day (UTC)", "Blocks|r", "Txns|r", "Events|r", "Fees (ANET)|r", "New accounts|r"], data, "No days yet.")))];
   }
 
   /* ── Router ───────────────────────────────────────── */
-  const PAGES = { blocks: pageBlocks, block: pageBlock, txs: pageTxs, tx: pageTx, address: pageAddress, tokens: pageTokens,
-    token: pageToken, validators: pageValidators, supply: pageSupply, dex: pageDex, charts: pageCharts };
+  const PAGES = { blocks: pageBlocks, block: pageBlock, txs: pageTxs, tx: pageTx, accounts: pageAccounts, address: pageAddress,
+    tokens: pageTokens, token: pageToken, validators: pageValidators, supply: pageSupply, dex: pageDex, charts: pageCharts };
   const NAV = { block: "blocks", tx: "txs", token: "tokens" };
-  const BLOCKCHAIN = ["blocks", "block", "txs", "tx", "validators", "supply"];
+  const BLOCKCHAIN = ["blocks", "block", "txs", "tx", "accounts", "validators", "supply"];
   let seq = 0;
 
   async function render(focus) {
