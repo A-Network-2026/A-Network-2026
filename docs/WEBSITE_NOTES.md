@@ -29,6 +29,7 @@ site (tests in `tests/frontend/theme.test.mjs`).
 - `privacy.html` — Privacy Policy (`privacy-2026-12-03`)
 - `terms.html` — Terms of Service
 - `delete-account.html` — Account Deletion instructions
+- `developers/` — Developer hub ([below](#developer-hub-developers))
 - `app-ads.txt` — AdMob publisher verification
 
 Public URLs:
@@ -44,7 +45,29 @@ Public URLs:
 - `https://a-network.net/privacy.html`
 - `https://a-network.net/terms.html`
 - `https://a-network.net/delete-account.html`
+- `https://a-network.net/developers/`
 - `https://a-network.net/wallet/` (the wallet website; `https://wallet.a-network.net/` once its DNS record and host exist)
+
+## Developer hub (developers/)
+
+Six static pages for developers, in the site chrome (`anet-ui.css`, the shared app bar and footer, light and dark):
+`index.html` (network facts and paths by level: First time, Beginner, Expert, Pro), `quickstart.html` (read a
+balance, list blocks, watch a transaction, in curl and JavaScript), `api.html` (every public route of ANET Core
+0.11.0 `src/rpc.rs`, with parameters, an example request and the live response, trimmed; the signed write routes in
+one table), `sdk.html` (TypeScript SDK, signing format and test vector, ANET Core Wallet: `window.anet` and
+EIP-1193 with EIP-6963), `tokens.html` (ANRC-20, `.ant` names) and `nodes.html` (follower node, exchange integration,
+AIPs and the security model). `assets/css/developers.css` styles them; `assets/js/developers.js` adds a Copy button to
+every code block. AnetScan's API link and every footer ("Developers") point here; `whitepaper.html` gets the footer
+link with the next sealed version (`AFTER_WHITEPAPER_SEAL` in `tests/frontend/site-chrome.test.mjs`).
+
+Two sentences will change, and each is written once (`tests/frontend/developers.test.mjs`):
+
+- **CORS:** `#cors-rule` in `api.html` says the node answers browser requests only from `https://a-network.net`. When
+  the node update that opens the public GET routes ships, replace that paragraph (the comment above it has the text).
+- **SDK install:** `#sdk-install` in `sdk.html` builds `@a-network/anet-sdk` from the repository. After the first npm
+  release (tag `sdk-v*` in anet-chain), replace it with `npm i @a-network/anet-sdk` (the comment above it says how).
+
+Responses on the pages were read from `https://explorer.a-network.net` on 21 December 2026 (blocks 50,712 to 50,718).
 
 ## Wallet website (wallet/)
 

@@ -10,7 +10,7 @@ import { read, ROOT } from './harness.mjs';
 // version, so they keep the chrome of their date. whitepaper.html is included, but its bytes are sealed on
 // Layer 1: a footer link in this list may be on one side only until the next whitepaper version.
 const SKIP = new Set(['nft-marketplace.html', ...JSON.parse(read('whitepaper-seal.json')).versions.map((v) => `whitepaper-v${v.version}.html`)]);
-const AFTER_WHITEPAPER_SEAL = [];
+const AFTER_WHITEPAPER_SEAL = ['<a href="developers/">Developers</a>'];
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const pages = [
   ...fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && !SKIP.has(f)),
@@ -23,6 +23,7 @@ const pages = [
   'wanet/index.html',
   'guide/index.html',
   'tokenomics/index.html',
+  ...fs.readdirSync(path.join(ROOT, 'developers')).filter((f) => f.endsWith('.html')).map((f) => `developers/${f}`),
 ];
 // Root-relative form of local links, so 'dex.html', '../dex.html' and '/dex.html' compare equal.
 const local = (html) => html.replace(/(href|src)="(?:\.\.\/|\/)?(?!https?:|mailto:|#)([^"]*)"/g, '$1="$2"');
