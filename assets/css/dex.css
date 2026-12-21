@@ -1221,6 +1221,8 @@ table.markets-table tr:hover td { background: transparent; }
 /* P2P tab (assets/js/dex-p2p.js). */
 #p2p-mount { display: grid; gap: 16px; min-width: 0; }
 #p2p-mount .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.p2p-open { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.p2p-open .stat-sub { margin: 0; }
 .p2p-buy-head { padding: 0; }
 #p2p-mount .token-studio-grid { align-items: start; }
 .p2p-assets { display: flex; flex-wrap: wrap; gap: 0 18px; }

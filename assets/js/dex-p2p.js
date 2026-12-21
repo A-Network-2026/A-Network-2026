@@ -2,8 +2,8 @@
  * P2P tab of the DEX: mined ANET (L1) for USDT, USDC or wANET (BNB Chain), settled as an atomic swap.
  *   1. The buyer locks the payment in AnetAtomicSwap on BNB Chain under sha256(secret), for the seller's
  *      linked EVM wallet. The secret stays in this browser (and in the backup file the buyer saves).
- *   2. The seller locks the ANET (L1) for the buyer under the same hash (AIP-5 htlc_lock, approved in the
- *      A Network app, so the node-first and authenticator rules apply).
+ *   2. The seller locks the ANET (L1) for the buyer under the same hash (AIP-5 htlc_lock, signed in ANET Core Wallet:
+ *      the A Network app signs no trades, White Paper 6.1).
  *   3. The buyer's page claims the ANET (L1) with the secret, which publishes it on Layer 1.
  *   4. The seller is paid on BNB Chain with that secret: the keeper sends it, or the seller from here.
  * Each side gets its funds back after its lock's timeout. Offers and trade references come from
@@ -19,6 +19,7 @@
   const L1 = 'https://explorer.a-network.net';
   const P2P_API = 'https://api.a-network.net/p2p';
   const AIP5_HEIGHT = 60000;
+  const ETA_WINDOW = 1000; // blocks whose average block time dates the opening (about 3 days)
   // AnetAtomicSwap, verified on BscScan; the page never pays into another contract, whatever the API says.
   const SWAP_CONTRACT = '0x674b4843193178e9b449aebdddd86b43eab763a5';
   // The only tokens it takes (its allowedTokens(), fixed at deployment), by P2P asset.
@@ -46,6 +47,18 @@
   const PAGE = 50;
 
   /* ── Pure helpers (also used by tests/frontend/dex-p2p.test.mjs) ── */
+
+  /**
+   * When Layer 1 should seal block `target`: the blocks left after `tip` times the average block time from
+   * `past` to `tip` (sealed blocks as { height, ms }, ms from their epoch_end), counted from `nowMs`. Only an
+   * estimate, since blocks come when there is work. Null once `target` is reached or when the sample is bad.
+   */
+  function blockEta(target, tip, past, nowMs) {
+    const blocks = target - tip.height;
+    const msPerBlock = (tip.ms - past.ms) / (tip.height - past.height);
+    if (!(blocks > 0) || !(tip.height > past.height) || !(msPerBlock > 0) || !Number.isFinite(msPerBlock) || !Number.isFinite(nowMs)) return null;
+    return { blocks, msPerBlock, at: nowMs + blocks * msPerBlock };
+  }
 
   /** What the buyer locks for a payment: the seller's amount plus the contract's fee (feeOf, floored). */
   const withFee = (units) => units + units * FEE_BPS / 10000n;
@@ -197,7 +210,7 @@
 
   root.AnetP2P = {
     SWAP_CONTRACT, TOKENS, toUnits, fromUnits, payment, withFee, lockCall, lockIdOf, decodeLock, htlcPayload,
-    swapRef, quoteTimelock, claimable, acceptTimelock, revealedSecret, open: () => {},
+    swapRef, quoteTimelock, claimable, acceptTimelock, revealedSecret, blockEta, open: () => {},
   };
 
   const doc = root.document;
@@ -219,6 +232,7 @@
   const ui = {
     mounted: false, offers: [], trading: null, height: 0, price: null, me: null, trades: [],
     wallets: [], walletsTotal: 0, buying: null, busy: false, tried: new Set(), timer: null,
+    eta: null, etaLoad: null, // the estimated opening date (blockEta), read once per page
     l1Secrets: {}, // seller: trade id → the secret its Layer 1 lock published, before the API shows the claim
   };
 
@@ -321,9 +335,12 @@
       <div class="token-studio-heading">
         <div>
           <h2>P2P ${tip('tip-p2p', 'About P2P')}</h2>
-          <p>Mined ANET (L1) for USDT, USDC or wANET (BNB Chain).</p>
+          <p>Mined ANET (L1) for USDT, USDC or wANET (BNB Chain). <a href="guide/#p2p">Guide</a></p>
         </div>
-        <span class="pill amber" id="p2p-state">Opens at block 60,000</span>
+        <div class="p2p-open">
+          <span class="pill amber" id="p2p-state">Opens at block 60,000</span>
+          <span class="stat-sub" id="p2p-eta" hidden><span id="p2p-eta-date"></span> ${tip('tip-p2p-eta', 'About the estimated date')}</span>
+        </div>
       </div>
       <div class="stat-grid p2p-stats">
         <div class="stat"><div class="stat-lbl">Reference price ${tip('tip-p2p-price', 'About the reference price')}</div><div class="stat-val" id="p2p-ref">—</div><div class="stat-sub">wANET (BNB Chain)</div></div>
@@ -439,8 +456,20 @@
     }
     if (health.status === 'fulfilled' && health.value) ui.height = Number(health.value.latest_block_height) || 0;
     if (price.status === 'fulfilled' && price.value) ui.price = price.value;
+    if (!ui.etaLoad && ui.height && ui.height + 1 < AIP5_HEIGHT) ui.etaLoad = loadEta().then(renderStatus, () => { ui.etaLoad = null; });
     renderStatus();
     renderOffers(offers.status === 'fulfilled');
+  }
+
+  /** The estimated opening date from two one-block reads: the tip and the block ETA_WINDOW below it. */
+  async function loadEta() {
+    const block = async (height) => {
+      const list = await l1Get(`/blocks?from=${height}&to=${height}`);
+      const b = Array.isArray(list) ? list[list.length - 1] : null;
+      return { height: Number(b && b.block_height), ms: Date.parse(b && b.epoch_end) };
+    };
+    const [tip, past] = await Promise.all([block(ui.height), block(Math.max(0, ui.height - ETA_WINDOW))]);
+    ui.eta = blockEta(AIP5_HEIGHT, tip, past, Date.now());
   }
 
   async function loadWallets(reset) {
@@ -511,6 +540,13 @@
       pill.className = 'pill amber';
     }
     $('p2p-height').textContent = ui.height ? ui.height.toLocaleString('en-US') : '—';
+    const eta = ui.height + 1 < AIP5_HEIGHT ? ui.eta : null;
+    $('p2p-eta').hidden = !eta;
+    if (eta) {
+      $('p2p-eta-date').textContent = `Estimated ${new Date(eta.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}`;
+      const detail = $('p2p-eta-detail'); // in the tip, dex.html
+      if (detail) detail.textContent = `${eta.blocks.toLocaleString('en-US')} blocks to go × ${(eta.msPerBlock / 60000).toFixed(1)} minutes, the average block time of the last ${ETA_WINDOW.toLocaleString('en-US')} blocks.`;
+    }
     $('p2p-ref').textContent = ui.price && root.AnetWanet ? root.AnetWanet.fmtUsd(ui.price.priceUsd) : '—';
     $('p2p-count').textContent = String(ui.offers.length);
     const usd = $('p2p-sell-usd');

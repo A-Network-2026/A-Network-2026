@@ -140,9 +140,26 @@ test('a secret read from Layer 1 is used only if it opens the trade\'s hash', as
   assert.equal(await P.revealedSecret(null, sha256(secret)), null);
 });
 
+test('blockEta: the opening block dated from the average block time between two sealed blocks', () => {
+  // Mainnet on 21 December 2026: 1,000 blocks in 246,384 s, 9,287 blocks before block 60,000.
+  const tip = { height: 50_713, ms: Date.parse('2026-12-21T13:03:08Z') };
+  const past = { height: 49_713, ms: Date.parse('2026-12-18T16:36:44Z') };
+  const now = tip.ms + 60_000;
+  const eta = P.blockEta(60_000, tip, past, now);
+  assert.deepEqual({ ...eta }, { blocks: 9_287, msPerBlock: 246_384, at: now + 9_287 * 246_384 });
+  assert.equal(new Date(eta.at).toISOString().slice(0, 10), '2027-01-17');
+  assert.equal(P.blockEta(60_000, { ...tip, height: 59_999 }, past, now).blocks, 1);
+  // No date once the block is reached, nor from a sample that cannot tell.
+  assert.equal(P.blockEta(60_000, { ...tip, height: 60_000 }, past, now), null);
+  assert.equal(P.blockEta(60_000, tip, tip, now), null, 'one block');
+  assert.equal(P.blockEta(60_000, tip, { ...past, ms: tip.ms }, now), null, 'no time passed');
+  assert.equal(P.blockEta(60_000, tip, { height: NaN, ms: NaN }, now), null, 'a block that did not load');
+  assert.equal(P.blockEta(60_000, { height: 50_713, ms: Date.parse(undefined) }, past, now), null, 'no timestamp');
+});
+
 /* ── The page itself, against stubbed APIs: a minimal DOM, Layer 1, BNB Chain, the P2P API and the signer ── */
 
-function loadPage({ trades = [], htlcs = {}, apiContract = CONTRACT, offers = [], wallet = SELLER, quote = null }) {
+function loadPage({ trades = [], htlcs = {}, apiContract = CONTRACT, offers = [], wallet = SELLER, quote = null, height = 60_010, blocks = {} }) {
   const els = new Map();
   const el = (id) => {
     if (!els.has(id)) {
@@ -165,7 +182,8 @@ function loadPage({ trades = [], htlcs = {}, apiContract = CONTRACT, offers = []
     fetch: async (url) => {
       if (url.endsWith('/p2p/offers')) return reply(200, { offers, trading: { open: true, swap_contract: apiContract } });
       const path = url.replace('https://explorer.a-network.net', '');
-      if (path === '/health') return reply(200, { latest_block_height: 60_010 });
+      if (path === '/health') return reply(200, { latest_block_height: height });
+      if (blocks[path]) return reply(200, blocks[path]);
       const htlc = path.startsWith('/htlc/') && htlcs[path.slice(6)];
       return htlc ? reply(200, htlc) : reply(404, {});
     },
@@ -292,4 +310,23 @@ test('page: the buyer pays only a quote that matches the public offer, and saves
   const [record] = Object.values(t.records());
   assert.deepEqual([record.wallet, record.ants, record.recipient, record.bsc_lock_id], [WALLET, '100000000', SELLER_EVM, 'ef'.repeat(32)]);
   assert.ok(record.timelock - Math.floor(Date.now() / 1000) <= 72 * 3600);
+});
+
+test('page: before block 60,000 an estimated date sits next to the pill, read from two blocks; none from 60,000', async () => {
+  const t = loadPage({
+    height: 50_713,
+    blocks: {
+      '/blocks?from=50713&to=50713': [{ block_height: 50_713, epoch_end: '2026-12-21T13:03:08Z' }],
+      '/blocks?from=49713&to=49713': [{ block_height: 49_713, epoch_end: '2026-12-18T16:36:44Z' }],
+    },
+  });
+  await t.open();
+  assert.equal(t.el('p2p-eta').hidden, false);
+  assert.match(t.el('p2p-eta-date').textContent, /^Estimated \S/);
+  assert.equal(t.el('p2p-eta-detail').textContent, '9,287 blocks to go × 4.1 minutes, the average block time of the last 1,000 blocks.');
+
+  const open = loadPage({});
+  await open.open();
+  assert.equal(open.el('p2p-eta').hidden, true);
+  assert.equal(open.el('p2p-eta-date').textContent, '');
 });
