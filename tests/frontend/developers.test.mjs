@@ -94,3 +94,102 @@ test('the CORS rule and the SDK install command are each written once, so each i
   assert.match(html['sdk.html'], /id="sdk-install"/);
   assert.equal(all.match(/npm (i|install) /g).length, 1, 'install instructions only in #sdk-install');
 });
+
+// Testnet page (developers/testnet.html, assets/js/testnet.js): the faucet form and the node status line.
+function loadTestnet({ fetchImpl = async () => { throw new Error('offline'); } } = {}) {
+  const node = (tag) => ({
+    tag, attrs: {}, children: [], className: '', textContent: '', value: '', disabled: false, handlers: {},
+    setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; },
+    addEventListener(type, fn) { this.handlers[type] = fn; }, appendChild(child) { this.children.push(child); return child; },
+  });
+  const input = node('input');
+  const button = node('button');
+  const msg = node('p');
+  const form = node('form');
+  form.querySelector = (sel) => ({ input, 'button[type="submit"]': button, '.msg': msg })[sel] || null;
+  const calls = [];
+  const ctx = {
+    fetch: async (url, init = {}) => { calls.push({ url, init }); return fetchImpl(url, init); },
+    document: { getElementById: () => null, createElement: node, createTextNode: (text) => ({ text }) },
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(read('assets/js/testnet.js'), ctx, { filename: 'testnet.js' });
+  const T = ctx.AnetTestnet;
+  T.bindFaucet(form, ctx.fetch);
+  const submit = async (value) => { input.value = value; await form.handlers.submit({ preventDefault() {} }); };
+  return { T, ctx, input, button, msg, calls, submit };
+}
+const reply = (status, body) => ({ status, ok: status < 400, json: async () => body });
+const HASH = 'ab'.repeat(32);
+
+test('testnet page: no inline script, and connect-src allows exactly the faucet and the testnet node it calls', () => {
+  const page = html['testnet.html'];
+  const csp = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(page)[1];
+  assert.match(csp, /script-src 'self';/);
+  assert.match(csp, /connect-src 'self' https:\/\/api\.a-network\.net https:\/\/testnet\.a-network\.net;/);
+  assert.doesNotMatch(page, /<script(?![^>]*\ssrc=)/i);
+  assert.match(page, /<script src="\.\.\/assets\/js\/testnet\.js\?v=[^"]+"><\/script>/);
+  const { T } = loadTestnet();
+  assert.equal(new URL(T.FAUCET_API).origin, 'https://api.a-network.net');
+  assert.equal(T.TESTNET_NODE, 'https://testnet.a-network.net');
+  for (const file of PAGES) assert.match(html[file], /<a href="testnet\.html"( aria-current="page")?>Testnet<\/a>/, `${file}: hub link`);
+});
+
+test('faucet form: a bad address is refused on the page, a good one is sent and its transaction linked', async () => {
+  const { input, button, msg, calls, submit } = loadTestnet({ fetchImpl: async () => reply(202, { status: 'queued', amount_anet: '10', tx_hash: HASH }) });
+  await submit('hello');
+  assert.equal(calls.length, 0);
+  assert.equal(input.attrs['aria-invalid'], 'true');
+  assert.equal(msg.className, 'msg bad');
+  assert.match(msg.textContent, /ANET and 36 characters/);
+
+  await submit(` anet${'0a'.repeat(18)} `);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://api.a-network.net/faucet/testnet');
+  assert.equal(calls[0].init.method, 'POST');
+  assert.deepEqual(JSON.parse(calls[0].init.body), { address: `ANET${'0A'.repeat(18)}` });
+  assert.equal(input.value, `ANET${'0A'.repeat(18)}`);
+  assert.equal(input.attrs['aria-invalid'], undefined);
+  assert.equal(button.disabled, false);
+  assert.equal(msg.className, 'msg good');
+  assert.equal(msg.textContent, '10 test ANET sent.');
+  const link = msg.children.find((c) => c.tag === 'a');
+  assert.equal(link.href, `https://testnet.a-network.net/transactions/${HASH}`);
+  assert.equal(link.rel, 'noopener noreferrer');
+});
+
+test('faucet answers: every refusal has a clear message, with the wait when there is one', async () => {
+  const { T } = loadTestnet();
+  const cases = [
+    [400, { error: 'invalid_address' }, /ANET and 36 characters/],
+    [429, { error: 'address_limit', retry_after_seconds: 7200 }, /^This address already got test ANET today\. Try again in about 2 hours\.$/],
+    [429, { error: 'ip_limit', retry_after_seconds: 90 }, /a few times today\. Try again in about 2 minutes\.$/],
+    [429, { error: 'daily_cap', retry_after_seconds: 3600 }, /^Today's test ANET is all given out\. Try again after 00:00 UTC\.$/],
+    [429, { statusCode: 429, error: 'Too Many Requests', message: 'Rate limit exceeded' }, /^Too many requests/],
+    [503, { error: 'faucet_empty' }, /empty right now/],
+    [404, { error: 'not_available' }, /^The faucet is not open yet\.$/],
+    [503, { error: 'node_unavailable' }, /testnet node does not answer/],
+    [502, { error: 'node_refused' }, /refused the transfer/],
+    [500, null, /not working right now/],
+    [202, { tx_hash: '<b>not a hash</b>' }, /not working right now/],
+  ];
+  for (const [status, body, text] of cases) {
+    const result = T.explain(status, body);
+    assert.equal(result.ok, false, JSON.stringify(body));
+    assert.match(result.text, text);
+  }
+  const offline = await T.claim(async () => { throw new TypeError('Failed to fetch'); }, `ANET${'1'.repeat(36)}`);
+  assert.deepEqual({ ...offline }, { ok: false, text: 'The faucet did not answer. Check your connection and try again.' });
+});
+
+test('status line: online only when the node is on anet-testnet-1', async () => {
+  const { T } = loadTestnet();
+  const el = { textContent: '' };
+  await T.showStatus(el, async () => reply(200, { chain_id: 'anet-testnet-1', tip_height: 12345 }));
+  assert.equal(el.textContent, 'Online, block 12,345');
+  await T.showStatus(el, async () => reply(200, { chain_id: 'anet-private-mainnet-1', tip_height: 50000 }));
+  assert.equal(el.textContent, 'Not online yet');
+  await T.showStatus(el, async () => { throw new Error('offline'); });
+  assert.equal(el.textContent, 'Not online yet');
+});

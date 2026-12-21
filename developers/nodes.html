@@ -13,7 +13,7 @@
   <link rel="manifest" href="../site.webmanifest">
   <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
   <script src="../assets/js/theme-init.js?v=20261221"></script>
-  <link rel="stylesheet" href="../assets/css/developers.css?v=20261221">
+  <link rel="stylesheet" href="../assets/css/developers.css?v=20261221-testnet">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -46,6 +46,7 @@
         <a href="sdk.html">SDK and wallets</a>
         <a href="tokens.html">Tokens and names</a>
         <a href="nodes.html" aria-current="page">Nodes and protocol</a>
+        <a href="testnet.html">Testnet</a>
       </nav>
     </section>
 
@@ -84,7 +85,7 @@ curl -s http://127.0.0.1:9090/sync/head</code></pre></div>
       <p>Read-only, and any website may call it. Send transactions to the producer.</p>
       <p><code>/</code> (dashboard), <code>/health</code>, <code>/sync/head</code>, <code>/blocks?from=&amp;to=</code>, <code>/node/status</code>, <code>/supply</code>, <code>/burns</code>, <code>/accounts/eligible</code>, <code>/accounts/top</code>, <code>/accounts/{address}</code>, <code>/transactions/{hash}</code>, <code>/stats/daily</code>, <code>/tokens/anrc20</code>, <code>/tokens/anrc20/{symbol}</code>, <code>/domains/name/{name}</code>, <code>/domains/reverse/{address}</code>, <code>/domains/owner/{address}</code>, <code>/domains/market</code>, <code>/identity/nft/id/{id}</code>, <code>/identity/nft/owner/{wallet}</code>, <code>/creator-nft/…</code>, <code>/htlc</code>, <code>/htlc/{id}</code>, <code>/network/seeds</code>.</p>
       <h3 id="devnet">Local devnet</h3>
-      <p>There is no public testnet. This script starts PostgreSQL, a producer (chain <code>anet-devnet-1</code>, <code>http://127.0.0.1:18080</code>), three followers and two hostile peers, runs signed operations through the SDK and reports PASS or FAIL.</p>
+      <p>To build against a shared network, use the <a href="testnet.html">testnet</a>. This script starts PostgreSQL, a producer (chain <code>anet-devnet-1</code>, <code>http://127.0.0.1:18080</code>), three followers and two hostile peers, runs signed operations through the SDK and reports PASS or FAIL.</p>
       <div class="code"><div class="code-head">Shell</div><pre tabindex="0"><code>PG_BIN=/path/to/postgresql/bin scripts/devnet/multinode-test.sh</code></pre></div>
       <ul class="list links">
         <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/NODE_OPERATOR_GUIDE.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Node operator guide</span><span class="row-sub">Services, peers, monitoring, recovery</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
