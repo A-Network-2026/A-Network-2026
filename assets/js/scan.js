@@ -302,7 +302,7 @@
       stat("Avg block time", "blocktime", d.gap > 0 ? esc(blockTime(d.gap)) : "—", d.gap > 0 ? "latest 64 blocks" : ""),
       stat("Network fee", "fee", `${anet(d.fee)} ANET`, `${num(d.fee)} ANTS, fixed`),
       stat("Supply issued", "supply", s ? `<a href="#/supply">${esc(short(s.issued_ants))} ANET</a>` : "—", s ? `${esc(pct(s.issued_ants / s.max_supply_ants))} of 21M` : ""),
-      stat("Validators", "validators", v ? `<a href="#/validators">${num(v.total_eligible)}</a>` : "—", v ? `${num(v.online_count || 0)} online` : ""),
+      stat("Validators", "validators", v ? `<a href="#/validators">${num(v.total_eligible)}</a>` : "—", v ? (v.online_count ? `${num(v.online_count)} online` : `${num(v.bootstrap_count || 0)} bootstrap · ${num(v.organic_count || 0)} organic`) : ""),
     ].join("");
   }
 
@@ -560,7 +560,7 @@
   function validatorTable(dir) {
     const summary = `<ul class="chips val-summary" aria-label="Validator set">
       <li class="plain">${num(dir.total_eligible)} eligible</li>
-      <li class="${Number(dir.online_count) > 0 ? "good" : "plain"}">${num(dir.online_count || 0)} online</li>
+      <li class="${Number(dir.online_count) > 0 ? "good" : "plain"}">${num(dir.online_count || 0)} with a heartbeat</li>
       ${dir.bootstrap_retired === true ? '<li class="good">Bootstrap retired · fully organic</li>' : `<li class="warn">${num(dir.bootstrap_count)} bootstrap</li>`}
       <li class="plain">${num(dir.organic_count)} organic</li>
       <li class="plain">Cap ${num(dir.max_validators)}</li>
