@@ -1,14 +1,46 @@
 /* AnetScan — scan.html. Layered on assets/css/anet-ui.css (tokens, app bar, cards, list rows, tables,
-   (i) popovers, footer); styles the stats, chart, rows, tables and search results that
-   assets/js/scan.js renders. Mobile-first: phone, then tablet (720px+), then desktop (1060px+). */
-:where(.page-scan) :where(h2, h3, p, ul, dl, dd, figure) { margin: 0; }
-#scanResults, #blockchain, #validators, #tokens { scroll-margin-top: 76px; }
+   (i) popovers, footer); styles the explorer nav, home figures, rows, tables, overviews, tabs, charts and bars
+   that assets/js/scan.js renders. Mobile-first: phone, then tablet (720px+), then desktop (1060px+); light and dark. */
+:root { --card: #fff; }
+:where(.page-scan) :where(h1, h2, h3, p, ul, dl, dd, figure) { margin: 0; }
 
-/* ── Hero ── */
+/* ── Explorer nav: Home, Blockchain ▸ Blocks/Transactions/Validators/Supply, Tokens, DEX, Charts, API ── */
+.scan-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin-top: 12px; font-size: 15px; }
+.scan-nav > a, .scan-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  list-style: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.scan-menu > summary::-webkit-details-marker { display: none; }
+.scan-menu > summary::after { content: ""; width: 6px; height: 6px; margin: -4px 0 0 9px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+.scan-nav > a:hover, .scan-menu > summary:hover { color: var(--text); text-decoration: none; background: var(--soft); }
+.scan-nav > a[aria-current], .scan-menu > summary.on, .scan-menu-list a[aria-current] { color: var(--blue-2); background: var(--blue-soft); }
+.scan-menu { position: relative; }
+.scan-menu-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  min-width: 180px;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-pop);
+}
+.scan-menu-list a { display: flex; align-items: center; min-height: 40px; padding: 0 12px; color: var(--text); border-radius: var(--radius-xs); }
+.scan-menu-list a:hover { text-decoration: none; background: var(--soft-2); }
+
+/* ── Hero and search: query on its own row on phones, one row from 720px ── */
 .scan-chips .v { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
-
-/* ── Search: query on its own row on phones, one row from 720px ── */
-.scan-search { margin-top: 22px; }
+.scan-search { margin-top: 16px; }
 .search-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -18,17 +50,15 @@
 .search-row input { grid-area: q; min-width: 0; }
 .search-row select { grid-area: f; min-width: 0; }
 .search-row .btn { grid-area: b; min-height: 50px; }
+.scan-search .msg { margin-top: 10px; }
 
-/* ── Cards ── */
-.scan-results, .scan-stats, .scan-feeds, .scan-validators, .scan-tokens { margin-top: 16px; }
+/* ── Home: figures, then latest blocks next to latest transactions ── */
+.scan-stats, .scan-feeds { margin-top: 16px; }
 .scan-feeds { display: grid; gap: 16px; }
 .page-scan .card-head { align-items: center; }
 .page-scan .card-head h2 { min-width: 0; overflow-wrap: anywhere; }
 .page-scan .card-head .btn { flex: 0 0 auto; }
-
-/* ── Network figures and the 14-day chart ── */
-.stats-layout { display: grid; gap: 10px; }
-.stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-height: 150px; }
 .stat, .chart-box { min-width: 0; padding: 12px 14px; background: var(--soft-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .stat dt { display: flex; align-items: center; min-height: 20px; font-size: 13px; color: var(--label); }
 .stat dt .tip-btn { margin: -10px -10px -10px -4px; }
@@ -36,14 +66,17 @@
 .stat .sub { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: var(--muted); }
 .stat .sub.up { color: var(--green); }
 .stat .sub.down { color: var(--red); }
+
+/* ── Charts ── */
+.chart-grid { display: grid; gap: 12px; }
 .chart-box { display: flex; flex-direction: column; }
-.chart-box figcaption { font-size: 13px; color: var(--label); }
+.chart-box figcaption { font-size: 13px; font-weight: 600; color: var(--label); }
 .chart { display: block; flex: 1 1 auto; width: 100%; height: 110px; min-height: 110px; margin-top: 10px; overflow: visible; }
 .chart-area { fill: rgba(47, 107, 255, 0.1); }
 .chart-line { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .chart-axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--faint); }
 
-/* ── Rows: latest blocks, latest transactions, tokens, transactions of a block ── */
+/* ── Rows: latest blocks and latest transactions ── */
 .feed > li { align-items: center; padding: 12px 0; }
 .feed .tile { color: var(--blue-2); background: var(--blue-soft); }
 .feed .tile svg { display: block; }
@@ -54,9 +87,6 @@
 .row-sub.event { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .row-sub.event.main { color: var(--text); }
 .feed .row-value { flex: 0 0 auto; font-size: 14px; white-space: nowrap; }
-.row-link { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; color: var(--blue-2); }
-/* 40px tap area around a link inside a line; the negative margins keep the line height */
-.hit { display: inline-flex; align-items: center; min-height: 40px; margin: -10px 0; }
 .feed > li.empty { min-height: 0; padding: 14px 0; font-size: 14px; color: var(--muted); }
 
 .tag {
@@ -89,55 +119,130 @@
   @keyframes scan-pulse { 50% { opacity: 0.55; } }
 }
 
-/* ── Validators: summary chips and a table that scrolls inside the card on phones ── */
-.val-summary { justify-content: flex-start; margin: 0 0 14px; }
-/* Edge shadows show that the table scrolls sideways (the white covers move with the content) */
-.scan-validators .table-scroll {
+/* ── Explorer pages: breadcrumbs, title, cards ── */
+.scan-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 16px; font-size: 13.5px; color: var(--label); overflow-wrap: anywhere; }
+.crumbs [aria-current] { min-width: 0; color: var(--text); }
+.view-head h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: clamp(22px, 5.6vw, 28px); line-height: 1.25; font-weight: 750; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.view-head h1:focus { outline: none; }
+.view-head h1 .muted { font-weight: 600; }
+.view-head p { margin-top: 4px; color: var(--muted); overflow-wrap: anywhere; }
+.loading { padding: 48px 0; text-align: center; color: var(--muted); }
+.ov-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.empty-note { padding: 4px 0; font-size: 14px; color: var(--muted); }
+.table-note { margin: 0 0 12px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.data-table + .table-note, .table-scroll + .table-note { margin: 12px 0 0; }
+
+/* Overview rows: the label over its value on phones, beside it from 720px */
+.ov > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 16px; padding: 11px 0; border-top: 1px solid var(--line); }
+.ov > div:first-child { padding-top: 0; border-top: 0; }
+.ov > div:last-child { padding-bottom: 0; }
+.ov dt { display: flex; align-items: center; min-height: 24px; font-size: 14px; color: var(--muted); }
+.ov dt .tip-btn { margin: -10px -10px -10px -2px; }
+.ov dd { min-width: 0; font-size: 15px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.ov .sub { display: block; font-size: 13px; color: var(--muted); }
+.ov .line { display: block; }
+.ov .step { min-width: 40px; min-height: 32px; margin-left: 8px; padding: 0 12px; }
+
+/* Copy buttons beside hashes and addresses */
+.copy { display: inline-grid; place-items: center; width: 32px; height: 32px; margin: -8px -4px -8px 2px; padding: 0; color: var(--faint); vertical-align: middle; background: none; border: 0; border-radius: 8px; cursor: pointer; }
+.copy:hover { color: var(--blue-2); background: var(--soft); }
+.copy.done { color: var(--green); }
+
+/* Tabs and pages */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.tabs a { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; font-size: 14px; font-weight: 600; color: var(--muted); background: var(--soft); border-radius: 999px; }
+.tabs a:hover { color: var(--text); text-decoration: none; }
+.tabs a[aria-current] { color: var(--blue-2); background: var(--blue-soft); }
+.tab-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
+.tab-head p { display: flex; align-items: center; font-size: 14px; }
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.pager [aria-disabled] { opacity: 0.45; pointer-events: none; box-shadow: none; }
+.pager-at { font-size: 14px; color: var(--muted); }
+
+/* ── Tables scroll sideways inside their card on phones; edge shadows show there is more ── */
+.page-scan .table-scroll {
   margin: 0 calc(-1 * var(--pad));
   background:
-    linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)) left center / 40px 100% no-repeat local,
-    linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) right center / 40px 100% no-repeat local,
+    linear-gradient(to right, var(--card) 30%, transparent) left center / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--card) 30%, transparent) right center / 40px 100% no-repeat local,
     radial-gradient(farthest-side at 0 50%, rgba(16, 24, 40, 0.14), rgba(16, 24, 40, 0)) left center / 12px 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, rgba(16, 24, 40, 0.14), rgba(16, 24, 40, 0)) right center / 12px 100% no-repeat scroll;
 }
-.val-table th:first-child, .val-table td:first-child { padding-left: var(--pad); }
-.val-table th:last-child, .val-table td:last-child { padding-right: var(--pad); }
-.val-table td { white-space: nowrap; }
-.val-table .r { text-align: right; }
-.val-table .rank { color: var(--label); }
-.val-table .mono { font-size: 13px; font-weight: 600; }
-.val-table .ago { display: block; margin-top: 2px; }
+.page-scan .data-table th:first-child, .page-scan .data-table td:first-child { padding-left: var(--pad); }
+.page-scan .data-table th:last-child, .page-scan .data-table td:last-child { padding-right: var(--pad); }
+.page-scan .data-table td { white-space: nowrap; }
+.data-table .r { text-align: right; }
+.data-table td.wrap { min-width: 260px; font-size: 13px; color: var(--muted); white-space: normal; overflow-wrap: anywhere; }
+.data-table .mono { font-size: 13px; font-weight: 600; }
+.data-table .ago { display: block; margin-top: 2px; }
+.val-summary, .ev-chips { justify-content: flex-start; margin: 0 0 14px; }
+.ev-chips b { font-weight: 700; color: var(--text); }
 .status { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .status::before { content: ""; flex: 0 0 8px; width: 8px; height: 8px; background: var(--faint); border-radius: 50%; }
 .status.on::before { background: #12b76a; }
 .status.off::before { background: var(--red); }
-.empty-note { padding: 4px 0; font-size: 14px; color: var(--muted); }
-.table-note { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
 
-/* ── Search results ── */
-.results-body > .msg { margin: 4px 0 0; font-size: 15px; }
-.kv > li { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: baseline; gap: 2px 12px; min-height: 48px; }
-.kv .row-label { font-size: 14px; }
-.kv .row-value { margin: 0; font-size: 15px; text-align: left; overflow-wrap: anywhere; }
-.kv code { font-size: 13px; }
-.results-body .section-label { margin: 18px 0 2px; }
-.result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+/* Input data, supply bars */
+.json { max-height: 420px; padding: 14px; overflow: auto; font: 13px/1.5 var(--mono); white-space: pre; background: var(--soft-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.bar { display: block; width: 100%; height: 14px; overflow: hidden; border-radius: 999px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; padding: 0; font-size: 14px; color: var(--muted); list-style: none; }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
+.legend b { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.b0 { fill: var(--line-2); background: var(--line-2); }
+.b1 { fill: var(--blue); background: var(--blue); }
+.b2 { fill: var(--amber); background: var(--amber); }
+.b3 { fill: var(--red); background: var(--red); }
 
 /* ── Tablet ── */
-@media (min-width: 600px) {
-  .kv > li { grid-template-columns: 150px minmax(0, 1fr); }
-}
 @media (min-width: 720px) {
   .search-row { grid-template-columns: 170px minmax(0, 1fr) auto; grid-template-areas: "f q b"; }
-  .scan-results, .scan-stats, .scan-feeds, .scan-validators, .scan-tokens { margin-top: 20px; }
-  .scan-feeds { gap: 20px; }
-  .stats-layout { gap: 12px; }
-  .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .scan-stats, .scan-feeds { margin-top: 20px; }
+  .scan-feeds, .scan-view { gap: 20px; }
+  .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; min-height: 0; }
   .stat dd { font-size: 20px; }
+  .chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ov > div { grid-template-columns: 190px minmax(0, 1fr); align-items: baseline; }
 }
 
-/* ── Desktop: figures next to the chart, blocks next to transactions ── */
+/* ── Desktop: four figures a row, blocks next to transactions, address overview cards side by side ── */
 @media (min-width: 1060px) {
-  .stats-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
-  .scan-feeds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .scan-feeds, .ov-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ov-pair .ov > div { grid-template-columns: 150px minmax(0, 1fr); }
+}
+
+/* ── Dark: the wallet site's dark tokens; anet-ui.css paints some surfaces white, so they are repainted here ── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --card: #111a2c;
+    --soft: #162137;
+    --soft-2: #121b2e;
+    --line: #1d2a42;
+    --line-2: #2a3856;
+    --text: #e8edf7;
+    --muted: #a6b0c5;
+    --label: #9aa5bb;
+    --faint: #7f8aa3;
+    --blue: #6c9aff;
+    --blue-2: #8fb2ff;
+    --blue-soft: #14264a;
+    --green: #5fd49a;
+    --green-soft: #0f2a21;
+    --amber: #f5b361;
+    --amber-soft: #2e2210;
+    --red: #ff8b82;
+    --red-soft: #3a1714;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.28);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-pop: 0 16px 48px rgba(0, 0, 0, 0.55);
+  }
+  body { background: #0b1220; }
+  .appbar { background: rgba(11, 18, 32, 0.88); }
+  .skip, .round, .card, .tip, .btn-alt, .appbar.open .appbar-nav, .site-footer .app-badge { background: var(--card); }
+  .btn:not(.btn-alt) { background: linear-gradient(180deg, #2f6bff 0%, #1d4ed8 100%); }
+  :where(input, select, textarea):focus { background-color: #0b1220; }
+  .chart-area { fill: rgba(108, 154, 255, 0.14); }
 }

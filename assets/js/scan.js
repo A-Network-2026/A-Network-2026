@@ -1,59 +1,62 @@
-/* AnetScan — the A Network mainnet explorer (scan.html): network figures, latest blocks and
- * transactions, validators and search, read live from the chain node. Everything that comes
- * from the node or from the search box is escaped before it reaches innerHTML. */
+/* AnetScan — the A Network Layer 1 explorer (scan.html), Etherscan-style. The home page shows the network figures
+ * and the latest blocks and transactions; hash routes (#/block/:height, #/tx/:hash, #/address/:addr, #/blocks,
+ * #/txs, #/tokens, #/token/:symbol, #/validators, #/supply, #/dex, #/charts) make every view a shareable link on
+ * GitHub Pages. Everything is read live from the chain node's JSON API; pure helpers are in scan-lib.js. What
+ * comes from the node, the URL or the search box is escaped before it reaches innerHTML. */
 (function () {
   "use strict";
 
-  // ── Data source ─────────────────────────────────────────────────────
-  // The explorer reads the anet-chain JSON RPC DIRECTLY at
-  // explorer.a-network.net. This is the actual chain node, so there is
-  // no proxy hop and the data is real and live. NODE_UI is the node's own
-  // HTML explorer (block and account pages).
+  const L = window.AnetScanLib;
   const CHAIN_NODE = "https://explorer.a-network.net";
-  const NODE_UI = CHAIN_NODE + "/explorer";
-  const API_TIMEOUT_MS = 6000;
+  const API_TIMEOUT_MS = 8000;
+  const RANGE_TIMEOUT_MS = 30000; // 256 blocks can be megabytes when they carry many events
+  const WINDOW = 256; // the largest range GET /blocks?from=&to= returns
+  const PER_PAGE = 25;
+  const FIXED_FEE_ANTS = 25000;
+  const TITLE = document.title;
 
   async function fetchJson(url, timeoutMs = API_TIMEOUT_MS) {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), timeoutMs);
     try {
-      const r = await fetch(url, {
-        cache: "no-store",
-        signal: ctl.signal,
-        headers: { "accept": "application/json" }
-      });
-      clearTimeout(t);
+      const r = await fetch(url, { cache: "no-store", signal: ctl.signal, headers: { accept: "application/json" } });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const j = await r.json();
       if (j && j.error) throw new Error(j.error);
       return j;
-    } catch (e) { clearTimeout(t); throw e; }
+    } finally { clearTimeout(t); }
+  }
+  const get = (path, timeoutMs) => fetchJson(CHAIN_NODE + path, timeoutMs);
+  const range = (from, to) => get(`/blocks?from=${from}&to=${to}`, RANGE_TIMEOUT_MS);
+  const tipHeight = () => get("/sync/head").then((h) => Number(h.tip_height) || 0);
+
+  // The wANET price of the PancakeSwap v2 ANET/WBNB pool (DexScreener), as on the wANET page (wanet.js); kept a minute.
+  let priceAsk = null;
+  let priceAt = 0;
+  function anetPrice() {
+    const W = window.AnetWanet;
+    if (!W) return Promise.resolve(null);
+    if (!priceAsk || Date.now() - priceAt > 60000) {
+      priceAt = Date.now();
+      priceAsk = fetch(`https://api.dexscreener.com/latest/dex/pairs/bsc/${W.PAIR}`, { headers: { accept: "application/json" } })
+        .then((r) => (r.ok ? r.json() : null)).then(W.pairStats).catch(() => null);
+    }
+    return priceAsk;
   }
 
-  function $(sel) { return document.querySelector(sel); }
+  /* ── Formatting ───────────────────────────────────── */
+  const $ = (sel) => document.querySelector(sel);
+  const num = (n) => L.units(n, 0);
+  const anet = (ants) => L.units(ants, 8); // exact: 1 ANET = 100,000,000 ANTS
+  const short = (ants) => (Number(ants) / 1e8).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const pct = (x) => (Number.isFinite(x) ? (x * 100).toLocaleString("en-US", { maximumSignificantDigits: 3 }) + "%" : "—");
+  const usd = (n, digits) => (window.AnetWanet && Number.isFinite(n) ? window.AnetWanet.fmtUsd(n, digits) : "—");
 
-  function fmt(n, decimals = 0) {
-    if (n === null || n === undefined || Number.isNaN(Number(n))) return "—";
-    const num = Number(n);
-    if (Math.abs(num) >= 1e9) return (num / 1e9).toFixed(2) + " B";
-    if (Math.abs(num) >= 1e6) return (num / 1e6).toFixed(2) + " M";
-    if (Math.abs(num) >= 1e3) return num.toLocaleString(undefined, { maximumFractionDigits: decimals });
-    return num.toLocaleString(undefined, { maximumFractionDigits: decimals });
-  }
-
-  // 1 ANET = 100,000,000 ANTS. Render an integer ant balance as a whole-ANET
-  // string with up to 8 decimals (trailing zeros trimmed).
-  const ANTS_PER_ANET = 100000000;
-  function formatAnet(ants) {
-    const n = Number(ants || 0);
-    if (!Number.isFinite(n)) return "0";
-    const anet = n / ANTS_PER_ANET;
-    return anet.toLocaleString(undefined, { maximumFractionDigits: 8 });
-  }
-
-  function fmtUsd(n, decimals = 4) {
-    if (n === null || n === undefined || Number.isNaN(Number(n))) return "—";
-    return "$" + Number(n).toLocaleString(undefined, { maximumFractionDigits: decimals });
+  // Escape network and user text before it goes into innerHTML.
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
   }
 
   function timeAgo(ts) {
@@ -80,719 +83,677 @@
     return (s >= 10 ? Math.round(s) : s.toFixed(1)) + " s";
   }
 
-  // Real gas label for the closed-loop economy. Gas is paid in ANET, settled in
-  // ANTS. Shows the recent average network fee per transaction (ANTS) when the
-  // block window carried fee-bearing txs; otherwise the near-zero baseline.
-  function gasLabel(stats) {
-    if (stats && Number(stats.gasAnts) > 0) {
-      return fmt(stats.gasAnts, 2) + " ANTS";
-    }
-    return "~0 ANTS";
+  // Relative time with the absolute UTC time (tables put the UTC time in a tooltip).
+  const toMs = (t) => (typeof t === "number" ? t : Date.parse(t || ""));
+  const utc = (ms) => new Date(ms).toLocaleString("en-US", { timeZone: "UTC", dateStyle: "medium", timeStyle: "medium", hourCycle: "h23" }) + " UTC";
+  const when = (t) => (Number.isFinite(toMs(t)) ? `${esc(timeAgo(toMs(t) / 1000))} <span class="muted">(${esc(utc(toMs(t)))})</span>` : "—");
+  const age = (t) => (Number.isFinite(toMs(t)) ? `<span title="${esc(utc(toMs(t)))}">${esc(timeAgo(toMs(t) / 1000))}</span>` : "—");
+
+  /* ── Markup pieces; every value is escaped here or by the caller ── */
+  const ICON = {
+    block: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7.6 4.2v9.2L12 20.8l-7.6-4.2V7.4L12 3.2z"/><path d="M4.6 7.5L12 11.7l7.4-4.2M12 11.7v9"/></svg>',
+    tx: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg>',
+    event: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 13.5h6.2L10.5 21 19 10.5h-6.2L13 3z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>'
+  };
+  const to = (page, id, query) => esc(L.href(page, id, query));
+  const tag = (text, kind = "plain", title) => `<span class="tag ${kind}"${title ? ` title="${esc(title)}"` : ""}>${esc(text)}</span>`;
+  const copy = (v) => (v ? `<button type="button" class="copy" data-copy="${esc(v)}" aria-label="Copy">${ICON.copy}</button>` : "");
+  const mono = (v) => (v ? `<span class="mono">${esc(v)}</span>${copy(v)}` : "—");
+  const blockA = (h) => `<a href="${to("block", h)}">${esc(num(h))}</a>`;
+  const txA = (hash, height) => (hash ? `<a class="mono" href="${to("tx", hash, height != null ? { block: height } : null)}" title="${esc(hash)}">${esc(shortHash(hash, 10, 6))}</a>` : "—");
+  function addrA(a, full) {
+    const s = String(a || "");
+    const text = esc(full ? s : shortHash(s, 10, 4));
+    if (/^__dex_pool_(.+)__$/.test(s)) return `<a href="#/dex">${esc(s.slice(11, -2))} pool</a>`;
+    if (!/^ANET[0-9A-F]{20,60}$/i.test(s)) return s ? `<span class="mono">${text}</span>` : "—";
+    return `<a class="mono" href="${to("address", s)}" title="${esc(s)}">${text}</a>` + (full ? copy(s) : "");
+  }
+  const pre = (value) => `<pre class="json">${esc(JSON.stringify(value == null ? {} : value, null, 2))}</pre>`;
+  const card = (title, body, extra = "") => `<section class="card">${title || extra ? `<div class="card-head"><h2>${title}</h2>${extra}</div>` : ""}${body}</section>`;
+
+  // Etherscan-style overview rows: [label, value HTML, tip key].
+  const rows = (list) => `<dl class="ov">${list.filter(Boolean).map(([label, value, key]) =>
+    `<div><dt>${esc(label)}${key ? tip(key) : ""}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
+
+  // A table that scrolls sideways inside its card on phones. A column "Label|r" is right-aligned.
+  function table(cols, data, empty) {
+    if (!data.length) return `<p class="empty-note">${esc(empty)}</p>`;
+    const spec = cols.map((c) => c.split("|"));
+    const cls = (i) => (spec[i][1] ? ` class="${spec[i][1]}"` : "");
+    return `<div class="table-scroll"><table class="data-table"><thead><tr>${spec.map(([h], i) => `<th scope="col"${cls(i)}>${esc(h)}</th>`).join("")}</tr></thead><tbody>${
+      data.map((r) => `<tr>${r.map((c, i) => `<td${cls(i)}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
 
-  // Escape network and user text before it goes into innerHTML.
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
+  const pageOf = (q, pages) => Math.min(Math.max(1, parseInt(q.p, 10) || 1), Math.max(1, pages));
+  function pager(p, pages, link) {
+    if (pages <= 1) return "";
+    const step = (n, label, name) => (n >= 1 && n <= pages && n !== p
+      ? `<a class="btn btn-alt btn-sm" href="${esc(link(n))}" aria-label="${name}">${label}</a>`
+      : `<span class="btn btn-alt btn-sm" aria-disabled="true">${label}</span>`);
+    return `<nav class="pager" aria-label="Pages">${step(1, "First", "First page")}${step(p - 1, "‹", "Previous page")}<span class="pager-at">Page ${num(p)} of ${num(pages)}</span>${step(p + 1, "›", "Next page")}${step(pages, "Last", "Last page")}</nav>`;
   }
 
-  /* ── Demo / fallback data ─────────────────────────── */
-  function demoStats() {
-    // Used until live api wires up. Conservative honest placeholders.
-    return {
-      price: { value: null, change24h: null },
-      gasGwei: 0.001,
-      gasAnts: 0,
-      transactions24h: null,
-      tps: null,
-      latestBlock: { height: 0, timeSec: 0.5 },
-      marketCapAnts: null,
-      circulatingAnts: null,
-      votingPowerAnet: null,
-      txChart14d: Array.from({ length: 14 }, () => 0)
-    };
+  // Breadcrumbs, the title and an optional line under it, then the page.
+  function view(trail, title, sub, body) {
+    const crumbs = [["Home", "#/"], ...trail].map(([label, link], i, all) => (i < all.length - 1
+      ? `<a href="${esc(link)}">${esc(label)}</a>` : `<span aria-current="page">${esc(label)}</span>`)).join('<span aria-hidden="true">›</span>');
+    return `<nav class="crumbs" aria-label="Breadcrumb">${crumbs}</nav><div class="view-head"><h1 tabindex="-1">${title}</h1>${sub ? `<p>${sub}</p>` : ""}</div>${body}`;
+  }
+  const notFound = (msg) => ["Not found", view([["Not found"]], "Not found", "", card("", `<p>${esc(msg)}</p><p class="result-actions"><a class="btn btn-alt btn-sm" href="#/">AnetScan home</a></p>`))];
+
+  /* ── (i) tips: short labels on screen, the full detail one tap away ── */
+  const LOCKED = ["Locked ANET is still vesting. It can move only by transfer to a wallet with at least 1,000 sessions, and it keeps its unlock dates there.",
+    "Unlocked ANET can go to any address, even a wallet with 0 sessions. It also pays network fees; bridge, wrap, swaps, liquidity, tokens, .ant names, Creator NFTs and bids use unlocked ANET only."];
+  const TIPS = {
+    price: ["ANET price", "The USD price of wANET, the BEP-20 mirror of ANET on BNB Chain, in the PancakeSwap v2 ANET/WBNB pool (0xB900…0b6B), as DexScreener reports it. The 24 h change is the pool's. Read once a minute."],
+    mcap: ["Market cap", "Circulating ANET × the ANET price shown (the wANET price of the PancakeSwap v2 ANET/WBNB pool on BNB Chain, from DexScreener).", "Circulating: issued ANET (L1) that is not locked, outstanding − locked, from the node's /supply."],
+    blocktime: ["Average block time", "The average time between the epoch ends of the latest 64 blocks."],
+    fee: ["Network fee", "Every fee-bearing action pays a fixed 25,000 ANTS (0.00025 ANET), as the node's /network/fee reports. Mining sessions, sign-in, reads, NFT Identity issuance and system events pay none.", "A block's fees are split equally over its fee recipients."],
+    supply: ["Supply issued", "ANET (L1) issued so far against the fixed cap of 21,000,000 ANET. 1 ANET = 100,000,000 ANTS. Burns never lower the issued total."],
+    validators: ["Validators", "The live validator set, derived on chain from session counts (most sessions first): session weight, voting power, bootstrap or organic origin, and online status from validator heartbeats."],
+    latest: ["Latest transactions", "Transactions in the latest 64 blocks. When they hold none, the latest block events are listed instead, marked Event."],
+    txs: ["Transactions", "The node keeps no transaction index, so this list reads 256 blocks per page and shows their transactions, with DEX and token actions recorded as events with a transaction hash.", "Most blocks carry only events (sessions, NFT Identity): open a block to see them."],
+    txscan: ["Finding a transaction", "The node has no transaction-by-hash index. AnetScan reads the block named in the link (…?block=height), else the latest 512 blocks. Links from AnetScan pages always name the block."],
+    status: ["Status", "Sealed: the block producer signed this block and the chain built on it. Confirmations count the blocks sealed after it."],
+    miners: ["Fee recipients", "The block's miners. The block's network fees are split equally over them; from the AIP-8 height a bootstrap seat's share goes to the chain's payout wallet."],
+    stateRoot: ["State root", "Hash of the whole chain state after this block. Every node that replays the chain reaches the same root."],
+    size: ["Size", "Bytes of the block's JSON as the node serves it."],
+    value: ["Value", "The ANET balance × the ANET price shown on the home page (the wANET price of the PancakeSwap v2 ANET/WBNB pool, from DexScreener)."],
+    spendable: ["Spendable", "The wallet's unlocked ANET not already committed to its pending transfers.", ...LOCKED],
+    locked: ["Locked", ...LOCKED],
+    sessions: ["Sessions", "Mining sessions of this wallet (the larger of the app's and the chain's count). At 1,000 sessions a wallet is eligible: the Genesis Unlock, a validator seat, and receiving locked ANET."],
+    name: [".ant name", "The wallet's primary .ant name (its reverse record) in the Names registry."],
+    activity: ["Transactions", "The node's account activity: L1 transfers, plus DEX, token and app actions recorded as events. The nonce is the next one this wallet's transfers must use. Download CSV saves up to 5,000 rows."],
+    circulating: ["Circulating", "Issued ANET (L1) that is not locked: outstanding − locked (the node's spendable_ants)."],
+    burned: ["Burned", "ANET destroyed by native burns. Burns never lower the issued total, so burned ANET is never issued again."],
+    remaining: ["Remaining", "Max supply − issued: ANET that mining can still issue."],
+    tokens: ["Tokens", "ANET is the native coin of A Network L1. ANRC-20 tokens are created on L1. wANET is the BEP-20 mirror of ANET on BNB Chain; the vault releases it with 2-of-3 EIP-712 signatures."],
+    holders: ["Holders", "Balances from the token registry of the latest block."],
+    dex: ["DEX pools", "Native L1 AMM pools: ANET against ANRC-20 tokens, priced by their reserves. They are separate from wANET on BNB Chain."],
+    charts: ["Charts", "Built in your browser from the blocks of the chosen window, grouped by UTC day. The node has no daily statistics, so days before the window are not shown and the first day may be partial."]
+  };
+  function tip(key) {
+    const id = "tip-x-" + key;
+    if (!document.getElementById(id)) {
+      const [title, ...lines] = TIPS[key];
+      const box = document.createElement("div");
+      Object.assign(box, { id, className: "tip", hidden: true, tabIndex: -1 });
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-labelledby", id + "-t");
+      box.innerHTML = `<button type="button" class="tip-close" aria-label="Close">×</button><h3 id="${id}-t">${esc(title)}</h3>${lines.map((l) => `<p>${esc(l)}</p>`).join("")}`;
+      document.body.appendChild(box);
+    }
+    return `<button type="button" class="tip-btn" aria-label="About ${esc(TIPS[key][0])}" aria-expanded="false" aria-controls="${id}"></button>`;
   }
 
-  // Area chart in the SVG's own viewBox units (the SVG stretches to its box);
-  // the line keeps a 2px stroke however wide the chart is drawn.
-  function drawChart(svg, points) {
-    if (!svg || !points || !points.length) return;
-    const vb = svg.viewBox && svg.viewBox.baseVal;
-    const w = (vb && vb.width) || 320;
-    const h = (vb && vb.height) || 110;
-    const max = Math.max(...points, 1);
-    const min = Math.min(...points, 0);
-    const range = max - min || 1;
-    const step = w / Math.max(points.length - 1, 1);
-    const path = points.map((p, i) => {
-      const x = i * step;
-      const y = h - 8 - ((p - min) / range) * (h - 20);
-      return (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1);
-    }).join(" ");
-    svg.innerHTML =
-      `<path class="chart-area" d="${path} L ${w},${h} L 0,${h} Z"/>` +
-      `<path class="chart-line" d="${path}" vector-effect="non-scaling-stroke"/>`;
+  // Area chart in the SVG's own units (it stretches to its box); the line keeps a 2px stroke at any width.
+  function chartSvg(points, label) {
+    const w = 320, h = 110, max = Math.max(...points, 1), step = w / Math.max(points.length - 1, 1);
+    const path = points.map((p, i) => `${i ? "L" : "M"}${(i * step).toFixed(1)},${(h - 8 - (p / max) * (h - 20)).toFixed(1)}`).join(" ");
+    return `<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}"><path class="chart-area" d="${path} L ${w},${h} L 0,${h} Z"/><path class="chart-line" d="${path}" vector-effect="non-scaling-stroke"/></svg>`;
   }
 
-  /* ── Derive chain stats from a Block[] window ─────── */
-  function deriveChainStats(blocks) {
-    const stats = {
-      price: { value: null, change24h: null },
-      gasGwei: 0.001,
-      gasAnts: 0,
-      transactions24h: 0,
-      tps: null,
-      latestBlock: { height: 0, timeSec: 0.5 },
-      marketCapAnts: null,
-      circulatingAnts: null,
-      votingPowerAnet: null,
-      txChart14d: Array(14).fill(0)
-    };
-    if (!Array.isArray(blocks) || !blocks.length) return stats;
-
-    const dayMs = 24 * 60 * 60 * 1000;
-    const nowMs = Date.now();
-    const startMs = nowMs - 14 * dayMs;
-
-    let txs24h = 0;
-    let activatedAnts = 0;
-    let windowFeesAnts = 0;
-    let windowTxs = 0;
-    for (const b of blocks) {
-      const ts = b && b.epoch_end ? Date.parse(b.epoch_end) : NaN;
-      const txCount = Array.isArray(b.transactions) ? b.transactions.length : 0;
-      windowFeesAnts += Number(b.total_fees_ants || 0);
-      windowTxs += txCount;
-      if (Number.isFinite(ts)) {
-        if (nowMs - ts <= dayMs) txs24h += txCount;
-        if (ts >= startMs) {
-          const idx = Math.min(13, Math.max(0, Math.floor((ts - startMs) / dayMs)));
-          stats.txChart14d[idx] += txCount;
-        }
-      }
-      if (Number(b.activated_supply_ants) > activatedAnts) activatedAnts = Number(b.activated_supply_ants);
-    }
-    stats.transactions24h = txs24h;
-    // Real gas tracker: average network fee per transaction (in ANTS) across
-    // the recent block window. Falls back to the closed-loop minimum when the
-    // window carried no fee-bearing transactions.
-    if (windowTxs > 0 && windowFeesAnts > 0) {
-      stats.gasAnts = windowFeesAnts / windowTxs;
-    } else {
-      stats.gasAnts = 0;
-    }
-    if (activatedAnts > 0) {
-      stats.marketCapAnts = activatedAnts;
-      stats.circulatingAnts = activatedAnts;
-    }
-
-    const latest = blocks[blocks.length - 1];
-    stats.latestBlock.height = Number(latest.block_height || 0);
-
-    if (blocks.length >= 2) {
-      const tail = blocks.slice(-16);
-      const gaps = [];
-      let tailTxs = 0;
-      for (let i = 0; i < tail.length; i++) {
-        tailTxs += Array.isArray(tail[i].transactions) ? tail[i].transactions.length : 0;
-        if (i === 0) continue;
-        const a = Date.parse(tail[i - 1].epoch_end || tail[i - 1].epoch_start);
-        const c = Date.parse(tail[i].epoch_end || tail[i].epoch_start);
-        if (Number.isFinite(a) && Number.isFinite(c) && c > a) gaps.push((c - a) / 1000);
-      }
-      if (gaps.length) {
-        const avgGap = gaps.reduce((s, g) => s + g, 0) / gaps.length;
-        stats.latestBlock.timeSec = Number(avgGap.toFixed(2));
-        if (avgGap > 0 && tail.length > 0) {
-          const spanSec = avgGap * tail.length;
-          stats.tps = Number((tailTxs / Math.max(spanSec, 1)).toFixed(2));
-        }
-      }
-    }
-
-    // Voting power proxy: count of distinct validators across the window.
-    const validators = new Set();
-    for (const b of blocks) {
-      if (Array.isArray(b.miners)) for (const m of b.miners) validators.add(String(m));
-    }
-    if (validators.size > 0) stats.votingPowerAnet = validators.size;
-
-    return stats;
+  // A horizontal bar of [value, class] parts (SVG, so the page needs no inline style).
+  function bar(parts) {
+    const total = parts.reduce((s, [v]) => s + Math.max(0, v), 0) || 1;
+    let x = 0;
+    return `<svg class="bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">${parts.map(([v, cls]) => {
+      const w = v > 0 ? Math.max(0.8, (v / total) * 100) : 0;
+      const r = `<rect class="${cls}" x="${x.toFixed(3)}" width="${w.toFixed(3)}" height="10"/>`;
+      x += w;
+      return r;
+    }).join("")}</svg>`;
   }
 
-  /* ── Map raw Block[] -> Latest Blocks rows ────────── */
-  function mapBlocks(blocks, limit) {
-    if (!Array.isArray(blocks)) return [];
-    const reversed = blocks.slice().reverse();
+  /* ── Chain data ───────────────────────────────────── */
+  // Transactions of these blocks, newest first, under the ids the chain gives them. DEX, token and app actions that
+  // the chain records as events with a transaction hash are listed too.
+  async function txsOf(blocks) {
     const out = [];
-    for (const b of reversed) {
-      out.push({
-        height: Number(b.block_height || 0),
-        timestamp: b.epoch_end ? Math.floor(Date.parse(b.epoch_end) / 1000) : 0,
-        validator: Array.isArray(b.miners) && b.miners.length ? String(b.miners[0]) : "",
-        txCount: Array.isArray(b.transactions) ? b.transactions.length : 0,
-        reward: b.total_fees_ants != null ? Number(b.total_fees_ants) : null,
-        event: typeof b.block_event === "string" ? b.block_event : null
-      });
-      if (out.length >= limit) break;
+    for (const b of blocks) {
+      const txs = Array.isArray(b.transactions) ? b.transactions : [];
+      const ids = await Promise.all(txs.map(L.txId));
+      const list = txs.map((t, i) => ({ hash: ids[i], height: b.block_height, time: b.epoch_end, type: t.tx_type, from: t.from, to: t.to, ants: t.amount_ants, fee: t.fee_ants }));
+      for (const e of Array.isArray(b.events) ? b.events : []) {
+        const hash = String((e && e.tx_hash) || "").toLowerCase();
+        const a = (e && e.attributes) || {};
+        if (hash && !ids.includes(hash)) list.push({ hash, height: b.block_height, time: e.timestamp || b.epoch_end, type: e.event_type, from: a.from || a.wallet || a.owner, to: a.to, ants: a.symbol === "ANET" ? a.amount : null, fee: null });
+      }
+      out.push(...list.reverse());
     }
     return out;
   }
 
-  /* ── Flatten Block[] -> Latest Transactions rows ──── */
-  function mapTransactions(blocks, limit) {
-    if (!Array.isArray(blocks)) return [];
-    const reversed = blocks.slice().reverse();
-    const out = [];
-    for (const b of reversed) {
-      const ts = b.epoch_end ? Math.floor(Date.parse(b.epoch_end) / 1000) : 0;
-      const height = Number(b.block_height || 0);
-      const txs = Array.isArray(b.transactions) ? b.transactions : [];
-      for (let i = txs.length - 1; i >= 0; i--) {
-        const t = txs[i] || {};
-        out.push({
-          hash: String(t.tx_hash || t.hash || t.id || (`blk${b.block_height || 0}-${i}`)),
-          timestamp: ts,
-          height,
-          from: String(t.from || t.sender || t.source || ""),
-          to: String(t.to || t.recipient || t.destination || ""),
-          valueAnts: t.amount_ants != null ? Number(t.amount_ants)
-                    : (t.value_ants != null ? Number(t.value_ants)
-                    : (t.amount != null ? Number(t.amount) : null))
-        });
-        if (out.length >= limit) break;
-      }
-      // Synthesize a row from block_event so the user sees real activity
-      // even on blocks whose transactions[] is empty (the chain folds many
-      // events into block_event today).
-      if (txs.length === 0 && typeof b.block_event === "string" && b.block_event.length > 0) {
-        out.push({
-          hash: `blk${b.block_height || 0}`,
-          timestamp: ts,
-          height,
-          from: "block event",
-          to: b.block_event,
-          valueAnts: null,
-          isEvent: true
-        });
-      }
-      if (out.length >= limit) break;
-    }
-    return out.slice(0, limit);
-  }
-
-  /* ── Rows and tables rendered into scan.html ──────── */
-  const ICON = {
-    block: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7.6 4.2v9.2L12 20.8l-7.6-4.2V7.4L12 3.2z"/><path d="M4.6 7.5L12 11.7l7.4-4.2M12 11.7v9"/></svg>',
-    tx: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg>',
-    event: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 13.5h6.2L10.5 21 19 10.5h-6.2L13 3z"/></svg>'
-  };
-
-  function blockLink(height) {
-    const h = Number(height) || 0;
-    return `<a class="hit" href="${NODE_UI}/blocks/${h}" target="_blank" rel="noopener">#${esc(fmt(h))}</a>`;
-  }
-
-  function emptyRow(msg) {
-    return `<li class="empty">${esc(msg)}</li>`;
-  }
-
-  function blockRow(b) {
-    const by = b.validator
-      ? `By <span title="${esc(b.validator)}">${esc(shortHash(b.validator, 10, 4))}</span>`
-      : "No validator";
-    const fees = b.reward ? ` · ${esc(fmt(b.reward))} ANTS fees` : "";
-    return `<li>
-      <span class="tile" aria-hidden="true">${ICON.block}</span>
-      <div class="row-main">
-        <span class="row-title">${blockLink(b.height)}<span class="ago">${esc(timeAgo(b.timestamp))}</span></span>
-        <span class="row-sub">${by}${fees}</span>
-        ${b.event ? `<span class="row-sub event" title="${esc(b.event)}">${esc(b.event)}</span>` : ""}
-      </div>
-      <span class="tag plain">${esc(fmt(b.txCount || 0))} txn${b.txCount === 1 ? "" : "s"}</span>
-    </li>`;
-  }
-
-  function txRow(t) {
-    if (t.isEvent) {
-      return `<li>
-        <span class="tile event" aria-hidden="true">${ICON.event}</span>
-        <div class="row-main">
-          <span class="row-title">${blockLink(t.height)}<span class="ago">${esc(timeAgo(t.timestamp))}</span></span>
-          <span class="row-sub event main" title="${esc(t.to)}">${esc(t.to)}</span>
-        </div>
-        <span class="tag warn">Event</span>
-      </li>`;
-    }
-    return `<li>
-      <span class="tile" aria-hidden="true">${ICON.tx}</span>
-      <div class="row-main">
-        <span class="row-title"><span class="mono" title="${esc(t.hash)}">${esc(shortHash(t.hash, 8, 6))}</span><span class="ago">${esc(timeAgo(t.timestamp))}</span></span>
-        <span class="row-sub">From <span title="${esc(t.from)}">${esc(shortHash(t.from, 10, 4))}</span> → <span title="${esc(t.to)}">${esc(shortHash(t.to, 10, 4))}</span></span>
-      </div>
-      <span class="row-value">${t.valueAnts != null ? esc(fmt(t.valueAnts)) : "0"} ANTS</span>
-    </li>`;
-  }
-
-  function accountLink(addr, head, tail) {
-    const a = String(addr || "");
-    return `<a class="hit mono" href="${NODE_UI}/accounts/${esc(encodeURIComponent(a))}" title="${esc(a)}" target="_blank" rel="noopener">${esc(shortHash(a, head, tail))}</a>`;
-  }
-
-  // The on-chain validator directory (GET /validators).
-  function validatorTable(dir) {
-    const retired = dir.bootstrap_retired === true;
-    const summary = `<ul class="chips val-summary" aria-label="Validator set">
-      <li class="plain">${esc(fmt(dir.total_eligible))} eligible</li>
-      <li class="${Number(dir.online_count) > 0 ? "good" : "plain"}">${esc(fmt(dir.online_count))} online</li>
-      ${retired
-        ? `<li class="good">Bootstrap retired · fully organic</li>`
-        : `<li class="warn">${esc(fmt(dir.bootstrap_count))} bootstrap</li>`}
-      <li class="plain">${esc(fmt(dir.organic_count))} organic</li>
-      <li class="plain">Cap ${esc(fmt(dir.max_validators))}</li>
-    </ul>`;
-    const rows = dir.validators.slice(0, 12).map((v) => {
-      const power = (Number(v.voting_power_bps || 0) / 100).toFixed(2);
-      const status = v.online ? "Online" : (v.last_seen_at ? "Offline" : "No heartbeat");
-      const seen = v.last_seen_at ? timeAgo(Math.floor(Date.parse(v.last_seen_at) / 1000)) : "";
-      return `<tr>
-        <td class="rank">${esc(fmt(v.rank))}</td>
-        <td>${accountLink(v.address, 12, 6)}</td>
-        <td><span class="status ${v.online ? "on" : (v.last_seen_at ? "off" : "")}">${status}</span>${seen ? `<span class="ago">${esc(seen)}</span>` : ""}</td>
-        <td class="r">${esc(fmt(v.sessions))}</td>
-        <td class="r">${esc(power)}%</td>
-        <td><span class="tag ${v.is_bootstrap ? "warn" : "plain"}">${v.is_bootstrap ? "Bootstrap" : "Organic"}</span></td>
-        <td>${v.eligible ? '<span class="tag good">Eligible</span>' : '<span class="tag plain">Not eligible</span>'}</td>
-      </tr>`;
-    }).join("");
-    return summary + `<div class="table-scroll"><table class="data-table val-table">
-      <thead><tr><th scope="col">#</th><th scope="col">Validator</th><th scope="col">Status</th><th scope="col" class="r">Sessions</th><th scope="col" class="r">Voting power</th><th scope="col">Origin</th><th scope="col">Eligibility</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table></div>`;
-  }
-
-  // Fallback: a best-effort signer list derived from the block window.
-  function signerTable(blocksRaw) {
-    const validators = new Map();
-    for (const b of blocksRaw) {
-      const ts = b && b.epoch_end ? Math.floor(Date.parse(b.epoch_end) / 1000) : 0;
-      if (Array.isArray(b.miners)) {
-        for (const m of b.miners) {
-          const key = String(m);
-          const prev = validators.get(key) || { blocks: 0, lastSeen: 0 };
-          prev.blocks += 1;
-          if (ts > prev.lastSeen) prev.lastSeen = ts;
-          validators.set(key, prev);
-        }
-      }
-    }
-    const sorted = Array.from(validators.entries())
-      .sort((a, b) => b[1].blocks - a[1].blocks)
-      .slice(0, 8);
-    if (!sorted.length) return `<p class="empty-note">Validator set warming up.</p>`;
-    const rows = sorted.map(([addr, v], i) => `<tr>
-        <td class="rank">${i + 1}</td>
-        <td>${accountLink(addr, 12, 6)}</td>
-        <td>${esc(timeAgo(v.lastSeen))}</td>
-        <td class="r">${esc(fmt(v.blocks))}</td>
-        <td><span class="tag good">Active</span></td>
-      </tr>`).join("");
-    return `<p class="table-note">Block signers in the latest blocks.</p><div class="table-scroll"><table class="data-table val-table">
-      <thead><tr><th scope="col">#</th><th scope="col">Validator</th><th scope="col">Last signed</th><th scope="col" class="r">Blocks signed</th><th scope="col">Status</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table></div>`;
-  }
-
-  // A figure: the value, then an optional muted line under it.
-  function setStat(sel, main, sub, subClass) {
-    const el = $(sel);
-    if (!el) return;
-    el.textContent = main;
-    if (sub) {
-      const s = document.createElement("span");
-      s.className = "sub" + (subClass ? " " + subClass : "");
-      s.textContent = sub;
-      el.appendChild(s);
-    }
-  }
-
-  function fill(sel, html) {
-    const el = $(sel);
-    if (!el) return;
-    el.innerHTML = html;
-    el.removeAttribute("aria-busy");
-  }
-
-  /* ── Mainnet renderer (scan.html) ──────────────────── */
-  async function renderMainnet() {
-    if (!document.body.classList.contains("page-scan")) return;
-    let stats = demoStats();
-    let blocksRaw = [];
-    let reachable = true;
-    try {
-      // ONE call to the chain node covers all three tiles. The chain returns
-      // the latest window of blocks oldest-first.
-      blocksRaw = await fetchJson(CHAIN_NODE + "/blocks?limit=64");
-      if (!Array.isArray(blocksRaw)) blocksRaw = [];
-    } catch (_) { blocksRaw = []; reachable = false; }
-
-    // Rich, read-only validator directory (sessions, voting power, online
-    // status, bootstrap-vs-organic). Optional — falls back to block-derived
-    // signer list if the endpoint is unavailable.
-    let validatorDir = null;
-    try {
-      const vd = await fetchJson(CHAIN_NODE + "/validators");
-      if (vd && Array.isArray(vd.validators)) validatorDir = vd;
-    } catch (_) { validatorDir = null; }
-
-    if (blocksRaw.length) stats = Object.assign(stats, deriveChainStats(blocksRaw));
-    const blocks = mapBlocks(blocksRaw, 6);
-    const txs = mapTransactions(blocksRaw, 6);
-    const offline = "Could not reach the A Network chain node. Retrying…";
-
-    const netEl = $("#scanNet");
-    if (netEl) {
-      netEl.className = reachable ? "good live" : "bad";
-      netEl.textContent = reachable ? "Mainnet" : "Node unreachable";
-    }
-
-    const hasPrice = Boolean(stats.price && stats.price.value != null);
-    const change = hasPrice && stats.price.change24h != null ? Number(stats.price.change24h) : null;
-    const changeText = change != null ? (change >= 0 ? "+" : "") + change.toFixed(2) + "% (24h)" : "";
-
-    const priceEl = $("#anetPrice");
-    if (priceEl) {
-      priceEl.textContent = hasPrice ? fmtUsd(stats.price.value) : "—";
-      const chip = priceEl.closest("li");
-      if (chip) chip.hidden = !hasPrice;
-    }
-    // Without an answer from the node there is no fee to show.
-    const gas = reachable ? gasLabel(stats) : "—";
-    const gasEl = $("#anetGas");
-    if (gasEl) gasEl.textContent = gas;
-
-    setStat("#statPrice", hasPrice ? fmtUsd(stats.price.value) : "—", changeText, change != null && change < 0 ? "down" : "up");
-    setStat("#statTxs", stats.transactions24h != null ? fmt(stats.transactions24h) : "—",
-      stats.tps ? Number(stats.tps).toFixed(1) + " TPS" : "");
-    setStat("#statGas", gas, reachable ? "per transaction" : "");
-    setStat("#statMcap", stats.marketCapAnts != null ? fmt(stats.marketCapAnts) : "—",
-      stats.marketCapAnts != null ? "ANTS" : "");
-    const height = stats.latestBlock && stats.latestBlock.height;
-    setStat("#statBlock", height ? fmt(height) : "—",
-      height ? "every ~" + blockTime(stats.latestBlock.timeSec || 0.5) : "");
-    if (validatorDir) {
-      setStat("#statVoting", fmt(validatorDir.total_eligible), fmt(validatorDir.online_count || 0) + " online");
-    } else {
-      setStat("#statVoting", stats.votingPowerAnet != null ? fmt(stats.votingPowerAnet) : "—",
-        stats.votingPowerAnet != null ? "in the latest blocks" : "");
-    }
-
-    const chart = $("#txChart");
-    if (reachable) drawChart(chart, stats.txChart14d);
-    else if (chart) chart.innerHTML = "";
-
-    fill("#latestBlocks", blocks.length
-      ? blocks.map(blockRow).join("")
-      : emptyRow(reachable ? "No blocks yet. Validators are booting." : offline));
-
-    fill("#latestTxs", txs.length
-      ? txs.map(txRow).join("")
-      : emptyRow(reachable ? "No transactions in the recent block window." : offline));
-
-    // ── Validators panel (id="validators" anchor) ──
-    if (validatorDir && validatorDir.validators.length) {
-      fill("#latestValidators", validatorTable(validatorDir));
-    } else {
-      fill("#latestValidators", reachable ? signerTable(blocksRaw) : `<p class="empty-note">${esc(offline)}</p>`);
-    }
-
-    // ── Tokens panel: ANTS circulating supply ──
-    const antsSupplyEl = $("#tokenAnetSupply");
-    if (antsSupplyEl) {
-      antsSupplyEl.textContent = stats.circulatingAnts != null
-        ? fmt(stats.circulatingAnts) + " ANTS"
-        : "—";
-    }
-  }
-
-  /* ── Search ────────────────────────────────────────── */
-
-  function isoToUnix(iso) {
-    const ms = Date.parse(iso);
-    return Number.isFinite(ms) ? Math.floor(ms / 1000) : 0;
-  }
-
-  function showSearchPanel(title, html) {
-    const panel = $("#scanResults");
-    const body = $("#scanResultsBody");
-    const titleEl = $("#scanResultsTitle");
-    if (!panel || !body) return;
-    if (titleEl) titleEl.textContent = title;
-    body.innerHTML = html;
-    panel.hidden = false;
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  function searchError(msg) {
-    return `<p class="msg">${esc(msg)}</p>`;
-  }
-
-  // Label/value rows; every value must already be escaped HTML.
-  function kvList(rows) {
-    return `<ul class="list kv">${rows.filter(Boolean).map(([label, value]) =>
-      `<li><span class="row-label">${label}</span><span class="row-value">${value}</span></li>`).join("")}</ul>`;
-  }
-
-  function actionLink(href, label, external) {
-    return `<p class="result-actions"><a class="btn btn-alt btn-sm" href="${esc(href)}"${external ? ' target="_blank" rel="noopener"' : ""}>${esc(label)}</a></p>`;
-  }
-
-  function renderAccountResult(acc) {
-    const statusLabel = acc.status === "ACTIVATED"
-      ? "Activated on-chain"
-      : acc.status === "NOT_ACTIVATED"
-        ? "Mining · not yet activated"
-        : "Account";
-    const sessions = Number(acc.sessions || 0);
-    // AIP-2: the chain node reports the spendable and locked parts once it is active.
-    const v = acc.vesting;
-    const next = $("#tip-locked-next");
-    if (next) {
-      next.textContent = v && v.next ? `Next unlock: ${formatAnet(v.next.ants)} ANET on ${v.next.date}.` : "";
-      next.hidden = !(v && v.next);
-    }
-    return kvList([
-      ["Address", `<code>${esc(acc.address)}</code>`],
-      ["Status", esc(statusLabel)],
-      ["Balance", `${esc(acc.anet_balance)} ANET`],
-      ["ANTS", esc(fmt(acc.ants_balance))],
-      v ? ["Spendable", `${esc(formatAnet(v.spendable))} ANET`] : null,
-      v ? ["Locked", `${esc(formatAnet(v.locked))} ANET <button type="button" class="tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="tip-locked"></button>`] : null,
-      ["Sessions", esc(fmt(sessions))],
-      ["Referrals", esc(fmt(acc.referrals))],
-      ["Validator", acc.is_validator ? '<span class="tag good">Validator</span>' : "Not a validator"],
-      ["Mining eligibility", acc.is_eligible
-        ? '<span class="tag good">Eligible</span>'
-        : `${esc(fmt(Math.max(0, 1000 - sessions)))} sessions to the Genesis Unlock`]
-    ]) + (acc.status === "ACTIVATED"
-      ? actionLink(`${NODE_UI}/accounts/${encodeURIComponent(acc.address)}`, "Open on the chain node ↗", true)
-      : "");
-  }
-
-  function renderBlockResult(b) {
-    const height = Number(b.block_height || 0);
-    const ts = isoToUnix(b.epoch_end || b.epoch_start);
-    const txs = Array.isArray(b.transactions) ? b.transactions : [];
-    const miners = Array.isArray(b.miners) ? b.miners.length : 0;
-    const rows = txs.slice(0, 12).map((t) => {
-      const hash = String(t.tx_hash || t.hash || "—");
-      return `<li>
-        <span class="tile" aria-hidden="true">${ICON.tx}</span>
-        <div class="row-main">
-          <span class="row-title"><span class="mono" title="${esc(hash)}">${esc(shortHash(hash, 10, 6))}</span></span>
-          <span class="row-sub">${esc(shortHash(t.from, 10, 4))} → ${esc(shortHash(t.to, 10, 4))}</span>
-        </div>
-        <span class="row-value">${t.amount_ants != null ? esc(fmt(t.amount_ants)) + " ANTS" : "—"}</span>
-      </li>`;
-    }).join("");
-    const event = typeof b.block_event === "string" && b.block_event ? b.block_event : "";
-    return kvList([
-      ["Height", `#${esc(fmt(height))}`],
-      ["Time", esc(timeAgo(ts))],
-      ["Transactions", esc(fmt(txs.length))],
-      ["Validators", esc(fmt(miners))],
-      ["Fees", `${esc(fmt(b.total_fees_ants || 0))} ANTS`],
-      event ? ["Event", esc(event)] : null,
-      ["Hash", `<code>${esc(b.hash || "—")}</code>`]
-    ]) + (rows
-      ? `<h3 class="section-label">Transactions</h3><ul class="list feed">${rows}</ul>`
-      : searchError("This block carried no individual transactions.")) +
-      actionLink(`${NODE_UI}/blocks/${height}`, "Open on the chain node ↗", true);
-  }
-
-  function renderTxResult(t, blockHeight) {
-    const hash = String(t.tx_hash || t.hash || "—");
-    const height = Number(blockHeight) || 0;
-    return kvList([
-      ["Hash", `<code>${esc(hash)}</code>`],
-      ["From", `<code>${esc(t.from || "—")}</code>`],
-      ["To", `<code>${esc(t.to || "—")}</code>`],
-      ["Amount", t.amount_ants != null ? `${esc(fmt(t.amount_ants))} ANTS` : "—"],
-      ["Fee", `${esc(fmt(t.fee_ants || 0))} ANTS`],
-      ["Block", `#${esc(fmt(height))}`],
-      ["Type", esc(t.tx_type || "transfer")],
-      ["Nonce", esc(t.nonce != null ? t.nonce : "—")],
-      t.memo ? ["Memo", esc(t.memo)] : null
-    ]) + actionLink(`${NODE_UI}/blocks/${height}`, "Open the block on the chain node ↗", true);
-  }
-
-  async function lookupAccount(addr) {
-    // Resolve a wallet from BOTH chain views in parallel:
-    //   /account/full/:addr — hybrid endpoint that returns data for on-chain
-    //     (activated) AND Web2-only (mined sessions, not yet activated) wallets,
-    //     including session count and direct referrals. This is what lets a
-    //     miner who has not activated on-chain still show up in search.
-    //   /accounts/:addr     — pure on-chain view (validator status, block-
-    //     derived mined-proof count, on-chain session count). 404s for wallets
-    //     that only exist in Web2, so it is best-effort enrichment.
-    const [full, onchain] = await Promise.all([
-      fetchJson(CHAIN_NODE + "/account/full/" + encodeURIComponent(addr)).catch(() => null),
-      fetchJson(CHAIN_NODE + "/accounts/" + encodeURIComponent(addr)).catch(() => null),
-    ]);
-    if (!full && !onchain) return null;
-
-    const web2 = (full && full.web2) || {};
-    const onchainAnts = Number(
-      (onchain && onchain.ants_balance) ||
-      (full && full.onchain && full.onchain.ants_balance) || 0
-    );
-    const ants = Math.max(Number(web2.ants_balance || 0), onchainAnts);
-    const sessions = Math.max(
-      Number(web2.sessions || 0),
-      Number((onchain && onchain.sessions) || 0)
-    );
-    return {
-      address: (onchain && onchain.address) || (full && full.address) || addr,
-      ants_balance: ants,
-      anet_balance: formatAnet(ants),
-      sessions,
-      referrals: Number(web2.referrals || 0),
-      is_validator: Boolean(onchain && onchain.is_validator),
-      is_eligible: Boolean(web2.is_eligible) || sessions >= 1000,
-      mined_proofs: Number((onchain && onchain.mined_proofs) || 0),
-      status: (full && full.status) || (onchain ? "ACTIVATED" : "NOT_ACTIVATED"),
-      vesting: onchain && typeof onchain.locked_ants === "number" ? window.AnetUI.balances(onchain) : null,
-    };
-  }
-  async function lookupBlockByHeight(h) {
-    try { return await fetchJson(CHAIN_NODE + "/blocks/height/" + encodeURIComponent(h)); }
-    catch (_) { return null; }
-  }
-  async function lookupBlockByHash(h) {
-    try { return await fetchJson(CHAIN_NODE + "/blocks/" + encodeURIComponent(h)); }
-    catch (_) { return null; }
-  }
-  // No direct tx-by-hash endpoint on the chain node yet, so scan the recent
-  // block window for a matching transaction hash.
-  async function lookupTxByHash(h) {
-    let blocks = [];
-    try { blocks = await fetchJson(CHAIN_NODE + "/blocks?limit=256"); }
-    catch (_) { return null; }
-    if (!Array.isArray(blocks)) return null;
-    const needle = String(h).toLowerCase();
-    for (let i = blocks.length - 1; i >= 0; i--) {
-      const b = blocks[i];
-      const txs = Array.isArray(b.transactions) ? b.transactions : [];
-      for (const t of txs) {
-        const th = String(t.tx_hash || t.hash || "").toLowerCase();
-        if (th && th === needle) return { tx: t, height: Number(b.block_height || 0) };
-      }
+  async function findTx(hash, blocks) {
+    for (const b of blocks) {
+      for (const t of b.transactions || []) if (await L.txId(t) === hash) return { b, t };
+      for (const e of b.events || []) if (String(e.tx_hash || "").toLowerCase() === hash) return { b, e };
     }
     return null;
   }
 
-  async function runSearch(q, kind) {
-    showSearchPanel("Searching…", searchError(`Looking up “${q}” …`));
-
-    const raw = q.trim();
-    const upper = raw.toUpperCase();
-    const isNumber = /^[0-9]+$/.test(raw);
-    const hashCandidate = raw.replace(/^0x/i, "");
-    const isHash = /^[0-9a-f]{64}$/i.test(hashCandidate);
-    const isAddress = /^ANET[0-9A-F]{20,60}$/i.test(raw);
-
-    // Explicit filter selections.
-    if (kind === "address" || kind === "validator") {
-      const acc = await lookupAccount(upper);
-      return acc
-        ? showSearchPanel("Account", renderAccountResult(acc))
-        : showSearchPanel("Not found", searchError(`No account found for “${raw}”.`));
-    }
-    if (kind === "block") {
-      const b = isNumber ? await lookupBlockByHeight(raw) : await lookupBlockByHash(hashCandidate);
-      return b
-        ? showSearchPanel("Block #" + fmt(Number(b.block_height || 0)), renderBlockResult(b))
-        : showSearchPanel("Not found", searchError(`No block found for “${raw}”.`));
-    }
-    if (kind === "tx") {
-      const hit = await lookupTxByHash(hashCandidate);
-      return hit
-        ? showSearchPanel("Transaction", renderTxResult(hit.tx, hit.height))
-        : showSearchPanel("Not found", searchError(`No transaction found for “${raw}” in the recent block window.`));
-    }
-    if (kind === "nft") {
-      return showSearchPanel("NFT Identities", searchError("NFT Identities have their own gallery, searchable by name, ID or wallet.") +
-        actionLink("nft.html?q=" + encodeURIComponent(raw.slice(0, 64)), "Search NFT Identities", false));
-    }
-    if (kind === "token") {
-      return showSearchPanel("Tokens", searchError("Token lookup is not available on AnetScan yet."));
-    }
-
-    // "All filters" — auto-detect by shape.
-    if (isNumber) {
-      const b = await lookupBlockByHeight(raw);
-      if (b) return showSearchPanel("Block #" + fmt(Number(b.block_height || 0)), renderBlockResult(b));
-      return showSearchPanel("Not found", searchError(`No block at height ${raw}.`));
-    }
-    if (isAddress) {
-      const acc = await lookupAccount(upper);
-      if (acc) return showSearchPanel("Account", renderAccountResult(acc));
-      return showSearchPanel("Not found", searchError(`No account found for “${raw}”.`));
-    }
-    if (isHash) {
-      // Could be a block hash or a transaction hash — try block first.
-      const b = await lookupBlockByHash(hashCandidate);
-      if (b) return showSearchPanel("Block #" + fmt(Number(b.block_height || 0)), renderBlockResult(b));
-      const hit = await lookupTxByHash(hashCandidate);
-      if (hit) return showSearchPanel("Transaction", renderTxResult(hit.tx, hit.height));
-      return showSearchPanel("Not found", searchError(`No block or transaction matches “${raw}”.`));
-    }
-
-    // Last resort: try it as an account address.
-    const acc = await lookupAccount(upper);
-    if (acc) return showSearchPanel("Account", renderAccountResult(acc));
-    return showSearchPanel("Not found", searchError(
-      `“${raw}” doesn't look like a block height, address, or transaction hash.`));
+  async function lookupAccount(addr) {
+    // Both chain views in parallel: /account/full also knows wallets that mined in the app but are not on chain
+    // yet (their sessions); /accounts is the on-chain state (balances, AIP-2 vesting, tokens, validator flag).
+    const [full, onchain] = await Promise.all([
+      get("/account/full/" + encodeURIComponent(addr)).catch(() => null),
+      get("/accounts/" + encodeURIComponent(addr)).catch(() => null),
+    ]);
+    if (!full && !onchain) return null;
+    const web2 = (full && full.web2) || {};
+    const ants = Number((onchain && onchain.ants_balance) || (full && full.onchain && full.onchain.ants_balance) || 0);
+    return {
+      ants_balance: ants,
+      sessions: Math.max(Number(web2.sessions || 0), Number((onchain && onchain.sessions) || 0)),
+      is_validator: Boolean(onchain && onchain.is_validator),
+      status: (full && full.status) || (onchain ? "ACTIVATED" : "NOT_ACTIVATED"),
+      assets: (onchain && onchain.asset_balances) || {},
+      vesting: window.AnetUI.balances(onchain || { ants_balance: ants }),
+    };
   }
 
-  function search(q, kind) {
-    runSearch(q, kind).catch((err) => {
-      showSearchPanel("Search error", searchError(
-        "Something went wrong reaching the chain node. Please try again."));
-      if (window.console) console.warn("search failed", err);
-    });
+  /* ── Home ─────────────────────────────────────────── */
+  function blockRow(b) {
+    const miners = Array.isArray(b.miners) ? b.miners : [];
+    const n = Array.isArray(b.transactions) ? b.transactions.length : 0;
+    return `<li>
+      <span class="tile" aria-hidden="true">${ICON.block}</span>
+      <div class="row-main">
+        <span class="row-title">${blockA(b.block_height)}<span class="ago">${age(b.epoch_end)}</span></span>
+        <span class="row-sub">${miners.length ? "By " + addrA(miners[0]) : "No validator"}${Number(b.total_fees_ants) ? ` · ${anet(b.total_fees_ants)} ANET fees` : ""}</span>
+        ${b.block_event ? `<span class="row-sub event" title="${esc(b.block_event)}">${esc(b.block_event)}</span>` : ""}
+      </div>
+      <span class="tag plain">${num(n)} txn${n === 1 ? "" : "s"}</span>
+    </li>`;
   }
 
-  function bindSearch() {
-    const form = $("#scanSearch");
-    if (!form) return;
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const q = String($("#scanQuery").value || "").trim();
-      const kind = String($("#scanFilter") && $("#scanFilter").value || "all");
-      if (!q) return;
-      search(q, kind);
+  function txRow(t) {
+    return `<li>
+      <span class="tile" aria-hidden="true">${ICON.tx}</span>
+      <div class="row-main">
+        <span class="row-title">${txA(t.hash, t.height)}<span class="ago">${age(t.time)}</span></span>
+        <span class="row-sub">From ${addrA(t.from)} → ${addrA(t.to)}</span>
+      </div>
+      <span class="row-value">${t.ants != null ? anet(t.ants) + " ANET" : esc(t.type)}</span>
+    </li>`;
+  }
+
+  function eventRow(b) {
+    return `<li>
+      <span class="tile event" aria-hidden="true">${ICON.event}</span>
+      <div class="row-main">
+        <span class="row-title">${blockA(b.block_height)}<span class="ago">${age(b.epoch_end)}</span></span>
+        <span class="row-sub event main" title="${esc(b.block_event)}">${esc(b.block_event)}</span>
+      </div>
+      <span class="tag warn">Event</span>
+    </li>`;
+  }
+
+  function statsHtml(d) {
+    const p = d.price, s = d.supply, v = d.validators;
+    const change = p && Number.isFinite(p.change24h) ? p.change24h : null;
+    const stat = (label, key, value, sub, cls = "") =>
+      `<div class="stat"><dt>${esc(label)}${key ? tip(key) : ""}</dt><dd>${value}${sub ? `<span class="sub ${cls}">${sub}</span>` : ""}</dd></div>`;
+    return [
+      stat("ANET price", "price", p ? esc(usd(p.priceUsd)) : "—", change != null ? esc(window.AnetWanet.fmtPct(change)) + " (24h)" : "", change < 0 ? "down" : "up"),
+      stat("Market cap", "mcap", p && s ? esc(usd((Number(s.spendable_ants) / 1e8) * p.priceUsd, 0)) : "—", s ? `${esc(short(s.spendable_ants))} ANET circulating` : ""),
+      stat("Latest block", "", d.latest ? blockA(d.latest.block_height) : "—", d.latest ? esc(timeAgo(toMs(d.latest.epoch_end) / 1000)) : ""),
+      stat("Avg block time", "blocktime", d.gap > 0 ? esc(blockTime(d.gap)) : "—", d.gap > 0 ? "latest 64 blocks" : ""),
+      stat("Network fee", "fee", `${anet(d.fee)} ANET`, `${num(d.fee)} ANTS, fixed`),
+      stat("Supply issued", "supply", s ? `<a href="#/supply">${esc(short(s.issued_ants))} ANET</a>` : "—", s ? `${esc(pct(s.issued_ants / s.max_supply_ants))} of 21M` : ""),
+      stat("Validators", "validators", v ? `<a href="#/validators">${num(v.total_eligible)}</a>` : "—", v ? `${num(v.online_count || 0)} online` : ""),
+    ].join("");
+  }
+
+  function fill(sel, html) {
+    const el = $(sel);
+    if (!el || el.querySelector('[aria-expanded="true"]')) return; // keep an open (i) tip's button in place
+    el.innerHTML = html;
+    el.removeAttribute("aria-busy");
+  }
+
+  async function renderHome() {
+    const [blocks, supply, validators, fee, price] = await Promise.all([
+      get("/blocks?limit=64").catch(() => null), get("/supply").catch(() => null), get("/validators").catch(() => null),
+      get("/network/fee").catch(() => null), anetPrice()]);
+    const list = Array.isArray(blocks) ? blocks.slice().reverse() : [];
+    const latest = list[0];
+    const gap = list.length > 1 ? (toMs(latest.epoch_end) - toMs(list[list.length - 1].epoch_end)) / 1000 / (list.length - 1) : 0;
+    fill("#homeStats", statsHtml({ price, supply, validators, latest, gap, fee: fee && fee.fixed_fee_ants != null ? fee.fixed_fee_ants : FIXED_FEE_ANTS }));
+    const net = $("#scanNet");
+    net.className = blocks ? "good live" : "bad";
+    net.textContent = blocks ? "Mainnet" : "Node unreachable";
+    const offline = '<li class="empty">Could not reach the A Network chain node. Retrying…</li>';
+    fill("#latestBlocks", list.length ? list.slice(0, 6).map(blockRow).join("") : offline);
+    const txs = (await txsOf(list)).slice(0, 6);
+    const events = list.filter((b) => b.block_event).slice(0, 6);
+    fill("#latestTxs", txs.length ? txs.map(txRow).join("") : events.length ? events.map(eventRow).join("")
+      : blocks ? '<li class="empty">No transactions in the latest 64 blocks.</li>' : offline);
+  }
+
+  /* ── Blocks and transactions ──────────────────────── */
+  async function pageBlocks(_, q) {
+    const top = await tipHeight();
+    const pages = Math.ceil((top + 1) / PER_PAGE), p = pageOf(q, pages);
+    const last = top - (p - 1) * PER_PAGE, first = Math.max(0, last - PER_PAGE + 1);
+    const blocks = (await range(first, last)).reverse();
+    const data = blocks.map((b) => {
+      const miners = Array.isArray(b.miners) ? b.miners : [];
+      return [blockA(b.block_height), age(b.epoch_end), num((b.transactions || []).length), num((b.events || []).length),
+        miners.length ? addrA(miners[0]) + (miners.length > 1 ? ` <span class="muted">+${miners.length - 1}</span>` : "") : "—", anet(b.total_fees_ants)];
     });
-    const closeBtn = $("#scanResultsClose");
-    if (closeBtn) closeBtn.addEventListener("click", () => {
-      const panel = $("#scanResults");
-      if (panel) panel.hidden = true;
-      const input = $("#scanQuery");
-      if (input) input.focus();
-    });
-    // scan.html?q=… (e.g. the mint transaction link in the member portal) runs that search.
-    const initial = String(new URLSearchParams(window.location.search).get("q") || "").trim().slice(0, 128);
-    if (initial) {
-      $("#scanQuery").value = initial;
-      search(initial, "all");
+    return ["Blocks", view([["Blocks"]], "Blocks", `Blocks #${num(first)} to #${num(last)}`,
+      card("", table(["Block", "Age", "Txns|r", "Events|r", "Fee recipients", "Fees (ANET)|r"], data, "No blocks in this range.") + pager(p, pages, (n) => L.href("blocks", "", { p: n }))))];
+  }
+
+  async function pageBlock(id) {
+    const key = String(id).toLowerCase();
+    if (!/^\d{1,15}$/.test(key) && !/^[0-9a-f]{64}$/.test(key)) return notFound(`“${id}” is not a block height or hash.`);
+    const [b, tipH] = await Promise.all([get("/blocks/" + key, RANGE_TIMEOUT_MS), tipHeight().catch(() => null)]);
+    const h = Number(b.block_height);
+    const top = tipH == null ? h : tipH;
+    const miners = Array.isArray(b.miners) ? b.miners : [];
+    const events = Array.isArray(b.events) ? b.events : [];
+    const txs = await txsOf([b]);
+    const counts = events.reduce((m, e) => m.set(e.event_type, (m.get(e.event_type) || 0) + 1), new Map());
+    const step = (n, label, name) => `<a class="btn btn-alt btn-sm step" href="${to("block", n)}" aria-label="${name}">${label}</a>`;
+    const overview = rows([
+      ["Block height", `<b>${esc(num(h))}</b>${h > 0 ? step(h - 1, "‹", "Previous block") : ""}${h < top ? step(h + 1, "›", "Next block") : ""}`],
+      ["Status", `${tag("Sealed", "good")} <span class="muted">${num(Math.max(0, top - h))} confirmations</span>`, "status"],
+      ["Timestamp", when(b.epoch_end)],
+      ["Transactions", `${num((b.transactions || []).length)} transactions and ${num(events.length)} events`],
+      ["Fee recipients", miners.length ? miners.map((m) => `<span class="line">${addrA(m, true)}</span>`).join("") : "—", "miners"],
+      ["Total fees", `${anet(b.total_fees_ants)} ANET${miners.length ? ` <span class="muted">(${anet(b.fee_per_miner)} each)</span>` : ""}`],
+      ["Hash", mono(b.hash)],
+      ["Parent hash", b.previous_hash ? `<a class="mono" href="${to("block", b.previous_hash)}">${esc(b.previous_hash)}</a>${copy(b.previous_hash)}` : "—"],
+      ["State root", mono(b.state_root), "stateRoot"],
+      b.producer_signature ? ["Producer signature", `<span class="mono" title="${esc(b.producer_signature)}">${esc(shortHash(b.producer_signature, 18, 18))}</span>${copy(b.producer_signature)}`] : null,
+      ["Size", `${num(new TextEncoder().encode(JSON.stringify(b)).length)} bytes`, "size"],
+    ]);
+    const txTable = table(["Txn hash", "Type", "From", "To", "Value (ANET)|r", "Fee (ANET)|r"],
+      txs.map((t) => [txA(t.hash, h), tag(t.type), addrA(t.from), addrA(t.to), t.ants != null ? anet(t.ants) : "—", t.fee != null ? anet(t.fee) : "—"]), "No transactions in this block.");
+    const chips = `<ul class="chips ev-chips">${[...counts].map(([type, n]) => `<li class="plain">${esc(type)} <b>${num(n)}</b></li>`).join("")}</ul>`;
+    const evTable = table(["Type", "Txn", "Details|wrap"], events.slice(0, 50).map((e) => [tag(e.event_type), e.tx_hash ? txA(e.tx_hash, h) : "—",
+      esc(Object.entries(e.attributes || {}).map(([k, v]) => `${k}: ${v}`).join(" · "))]), "No events in this block.");
+    const raw = `<a class="btn btn-alt btn-sm" href="${esc(`${CHAIN_NODE}/blocks/${h}`)}" target="_blank" rel="noopener">Raw JSON ↗</a>`;
+    return [`Block #${num(h)}`, view([["Blocks", "#/blocks"], [`#${num(h)}`]], `Block <span class="muted">#${esc(num(h))}</span>`, "",
+      card("Overview", overview, raw) + card("Transactions", txTable) +
+      card("Events", (events.length ? chips : "") + (b.block_event ? `<p class="table-note">${esc(b.block_event)}</p>` : "") + evTable +
+        (events.length > 50 ? `<p class="table-note">The first 50 of ${num(events.length)} events. All are in the raw block JSON.</p>` : "")))];
+  }
+
+  async function pageTxs(_, q) {
+    const top = await tipHeight();
+    const pages = Math.ceil((top + 1) / WINDOW), p = pageOf(q, pages);
+    const last = top - (p - 1) * WINDOW, first = Math.max(0, last - WINDOW + 1);
+    const txs = await txsOf((await range(first, last)).reverse());
+    const data = txs.map((t) => [txA(t.hash, t.height), tag(t.type), blockA(t.height), age(t.time), addrA(t.from), addrA(t.to),
+      t.ants != null ? anet(t.ants) : "—", t.fee != null ? anet(t.fee) : "—"]);
+    return ["Transactions", view([["Transactions"]], `Transactions${tip("txs")}`, `Blocks #${num(first)} to #${num(last)}`,
+      card("", table(["Txn hash", "Type", "Block", "Age", "From", "To", "Value (ANET)|r", "Fee (ANET)|r"], data,
+        `No transactions in blocks #${num(first)} to #${num(last)}. Most blocks carry only events: open a block to see them.`) + pager(p, pages, (n) => L.href("txs", "", { p: n }))))];
+  }
+
+  async function pageTx(id, q) {
+    const hash = String(id).toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(hash)) return notFound(`“${id}” is not a transaction hash.`);
+    const [top, named] = await Promise.all([tipHeight(),
+      /^\d{1,15}$/.test(q.block || "") ? get("/blocks/" + q.block, RANGE_TIMEOUT_MS).catch(() => null) : null]);
+    let hit = named && await findTx(hash, [named]);
+    const first = Math.max(0, top - 2 * WINDOW + 1);
+    if (!hit) {
+      const near = Math.max(first, top - WINDOW + 1);
+      hit = await findTx(hash, (await Promise.all([range(near, top), first < near ? range(first, near - 1) : []])).flat());
     }
+    const trail = [["Transactions", "#/txs"], [shortHash(hash, 8, 6)]];
+    if (!hit) {
+      return ["Transaction", view(trail, "Transaction", mono(hash), card("", `<p>Not found in ${named ? `block #${esc(num(q.block))} or ` : ""}the latest 512 blocks (#${num(first)} to #${num(top)}).${tip("txscan")}</p>`))];
+    }
+    const { b, t, e } = hit;
+    const a = (e && e.attributes) || {};
+    const h = Number(b.block_height);
+    const overview = rows([
+      ["Transaction hash", mono(hash), "txscan"],
+      ["Status", tag("Sealed", "good"), "status"],
+      ["Block", `${blockA(h)} <span class="muted">${num(Math.max(0, top - h))} confirmations</span>`],
+      ["Timestamp", when(b.epoch_end)],
+      ["Type", tag(t ? t.tx_type : e.event_type)],
+      ["From", addrA(t ? t.from : a.from || a.wallet || a.owner, true)],
+      ["To", addrA(t ? t.to : a.to, true)],
+      t ? ["Value", `${anet(t.amount_ants)} ANET`] : null,
+      t ? ["Transaction fee", `${anet(t.fee_ants)} ANET`, "fee"] : null,
+      t ? ["Nonce", num(t.nonce)] : null,
+      t && t.memo ? ["Memo", esc(t.memo)] : null,
+    ]);
+    return ["Transaction", view(trail, "Transaction details", "", card("Overview", overview) + card(t ? "Input data" : "Event attributes", pre(t ? t.payload : a)))];
+  }
+
+  /* ── Addresses ────────────────────────────────────── */
+  const ADDRESS_TABS = {
+    async txs(a, q) {
+      const r = await get(`/accounts/${a}/activity?limit=${PER_PAGE}&offset=${(pageOf(q, Infinity) - 1) * PER_PAGE}`);
+      const pages = Math.ceil((Number(r.total) || 0) / PER_PAGE), p = pageOf(q, pages);
+      const dir = { incoming: tag("IN", "good"), outgoing: tag("OUT", "warn") };
+      const data = (r.history || []).map((t) => [txA(t.tx_hash, t.block_number), tag(t.transaction_type, "plain", t.description),
+        t.block_number != null ? blockA(t.block_number) : tag(t.status, "warn"), age(t.confirmed_at || t.created_at),
+        addrA(t.from_address), dir[t.direction] || "", addrA(t.to_address), anet(t.amount), anet(t.fee_ants)]);
+      return `<div class="tab-head"><p class="muted">${num(r.total)} transactions · nonce ${num(r.next_nonce)}${tip("activity")}</p>` +
+        `<button type="button" class="btn btn-alt btn-sm" data-csv="${esc(a)}">Download CSV</button></div>` +
+        table(["Txn hash", "Method", "Block", "Age", "From", "", "To", "Value (ANET)|r", "Fee (ANET)|r"], data, "No transactions yet.") +
+        pager(p, pages, (n) => L.href("address", a, { p: n }));
+    },
+    async tokens(a, q, acc) {
+      const list = await get("/tokens/anrc20").catch(() => []);
+      const meta = new Map((Array.isArray(list) ? list : []).map((t) => [t.symbol, t]));
+      return table(["Token", "Name", "Balance|r"], Object.entries(acc.assets).map(([sym, amount]) => {
+        const t = meta.get(sym) || {};
+        return [`<a href="${to("token", sym)}">${esc(sym)}</a>`, esc(t.name || ""), L.units(amount, t.decimals != null ? t.decimals : 8)];
+      }), "No ANRC-20 tokens.");
+    },
+    async nfts(a) {
+      const r = await get(`/creator-nft/owner/${a}`);
+      return table(["Token ID", "Creator", "Minted in", "Age", "Royalty|r", "Listing"], (r.tokens || []).map((n) => [
+        `<span class="mono" title="${esc(n.token_id)}">${esc(shortHash(n.token_id, 10, 6))}</span>`, addrA(n.creator),
+        n.minted_height != null ? blockA(n.minted_height) : "—", age(n.minted_at_ms),
+        esc((Number(n.royalty_bps || 0) / 100).toFixed(2)) + "%", n.listing ? tag("Listed", "good") : "—"]), "No Creator NFTs.");
+    },
+    async names(a) {
+      const r = await get(`/domains/owner/${a}`);
+      return table(["Name", "", "Resolves to", "Registered"], (r.domains || []).map((d) => [
+        esc(d.name), d.is_primary ? tag("Primary", "good") : "", addrA(d.resolver), age(d.registered_at)]), "No .ant names.");
+    },
+  };
+
+  async function pageAddress(id, q) {
+    const a = String(id).toUpperCase();
+    if (!/^ANET[0-9A-F]{20,60}$/.test(a)) return notFound(`“${id}” is not an A Network address.`);
+    const tab = ADDRESS_TABS[q.tab] ? q.tab : "txs";
+    const [acc, reverse, price] = await Promise.all([lookupAccount(a), get(`/domains/reverse/${a}`).catch(() => null), anetPrice()]);
+    if (!acc) throw new Error("HTTP 404");
+    const v = acc.vesting;
+    const s = acc.sessions;
+    const tabs = [["txs", "Transactions"], ["tokens", "Tokens"], ["nfts", "NFTs"], ["names", "Names"]].map(([k, label]) =>
+      `<a href="${to("address", a, k === "txs" ? null : { tab: k })}"${k === tab ? ' aria-current="page"' : ""}>${label}</a>`).join("");
+    const body = `<div class="ov-pair">` +
+      card("Overview", rows([
+        ["Balance", `<b>${anet(acc.ants_balance)} ANET</b>`],
+        ["Value", price ? esc(usd((acc.ants_balance / 1e8) * price.priceUsd)) : "—", "value"],
+        ["Spendable", `${anet(v.spendable)} ANET`, "spendable"],
+        ["Locked", `${anet(v.locked)} ANET${v.next ? `<span class="sub">Next unlock: ${anet(v.next.ants)} ANET on ${esc(v.next.date)}</span>` : ""}`, "locked"],
+      ])) +
+      card("More info", rows([
+        [".ant name", reverse && reverse.name ? esc(reverse.name) : "—", "name"],
+        ["Sessions", `${num(s)} ${s >= 1000 ? tag("1,000 reached", "good") : tag(`${num(1000 - s)} to 1,000`)}`, "sessions"],
+        ["Validator", acc.is_validator ? tag("Validator", "good") : "No"],
+        ["On chain", acc.status === "ACTIVATED" ? tag("Activated", "good") : tag("Not activated")],
+      ])) + `</div>` +
+      card("", `<nav class="tabs" aria-label="Address details">${tabs}</nav>${await ADDRESS_TABS[tab](a, q, acc)}`);
+    return [`Address ${shortHash(a, 10, 4)}`, view([["Address"]], "Address", mono(a), body)];
+  }
+
+  async function downloadCsv(btn) {
+    const a = btn.dataset.csv;
+    const plain = (ants) => anet(ants).replace(/,/g, "");
+    btn.disabled = true;
+    btn.textContent = "Preparing…";
+    try {
+      const out = [["Txn hash", "Status", "Block", "Time (UTC)", "Type", "Direction", "From", "To", "Value (ANET)", "Fee (ANET)", "Description"]];
+      for (let offset = 0, total = 1; offset < total && offset < 5000; offset += 500) {
+        const r = await get(`/accounts/${encodeURIComponent(a)}/activity?limit=500&offset=${offset}`);
+        total = Number(r.total) || 0;
+        for (const t of r.history || []) {
+          out.push([t.tx_hash, t.status, t.block_number, t.confirmed_at || t.created_at, t.transaction_type, t.direction,
+            t.from_address, t.to_address, plain(t.amount), plain(t.fee_ants), t.description]);
+        }
+      }
+      const url = URL.createObjectURL(new Blob([L.toCsv(out)], { type: "text/csv;charset=utf-8" }));
+      const link = Object.assign(document.createElement("a"), { href: url, download: `anetscan-${a}.csv` });
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      btn.textContent = "Download CSV";
+    } catch (_) {
+      btn.textContent = "Download failed, retry";
+    }
+    btn.disabled = false;
+  }
+
+  /* ── Tokens, validators, supply, DEX, charts ──────── */
+  async function pageTokens() {
+    const [list, supply] = await Promise.all([get("/tokens/anrc20"), get("/supply").catch(() => null)]);
+    const wanet = window.AnetWanet ? `https://bscscan.com/token/${window.AnetWanet.TOKEN}` : "https://bscscan.com";
+    const data = [
+      [`<a href="#/supply">ANET</a>`, "A Network (native)", supply ? anet(supply.issued_ants) : "—", "—", "—", tag("Native", "good")],
+      ...(Array.isArray(list) ? list : []).map((t) => [`<a href="${to("token", t.symbol)}">${esc(t.symbol)}</a>`, esc(t.name),
+        L.units(t.total_supply_units != null ? t.total_supply_units : t.total_supply, t.decimals), num(t.holders), addrA(t.owner), tag("ANRC-20")]),
+      [`<a href="${esc(wanet)}" target="_blank" rel="noopener">wANET ↗</a>`, "Wrapped ANET on BNB Chain", "—", "—", "—", tag("BEP-20")],
+    ];
+    return ["Tokens", view([["Tokens"]], `Tokens${tip("tokens")}`, "", card("", table(["Token", "Name", "Total supply|r", "Holders|r", "Owner", "Standard"], data, "No tokens.")))];
+  }
+
+  async function pageToken(id) {
+    const sym = String(id).toUpperCase();
+    if (!/^[A-Z][A-Z0-9]{1,11}$/.test(sym)) return notFound(`“${id}” is not a token symbol.`);
+    const [t, latest, pool] = await Promise.all([get("/tokens/anrc20/" + sym), get("/blocks?limit=1").catch(() => null), get("/dex/pools/" + sym).catch(() => null)]);
+    const reg = Array.isArray(latest) && latest[0] && latest[0].token_registry && latest[0].token_registry[sym];
+    const holders = Object.entries((reg && reg.balances) || {}).sort((x, y) => Number(y[1]) - Number(x[1]));
+    const supply = t.total_supply_units != null ? t.total_supply_units : t.total_supply;
+    const overview = rows([
+      ["Name", esc(t.name)],
+      ["Symbol", esc(t.symbol)],
+      ["Total supply", `${L.units(supply, t.decimals)} ${esc(t.symbol)}`],
+      ["Decimals", num(t.decimals)],
+      ["Holders", num(t.holders)],
+      ["Owner", addrA(t.owner, true)],
+      ["Mintable", t.mintable ? "Yes" : "No"],
+      pool ? ["DEX pool", `<a href="#/dex">${esc(pool.pair_id)}</a>`] : null,
+    ]);
+    const data = holders.slice(0, 100).map(([who, amount], i) => [num(i + 1), addrA(who, false),
+      L.units(amount, t.decimals), esc(pct(Number(amount) / Number(supply)))]);
+    return [`${t.symbol} token`, view([["Tokens", "#/tokens"], [sym]], `${esc(t.name)} <span class="muted">(${esc(t.symbol)})</span>`, tag("ANRC-20"),
+      card("Overview", overview) + card(`Holders${tip("holders")}`, table(["#", "Address", "Quantity|r", "Share|r"], data, "No holders in the latest block.")))];
+  }
+
+  // The on-chain validator directory (GET /validators).
+  function validatorTable(dir) {
+    const summary = `<ul class="chips val-summary" aria-label="Validator set">
+      <li class="plain">${num(dir.total_eligible)} eligible</li>
+      <li class="${Number(dir.online_count) > 0 ? "good" : "plain"}">${num(dir.online_count || 0)} online</li>
+      ${dir.bootstrap_retired === true ? '<li class="good">Bootstrap retired · fully organic</li>' : `<li class="warn">${num(dir.bootstrap_count)} bootstrap</li>`}
+      <li class="plain">${num(dir.organic_count)} organic</li>
+      <li class="plain">Cap ${num(dir.max_validators)}</li>
+    </ul>`;
+    const data = (dir.validators || []).map((v) => {
+      const status = v.online ? "Online" : (v.last_seen_at ? "Offline" : "No heartbeat");
+      return [num(v.rank), addrA(v.address),
+        `<span class="status ${v.online ? "on" : (v.last_seen_at ? "off" : "")}">${status}</span>${v.last_seen_at ? `<span class="ago">${age(v.last_seen_at)}</span>` : ""}`,
+        num(v.sessions), esc((Number(v.voting_power_bps || 0) / 100).toFixed(2)) + "%",
+        tag(v.is_bootstrap ? "Bootstrap" : "Organic", v.is_bootstrap ? "warn" : "plain"), v.eligible ? tag("Eligible", "good") : tag("Not eligible")];
+    });
+    return summary + table(["#", "Validator", "Status", "Sessions|r", "Voting power|r", "Origin", "Eligibility"], data, "No validators yet.");
+  }
+
+  async function pageValidators() {
+    const dir = await get("/validators");
+    return ["Validators", view([["Validators"]], `Validators${tip("validators")}`, "", card("", validatorTable(dir)))];
+  }
+
+  async function pageSupply() {
+    const [s, burns] = await Promise.all([get("/supply"), get("/burns").catch(() => null)]);
+    const [max, issued, circ, locked, burned] = ["max_supply_ants", "issued_ants", "spendable_ants", "locked_ants", "burned_ants"].map((k) => Number(s[k]) || 0);
+    const legend = (items) => `<ul class="legend">${items.map(([cls, label, ants]) => `<li><i class="${cls}"></i>${esc(label)} <b>${anet(ants)} ANET</b></li>`).join("")}</ul>`;
+    const overview = rows([
+      ["Max supply", `${anet(s.max_supply_ants)} ANET`],
+      ["Issued", `${anet(s.issued_ants)} ANET <span class="muted">${esc(pct(issued / max))} of the cap</span>`, "supply"],
+      ["Circulating", `${anet(s.spendable_ants)} ANET`, "circulating"],
+      ["Locked", `${anet(s.locked_ants)} ANET`, "locked"],
+      ["Burned", `${anet(s.burned_ants)} ANET`, "burned"],
+      ["Remaining", `${anet(s.remaining_ants)} ANET`, "remaining"],
+      ["As of block", blockA(s.height)],
+    ]);
+    return ["Supply", view([["Supply"]], "ANET supply", "21,000,000 ANET cap · 1 ANET = 100,000,000 ANTS",
+      card("Overview", overview) +
+      card("Issued of the cap", bar([[issued, "b1"], [max - issued, "b0"]]) + legend([["b1", "Issued", s.issued_ants], ["b0", "Remaining", s.remaining_ants]])) +
+      card("Issued ANET", bar([[circ, "b1"], [locked, "b2"], [burned, "b3"]]) + legend([["b1", "Circulating", s.spendable_ants], ["b2", "Locked", s.locked_ants], ["b3", "Burned", s.burned_ants]])) +
+      card(`Burn records${tip("burned")}`, table(["Block", "Kind", "Wallet or seat", "ANET|r", "Sealed"], ((burns && burns.records) || []).map((r) =>
+        [blockA(r.height), tag(r.kind), addrA(r.wallet_or_seat), anet(r.ants), age(r.sealed_at)]), burns ? "No burns yet." : "Burn records are unavailable right now.")))];
+  }
+
+  async function pageDex() {
+    const [pools, tokens] = await Promise.all([get("/dex/pools"), get("/tokens/anrc20").catch(() => [])]);
+    const decimals = (sym) => { const t = (Array.isArray(tokens) ? tokens : []).find((x) => x.symbol === sym); return t ? t.decimals : 8; };
+    const data = (Array.isArray(pools) ? pools : []).map((p) => {
+      const d = decimals(p.token_symbol);
+      const rate = Number(p.token_reserve_units) / 10 ** d / (Number(p.anet_reserve_ants) / 1e8);
+      return [esc(p.pair_id), anet(p.anet_reserve_ants), `${L.units(p.token_reserve_units, d)} <a href="${to("token", p.token_symbol)}">${esc(p.token_symbol)}</a>`,
+        Number.isFinite(rate) ? esc(`1 ANET = ${rate.toLocaleString("en-US", { maximumSignificantDigits: 6 })} ${p.token_symbol}`) : "—",
+        esc((Number(p.fee_bps) / 100).toFixed(2)) + "%", num(p.lp_holders), age(p.updated_at)];
+    });
+    return ["DEX pools", view([["DEX"]], `DEX pools${tip("dex")}`, "",
+      card("", table(["Pair", "ANET reserve|r", "Token reserve|r", "Price", "Fee|r", "LP holders|r", "Updated"], data, "No pools yet.") +
+        '<p class="result-actions"><a class="btn btn-alt btn-sm" href="dex.html">Open the DEX</a></p>'))];
+  }
+
+  async function pageCharts(_, q) {
+    const size = [512, 1024, 2048].includes(Number(q.blocks)) ? Number(q.blocks) : 512;
+    const top = await tipHeight();
+    const first = Math.max(0, top - size + 1);
+    const parts = [];
+    for (let last = top; last >= first; last -= WINDOW) parts.push(range(Math.max(first, last - WINDOW + 1), last));
+    const days = new Map();
+    for (const b of (await Promise.all(parts)).flat()) {
+      const day = String(b.epoch_end || "").slice(0, 10);
+      if (!day) continue;
+      const d = days.get(day) || { blocks: 0, txs: 0, events: 0, fees: 0 };
+      d.blocks += 1;
+      d.txs += (b.transactions || []).length;
+      d.events += (b.events || []).length;
+      d.fees += Number(b.total_fees_ants) || 0;
+      days.set(day, d);
+    }
+    const list = [...days].sort(([x], [y]) => (x < y ? -1 : 1));
+    const box = (title, key) => `<figure class="chart-box"><figcaption>${esc(title)}</figcaption>${chartSvg(list.map(([, d]) => d[key]), title + " per UTC day")}` +
+      `<div class="chart-axis" aria-hidden="true"><span>${esc(list.length ? list[0][0] : "")}</span><span>${esc(list.length ? list[list.length - 1][0] : "")}</span></div></figure>`;
+    const windows = [512, 1024, 2048].map((n) => `<a href="${to("charts", "", { blocks: n })}"${n === size ? ' aria-current="page"' : ""}>${num(n)} blocks</a>`).join("");
+    const data = list.slice().reverse().map(([day, d]) => [esc(day), num(d.blocks), num(d.txs), num(d.events), anet(d.fees)]);
+    return ["Charts", view([["Charts"]], `Charts${tip("charts")}`, `Daily, from blocks #${num(first)} to #${num(top)}`,
+      card("", `<nav class="tabs" aria-label="Window">${windows}</nav><div class="chart-grid">${box("Blocks", "blocks")}${box("Transactions", "txs")}${box("Events", "events")}${box("Fees (ANTS)", "fees")}</div>`) +
+      card("Per day", table(["Day (UTC)", "Blocks|r", "Txns|r", "Events|r", "Fees (ANET)|r"], data, "No blocks in this window.")))];
+  }
+
+  /* ── Router ───────────────────────────────────────── */
+  const PAGES = { blocks: pageBlocks, block: pageBlock, txs: pageTxs, tx: pageTx, address: pageAddress, tokens: pageTokens,
+    token: pageToken, validators: pageValidators, supply: pageSupply, dex: pageDex, charts: pageCharts };
+  const NAV = { block: "blocks", tx: "txs", token: "tokens" };
+  const BLOCKCHAIN = ["blocks", "block", "txs", "tx", "validators", "supply"];
+  let seq = 0;
+
+  async function render(focus) {
+    // An in-page anchor such as #main is no route: it keeps the current view (the first view is home).
+    const route = L.parseRoute(location.hash) || (seq ? null : { page: "home", id: "", query: {} });
+    if (!route) return;
+    const mine = ++seq;
+    const home = route.page === "home";
+    $("#scanMsg").textContent = "";
+    const current = NAV[route.page] || route.page;
+    document.querySelectorAll("[data-nav]").forEach((a) => (a.dataset.nav === current ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+    $(".scan-menu > summary").classList.toggle("on", BLOCKCHAIN.includes(route.page));
+    $(".scan-menu").open = false;
+    $("#scanHero").hidden = !home;
+    $("#home").hidden = !home;
+    const out = $("#view");
+    out.hidden = home;
+    if (home) {
+      document.title = TITLE;
+      return renderHome();
+    }
+    out.setAttribute("aria-busy", "true");
+    out.innerHTML = '<p class="loading">Loading…</p>';
+    let title, html;
+    try {
+      [title, html] = route.page === "notfound" ? notFound("There is no such page on AnetScan.") : await PAGES[route.page](route.id, route.query);
+    } catch (err) {
+      [title, html] = /HTTP 404/.test(String(err && err.message)) ? notFound("The chain node has no record of this.")
+        : ["Unavailable", view([["Unavailable"]], "Unavailable", "", card("", '<p>Could not reach the A Network chain node.</p><p class="result-actions"><button type="button" class="btn btn-alt btn-sm" data-retry>Try again</button></p>'))];
+    }
+    if (mine !== seq) return;
+    out.innerHTML = html;
+    out.removeAttribute("aria-busy");
+    document.title = `${title} | AnetScan`;
+    if (focus) out.querySelector("h1").focus({ preventScroll: true });
+  }
+
+  function go(page, id) {
+    const target = L.href(page, id);
+    if (location.hash === target) render(true);
+    else location.hash = target;
+  }
+
+  /* ── Search ───────────────────────────────────────── */
+  async function search(q, filter) {
+    const say = (text) => { $("#scanMsg").textContent = text; };
+    say("");
+    if (filter === "nft") return location.assign("nft.html?q=" + encodeURIComponent(q.slice(0, 64)));
+    let c = L.classify(q, filter);
+    if (!c) return say("Enter an address, transaction hash, block, .ant name or token symbol.");
+    say("Searching…");
+    if (c.kind === "hash") {
+      const b = await get("/blocks/" + c.value, RANGE_TIMEOUT_MS).catch(() => null);
+      c = b ? { kind: "block", value: String(b.block_height) } : { kind: "tx", value: c.value };
+    }
+    if (c.kind === "token") {
+      const t = await get("/tokens/anrc20/" + c.value).catch(() => null);
+      if (t) c = { kind: "token", value: t.symbol };
+      else if (filter === "token") return say(`No ANRC-20 token ${c.value}.`);
+      else c = { kind: "name", value: c.value.toLowerCase() + ".ant" };
+    }
+    if (c.kind === "name") {
+      const d = await get("/domains/name/" + encodeURIComponent(c.value)).catch(() => null);
+      const target = d && d.registered && (d.resolver || d.owner);
+      if (!target) return say(filter === "all" && !/\.ant$/i.test(q.trim()) ? `Nothing found for “${q.trim()}”.` : `${c.value} is not registered.`);
+      c = { kind: "address", value: target };
+    }
+    say("");
+    go(c.kind, c.value);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    bindSearch();
-    renderMainnet();
-    // Auto-refresh every 15s so the explorer feels live without burning CPU.
-    setInterval(renderMainnet, 15000);
+    $("#scanSearch").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = String($("#scanQuery").value || "").trim().slice(0, 128);
+      if (q) search(q, $("#scanFilter").value).catch(() => { $("#scanMsg").textContent = "Could not reach the chain node. Try again."; });
+    });
+    document.addEventListener("click", (e) => {
+      const t = e.target instanceof Element ? e.target : null;
+      if (!t) return;
+      const c = t.closest(".copy");
+      if (c && navigator.clipboard) {
+        navigator.clipboard.writeText(c.dataset.copy).then(() => {
+          c.classList.add("done");
+          c.setAttribute("aria-label", "Copied");
+          setTimeout(() => { c.classList.remove("done"); c.setAttribute("aria-label", "Copy"); }, 1500);
+        }, () => {});
+      }
+      if (t.closest("[data-csv]")) downloadCsv(t.closest("[data-csv]"));
+      if (t.closest("[data-retry]")) render(true);
+      if (!t.closest(".scan-menu")) $(".scan-menu").open = false;
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") $(".scan-menu").open = false; });
+    window.addEventListener("hashchange", () => {
+      if (!L.parseRoute(location.hash)) return;
+      window.scrollTo(0, 0);
+      render(true);
+    });
+    render(false);
+    // scan.html?q=… (the member portal and the guide link here) runs that search.
+    const initial = String(new URLSearchParams(location.search).get("q") || "").trim().slice(0, 128);
+    if (initial && (L.parseRoute(location.hash) || { page: "home" }).page === "home") {
+      $("#scanQuery").value = initial;
+      search(initial, "all").catch(() => {});
+    }
+    // The home page refreshes every 15 s so it feels live without burning CPU.
+    setInterval(() => { if (!$("#home").hidden && !document.hidden) renderHome(); }, 15000);
   });
 })();

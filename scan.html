@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-itunes-app" content="app-id=6770665448">
   <title>AnetScan | A Network Mainnet Explorer</title>
-  <meta name="description" content="The A Network mainnet explorer. View live ANET price, gas, transactions, latest blocks, validators and on-chain activity in the closed-loop ANTS economy.">
-  <meta name="theme-color" content="#ffffff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://explorer.a-network.net; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="description" content="The A Network mainnet explorer. Blocks, transactions, addresses, tokens, validators, supply and DEX pools of A Network Layer 1, live from the chain node.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://explorer.a-network.net https://api.dexscreener.com; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network">
   <meta property="og:title" content="AnetScan | A Network Mainnet Explorer">
-  <meta property="og:description" content="Explore the A Network mainnet: blocks, transactions, validators and tokens, live from Layer 1.">
+  <meta property="og:description" content="Explore the A Network mainnet: blocks, transactions, addresses, tokens, validators and supply, live from Layer 1.">
   <meta property="og:url" content="https://a-network.net/scan.html">
   <meta property="og:image" content="https://a-network.net/logo.png">
   <link rel="canonical" href="https://a-network.net/scan.html">
@@ -21,7 +22,7 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="preconnect" href="https://explorer.a-network.net" crossorigin>
   <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261206">
-  <link rel="stylesheet" href="assets/css/scan.css?v=20261203c">
+  <link rel="stylesheet" href="assets/css/scan.css?v=20261221">
 </head>
 <body class="page-scan">
   <a class="skip" href="#main">Skip to content</a>
@@ -45,22 +46,36 @@
   </header>
 
   <main id="main" class="page">
-    <section class="page-hero" aria-labelledby="scan-title">
+    <nav class="scan-nav" aria-label="Explorer">
+      <a href="#/" data-nav="home">Home</a>
+      <details class="scan-menu">
+        <summary>Blockchain</summary>
+        <div class="scan-menu-list">
+          <a href="#/blocks" data-nav="blocks">Blocks</a>
+          <a href="#/txs" data-nav="txs">Transactions</a>
+          <a href="#/validators" data-nav="validators">Validators</a>
+          <a href="#/supply" data-nav="supply">Supply</a>
+        </div>
+      </details>
+      <a href="#/tokens" data-nav="tokens">Tokens</a>
+      <a href="#/dex" data-nav="dex">DEX</a>
+      <a href="#/charts" data-nav="charts">Charts</a>
+      <a href="https://explorer.a-network.net/explorer/api" target="_blank" rel="noopener">API ↗</a>
+    </nav>
+
+    <section class="page-hero" id="scanHero" aria-labelledby="scan-title">
       <div class="blob" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2l7.6 4.2v9.2L12 20.8l-7.6-4.2V7.4L12 3.2z"/><path d="M4.6 7.5L12 11.7l7.4-4.2M12 11.7v9"/></svg>
       </div>
       <h1 id="scan-title">AnetScan</h1>
-      <p class="lead">Live blocks, transactions and validators on A Network Layer 1. <button type="button" class="tip-btn" aria-label="About AnetScan" aria-expanded="false" aria-controls="tip-scan"></button></p>
+      <p class="lead">The A Network Layer 1 explorer. <button type="button" class="tip-btn" aria-label="About AnetScan" aria-expanded="false" aria-controls="tip-scan"></button></p>
       <ul class="chips scan-chips" aria-label="Network status">
         <li id="scanNet" class="plain">Mainnet</li>
-        <li class="plain">Gas <span class="v" id="anetGas">—</span></li>
-        <li class="plain" hidden>Pool rate <span class="v" id="anetPrice">—</span></li>
       </ul>
       <noscript><p class="notice">This page needs JavaScript to read the chain.</p></noscript>
     </section>
 
-    <section class="card scan-search" aria-labelledby="scan-search-title">
-      <h2 id="scan-search-title" class="sr">Search the explorer</h2>
+    <section class="card scan-search" aria-label="Search the explorer">
       <form id="scanSearch" role="search" autocomplete="off" novalidate>
         <div class="search-row">
           <label for="scanFilter" class="sr">Search in</label>
@@ -69,134 +84,53 @@
             <option value="address">Address</option>
             <option value="tx">Txn hash</option>
             <option value="block">Block</option>
+            <option value="name">.ant name</option>
             <option value="token">Token</option>
             <option value="nft">NFT Identity</option>
-            <option value="validator">Validator</option>
           </select>
-          <label for="scanQuery" class="sr">Address, transaction hash or block</label>
-          <input id="scanQuery" type="search" placeholder="Address, txn hash or block" maxlength="128" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          <label for="scanQuery" class="sr">Address, transaction hash, block, .ant name or token</label>
+          <input id="scanQuery" type="search" placeholder="Address, txn hash, block, .ant name or token" maxlength="128" autocapitalize="off" spellcheck="false" enterkeyhint="search">
           <button type="submit" class="btn">Search</button>
         </div>
+        <p class="msg" id="scanMsg" role="status"></p>
       </form>
     </section>
 
-    <!-- Search results (hidden until a search runs) -->
-    <section class="card scan-results" id="scanResults" aria-labelledby="scanResultsTitle" hidden>
-      <div class="card-head">
-        <h2 id="scanResultsTitle">Search results</h2>
-        <button type="button" class="btn btn-alt btn-sm" id="scanResultsClose">Close</button>
-      </div>
-      <div id="scanResultsBody" class="results-body" aria-live="polite"></div>
-    </section>
-
-    <section class="card scan-stats" aria-labelledby="stats-title">
-      <div class="card-head">
-        <h2 id="stats-title">Network</h2>
-        <button type="button" class="tip-btn" aria-label="About these figures" aria-expanded="false" aria-controls="tip-stats"></button>
-      </div>
-      <div class="stats-layout">
-        <dl class="stat-grid">
-          <div class="stat">
-            <dt>Pool rate <button type="button" class="tip-btn" aria-label="About the pool rate" aria-expanded="false" aria-controls="tip-rate"></button></dt>
-            <dd id="statPrice">—</dd>
-          </div>
-          <div class="stat">
-            <dt>Market cap</dt>
-            <dd id="statMcap">—</dd>
-          </div>
-          <div class="stat">
-            <dt>Transactions</dt>
-            <dd id="statTxs">—</dd>
-          </div>
-          <div class="stat">
-            <dt>Avg network fee</dt>
-            <dd id="statGas">—</dd>
-          </div>
-          <div class="stat">
-            <dt>Latest block</dt>
-            <dd id="statBlock">—</dd>
-          </div>
-          <div class="stat">
-            <dt>Validators</dt>
-            <dd id="statVoting">—</dd>
-          </div>
-        </dl>
-        <figure class="chart-box">
-          <figcaption>Transactions · 14 days</figcaption>
-          <svg id="txChart" class="chart" viewBox="0 0 320 110" preserveAspectRatio="none" role="img" aria-label="Transactions per day, last 14 days"></svg>
-          <div class="chart-axis" aria-hidden="true">
-            <span id="chartStart">14d ago</span>
-            <span id="chartMid">7d</span>
-            <span id="chartEnd">today</span>
-          </div>
-        </figure>
-      </div>
-    </section>
-
-    <div class="scan-feeds" id="blockchain">
-      <section class="card" aria-labelledby="blocks-title">
-        <div class="card-head">
-          <h2 id="blocks-title">Latest blocks</h2>
-          <a class="btn btn-alt btn-sm" href="https://explorer.a-network.net/explorer/blocks" target="_blank" rel="noopener">View all ↗</a>
-        </div>
-        <ul id="latestBlocks" class="list feed" aria-busy="true">
-          <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
-          <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
-          <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
-          <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
-        </ul>
+    <div id="home">
+      <section class="card scan-stats" aria-labelledby="stats-title">
+        <h2 id="stats-title" class="sr">Network figures</h2>
+        <dl class="stat-grid" id="homeStats" aria-busy="true"></dl>
       </section>
-      <section class="card" aria-labelledby="txs-title">
-        <div class="card-head">
-          <h2 id="txs-title">Latest transactions</h2>
-          <a class="btn btn-alt btn-sm" href="https://explorer.a-network.net/explorer/blocks" target="_blank" rel="noopener">View all ↗</a>
-        </div>
-        <ul id="latestTxs" class="list feed" aria-busy="true">
-          <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
-          <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
-          <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
-          <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
-        </ul>
-      </section>
+
+      <div class="scan-feeds">
+        <section class="card" aria-labelledby="blocks-title">
+          <div class="card-head">
+            <h2 id="blocks-title">Latest blocks</h2>
+            <a class="btn btn-alt btn-sm" href="#/blocks">View all</a>
+          </div>
+          <ul id="latestBlocks" class="list feed" aria-busy="true">
+            <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
+            <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
+            <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
+            <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
+          </ul>
+        </section>
+        <section class="card" aria-labelledby="txs-title">
+          <div class="card-head">
+            <h2 id="txs-title">Latest transactions</h2>
+            <a class="btn btn-alt btn-sm" href="#/txs">View all</a>
+          </div>
+          <ul id="latestTxs" class="list feed" aria-busy="true">
+            <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
+            <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
+            <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
+            <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
+          </ul>
+        </section>
+      </div>
     </div>
 
-    <section class="card scan-validators" id="validators" aria-labelledby="validators-title">
-      <div class="card-head">
-        <h2 id="validators-title">Validators</h2>
-        <button type="button" class="tip-btn" aria-label="About the validator set" aria-expanded="false" aria-controls="tip-validators"></button>
-      </div>
-      <div id="latestValidators" aria-busy="true">
-        <ul class="list feed">
-          <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
-          <li class="skel" aria-hidden="true"><span class="tile"></span><span class="row-main"><i></i><i></i></span></li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="card scan-tokens" id="tokens" aria-labelledby="tokens-title">
-      <div class="card-head">
-        <h2 id="tokens-title">Tokens</h2>
-        <button type="button" class="tip-btn" aria-label="About tokens" aria-expanded="false" aria-controls="tip-tokens"></button>
-      </div>
-      <ul class="list feed">
-        <li>
-          <span class="tile" aria-hidden="true">A</span>
-          <div class="row-main">
-            <span class="row-title">ANTS <span class="tag plain">Native</span></span>
-            <span class="row-sub">Smallest unit of ANET · 1 ANET = 100,000,000 ANTS</span>
-          </div>
-          <span class="row-value" id="tokenAnetSupply">—</span>
-        </li>
-        <li>
-          <span class="tile" aria-hidden="true">w</span>
-          <div class="row-main">
-            <span class="row-title">wANET <span class="tag plain">BEP-20</span></span>
-            <span class="row-sub">Wrapped ANET on BNB Chain</span>
-          </div>
-          <a class="row-value row-link" href="https://bscscan.com/token/0xCD5036c6e3e36F0DD79968BcEa61f6E03A8eE32B" target="_blank" rel="noopener">BscScan ↗</a>
-        </li>
-      </ul>
-    </section>
+    <div id="view" class="scan-view" aria-live="polite" hidden></div>
   </main>
 
   <footer class="site-footer">
@@ -250,69 +184,23 @@
     <p class="footer-page-note">Native Layer 1, ANTS closed-loop economy.</p>
   </footer>
 
-  <!-- (i) popovers (assets/js/anet-ui.js) -->
+  <!-- (i) popovers (assets/js/anet-ui.js); the explorer pages add theirs from assets/js/scan.js -->
   <div id="tip-scan" class="tip" role="dialog" aria-labelledby="tip-scan-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-scan-title">About AnetScan</h3>
     <ul>
-      <li>AnetScan reads the A Network Layer 1 chain node at explorer.a-network.net directly and refreshes every 15 seconds.</li>
-      <li>Search by address, transaction hash, or block height or hash. Transaction lookup covers the most recent 256 blocks.</li>
-      <li>The closed-loop ANTS economy: ANTS in, ANTS out.</li>
+      <li>AnetScan reads the A Network Layer 1 chain node at explorer.a-network.net directly. The home page refreshes every 15 seconds.</li>
+      <li>Search by address, transaction hash, block height or hash, .ant name or token symbol.</li>
+      <li>Every block, transaction, address and token has its own page, so you can share its link.</li>
+      <li>The closed-loop ANTS economy: 1 ANET = 100,000,000 ANTS, capped at 21,000,000 ANET.</li>
     </ul>
-    <p class="tip-links"><a href="whitepaper.html">Whitepaper</a> · <a href="docs/ROADMAP_2026.md">Roadmap 2026</a> · <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener">Chain node explorer ↗</a></p>
-  </div>
-
-  <div id="tip-stats" class="tip" role="dialog" aria-labelledby="tip-stats-title" tabindex="-1" hidden>
-    <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-stats-title">Network figures</h3>
-    <ul>
-      <li>Figures come from the latest 64 blocks on the chain node.</li>
-      <li><strong>Transactions:</strong> transactions in those blocks from the last 24 hours. The chart counts them per day.</li>
-      <li><strong>Avg network fee:</strong> the average fee per transaction. Gas is paid in ANET and settled in ANTS.</li>
-      <li><strong>Market cap:</strong> the activated ANTS supply.</li>
-      <li><strong>Validators:</strong> the eligible validator set, with how many are online.</li>
-    </ul>
-  </div>
-
-  <div id="tip-rate" class="tip" role="dialog" aria-labelledby="tip-rate-title" tabindex="-1" hidden>
-    <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-rate-title">ANET pool rate</h3>
-    <p>Indicative AMM pool rate from in-app liquidity. Not a market price or redemption guarantee.</p>
-  </div>
-
-  <div id="tip-validators" class="tip" role="dialog" aria-labelledby="tip-validators-title" tabindex="-1" hidden>
-    <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-validators-title">Validator set</h3>
-    <p>The live validator set, derived deterministically on-chain from session counts (most sessions first). Each seat shows its session weight, voting-power share, bootstrap or organic origin and its online status from validator heartbeats.</p>
-    <p>Phase 2 validator recruitment is open.</p>
-    <p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/VALIDATOR_DEPLOYMENT_GUIDE.md" target="_blank" rel="noopener">Validator Deployment Guide ↗</a> · <a href="whitepaper.html">Whitepaper</a></p>
-  </div>
-
-  <div id="tip-tokens" class="tip" role="dialog" aria-labelledby="tip-tokens-title" tabindex="-1" hidden>
-    <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-tokens-title">Tokens</h3>
-    <ul>
-      <li><strong>ANTS</strong> is the native unit of the closed-loop A Network economy: 1 ANET = 100,000,000 ANTS. Gas is paid in ANET. The figure shown is the activated supply.</li>
-      <li><strong>wANET</strong> is the BEP-20 mirror of ANET on BNB Chain. The vault releases it with 2-of-3 EIP-712 signatures.</li>
-    </ul>
-    <p class="tip-links"><a href="https://bscscan.com/address/0x31438362a7667ce5559500023D025c7c14168B49" target="_blank" rel="noopener">Vault 0x3143…8B49 ↗</a> · <a href="whitepaper.html#ants">ANTS in the whitepaper</a></p>
-  </div>
-
-  <div id="tip-locked" class="tip" role="dialog" aria-labelledby="tip-locked-title" tabindex="-1" hidden>
-    <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-locked-title">Locked ANET</h3>
-    <ul>
-      <li>Locked ANET is still vesting. It can move only by transfer to a wallet with at least 1,000 sessions, and it keeps its unlock dates there.</li>
-      <li>Unlocked ANET can go to any address, even a wallet with 0 sessions.</li>
-      <li>It can also pay network fees. Other payments use unlocked ANET only: bridge, wrap, swaps, liquidity, tokens, .ant names, Creator NFTs and bids.</li>
-      <li><strong>Spendable:</strong> the wallet's unlocked ANET not already committed to its pending transfers.</li>
-    </ul>
-    <p id="tip-locked-next" hidden></p>
-    <p class="tip-links"><a href="whitepaper.html#v510-changelog">AIP-2 in whitepaper 5.10</a></p>
+    <p class="tip-links"><a href="whitepaper.html">Whitepaper</a> · <a href="tokenomics/">Tokenomics</a> · <a href="https://explorer.a-network.net/explorer/api" target="_blank" rel="noopener">Node API ↗</a></p>
   </div>
 
   <script src="assets/js/anet-ui.js?v=20261211-aip2"></script>
-  <script src="assets/js/scan.js?v=20261219"></script>
+  <script src="assets/js/wanet.js?v=20261221-acw"></script>
+  <script src="assets/js/scan-lib.js?v=20261221"></script>
+  <script src="assets/js/scan.js?v=20261221"></script>
   <script src="assets/js/app-download.js?v=20261104-app"></script>
 </body>
 </html>
