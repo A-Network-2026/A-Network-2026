@@ -2,7 +2,7 @@
    Phone first; two columns from 720px. */
 .tok .card { margin-top: 16px; scroll-margin-top: 76px; }
 .tok-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
-.tok-jump a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; font-size: 14px; font-weight: 600; color: var(--text); background: #fff; border: 1px solid var(--line-2); border-radius: 999px; }
+.tok-jump a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; font-size: 14px; font-weight: 600; color: var(--text); background: var(--panel); border: 1px solid var(--line-2); border-radius: 999px; }
 .tok-jump a:hover { text-decoration: none; background: var(--soft-2); }
 .tok-status { margin: -4px 0 12px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .tok-foot { margin: 12px 0 0; }
@@ -57,21 +57,21 @@
 .tok-emission-chart { width: 100%; min-height: 240px; }
 .tok-emission-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .tok-emission-chart text { font: 11px var(--font); fill: var(--muted); }
-.tok-emission-chart .tok-cap-label { fill: #b42318; }
-.tok-emission-chart .tok-axis-c { fill: #067647; }
-.tok-emission-chart .tok-now-label { font-weight: 650; fill: #b54708; }
+.tok-emission-chart .tok-cap-label { fill: var(--red); }
+.tok-emission-chart .tok-axis-c { fill: var(--green); }
+.tok-emission-chart .tok-now-label { font-weight: 650; fill: var(--amber); }
 .tok-grid { stroke: var(--line); stroke-width: 1; }
-.tok-reward { fill: none; stroke: #2f6bff; stroke-width: 2.4; stroke-linejoin: round; }
-.tok-capacity { fill: none; stroke: #067647; stroke-width: 2; stroke-linejoin: round; }
-.tok-cap { stroke: #b42318; stroke-width: 1.2; stroke-dasharray: 5 4; }
-.tok-now { stroke: #b54708; stroke-width: 1.6; stroke-dasharray: 3 3; }
+.tok-reward { fill: none; stroke: var(--blue); stroke-width: 2.4; stroke-linejoin: round; }
+.tok-capacity { fill: none; stroke: var(--green); stroke-width: 2; stroke-linejoin: round; }
+.tok-cap { stroke: var(--red); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.tok-now { stroke: var(--amber); stroke-width: 1.6; stroke-dasharray: 3 3; }
 .tok-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; font-size: 13px; color: var(--muted); list-style: none; }
 .tok-key li { display: inline-flex; align-items: center; gap: 7px; }
 .tok-line { width: 18px; border-top: 2.5px solid; }
-.tok-line-reward { border-color: #2f6bff; }
-.tok-line-capacity { border-color: #067647; }
-.tok-line-cap { border-top: 2px dashed #b42318; }
-.tok-line-now { border-top: 2.5px dotted #b54708; }
+.tok-line-reward { border-color: var(--blue); }
+.tok-line-capacity { border-color: var(--green); }
+.tok-line-cap { border-top: 2px dashed var(--red); }
+.tok-line-now { border-top: 2.5px dotted var(--amber); }
 .tok-emission figcaption .hint { margin: 6px 0 0; }
 .tok-stages th, .tok-stages td { white-space: nowrap; }
 .tok-stages td:not(:first-child), .tok-stages th:not(:first-child) { text-align: right; }

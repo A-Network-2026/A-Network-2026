@@ -81,7 +81,7 @@
   gap: 4px;
   min-width: 0;
   padding: 14px 38px 14px 14px;
-  background: #fff;
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow);
@@ -97,7 +97,7 @@
 /* ── Colony evolution timeline ── */
 .road { margin: 0; padding: 0; list-style: none; }
 .road li { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 0 0 18px 34px; }
-.road li::before { content: ""; position: absolute; top: 3px; left: 4px; width: 16px; height: 16px; background: #fff; border: 2px solid var(--line-2); border-radius: 50%; }
+.road li::before { content: ""; position: absolute; top: 3px; left: 4px; width: 16px; height: 16px; background: var(--panel); border: 2px solid var(--line-2); border-radius: 50%; }
 .road li::after { content: ""; position: absolute; top: 23px; bottom: 1px; left: 11px; width: 2px; background: var(--line-2); border-radius: 2px; }
 .road li:last-child { padding-bottom: 0; }
 .road li:last-child::after { display: none; }

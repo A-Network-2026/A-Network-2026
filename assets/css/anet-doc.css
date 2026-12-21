@@ -40,7 +40,7 @@
 .doc .notice strong { font-weight: 700; }
 
 /* Support: the contact panel */
-.contact-box { display: grid; gap: 10px; margin-top: 16px; padding: 18px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow); }
+.contact-box { display: grid; gap: 10px; margin-top: 16px; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow); }
 .contact-box p { margin: 0; }
 .contact-link {
   display: inline-flex;
@@ -51,7 +51,7 @@
   padding: 0 22px;
   font-weight: 600;
   color: #fff;
-  background: linear-gradient(180deg, var(--blue) 0%, var(--blue-2) 100%);
+  background: linear-gradient(180deg, #2f6bff 0%, #1d4ed8 100%);
   border-radius: 999px;
   box-shadow: 0 8px 18px rgba(47, 107, 255, 0.26);
   overflow-wrap: anywhere;

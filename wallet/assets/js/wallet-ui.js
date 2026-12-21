@@ -23,15 +23,16 @@
     }
   }
 
-  /* ── Theme: follows the system until the visitor chooses; the choice is kept on this device ── */
-  const THEME_KEY = 'anet-wallet-theme';
+  /* ── Theme: follows the system until the visitor chooses; the choice is kept on this device, under the key
+     of the whole site (assets/js/theme-init.js on the main site), so it applies on every A Network page ── */
+  const THEME_KEY = 'anet-theme';
   const THEME_COLOR = { light: '#ffffff', dark: '#0b1220' };
   const media = global.matchMedia ? global.matchMedia('(prefers-color-scheme: dark)') : null;
   const root = document.documentElement;
 
   function storedTheme() {
     try {
-      const value = global.localStorage.getItem(THEME_KEY);
+      const value = global.localStorage.getItem(THEME_KEY) || global.localStorage.getItem('anet-wallet-theme');
       return value === 'light' || value === 'dark' ? value : null;
     } catch (_) { return null; }
   }

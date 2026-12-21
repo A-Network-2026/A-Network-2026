@@ -13,7 +13,7 @@
   padding: 0 16px;
   font: 600 14px/1.2 var(--font);
   color: var(--text);
-  background: #fff;
+  background: var(--panel);
   border: 1px solid var(--line-2);
   border-radius: 999px;
   cursor: pointer;

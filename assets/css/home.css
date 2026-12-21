@@ -57,7 +57,7 @@
   min-width: 0;
   padding: 14px;
   color: var(--text);
-  background: #fff;
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow);
@@ -125,7 +125,7 @@
   display: grid;
   place-items: center;
   padding: 0;
-  background: radial-gradient(circle at 30% 25%, #fff 0%, var(--blue-soft) 75%);
+  background: radial-gradient(circle at 30% 25%, var(--panel) 0%, var(--blue-soft) 75%);
   border: 1px solid rgba(47, 107, 255, 0.2);
   border-radius: 50%;
   box-shadow: 0 3px 10px rgba(16, 24, 40, 0.08);
@@ -151,7 +151,7 @@
   width: min(240px, calc(100% - 20px));
   padding: 12px 14px;
   color: var(--text);
-  background: #fff;
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-pop);
@@ -195,7 +195,7 @@
   font: inherit;
   text-align: left;
   color: var(--text);
-  background: #fff;
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
   cursor: pointer;
@@ -215,7 +215,7 @@
 .layers .chip { min-height: 24px; padding: 2px 10px; font-size: 12.5px; white-space: normal; }
 .road { margin: 0; padding: 0; list-style: none; }
 .road li { position: relative; display: grid; gap: 1px; padding: 0 0 18px 34px; }
-.road li::before { content: ""; position: absolute; top: 3px; left: 4px; width: 16px; height: 16px; background: #fff; border: 2px solid var(--line-2); border-radius: 50%; }
+.road li::before { content: ""; position: absolute; top: 3px; left: 4px; width: 16px; height: 16px; background: var(--panel); border: 2px solid var(--line-2); border-radius: 50%; }
 .road li::after { content: ""; position: absolute; top: 23px; bottom: 1px; left: 11px; width: 2px; background: var(--line-2); border-radius: 2px; }
 .road li:last-child { padding-bottom: 0; }
 .road li:last-child::after { display: none; }

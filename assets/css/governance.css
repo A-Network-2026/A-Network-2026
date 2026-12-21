@@ -15,7 +15,7 @@
   gap: 8px;
   min-height: 52px;
   font-weight: 650;
-  background: #fff;
+  background: var(--panel);
   border: 1px solid var(--line-2);
   border-radius: var(--radius-sm);
   cursor: pointer;

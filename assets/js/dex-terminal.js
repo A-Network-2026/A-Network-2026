@@ -804,7 +804,7 @@
   function themeColors() {
     const css = getComputedStyle(document.documentElement);
     const v = (name, fb) => css.getPropertyValue(name).trim() || fb;
-    return { up: v('--success', '#137333'), down: v('--danger', '#c5221f'), line: v('--line', '#dadce0'), muted: v('--muted', '#5f6368'), text: v('--text', '#202124'), accent: v('--accent', '#1967d2') };
+    return { up: v('--success', '#137333'), down: v('--danger', '#c5221f'), line: v('--line', '#dadce0'), muted: v('--muted', '#5f6368'), text: v('--text', '#202124'), accent: v('--accent', '#1967d2'), bg: v('--panel', '#ffffff') };
   }
 
   function initChart() {
@@ -823,8 +823,8 @@
     $('tm-chart-tooltip')?.remove();
     const chart = L.createChart(host, {
       autoSize: true,
-      layout: { background: { type: 'solid', color: '#ffffff' }, textColor: c.muted, fontFamily: "'Roboto Mono', monospace", fontSize: 11, attributionLogo: true },
-      grid: { vertLines: { color: '#f1f3f4' }, horzLines: { color: '#f1f3f4' } },
+      layout: { background: { type: 'solid', color: c.bg }, textColor: c.muted, fontFamily: "'Roboto Mono', monospace", fontSize: 11, attributionLogo: true },
+      grid: { vertLines: { color: c.line }, horzLines: { color: c.line } },
       rightPriceScale: { borderColor: c.line, scaleMargins: { top: 0.08, bottom: 0.24 } },
       timeScale: { borderColor: c.line, timeVisible: true, secondsVisible: false, rightOffset: 5, barSpacing: 8, minBarSpacing: 2 },
       crosshair: { mode: L.CrosshairMode ? L.CrosshairMode.Normal : 0, vertLine: { labelBackgroundColor: c.accent }, horzLine: { labelBackgroundColor: c.accent } },
@@ -844,6 +844,11 @@
       const bar = param && param.time != null ? lwc.byTime.get(param.time) : null;
       renderLegend(bar || null);
     });
+    // The light/dark switch (assets/js/theme-init.js) repaints the chart.
+    new MutationObserver(() => {
+      const t = themeColors();
+      chart.applyOptions({ layout: { background: { type: 'solid', color: t.bg }, textColor: t.muted }, grid: { vertLines: { color: t.line }, horzLines: { color: t.line } } });
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     Object.assign(lwc, { chart, candles, volume, host, L });
     st.chart = null; // canvas renderer disabled
   }

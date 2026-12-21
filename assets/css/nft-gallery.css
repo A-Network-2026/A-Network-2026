@@ -11,7 +11,7 @@
 
 .ng-gallery { margin-top: 18px; }
 .ng-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.ng-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow); }
+.ng-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow); }
 .ng-art { border-radius: 0; }
 .ng-art img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; background: var(--soft); }
 .ng-art .zoom-badge { right: 8px; bottom: 8px; width: 32px; height: 32px; }

@@ -539,7 +539,7 @@
   function setStatus(text, tone) {
     if (!els.status) return;
     els.status.textContent = text;
-    els.status.style.color = tone === 'err' ? '#c5221f' : tone === 'ok' ? 'var(--accent)' : '#5f6368';
+    els.status.style.color = tone === 'err' ? 'var(--red)' : tone === 'ok' ? 'var(--accent)' : 'var(--muted)';
   }
 
   /**

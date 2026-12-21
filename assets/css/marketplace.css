@@ -8,7 +8,7 @@
 
 .mk-tabs { display: flex; gap: 4px; margin-top: 18px; padding: 4px; background: var(--soft); border-radius: 999px; }
 .mk-tab { flex: 1 1 0; min-height: 42px; padding: 0 12px; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 999px; cursor: pointer; }
-.mk-tab[aria-selected="true"] { color: var(--text); background: #fff; box-shadow: var(--shadow-sm); }
+.mk-tab[aria-selected="true"] { color: var(--text); background: var(--panel); box-shadow: var(--shadow-sm); }
 .mk-tab:focus-visible { outline: 3px solid rgba(47, 107, 255, 0.45); outline-offset: 2px; }
 
 .mk-card .ng-name { font-size: 15px; }
@@ -38,7 +38,7 @@
 .drop:hover, .drop.dragging { background: var(--blue-soft); border-color: var(--blue); }
 .drop:focus-within { outline: 3px solid rgba(47, 107, 255, 0.45); outline-offset: 2px; }
 .drop.has-file { border-style: solid; }
-.drop-icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 6px; color: var(--blue-2); background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.drop-icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 6px; color: var(--blue-2); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
 .drop-title { font-size: 15px; font-weight: 650; color: var(--blue-2); }
 .drop-sub { max-width: 100%; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .check { display: flex; align-items: flex-start; gap: 12px; padding: 14px; background: var(--soft-2); border: 1px solid var(--line); border-radius: 16px; }
@@ -51,10 +51,10 @@
 .app-request[hidden] { display: none; }
 
 /* Detail sheet: full screen on phones, a centred two-column card from 760px. */
-.mk-detail { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0; color: var(--text); background: #fff; border: 0; }
+.mk-detail { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0; color: var(--text); background: var(--panel); border: 0; }
 .mk-detail::backdrop { background: rgba(11, 18, 32, 0.55); }
 .mk-detail-in { position: relative; display: grid; gap: 0; min-height: 100%; }
-.mk-detail-close { position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); right: 12px; z-index: 2; background: rgba(255, 255, 255, 0.92); box-shadow: var(--shadow-sm); }
+.mk-detail-close { position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); right: 12px; z-index: 2; background: color-mix(in srgb, var(--panel) 92%, transparent); box-shadow: var(--shadow-sm); }
 .mk-detail-art .zoom { display: block; width: 100%; border-radius: 0; }
 .mk-detail-art img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; background: var(--soft); }
 .mk-detail-body { display: grid; align-content: start; gap: 4px; padding: 18px var(--pad) calc(24px + var(--safe-bottom)); }

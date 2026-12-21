@@ -34,6 +34,15 @@
   const document = global.document;
   if (!document) return;
 
+  // The light/dark switch: every page loads assets/js/theme-init.js in its <head>, except whitepaper*.html, whose
+  // bytes are sealed on Layer 1 and cannot change; on those it is loaded from here.
+  const script = document.currentScript;
+  if (script && !document.documentElement.hasAttribute('data-theme')) {
+    const themeInit = document.createElement('script');
+    themeInit.src = new URL('theme-init.js?v=20261221', script.src).href;
+    document.head.appendChild(themeInit);
+  }
+
   // GitHub Pages cannot send X-Frame-Options, so a page framed by another site
   // (clickjacking) hides itself and tries to break out of the frame.
   if (global.top !== global.self) {

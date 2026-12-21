@@ -37,6 +37,7 @@ pre.fund-mono { white-space: pre-wrap; }
   border: 1px solid var(--line-2);
   border-radius: var(--radius);
 }
+:root[data-theme="dark"] .fund-cert { background: linear-gradient(160deg, var(--blue-soft) 0%, var(--panel) 55%, var(--amber-soft) 100%); }
 .fund-cert p { margin: 0; }
 .fund-cert-label { font-size: 13px; font-weight: 700; color: var(--blue-2); text-transform: uppercase; letter-spacing: 0.12em; }
 .fund-cert-title { margin-top: 6px !important; font-size: 26px; font-weight: 750; }

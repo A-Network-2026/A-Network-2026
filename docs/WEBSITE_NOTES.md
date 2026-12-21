@@ -10,7 +10,10 @@ tables, (i) popovers, footer) with `assets/js/anet-ui.js` (popovers, the phone m
 spendable and locked ANET of a wallet under AIP-2, tested in `tests/frontend/vesting.test.mjs`),
 `assets/css/anet-doc.css` for policies and support pages, and `assets/js/anet-viewer.js`, the full-screen
 zoom viewer used by the portal, the gallery and profiles. Explanations live behind (i) popovers rather than
-in the page.
+in the page. Light and dark: `assets/js/theme-init.js`, loaded in every page's `<head>` (on the sealed
+whitepaper pages by `anet-ui.js`), applies the saved or system theme to `<html data-theme>` and adds the switch
+to the app bar; the dark tokens are in `anet-ui.css`, and the choice (`anet-theme`) is shared with the wallet
+site (tests in `tests/frontend/theme.test.mjs`).
 
 - `index.html` — Main website
 - `dex.html` — DEX: on-chain **Trade** terminal (BNB Chain / Ethereum / Solana) + native Layer 1 AMM tabs; a **Cross-chain** tab (`assets/js/dex-rango.js`) embeds the Rango Exchange widget in a sandboxed frame with the 0.875% interface fee as Rango affiliate fee to the EVM Reserve Treasury, hidden until a production Rango API key and affiliate code are set (tests in `tests/frontend/dex-rango.test.mjs`)

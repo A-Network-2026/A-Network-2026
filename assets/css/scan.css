@@ -1,7 +1,6 @@
 /* AnetScan — scan.html. Layered on assets/css/anet-ui.css (tokens, app bar, cards, list rows, tables,
    (i) popovers, footer); styles the explorer nav, home figures, rows, tables, overviews, tabs, charts and bars
    that assets/js/scan.js renders. Mobile-first: phone, then tablet (720px+), then desktop (1060px+); light and dark. */
-:root { --card: #fff; }
 :where(.page-scan) :where(h1, h2, h3, p, ul, dl, dd, figure) { margin: 0; }
 
 /* ── Explorer nav: Home, Blockchain ▸ Blocks/Transactions/Validators/Supply, Tokens, DEX, Charts, API ── */
@@ -30,7 +29,7 @@
   display: grid;
   min-width: 180px;
   padding: 6px;
-  background: var(--card);
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-pop);
@@ -165,8 +164,8 @@
 .page-scan .table-scroll {
   margin: 0 calc(-1 * var(--pad));
   background:
-    linear-gradient(to right, var(--card) 30%, transparent) left center / 40px 100% no-repeat local,
-    linear-gradient(to left, var(--card) 30%, transparent) right center / 40px 100% no-repeat local,
+    linear-gradient(to right, var(--panel) 30%, transparent) left center / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--panel) 30%, transparent) right center / 40px 100% no-repeat local,
     radial-gradient(farthest-side at 0 50%, rgba(16, 24, 40, 0.14), rgba(16, 24, 40, 0)) left center / 12px 100% no-repeat scroll,
     radial-gradient(farthest-side at 100% 50%, rgba(16, 24, 40, 0.14), rgba(16, 24, 40, 0)) right center / 12px 100% no-repeat scroll;
 }
@@ -213,36 +212,5 @@
   .ov-pair .ov > div { grid-template-columns: 150px minmax(0, 1fr); }
 }
 
-/* ── Dark: the wallet site's dark tokens; anet-ui.css paints some surfaces white, so they are repainted here ── */
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --card: #111a2c;
-    --soft: #162137;
-    --soft-2: #121b2e;
-    --line: #1d2a42;
-    --line-2: #2a3856;
-    --text: #e8edf7;
-    --muted: #a6b0c5;
-    --label: #9aa5bb;
-    --faint: #7f8aa3;
-    --blue: #6c9aff;
-    --blue-2: #8fb2ff;
-    --blue-soft: #14264a;
-    --green: #5fd49a;
-    --green-soft: #0f2a21;
-    --amber: #f5b361;
-    --amber-soft: #2e2210;
-    --red: #ff8b82;
-    --red-soft: #3a1714;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.28);
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-pop: 0 16px 48px rgba(0, 0, 0, 0.55);
-  }
-  body { background: #0b1220; }
-  .appbar { background: rgba(11, 18, 32, 0.88); }
-  .skip, .round, .card, .tip, .btn-alt, .appbar.open .appbar-nav, .site-footer .app-badge { background: var(--card); }
-  .btn:not(.btn-alt) { background: linear-gradient(180deg, #2f6bff 0%, #1d4ed8 100%); }
-  :where(input, select, textarea):focus { background-color: #0b1220; }
-  .chart-area { fill: rgba(108, 154, 255, 0.14); }
-}
+/* ── Dark (anet-ui.css has the dark tokens) ── */
+:root[data-theme="dark"] .chart-area { fill: rgba(108, 154, 255, 0.14); }
