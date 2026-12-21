@@ -547,7 +547,7 @@
   async function pageToken(id) {
     const sym = String(id).toUpperCase();
     if (!/^[A-Z][A-Z0-9]{1,11}$/.test(sym)) return notFound(`“${id}” is not a token symbol.`);
-    const [t, latest, pool] = await Promise.all([get("/tokens/anrc20/" + sym), get("/blocks?limit=1").catch(() => null), get("/dex/pools/" + sym).catch(() => null)]);
+    const [t, latest, pool] = await Promise.all([get("/tokens/anrc20/" + sym), get("/blocks?limit=1").catch(() => null), get("/dex/pools").then((ps) => (Array.isArray(ps) ? ps : []).find((p) => String(p.token_symbol || "").toUpperCase() === sym) || null).catch(() => null)]);
     const reg = Array.isArray(latest) && latest[0] && latest[0].token_registry && latest[0].token_registry[sym];
     const holders = Object.entries((reg && reg.balances) || {}).sort((x, y) => Number(y[1]) - Number(x[1]));
     const supply = t.total_supply_units != null ? t.total_supply_units : t.total_supply;
