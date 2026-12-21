@@ -127,12 +127,12 @@ test('testnet page: no inline script, and connect-src allows exactly the faucet 
   const page = html['testnet.html'];
   const csp = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(page)[1];
   assert.match(csp, /script-src 'self';/);
-  assert.match(csp, /connect-src 'self' https:\/\/api\.a-network\.net https:\/\/anet-testnet\.onrender\.com;/);
+  assert.match(csp, /connect-src 'self' https:\/\/api\.a-network\.net https:\/\/testnet\.a-network\.net;/);
   assert.doesNotMatch(page, /<script(?![^>]*\ssrc=)/i);
   assert.match(page, /<script src="\.\.\/assets\/js\/testnet\.js\?v=[^"]+"><\/script>/);
   const { T } = loadTestnet();
   assert.equal(new URL(T.FAUCET_API).origin, 'https://api.a-network.net');
-  assert.equal(T.TESTNET_NODE, 'https://anet-testnet.onrender.com');
+  assert.equal(T.TESTNET_NODE, 'https://testnet.a-network.net');
   for (const file of PAGES) assert.match(html[file], /<a href="testnet\.html"( aria-current="page")?>Testnet<\/a>/, `${file}: hub link`);
 });
 
@@ -155,7 +155,7 @@ test('faucet form: a bad address is refused on the page, a good one is sent and 
   assert.equal(msg.className, 'msg good');
   assert.equal(msg.textContent, '10 test ANET sent.');
   const link = msg.children.find((c) => c.tag === 'a');
-  assert.equal(link.href, `https://anet-testnet.onrender.com/transactions/${HASH}`);
+  assert.equal(link.href, `https://testnet.a-network.net/transactions/${HASH}`);
   assert.equal(link.rel, 'noopener noreferrer');
 });
 

@@ -1,12 +1,12 @@
 /* Testnet page (developers/testnet.html): the faucet form and the node status line.
  * The faucet is POST https://api.a-network.net/faucet/testnet { address } (rmp-site routes/testnetFaucet.js);
- * the status reads GET https://anet-testnet.onrender.com/sync/head. CSP-safe (no inline code, text only, no HTML
+ * the status reads GET https://testnet.a-network.net/sync/head. CSP-safe (no inline code, text only, no HTML
  * from the network). Tested in tests/frontend/developers.test.mjs. */
 (function (global) {
   'use strict';
   const document = global.document;
   const FAUCET_API = 'https://api.a-network.net/faucet/testnet';
-  const TESTNET_NODE = 'https://anet-testnet.onrender.com';
+  const TESTNET_NODE = 'https://testnet.a-network.net';
   const CHAIN_ID = 'anet-testnet-1';
   const ADDRESS = /^ANET[0-9A-F]{36}$/;
   const HASH = /^[0-9a-f]{64}$/;
