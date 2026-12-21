@@ -53,21 +53,21 @@ Public URLs:
 Six static pages for developers, in the site chrome (`anet-ui.css`, the shared app bar and footer, light and dark):
 `index.html` (network facts and paths by level: First time, Beginner, Expert, Pro), `quickstart.html` (read a
 balance, list blocks, watch a transaction, in curl and JavaScript), `api.html` (every public route of ANET Core
-0.11.0 `src/rpc.rs`, with parameters, an example request and the live response, trimmed; the signed write routes in
+0.11.1 `src/rpc.rs`, with parameters, an example request and the live response, trimmed; the signed write routes in
 one table), `sdk.html` (TypeScript SDK, signing format and test vector, ANET Core Wallet: `window.anet` and
 EIP-1193 with EIP-6963), `tokens.html` (ANRC-20, `.ant` names) and `nodes.html` (follower node, exchange integration,
 AIPs and the security model). `assets/css/developers.css` styles them; `assets/js/developers.js` adds a Copy button to
 every code block. AnetScan's API link and every footer ("Developers") point here; `whitepaper.html` gets the footer
 link with the next sealed version (`AFTER_WHITEPAPER_SEAL` in `tests/frontend/site-chrome.test.mjs`).
 
-Two sentences will change, and each is written once (`tests/frontend/developers.test.mjs`):
+Two sentences are written once each (`tests/frontend/developers.test.mjs`):
 
-- **CORS:** `#cors-rule` in `api.html` says the node answers browser requests only from `https://a-network.net`. When
-  the node update that opens the public GET routes ships, replace that paragraph (the comment above it has the text).
+- **CORS:** `#cors-rule` in `api.html`: since ANET Core 0.11.1 any website can call the public GET routes; signed POST
+  routes keep the website-only rule. Its (i) tip lists the routes that stay website-only.
 - **SDK install:** `#sdk-install` in `sdk.html` builds `@a-network/anet-sdk` from the repository. After the first npm
   release (tag `sdk-v*` in anet-chain), replace it with `npm i @a-network/anet-sdk` (the comment above it says how).
 
-Responses on the pages were read from `https://explorer.a-network.net` on 21 December 2026 (blocks 50,712 to 50,718).
+Responses on the pages were read from `https://explorer.a-network.net` on 21 December 2026 (blocks 50,712 to 50,746).
 
 ## Wallet website (wallet/)
 
@@ -76,7 +76,7 @@ The official wallet website: 23 static pages (Home, Download, Features, Supporte
 - **Design and safety:** the tokens of `assets/css/anet-ui.css` plus a dark theme (`wallet/assets/css/wallet.css`), the official logo copied to `wallet/assets/img/`, and the (i) popovers of `assets/js/anet-ui.js` re-implemented in `wallet/assets/js/wallet-ui.js`. No third-party scripts, and no inline scripts, styles or event handlers: every page sends a meta Content-Security-Policy, and a page's `connect-src` lists exactly the hosts its script reads. Scripts write text with DOM APIs only.
 - **Availability labels:** Live, Built, not live, Planned and Needs approval, with the reason behind an (i). A service is Live only when code in this repository or a released ANET Core does it today. Buy, Sell, ANET Pay, Virtual Card, Digital Accounts and Merchant Services are Needs approval and are not switched on.
 - **Network registry:** `wallet/assets/networks.json` lists ANET (L1) and 34 other networks with chain IDs, native currencies, explorers, logos (source URL and license), a verification status and capability flags (`view`, `send`, `receive`, `swap`, `sign`). A flag is true only with `file:line` evidence in the record's `evidence` field; `wallet/assets/js/networks.js` renders the Supported Networks page from it. Logos are CC0 icons from `spothq/cryptocurrency-icons` at a pinned commit, the official A Network logo, or a neutral placeholder.
-- **Status page:** two read-only GET checks from the browser (`https://explorer.a-network.net/health` and `https://anet-private-mainnet.onrender.com/node/status`), with "Data unavailable" on failure. The explorer answers CORS only for the origins it lists, so add `https://wallet.a-network.net` there before pointing DNS at the new site; until then its card shows "Data unavailable" on the subdomain.
+- **Status page:** two read-only GET checks from the browser (`https://explorer.a-network.net/health` and `https://anet-private-mainnet.onrender.com/node/status`), with "Data unavailable" on failure. Since ANET Core 0.11.1 the explorer answers `/health` to any origin, so the check also works on the subdomain.
 - **Download page:** static links to the GitHub release pages, upgraded by `wallet/assets/js/download.js` to the assets of the latest `anet-chain` release (`api.github.com`).
 - **Fees page:** only fees that exist, quoted word for word from `whitepaper.html` (v6.2) and found in the code.
 - **Tests:** `tests/frontend/wallet-site.test.mjs` checks the registry schema and evidence lines, logos and SVG sanitising, that every link resolves, the CSP and the absence of inline handlers, the (i) popovers, the availability labels, that every quotation is word for word from a published document, and the status endpoints.

@@ -125,7 +125,7 @@ for (const b of blocks) {
         <h2 id="watch-title">3. Watch a transaction</h2>
         <button type="button" class="tip-btn" aria-label="About confirmations" aria-expanded="false" aria-controls="tip-qs-watch"></button>
       </div>
-      <p>The node has no lookup by transaction hash. <code>POST /transactions</code> answers <code>202</code> with the hash of your signed transfer; then read the sender's history until that hash is <code>confirmed</code>.</p>
+      <p><code>POST /transactions</code> answers <code>202</code> with the hash of your signed transfer. Then ask <a href="api.html#get-transaction"><code>GET /transactions/{hash}</code></a> (ANET Core 0.11.1) until its <code>status</code> is <code>confirmed</code>, or read the sender's history until that hash is <code>confirmed</code>, as below.</p>
       <div class="code"><div class="code-head">Answer of POST /transactions</div><pre tabindex="0"><code>{ "transaction_id": "&lt;tx_hash&gt;", "status": "queued" }</code></pre></div>
       <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s "https://explorer.a-network.net/accounts/ANETE53B24FD164529753D5B2CEA1251D616C923/activity?limit=50"</code></pre></div>
       <div class="code"><div class="code-head">JavaScript</div><pre tabindex="0"><code>const NODE = "https://explorer.a-network.net";

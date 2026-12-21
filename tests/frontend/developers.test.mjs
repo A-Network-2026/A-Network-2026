@@ -88,8 +88,8 @@ test('every code block has a head for its button, and every link and anchor of t
 test('the CORS rule and the SDK install command are each written once, so each is one edit', () => {
   const all = Object.values(html).join('\n');
   assert.equal(all.match(/id="cors-rule"/g).length, 1);
-  assert.match(html['api.html'], /<p id="cors-rule">[^<]*<code>https:\/\/a-network\.net<\/code>/);
-  assert.equal(all.match(/answers browser requests/g).length, 1);
+  assert.match(html['api.html'], /<p id="cors-rule">Any website can call the public GET routes from the browser; signed POST routes stay as they are\. </);
+  assert.equal(all.match(/can call the public GET routes/g).length, 1);
   assert.equal(all.match(/id="sdk-install"/g).length, 1);
   assert.match(html['sdk.html'], /id="sdk-install"/);
   assert.equal(all.match(/npm (i|install) /g).length, 1, 'install instructions only in #sdk-install');

@@ -56,7 +56,7 @@
       </div>
       <p>ANET Core runs a follower: it downloads the chain, checks every block and serves the read-only API on your computer. Free; it never mines.</p>
       <ul class="list links">
-        <li><a href="../node/"><span class="row-main"><span>Download ANET Core</span><span class="row-sub">Windows, Mac, Linux, phone</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="../node/"><span class="row-main"><span>Download ANET Core</span><span class="row-sub">v0.11.1 · Windows, Mac, Linux, phone</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="https://github.com/A-Network-2026/anet-chain/releases" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>All releases</span><span class="row-sub">Binaries with SHA256SUMS</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
       </ul>
       <p>With no arguments it follows mainnet and serves its API and dashboard at <code>http://127.0.0.1:9090</code>. On a server, name everything:</p>
@@ -82,7 +82,7 @@ curl -s http://127.0.0.1:9090/sync/head</code></pre></div>
       </div>
       <h3 id="follower-api">Its API</h3>
       <p>Read-only, and any website may call it. Send transactions to the producer.</p>
-      <p><code>/</code> (dashboard), <code>/health</code>, <code>/sync/head</code>, <code>/blocks?from=&amp;to=</code>, <code>/node/status</code>, <code>/supply</code>, <code>/burns</code>, <code>/accounts/eligible</code>, <code>/accounts/{address}</code>, <code>/tokens/anrc20</code>, <code>/tokens/anrc20/{symbol}</code>, <code>/domains/name/{name}</code>, <code>/domains/reverse/{address}</code>, <code>/domains/owner/{address}</code>, <code>/domains/market</code>, <code>/identity/nft/id/{id}</code>, <code>/identity/nft/owner/{wallet}</code>, <code>/creator-nft/…</code>, <code>/htlc</code>, <code>/htlc/{id}</code>, <code>/network/seeds</code>.</p>
+      <p><code>/</code> (dashboard), <code>/health</code>, <code>/sync/head</code>, <code>/blocks?from=&amp;to=</code>, <code>/node/status</code>, <code>/supply</code>, <code>/burns</code>, <code>/accounts/eligible</code>, <code>/accounts/top</code>, <code>/accounts/{address}</code>, <code>/transactions/{hash}</code>, <code>/stats/daily</code>, <code>/tokens/anrc20</code>, <code>/tokens/anrc20/{symbol}</code>, <code>/domains/name/{name}</code>, <code>/domains/reverse/{address}</code>, <code>/domains/owner/{address}</code>, <code>/domains/market</code>, <code>/identity/nft/id/{id}</code>, <code>/identity/nft/owner/{wallet}</code>, <code>/creator-nft/…</code>, <code>/htlc</code>, <code>/htlc/{id}</code>, <code>/network/seeds</code>.</p>
       <h3 id="devnet">Local devnet</h3>
       <p>There is no public testnet. This script starts PostgreSQL, a producer (chain <code>anet-devnet-1</code>, <code>http://127.0.0.1:18080</code>), three followers and two hostile peers, runs signed operations through the SDK and reports PASS or FAIL.</p>
       <div class="code"><div class="code-head">Shell</div><pre tabindex="0"><code>PG_BIN=/path/to/postgresql/bin scripts/devnet/multinode-test.sh</code></pre></div>
@@ -107,7 +107,7 @@ curl -s http://127.0.0.1:9090/sync/head</code></pre></div>
         <li><strong>Withdrawals:</strong> get <code>next_nonce</code> and the fee, sign offline, store the signed transfer, then <code>POST /transactions</code> to the producer. A retry resends the same signed transfer.</li>
         <li><strong>Finality:</strong> one producer, no reorganizations. Credit once your follower verified the block; for large amounts wait one more block and compare <code>/sync/head</code> on a second node. Stop on a <code>divergent</code> or <code>rejected</code> peer.</li>
       </ol>
-      <p class="hint">Not available: lookup by transaction hash, a mempool feed, push notifications, sending through followers.</p>
+      <p class="hint">Lookup by hash: <a href="api.html#get-transaction"><code>GET /transactions/{hash}</code></a> on every node from 0.11.1. Not available: a mempool feed, push notifications, sending through followers.</p>
       <ul class="list links">
         <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/EXCHANGE_INTEGRATION_KIT.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Exchange integration kit</span><span class="row-sub">Formats, flows, simulator, security</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
       </ul>
@@ -219,6 +219,7 @@ curl -s http://127.0.0.1:9090/sync/head</code></pre></div>
     <ul>
       <li>No keys and no database. About 200 MB of disk; the first sync takes about two minutes.</li>
       <li>A block that fails any check is rejected, and the peer that served it is marked <code>rejected</code>.</li>
+      <li>Run 0.11.0 or later before block 66,000 (AIP-8). The latest release, 0.11.1 (21 December 2026), changes no consensus rule and adds <code>/transactions/{hash}</code>, <code>/accounts/top</code> and <code>/stats/daily</code>.</li>
     </ul>
   </div>
   <div id="tip-np-aip2" class="tip" role="dialog" aria-labelledby="tip-np-aip2-title" tabindex="-1" hidden>

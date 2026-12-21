@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#ffffff">
   <title>API reference | A Network Developers</title>
-  <meta name="description" content="Every public route of the A Network Layer 1 node: parameters, example requests and real responses for blocks, accounts, supply, tokens, DEX, .ant names, NFTs and HTLCs, and the signed write routes.">
+  <meta name="description" content="Every public route of the A Network Layer 1 node: parameters, example requests and real responses for blocks, transactions, accounts, supply, tokens, DEX, .ant names, NFTs and HTLCs, and the signed write routes.">
   <link rel="canonical" href="https://a-network.net/developers/api.html">
   <link rel="icon" type="image/png" href="../logo.png">
   <link rel="manifest" href="../site.webmanifest">
@@ -59,10 +59,9 @@
         <li><span class="row-main"><span class="row-label">Keys and limits</span><span>No API key</span></span></li>
       </ul>
       <h3 id="cors">Access from a browser</h3>
-      <!-- CORS rule: written here only (tests/frontend/developers.test.mjs checks it). When the node update that opens
-           the public GET routes ships, replace this one paragraph, for example with:
-           "Any website can call the public GET routes from the browser; signed POST routes stay as they are." -->
-      <p id="cors-rule">Today the node answers browser requests (CORS) only from <code>https://a-network.net</code>; calls from a server or a terminal work from anywhere. A node update that opens the public GET routes to every website is being prepared.</p>
+      <!-- CORS rule: written here only (tests/frontend/developers.test.mjs checks it). ANET Core 0.11.1 opened the public
+           GET routes to every website; the tip below lists which routes stay website-only. -->
+      <p id="cors-rule">Any website can call the public GET routes from the browser; signed POST routes stay as they are. <button type="button" class="tip-btn" aria-label="About browser access" aria-expanded="false" aria-controls="tip-api-cors"></button></p>
       <p>Follower nodes answer GET requests from any website: run your own, or read a public follower listed by <a href="#get-network-seeds"><code>GET /network/seeds</code></a>.</p>
     </section>
 
@@ -175,6 +174,46 @@
   …
 }</code></pre></div>
       </article>
+      <article class="ep" id="get-transaction">
+        <h3><span class="verb">GET</span> <code>/transactions/{hash}</code> <span class="where">Producer · followers</span></h3>
+        <p>A transaction, or a signed action recorded as events, by its hash, in any block: the record, its block, its index in the block and its confirmations. <code>kind</code> is <code>transaction</code> or <code>action</code>; the producer also answers <code>"status": "pending"</code> for one queued for its next block. <code>404</code> if the node has no such hash. From ANET Core 0.11.1.</p>
+        <dl class="params">
+          <div><dt><code>hash</code></dt><dd>64 hex digits, either case, <code>0x</code> optional: a transaction id, or a hash an event carries (its <code>tx_hash</code>, or the <code>action_hash</code> of a signed request or of a <code>NetworkFee</code> record).</dd></div>
+        </dl>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s https://explorer.a-network.net/transactions/457d2b18ba59615cd4844c4e94fa7c9ae5f3718425132c5663443dde3b254498</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{
+  "block_hash": "119bd86b9fffc88622611da5704861317e429bc83b3ddb4fe6918c9818e1a154",
+  "block_height": 165,
+  "block_position": 169,
+  "block_time": "2026-05-31T12:36:28Z",
+  "confirmations": 50585,
+  "events": [
+    {
+      "attributes": { "amount": "986056", "from": "ANET000000000000000000000000000000000000", "symbol": "ANET", "to": "ANETBE1255DB10D0E65B8EF5AA7B606D5177B14F" },
+      "event_type": "TokenTransferred",
+      "index": 1,
+      "timestamp": "2026-05-31T12:36:26.228510608Z",
+      "tx_hash": "457d2b18ba59615cd4844c4e94fa7c9ae5f3718425132c5663443dde3b254498"
+    }
+  ],
+  "hash": "457d2b18ba59615cd4844c4e94fa7c9ae5f3718425132c5663443dde3b254498",
+  "index": 0,
+  "kind": "transaction",
+  "status": "confirmed",
+  "transaction": {
+    "amount_ants": 986056,
+    "chain_id": "anet-private-mainnet-1",
+    "fee_ants": 1000,
+    "from": "ANET000000000000000000000000000000000000",
+    "memo": "bridge:evm:0x403a4feea774e772affbee9c8d9a4d724f537313eda2bb166650f7d481452b03",
+    "nonce": 0,
+    "payload": {},
+    "timestamp": "2026-05-31T12:36:26.179579869Z",
+    "to": "ANETBE1255DB10D0E65B8EF5AA7B606D5177B14F",
+    "tx_type": "transfer"
+  }
+}</code></pre></div>
+      </article>
     </section>
 
     <section class="card" id="accounts" aria-labelledby="accounts-title">
@@ -275,6 +314,27 @@
   "offset": 0,
   "threshold_sessions": 1000,
   "total": 3
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-accounts-top">
+        <h3><span class="verb">GET</span> <code>/accounts/top</code> <span class="where">Producer · followers</span></h3>
+        <p>Every account the node verified, by total balance, locked coins included. Nothing is left out: system addresses come with their <code>kind</code> (<code>fee_reserve</code>, <code>htlc_escrow</code>, <code>ant_market_escrow</code>, <code>bridge_treasury</code>; a seat is <code>bootstrap_seat</code>, a key <code>wallet</code>). <code>validator</code>: a fee recipient of the last block. From ANET Core 0.11.1.</p>
+        <dl class="params">
+          <div><dt><code>limit</code></dt><dd>1 to 100, default 50.</dd></div>
+          <div><dt><code>offset</code></dt><dd>Default 0. A value that is not a whole number gets <code>400</code>.</dd></div>
+        </dl>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s "https://explorer.a-network.net/accounts/top?limit=3&amp;offset=4"</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{
+  "accounts": [
+    { "address": "ANET0F4BD255A4B665F4E702DA3508AB2C0FCA44", "ants_balance": 27000, "kind": "bootstrap_seat", "locked_ants": 0, "rank": 5, "sessions": 1000, "spendable_ants": 27000, "validator": true },
+    { "address": "ANETE53B24FD164529753D5B2CEA1251D616C923", "ants_balance": 26000, "kind": "bootstrap_seat", "locked_ants": 1000, "rank": 6, "sessions": 1000, "spendable_ants": 25000, "validator": true },
+    { "address": "__tpow_fee_reserve__", "ants_balance": 2000, "kind": "fee_reserve", "locked_ants": 0, "rank": 7, "sessions": 0, "spendable_ants": 2000, "validator": false }
+  ],
+  "chain_id": "anet-private-mainnet-1",
+  "height": 50746,
+  "limit": 3,
+  "offset": 4,
+  "total": 13
 }</code></pre></div>
       </article>
       <article class="ep" id="get-web2-account">
@@ -464,6 +524,24 @@
   "moved_ants_total": 0,
   "offset": 0,
   "records": []
+}</code></pre></div>
+      </article>
+      <article class="ep" id="get-stats-daily">
+        <h3><span class="verb">GET</span> <code>/stats/daily</code> <span class="where">Producer · followers</span></h3>
+        <p>Blocks, transactions, events, fees (ANTS) and new accounts per UTC day, oldest first, by each block's <code>epoch_end</code>. A day is <code>complete</code> once the node holds a block of a later day; only the last day can still grow. From ANET Core 0.11.1.</p>
+        <dl class="params">
+          <div><dt><code>days</code></dt><dd>1 to 90, default 30. A value that is not a whole number gets <code>400</code>.</dd></div>
+        </dl>
+        <div class="code"><div class="code-head">curl</div><pre tabindex="0"><code>curl -s "https://explorer.a-network.net/stats/daily?days=2"</code></pre></div>
+        <div class="code"><div class="code-head">Response</div><pre tabindex="0"><code>{
+  "block_time": "2026-12-21T15:24:26Z",
+  "chain_id": "anet-private-mainnet-1",
+  "complete_days": 1,
+  "days": [
+    { "blocks": 382, "complete": true, "date": "2026-12-20", "events": 789, "fees_ants": 0, "new_accounts": 0, "transactions": 0 },
+    { "blocks": 205, "complete": false, "date": "2026-12-21", "events": 449, "fees_ants": 0, "new_accounts": 0, "transactions": 0 }
+  ],
+  "height": 50746
 }</code></pre></div>
       </article>
       <article class="ep" id="get-stats-investor">
@@ -792,13 +870,13 @@
   "role": "follower",
   "produces_blocks": false,
   "can_mint_native_anet": false,
-  "head": { "chain_id": "anet-private-mainnet-1", "tip_height": 50715, "block_count": 50723, … },
-  "peers": [{ "url": "https://explorer.a-network.net", "state": "in_sync", "block_count": 50723, … }, …],
-  "last_sync_at": "2026-12-21T13:11:47.887709052Z",
+  "head": { "chain_id": "anet-private-mainnet-1", "tip_height": 50746, "block_count": 50754, … },
+  "peers": [{ "url": "https://explorer.a-network.net", "state": "in_sync", "block_count": 50754, … }, …],
+  "last_sync_at": "2026-12-21T15:26:33.283406814Z",
   "last_error": null,
-  "ledger": { "blocks_replayed": 50723, "native_supply_ants": 25887343542, "max_supply_ants": 2100000000000000, "aip5_height": 60000, "aip8_height": 66000, … },
-  "target_block_count": 50723,
-  "version": "0.11.0"
+  "ledger": { "blocks_replayed": 50754, "native_supply_ants": 25887605686, "max_supply_ants": 2100000000000000, "aip5_height": 60000, "aip8_height": 66000, … },
+  "target_block_count": 50754,
+  "version": "0.11.1"
 }</code></pre></div>
       </article>
     </section>
@@ -881,7 +959,7 @@
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
     <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
-    <p class="footer-page-note">Routes from ANET Core 0.11.0 (src/rpc.rs); responses read from the live node on 21 December 2026 and trimmed (…).</p>
+    <p class="footer-page-note">Routes from ANET Core 0.11.1 (src/rpc.rs); responses read from the live node on 21 December 2026 and trimmed (…).</p>
   </footer>
 
   <!-- (i) popovers (assets/js/anet-ui.js) -->
@@ -889,8 +967,17 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-api-real-title">About these responses</h3>
     <ul>
-      <li>The routes are those of ANET Core 0.11.0. Every response was read from the live node on 21 December 2026, at blocks 50,712 to 50,718, and long parts are trimmed with “…”.</li>
+      <li>The routes are those of ANET Core 0.11.1. Every response was read from the live node on 21 December 2026, at blocks 50,712 to 50,746, and long parts are trimmed with “…”.</li>
       <li>Figures change with every block; the field names do not.</li>
+    </ul>
+  </div>
+  <div id="tip-api-cors" class="tip" role="dialog" aria-labelledby="tip-api-cors-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-cors-title">Access from a browser</h3>
+    <ul>
+      <li>Since ANET Core 0.11.1 the producer answers its public reads to any website, with <code>Access-Control-Allow-Origin: *</code> and never with cookies: the chain, ledger and network GET routes, such as <code>/blocks</code>, <code>/accounts/{address}</code>, <code>/transactions/{hash}</code>, <code>/supply</code>, <code>/tokens/anrc20</code>, <code>/dex/pools</code>, <code>/domains/…</code> and <code>/validators</code>.</li>
+      <li>Website only: every POST, the views of the mining app (<code>/web2/…</code>, <code>/account/full/…</code>, <code>/stats/investor</code>), the operator and bridge routes and the explorer pages answer browsers only on <code>https://a-network.net</code>.</li>
+      <li>Calls from a server or a terminal work from anywhere. Follower nodes answer every route to any website.</li>
     </ul>
   </div>
   <div id="tip-api-base" class="tip" role="dialog" aria-labelledby="tip-api-base-title" tabindex="-1" hidden>
