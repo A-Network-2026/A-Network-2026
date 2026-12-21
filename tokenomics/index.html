@@ -13,7 +13,7 @@
   <link rel="manifest" href="../site.webmanifest">
   <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
   <script src="../assets/js/theme-init.js?v=20261221"></script>
-  <link rel="stylesheet" href="../assets/css/tokenomics.css?v=20261219">
+  <link rel="stylesheet" href="../assets/css/tokenomics.css?v=20261221">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -52,6 +52,7 @@
         <a href="#supply">Supply</a>
         <a href="#wanet">wANET</a>
         <a href="#emission">Emission</a>
+        <a href="#supply-api">Supply API</a>
       </nav>
     </section>
 
@@ -252,6 +253,47 @@
           </table>
         </div>
       </details>
+    </section>
+
+    <section class="card" id="supply-api" aria-labelledby="api-title">
+      <div class="card-head">
+        <h2 id="api-title">Supply API and methodology</h2>
+        <button type="button" class="tip-btn" aria-label="About the supply API" aria-expanded="false" aria-controls="tip-api"></button>
+      </div>
+      <p class="notice info">For CoinGecko and CoinMarketCap · read live · 60 s cache <button type="button" class="tip-btn" aria-label="Format of the answers" aria-expanded="false" aria-controls="tip-api-format"></button></p>
+      <h3 class="tok-h3 tok-api-head">Endpoints</h3>
+      <div class="table-scroll">
+        <table class="tok-kv tok-api">
+          <caption class="sr">Supply endpoints and their formulas</caption>
+          <tbody>
+            <tr><th scope="row">wANET total <button type="button" class="tip-btn" aria-label="About wANET total" aria-expanded="false" aria-controls="tip-api-wtotal"></button></th><td><a class="mono" href="https://api.a-network.net/supply/wanet/total" target="_blank" rel="noopener noreferrer">https://api.a-network.net/supply/wanet/total</a><small>totalSupply() − burned</small></td></tr>
+            <tr><th scope="row">wANET circulating <button type="button" class="tip-btn" aria-label="About wANET circulating" aria-expanded="false" aria-controls="tip-api-wcirc"></button></th><td><a class="mono" href="https://api.a-network.net/supply/wanet/circulating" target="_blank" rel="noopener noreferrer">https://api.a-network.net/supply/wanet/circulating</a><small>total − excluded addresses</small></td></tr>
+            <tr><th scope="row">ANET (L1) total <button type="button" class="tip-btn" aria-label="About ANET (L1) total" aria-expanded="false" aria-controls="tip-api-atotal"></button></th><td><a class="mono" href="https://api.a-network.net/supply/anet/total" target="_blank" rel="noopener noreferrer">https://api.a-network.net/supply/anet/total</a><small>issued − burned</small></td></tr>
+            <tr><th scope="row">ANET (L1) circulating <button type="button" class="tip-btn" aria-label="About ANET (L1) circulating" aria-expanded="false" aria-controls="tip-api-acirc"></button></th><td><a class="mono" href="https://api.a-network.net/supply/anet/circulating" target="_blank" rel="noopener noreferrer">https://api.a-network.net/supply/anet/circulating</a><small>issued − burned − locked</small></td></tr>
+            <tr><th scope="row">ANET (L1) max <button type="button" class="tip-btn" aria-label="About ANET (L1) max" aria-expanded="false" aria-controls="tip-api-amax"></button></th><td><a class="mono" href="https://api.a-network.net/supply/anet/max" target="_blank" rel="noopener noreferrer">https://api.a-network.net/supply/anet/max</a><small>21,000,000</small></td></tr>
+            <tr><th scope="row">Every input <button type="button" class="tip-btn" aria-label="About the JSON with every input" aria-expanded="false" aria-controls="tip-api-json"></button></th><td><a class="mono" href="https://api.a-network.net/supply" target="_blank" rel="noopener noreferrer">https://api.a-network.net/supply</a><small>JSON: balances, block, formulas</small></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 class="tok-h3 tok-api-head">Excluded wANET addresses <button type="button" class="tip-btn" aria-label="Why these addresses are excluded" aria-expanded="false" aria-controls="tip-api-excluded"></button></h3>
+      <div class="table-scroll">
+        <table class="tok-kv tok-api">
+          <caption class="sr">wANET (BNB Chain) addresses left out of the circulating supply</caption>
+          <tbody>
+            <tr><th scope="row">AnetBridgeVault <button type="button" class="tip-btn" aria-label="About AnetBridgeVault" aria-expanded="false" aria-controls="tip-ex-vault"></button></th><td><a class="mono" href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A?a=0x31438362a7667ce5559500023D025c7c14168B49" target="_blank" rel="noopener noreferrer">0x31438362…14168B49 ↗</a><small>Escrow</small></td></tr>
+            <tr><th scope="row">EVM Reserve Treasury <button type="button" class="tip-btn" aria-label="About the EVM Reserve Treasury" aria-expanded="false" aria-controls="tip-ex-treasury"></button></th><td><a class="mono" href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A?a=0x9C7C1058fdc9b710f688ECb7562924D9AE771417" target="_blank" rel="noopener noreferrer">0x9C7C1058…AE771417 ↗</a><small>Treasury</small></td></tr>
+            <tr><th scope="row">Co-founder wallet 1 <button type="button" class="tip-btn" aria-label="About co-founder wallet 1" aria-expanded="false" aria-controls="tip-ex-cofounder1"></button></th><td><a class="mono" href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A?a=0x5a7a8911c054eeedf366ae1ae4813ac99f070582" target="_blank" rel="noopener noreferrer">0x5a7a8911…9f070582 ↗</a><small>Team, unlocked</small></td></tr>
+            <tr><th scope="row">Co-founder wallet 2 <button type="button" class="tip-btn" aria-label="About co-founder wallet 2" aria-expanded="false" aria-controls="tip-ex-cofounder2"></button></th><td><a class="mono" href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A?a=0x37f1c2442df2f1d952bce2aa2d4048907a46b988" target="_blank" rel="noopener noreferrer">0x37f1c244…7a46b988 ↗</a><small>Team, unlocked</small></td></tr>
+            <tr><th scope="row">Co-founder locks <button type="button" class="tip-btn" aria-label="About the co-founder locks" aria-expanded="false" aria-controls="tip-ex-lock"></button></th><td><a class="mono" href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A?a=0x407993575c91ce7643a4d4ccacc9a98c36ee1bbe" target="_blank" rel="noopener noreferrer">0x40799357…36ee1bbe ↗</a><small>Locked until 22 May 2028</small></td></tr>
+            <tr><th scope="row">Deployer <button type="button" class="tip-btn" aria-label="About the deployer" aria-expanded="false" aria-controls="tip-ex-deployer"></button></th><td><a class="mono" href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A?a=0x56f4609cf91c26d1e472e909cad5043cb22ed002" target="_blank" rel="noopener noreferrer">0x56f4609c…b22ed002 ↗</a><small>Team</small></td></tr>
+            <tr><th scope="row">AnetSwap v3.5 <button type="button" class="tip-btn" aria-label="About AnetSwap v3.5" aria-expanded="false" aria-controls="tip-ex-anetswap"></button></th><td><a class="mono" href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A?a=0x1A1AFE5BF1ffDB64aC10958cCe2D06B22Fb47Fb8" target="_blank" rel="noopener noreferrer">0x1A1AFE5B…2Fb47Fb8 ↗</a><small>Project contract</small></td></tr>
+            <tr><th scope="row">Token contract <button type="button" class="tip-btn" aria-label="About wANET held by the token contract" aria-expanded="false" aria-controls="tip-ex-token"></button></th><td><a class="mono" href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A?a=0x791055A7d52AA392eaE8De04250497f33807E46A" target="_blank" rel="noopener noreferrer">0x791055A7…3807E46A ↗</a><small>Burned (stuck for good)</small></td></tr>
+            <tr><th scope="row">0x…dEaD <button type="button" class="tip-btn" aria-label="About the burn address" aria-expanded="false" aria-controls="tip-ex-dead"></button></th><td><a class="mono" href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A?a=0x000000000000000000000000000000000000dEaD" target="_blank" rel="noopener noreferrer">0x00000000…0000dEaD ↗</a><small>Burned</small></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint tok-foot">Every other address circulates, the PancakeSwap pool included. <button type="button" class="tip-btn" aria-label="How this differs from External circulating" aria-expanded="false" aria-controls="tip-api-vs-external"></button></p>
+      <p class="hint">ANET (L1): no excluded addresses; every figure comes from the node’s <a href="https://explorer.a-network.net/supply" target="_blank" rel="noopener noreferrer">/supply ↗</a> · <a href="../scan.html#/supply">AnetScan supply</a></p>
     </section>
 
     <section class="card" aria-labelledby="verify-title">
@@ -605,6 +647,139 @@
       <li>Run ANET Core: it downloads every block, recomputes balances and the supply, and rejects anything past the cap or issued outside mining activation.</li>
       <li>Any node publishes the rules at <code>/network/consensus</code>; the source code is open.</li>
       <li>wANET (BNB Chain) can be checked on BscScan: total supply, owner, the vault and every holder.</li>
+    </ul>
+  </div>
+
+  <div id="tip-api" class="tip" role="dialog" aria-labelledby="tip-api-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-title">Supply API</h3>
+    <ul>
+      <li>The figures CoinGecko and CoinMarketCap read for the supply of wANET (BNB Chain), the listed token, and of ANET (L1).</li>
+      <li>Served by the A Network API (<code>api.a-network.net</code>) from public chain data: BNB Chain nodes for wANET, a Layer 1 node’s <code>GET /supply</code> for ANET (L1). Nothing is typed in by hand.</li>
+      <li>Definitions of CoinGecko and CoinMarketCap: total is what exists minus burns; circulating also leaves out escrow, treasury, team and locked holdings, unlocked or not.</li>
+      <li>Read-only and cached for 60 seconds. If a source cannot be reached, the last figures are served for up to 15 minutes, then the answer is <code>unavailable</code>.</li>
+    </ul>
+  </div>
+
+  <div id="tip-api-format" class="tip" role="dialog" aria-labelledby="tip-api-format-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-format-title">Format</h3>
+    <ul>
+      <li>Each figure is one number in whole tokens, as plain text: a point before the decimals, no commas, no exponent, no trailing zeros, for example <code>21000000</code> or <code>251.89020715</code>. CoinMarketCap asks for this format.</li>
+      <li>Add <code>?format=json</code> for <code>{"result":"…"}</code>, the format CoinGecko asks for.</li>
+      <li>Every digit is exact: wANET has 18 decimals, ANET (L1) 8 (1 ANET = 100,000,000 ANTS).</li>
+    </ul>
+  </div>
+
+  <div id="tip-api-wtotal" class="tip" role="dialog" aria-labelledby="tip-api-wtotal-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-wtotal-title">wANET total</h3>
+    <p><code>totalSupply()</code> of the BEP-20 contract (21,000,000, minted once, owner renounced) minus the wANET that can never move again: the balances of the token contract itself and of the burn address <code>0x…dEaD</code>. Every balance is read at the same BNB Chain block.</p>
+  </div>
+
+  <div id="tip-api-wcirc" class="tip" role="dialog" aria-labelledby="tip-api-wcirc-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-wcirc-title">wANET circulating</h3>
+    <p>wANET total minus the balances of the excluded addresses below: escrow, treasury, co-founder, locked and project holdings. Everything else circulates: the PancakeSwap pool and every other holder.</p>
+  </div>
+
+  <div id="tip-api-atotal" class="tip" role="dialog" aria-labelledby="tip-api-atotal-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-atotal-title">ANET (L1) total</h3>
+    <p><code>issued_ants − burned_ants</code> from a Layer 1 node’s <code>GET /supply</code>: every ANET (L1) that exists now, locked or not. It equals the node’s <code>outstanding_ants</code>.</p>
+  </div>
+
+  <div id="tip-api-acirc" class="tip" role="dialog" aria-labelledby="tip-api-acirc-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-acirc-title">ANET (L1) circulating</h3>
+    <ul>
+      <li><code>issued_ants − burned_ants − locked_ants</code>: issued ANET (L1) that is not vesting, wherever it is held. The whitepaper calls it issued and spendable (Section 9); it equals the node’s <code>spendable_ants</code>.</li>
+      <li>Like the whitepaper’s definition, it includes the 10 ANET operator reserve in the ANET–USDC pool and the legacy-era credits of the founder-operated validator wallet.</li>
+      <li>The API answers only when the node’s own figures reconcile: outstanding = issued − burned = locked + spendable, and remaining = max − issued.</li>
+    </ul>
+  </div>
+
+  <div id="tip-api-amax" class="tip" role="dialog" aria-labelledby="tip-api-amax-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-amax-title">ANET (L1) max</h3>
+    <p><code>max_supply_ants</code>: 21,000,000 ANET, fixed in consensus. The cap counts every ANET ever issued, so a burn never frees room: at most 21,000,000 minus the burns can exist at once.</p>
+  </div>
+
+  <div id="tip-api-json" class="tip" role="dialog" aria-labelledby="tip-api-json-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-json-title">Every input</h3>
+    <p>JSON with everything the figures are computed from: the BNB Chain block, <code>totalSupply()</code>, each excluded address with its kind, live balance and BscScan link, and the node’s <code>/supply</code> fields with its block height. Anyone can recompute every figure from it.</p>
+  </div>
+
+  <div id="tip-api-excluded" class="tip" role="dialog" aria-labelledby="tip-api-excluded-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-excluded-title">Excluded wANET addresses</h3>
+    <ul>
+      <li>wANET that is not in the public’s hands. As CoinGecko and CoinMarketCap define it, escrow, treasury, team and locked holdings are left out of circulating, even when unlocked; burned wANET is also left out of the total.</li>
+      <li>Each address is named in the whitepaper, on this site or in on-chain lock records. The JSON at <code>/supply</code> lists the addresses in use with their live balances.</li>
+    </ul>
+  </div>
+
+  <div id="tip-ex-vault" class="tip" role="dialog" aria-labelledby="tip-ex-vault-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-ex-vault-title">AnetBridgeVault</h3>
+    <p><code>0x31438362a7667ce5559500023D025c7c14168B49</code>, a 2-of-3 EIP-712 multisig. It holds the @Joel_Dupalco half (10,499,798.02 wANET, deposited on 25 May 2026) and releases wANET only against ANET (L1) burned on Layer 1, one for one; paused while exports are closed. Escrow: not circulating. Whitepaper Sections 24, 25 and 30; Proof of reserves.</p>
+  </div>
+
+  <div id="tip-ex-treasury" class="tip" role="dialog" aria-labelledby="tip-ex-treasury-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-ex-treasury-title">EVM Reserve Treasury</h3>
+    <p><code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code> receives the DEX interface fee and the P2P fee (whitepaper Sections 3 and 30). Treasury holdings are not circulating.</p>
+  </div>
+
+  <div id="tip-ex-cofounder1" class="tip" role="dialog" aria-labelledby="tip-ex-cofounder1-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-ex-cofounder1-title">Co-founder wallet 1</h3>
+    <p><code>0x5a7a8911c054eeedf366ae1ae4813ac99f070582</code>: at BNB Chain block 88,424,978 the deployer sent the @Digitalgold1979 half, 10,500,000 wANET, here (whitepaper Section 24). Unlocked, and held by a co-founder for ecosystem distribution, AMA rewards, liquidity and Layer 1 access rails: team holdings are not circulating.</p>
+  </div>
+
+  <div id="tip-ex-cofounder2" class="tip" role="dialog" aria-labelledby="tip-ex-cofounder2-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-ex-cofounder2-title">Co-founder wallet 2</h3>
+    <p><code>0x37f1c2442df2f1d952bce2aa2d4048907a46b988</code> holds most of the @Digitalgold1979 half that left wallet 1 (A Network’s records). Unlocked; not circulating for the same reason.</p>
+  </div>
+
+  <div id="tip-ex-lock" class="tip" role="dialog" aria-labelledby="tip-ex-lock-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-ex-lock-title">Co-founder locks</h3>
+    <p>PinkLock v2 <code>0x407993575c91ce7643a4d4ccacc9a98c36ee1bbe</code> holds two locks owned by co-founder wallet 1: 500 and 4,500 wANET, both until 22 May 2028 (lock IDs 1628918 and 1628925, read on-chain). Locked tokens are not circulating.</p>
+  </div>
+
+  <div id="tip-ex-deployer" class="tip" role="dialog" aria-labelledby="tip-ex-deployer-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-ex-deployer-title">Deployer</h3>
+    <p><code>0x56f4609cf91c26d1e472e909cad5043cb22ed002</code> received all 21,000,000 at deployment and kept the @Joel_Dupalco half, which went into the bridge vault on 25 May 2026 (whitepaper Section 24). What is left there is a founder balance.</p>
+  </div>
+
+  <div id="tip-ex-anetswap" class="tip" role="dialog" aria-labelledby="tip-ex-anetswap-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-ex-anetswap-title">AnetSwap v3.5</h3>
+    <p><code>0x1A1AFE5BF1ffDB64aC10958cCe2D06B22Fb47Fb8</code>, the old deposit contract of the bridge into Layer 1, wound down (whitepaper Section 25). Only its owner can withdraw what it holds, so none of it is in public hands.</p>
+  </div>
+
+  <div id="tip-ex-token" class="tip" role="dialog" aria-labelledby="tip-ex-token-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-ex-token-title">Token contract</h3>
+    <p>wANET sent to the token’s own address <code>0x791055A7d52AA392eaE8De04250497f33807E46A</code>. The contract has no function that moves its own balance and its owner is renounced (whitepaper Section 24), so these coins can never move: counted as burned, out of the total.</p>
+  </div>
+
+  <div id="tip-ex-dead" class="tip" role="dialog" aria-labelledby="tip-ex-dead-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-ex-dead-title">Burn address</h3>
+    <p><code>0x000000000000000000000000000000000000dEaD</code>, the conventional burn address: nobody holds its key. Counted as burned, out of the total.</p>
+  </div>
+
+  <div id="tip-api-vs-external" class="tip" role="dialog" aria-labelledby="tip-api-vs-external-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-api-vs-external-title">Circulating and external circulating</h3>
+    <ul>
+      <li>External circulating, in the wANET card, is everything outside the bridge vault and the PancakeSwap pool: it counts the co-founder wallets and leaves out the pool.</li>
+      <li>The supply API follows CoinGecko and CoinMarketCap: the pool’s wANET circulates because anyone can buy it; co-founder, treasury, escrow, locked and burned wANET does not.</li>
     </ul>
   </div>
 
