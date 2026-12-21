@@ -38,7 +38,7 @@
   const HOLDINGS = [
     { key: 'vault', label: 'Bridge vault', color: '#1d4ed8' },
     { key: 'pool', label: 'Liquidity pool', color: '#0e7490' },
-    { key: 'external', label: 'External circulating', color: '#7c3aed' },
+    { key: 'external', label: 'Outside vault and pool', color: '#7c3aed' },
   ];
 
   const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);

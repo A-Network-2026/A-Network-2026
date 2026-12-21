@@ -210,7 +210,7 @@
             <tr><th scope="row">Contract owner <button type="button" class="tip-btn" aria-label="About the contract owner" aria-expanded="false" aria-controls="tip-owner"></button></th><td id="tk-w-owner">…</td></tr>
             <tr><th scope="row">Bridge vault <button type="button" class="tip-btn" aria-label="About the bridge vault" aria-expanded="false" aria-controls="tip-vault"></button></th><td id="tk-w-vault">…</td></tr>
             <tr><th scope="row">Liquidity pool <button type="button" class="tip-btn" aria-label="About the liquidity pool" aria-expanded="false" aria-controls="tip-pool"></button></th><td id="tk-w-pool">…</td></tr>
-            <tr><th scope="row">External circulating <button type="button" class="tip-btn" aria-label="How external circulating is defined" aria-expanded="false" aria-controls="tip-external"></button></th><td id="tk-w-external">…</td></tr>
+            <tr><th scope="row">Outside vault and pool <button type="button" class="tip-btn" aria-label="How Outside vault and pool is defined" aria-expanded="false" aria-controls="tip-external"></button></th><td id="tk-w-external">…</td></tr>
             <tr><th scope="row">@Joel_Dupalco half</th><td>Deposited in the bridge vault<small>25 May 2026</small></td></tr>
             <tr><th scope="row">@Digitalgold1979 half <button type="button" class="tip-btn" aria-label="About the @Digitalgold1979 half" aria-expanded="false" aria-controls="tip-steward"></button></th><td>Sent to 0x5a7a89…070582 at deployment<small>5,140,587.39 wANET there on 19 Dec 2026</small></td></tr>
           </tbody>
@@ -292,7 +292,7 @@
           </tbody>
         </table>
       </div>
-      <p class="hint tok-foot">Every other address circulates, the PancakeSwap pool included. <button type="button" class="tip-btn" aria-label="How this differs from External circulating" aria-expanded="false" aria-controls="tip-api-vs-external"></button></p>
+      <p class="hint tok-foot">Every other address circulates, the PancakeSwap pool included. <button type="button" class="tip-btn" aria-label="How this differs from Outside vault and pool" aria-expanded="false" aria-controls="tip-api-vs-external"></button></p>
       <p class="hint">ANET (L1): no excluded addresses; every figure comes from the node’s <a href="https://explorer.a-network.net/supply" target="_blank" rel="noopener noreferrer">/supply ↗</a> · <a href="../scan.html#/supply">AnetScan supply</a></p>
     </section>
 
@@ -583,7 +583,7 @@
       <li>Read live from BNB Chain: the token’s <code>totalSupply()</code>, and <code>balanceOf</code> for AnetBridgeVault and for the PancakeSwap ANET/WBNB pool.</li>
       <li><strong>Bridge vault:</strong> wANET held by AnetBridgeVault.</li>
       <li><strong>Liquidity pool:</strong> wANET in the PancakeSwap v2 ANET/WBNB pool.</li>
-      <li><strong>External circulating:</strong> everything else: total supply − bridge vault − that pool.</li>
+      <li><strong>Outside vault and pool:</strong> everything else: total supply − bridge vault − that pool.</li>
       <li>None of it is native supply.</li>
     </ul>
   </div>
@@ -607,12 +607,12 @@
   <div id="tip-pool" class="tip" role="dialog" aria-labelledby="tip-pool-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-pool-title">Liquidity pool</h3>
-    <p>wANET and WBNB in the PancakeSwap v2 ANET/WBNB pool (<code>0xB90071e377A31A6EA2cFDeBE19a4d5226c420b6B</code>), the pool the A Network DEX and the wANET page use. Pools elsewhere on BNB Chain count as external circulating.</p>
+    <p>wANET and WBNB in the PancakeSwap v2 ANET/WBNB pool (<code>0xB90071e377A31A6EA2cFDeBE19a4d5226c420b6B</code>), the pool the A Network DEX and the wANET page use. Pools elsewhere on BNB Chain count as Outside vault and pool.</p>
   </div>
 
   <div id="tip-external" class="tip" role="dialog" aria-labelledby="tip-external-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-external-title">External circulating</h3>
+    <h3 id="tip-external-title">Outside vault and pool</h3>
     <p>Total supply − bridge vault − the PancakeSwap ANET/WBNB pool: wANET at every other BNB Chain address. That includes the @Digitalgold1979 stewardship half (it is not in the vault), other pools and all other holders. It is wANET (BNB Chain), not native supply.</p>
   </div>
 
@@ -623,7 +623,7 @@
       <li>This half was not deposited in the vault: the vault holds about one half. At BNB Chain block 88,424,978 the deployer sent it, 10,500,000 wANET, to <code>0x5a7a8911c054eeedf366ae1ae4813ac99f070582</code> (whitepaper Section 24).</li>
       <li>At BNB Chain block 140,329,587 (19 December 2026) that address held 5,140,587.39 wANET (<code>balanceOf</code>); the rest of that half has moved to other addresses. <a href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A?a=0x5a7a8911c054eeedf366ae1ae4813ac99f070582" target="_blank" rel="noopener noreferrer">Live balance on BscScan ↗</a></li>
       <li>That this half is held in stewardship by @Digitalgold1979 is the project’s statement (whitepaper Section 24); addresses do not show their owners.</li>
-      <li>It is counted inside external circulating.</li>
+      <li>It is counted in Outside vault and pool, not in the circulating supply.</li>
     </ul>
   </div>
 
@@ -776,9 +776,9 @@
 
   <div id="tip-api-vs-external" class="tip" role="dialog" aria-labelledby="tip-api-vs-external-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-api-vs-external-title">Circulating and external circulating</h3>
+    <h3 id="tip-api-vs-external-title">Circulating and Outside vault and pool</h3>
     <ul>
-      <li>External circulating, in the wANET card, is everything outside the bridge vault and the PancakeSwap pool: it counts the co-founder wallets and leaves out the pool.</li>
+      <li>Outside vault and pool, in the wANET card, is everything outside the bridge vault and the PancakeSwap pool: it counts the co-founder wallets and leaves out the pool.</li>
       <li>The supply API follows CoinGecko and CoinMarketCap: the pool’s wANET circulates because anyone can buy it; co-founder, treasury, escrow, locked and burned wANET does not.</li>
     </ul>
   </div>
