@@ -46,7 +46,8 @@ Public URLs:
 - `https://a-network.net/terms.html`
 - `https://a-network.net/delete-account.html`
 - `https://a-network.net/developers/`
-- `https://a-network.net/wallet/` (the wallet website; `https://wallet.a-network.net/` once its DNS record and host exist)
+- `https://wallet.a-network.net/` (the official wallet website; also mirrored at `https://a-network.net/wallet/`)
+- `https://testnet.a-network.net/` (the public Layer 1 testnet API, `anet-testnet-1`)
 
 ## Developer hub (developers/)
 
@@ -71,7 +72,7 @@ Responses on the pages were read from `https://explorer.a-network.net` on 21 Dec
 
 ## Wallet website (wallet/)
 
-The official wallet website: 23 static pages (Home, Download, Features, Supported Networks, Buy, Sell, Swap, Send, Receive, Portfolio, ANET Pay, Virtual Card, Digital Accounts, Merchant Services, Developer Portal, Security Center, Quantum Security, Fees, Supported Countries, Support, Legal Center, Release Notes, Status). It is served at `https://a-network.net/wallet/` with the rest of the site. It uses relative links only, so the same folder also works at the root of `wallet.a-network.net`; that needs a DNS record and a static host (GitHub Pages allows one custom domain per site).
+The official wallet website: 23 static pages (Home, Download, Features, Supported Networks, Buy, Sell, Swap, Send, Receive, Portfolio, ANET Pay, Virtual Card, Digital Accounts, Merchant Services, Developer Portal, Security Center, Quantum Security, Fees, Supported Countries, Support, Legal Center, Release Notes, Status). Live at `https://wallet.a-network.net/` (Render static site `anet-wallet`) and also served at `https://a-network.net/wallet/` with the rest of the site using relative links.
 
 - **Design and safety:** the tokens of `assets/css/anet-ui.css` plus a dark theme (`wallet/assets/css/wallet.css`), the official logo copied to `wallet/assets/img/`, and the (i) popovers of `assets/js/anet-ui.js` re-implemented in `wallet/assets/js/wallet-ui.js`. No third-party scripts, and no inline scripts, styles or event handlers: every page sends a meta Content-Security-Policy, and a page's `connect-src` lists exactly the hosts its script reads. Scripts write text with DOM APIs only.
 - **Availability labels:** Live, Built, not live, Planned and Needs approval, with the reason behind an (i). A service is Live only when code in this repository or a released ANET Core does it today. Buy, Sell, ANET Pay, Virtual Card, Digital Accounts and Merchant Services are Needs approval and are not switched on.
