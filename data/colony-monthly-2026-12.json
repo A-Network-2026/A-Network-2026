@@ -24472,7 +24472,7 @@
           "colonyName": "ANET2I5R"
         },
         "ANETBX7": {
-          "mining": 1791,
+          "mining": 1793,
           "members": 3178,
           "rooms": 2966,
           "colonyName": "ANETBX7"
@@ -24496,7 +24496,7 @@
           "colonyName": "ANET16IE"
         },
         "ANETF4F": {
-          "mining": 527,
+          "mining": 528,
           "members": 1166,
           "rooms": 1149,
           "colonyName": "ANETF4F"
@@ -24592,7 +24592,7 @@
           "colonyName": "ANET3Y"
         },
         "ANETBRS": {
-          "mining": 161,
+          "mining": 162,
           "members": 271,
           "rooms": 260,
           "colonyName": "ANETBRS"
@@ -24604,7 +24604,7 @@
           "colonyName": "ANETB"
         },
         "ANETM2C": {
-          "mining": 136,
+          "mining": 138,
           "members": 245,
           "rooms": 242,
           "colonyName": "ANETM2C"
@@ -24790,9 +24790,9 @@
           "colonyName": "ANETUOR"
         },
         "ANETQS8": {
-          "mining": 90,
-          "members": 124,
-          "rooms": 115,
+          "mining": 91,
+          "members": 125,
+          "rooms": 116,
           "colonyName": "ANETQS8"
         },
         "ANETGE5": {
@@ -24808,7 +24808,7 @@
           "colonyName": "ANETWZM"
         },
         "ANETBPH": {
-          "mining": 83,
+          "mining": 84,
           "members": 213,
           "rooms": 198,
           "colonyName": "ANETBPH"
@@ -25258,7 +25258,7 @@
           "colonyName": "ANET3LAI"
         },
         "ANET1GBV": {
-          "mining": 41,
+          "mining": 42,
           "members": 497,
           "rooms": 412,
           "colonyName": "ANET1GBV"
@@ -25414,9 +25414,9 @@
           "colonyName": "ANET6B"
         },
         "ANETGIW": {
-          "mining": 33,
-          "members": 128,
-          "rooms": 121,
+          "mining": 35,
+          "members": 129,
+          "rooms": 122,
           "colonyName": "ANETGIW"
         },
         "ANETL60": {
@@ -25660,8 +25660,8 @@
           "colonyName": "ANETE7X"
         }
       },
-      "sampleCount": 1,
-      "lastSampleAt": "2026-12-21T00:51:29.218Z"
+      "sampleCount": 2,
+      "lastSampleAt": "2026-12-21T06:46:38.168Z"
     }
   }
 }
