@@ -92,6 +92,18 @@
         #anet-site-ai .ai-btn.main { background: #1a73e8; border-color: #1a73e8; color: #ffffff; }
         #anet-site-ai .ai-btn.main:hover { background: #1967d2; }
         @media (max-width: 480px) { #anet-site-ai { right: 12px; bottom: 12px; } }
+        html[data-theme="dark"] #anet-site-ai { color: #e6ebf5; }
+        html[data-theme="dark"] #anet-site-ai .ai-toggle { background: #111c31; border-color: #24324d; color: #8fb2ff; }
+        html[data-theme="dark"] #anet-site-ai .ai-toggle:hover, html[data-theme="dark"] #anet-site-ai .ai-icon-btn:hover { background: #18243b; }
+        html[data-theme="dark"] #anet-site-ai .ai-panel { background: #0f1a2e; border-color: #24324d; }
+        html[data-theme="dark"] #anet-site-ai .ai-head, html[data-theme="dark"] #anet-site-ai .ai-input-wrap { border-color: #24324d; }
+        html[data-theme="dark"] #anet-site-ai .ai-title, html[data-theme="dark"] #anet-site-ai .ai-msg.assistant { color: #e6ebf5; }
+        html[data-theme="dark"] #anet-site-ai .ai-sub, html[data-theme="dark"] #anet-site-ai .ai-icon-btn, html[data-theme="dark"] #anet-site-ai .ai-source, html[data-theme="dark"] #anet-site-ai .ai-input::placeholder { color: #9aa6bd; }
+        html[data-theme="dark"] #anet-site-ai .ai-msg.assistant { background: #18243b; }
+        html[data-theme="dark"] #anet-site-ai .ai-msg.user { background: #1d3260; color: #cfe0ff; }
+        html[data-theme="dark"] #anet-site-ai .ai-msg.system { background: #3a2f0b; color: #f5dfa0; }
+        html[data-theme="dark"] #anet-site-ai .ai-source a { color: #8fb2ff; }
+        html[data-theme="dark"] #anet-site-ai .ai-input { background: #0b1424; border-color: #24324d; color: #e6ebf5; }
       </style>
       <button class="ai-toggle" id="anet-ai-toggle" type="button" aria-label="Open A Network AI" aria-expanded="false" aria-controls="anet-ai-panel">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 14H5.2L4 17.2V4h16v12z"/></svg>
