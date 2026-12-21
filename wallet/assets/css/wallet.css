@@ -620,3 +620,6 @@ input[type="search"]::placeholder { color: var(--faint); }
   .avail, .chip, .chips > li, .counts > li { border: 1px solid CanvasText; }
   .tip-btn::before { border-color: CanvasText; }
 }
+
+/* Long hashes and addresses in quotes wrap instead of widening the page on phones. */
+.quote { overflow-wrap: anywhere; }
