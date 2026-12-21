@@ -178,3 +178,27 @@ test('the BNB / ETH wallet picker finds ANET Core Wallet by its EIP-6963 rdns an
   picker.choose('injected');
   assert.equal(picker.provider(), legacy);
 });
+
+test('L1 Swap, Pool and L1 Markets render chain-accurate token and pair logos with self-hosted assets', () => {
+  const { ctx } = bootDex(FEE_ACTIVE);
+  const src = read('assets/js/dex.js');
+  assert.ok(!src.includes('token-icon-placeholder'), 'no placeholder letter boxes remain in dex.js');
+
+  const wanetHtml = ctx.dexTokenLogoHtml('WANET', { size: 26, chain: 'auto' });
+  assert.match(wanetHtml, /assets\/img\/tokens\/anet\.png/);
+  assert.match(wanetHtml, /tm-logo-wrapped/);
+  assert.match(wanetHtml, /alt="A Network L1"/);
+
+  const wbnbHtml = ctx.dexTokenLogoHtml('WBNB', { size: 26, chain: 'auto' });
+  assert.match(wbnbHtml, /assets\/img\/tokens\/bnb\.png/);
+  assert.match(wbnbHtml, /assets\/img\/chains\/bnb\.png/);
+
+  const wethHtml = ctx.dexTokenLogoHtml('WETH', { size: 26, chain: 'auto' });
+  assert.match(wethHtml, /assets\/img\/tokens\/eth\.png/);
+  assert.match(wethHtml, /assets\/img\/chains\/eth\.png/);
+
+  const pairHtml = ctx.dexPairLogoHtml('ANET', 'USDT', { size: 28 });
+  assert.match(pairHtml, /tm-pair-logo/);
+  assert.match(pairHtml, /assets\/img\/tokens\/usdt\.png/);
+});
+

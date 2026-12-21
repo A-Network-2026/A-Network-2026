@@ -413,20 +413,21 @@ textarea.form-input { min-height: 90px; resize: vertical; }
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
   cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
 .pool-card:hover { border-color: var(--line-2); box-shadow: var(--shadow); }
 .pool-card.active { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(47, 107, 255, 0.14); }
-.pool-card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.pool-pair { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.pool-icons { display: flex; }
-.pool-icons .token-icon-placeholder:nth-child(2) { margin-left: -8px; box-shadow: 0 0 0 2px var(--panel); }
-.pool-pair-name { font-size: 15px; font-weight: 700; color: var(--text); }
-.pool-fee { padding: 2px 8px; font-size: 12px; font-weight: 600; color: var(--blue-2); background: var(--blue-soft); border-radius: 999px; }
+.pool-card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.pool-pair { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pool-pair-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pool-pair-name { font-size: 15px; font-weight: 700; line-height: 1.15; color: var(--text); }
+.pool-pair-sub { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 500; color: var(--label); }
+.pool-pair-sub img { border-radius: 50%; }
+.pool-fee { padding: 3px 8px; font-size: 11.5px; font-weight: 600; color: var(--blue-2); white-space: nowrap; background: var(--blue-soft); border-radius: 999px; }
 .pool-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.pool-stat { text-align: center; }
-.pool-stat .v { font-size: 14px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
-.pool-stat .l { margin-top: 2px; font-size: 11.5px; color: var(--label); }
+.pool-stat { padding: 8px 6px; text-align: left; background: var(--soft-2); border: 1px solid var(--line); border-radius: 10px; }
+.pool-stat .v { margin-top: 3px; font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pool-stat .l { font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em; color: var(--label); text-transform: uppercase; }
 
 /* ── Wallet modal (bottom sheet on phones) ── */
 .modal-overlay {
@@ -1083,11 +1084,40 @@ table.markets-table tr:hover td { background: transparent; }
 
 /* Token and network logos */
 .tm-logo { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; overflow: visible; vertical-align: middle; background: var(--soft); border-radius: 50%; }
-.tm-logo > img { display: block; width: 100%; height: 100%; object-fit: cover; background: #fff; border-radius: 50%; }
+.tm-logo > img:first-child { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--panel); border-radius: 50%; }
 .tm-logo-fallback { font-weight: 700; letter-spacing: 0.02em; color: var(--muted); text-transform: uppercase; border: 1px solid var(--line-2); }
-.tm-chain-badge { position: absolute; right: -3px; bottom: -3px; object-fit: cover; background: #fff; border: 1.5px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px var(--line-2); }
-.tm-pair-logo { display: inline-flex; align-items: center; margin-right: 2px; }
-.tm-pair-logo .tm-logo-quote { margin-left: -9px; box-shadow: 0 0 0 2px var(--panel); }
+.tm-logo-monogram { font-weight: 750; letter-spacing: 0.02em; color: #fff; text-transform: uppercase; background: var(--tok-bg, var(--blue)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); }
+.tm-logo-wrapped > img:first-child { box-shadow: 0 0 0 2px var(--blue); }
+.tm-chain-badge { position: absolute; right: -3px; bottom: -3px; object-fit: cover; background: var(--panel); border: 1.5px solid var(--panel); border-radius: 50%; box-shadow: 0 0 0 1px var(--line-2); }
+.tm-pair-logo { display: inline-flex; flex-shrink: 0; align-items: center; margin-right: 4px; }
+.tm-pair-logo .tm-logo-quote { margin-left: -8px; box-shadow: 0 0 0 2px var(--panel); }
+.tok-btn-sym { font-weight: 700; letter-spacing: -0.01em; }
+.tok-caret { margin-left: 2px; color: var(--muted); }
+.dex-chain-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 5px; font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; background: var(--soft-2); border: 1px solid var(--line); border-radius: 999px; }
+.dex-chain-pill img { border-radius: 50%; }
+.dex-val-logo { display: inline-flex; align-items: center; gap: 5px; }
+.dex-tok-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+.p2p-asset-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.dex-quick-btn { display: inline-flex; align-items: center; gap: 6px; }
+#l1-pair-row .net-btn { display: inline-flex; align-items: center; gap: 8px; }
+.lp-position-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.lp-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lp-pair-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lp-reserves-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lp-reserves-line > span { display: inline-flex; align-items: center; gap: 4px; }
+.dot-sep { color: var(--faint); }
+.pair-sub-chain { display: inline-flex !important; align-items: center; gap: 5px; margin-top: 3px; font-size: 12px; color: var(--label); }
+.pair-sub-chain img { border-radius: 50%; }
+.markets-table tbody tr.is-selected td { background: var(--blue-soft); }
+.markets-table tbody tr.is-selected td:first-child { box-shadow: inset 3px 0 0 var(--blue); }
+.market-spot-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.market-spot-title-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.market-selected-pair { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 10px 4px 6px; background: var(--soft-2); border: 1px solid var(--line); border-radius: 999px; }
+.market-selected-pair:empty { display: none; }
+.market-spot-pair { font-size: 13.5px; font-weight: 700; color: var(--text); }
+.market-spot-val { font-size: 13px; font-weight: 600; color: var(--blue-2); }
+.market-pair-select { width: auto; min-height: 36px; padding: 0 28px 0 12px; font-size: 13px; border-radius: 999px; }
+.cta-pair-wrap { display: flex; align-items: center; gap: 12px; }
 
 /* Live ANET ticker (older order-ticket layout) */
 .anet-ticker { position: relative; padding: 16px 20px 12px; border-bottom: 1px solid var(--line); }

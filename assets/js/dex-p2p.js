@@ -38,6 +38,12 @@
   const CLAIM_MARGIN_MS = 10 * 60 * 1000; // the secret is revealed only this long before the lock's deadline
   const ASSETS = ['USDT', 'USDC', 'WANET'];
   const LABEL = { USDT: 'USDT', USDC: 'USDC', WANET: 'wANET (BNB Chain)' };
+  const ASSET_ICON = { USDT: 'assets/img/tokens/usdt.png', USDC: 'assets/img/tokens/usdc.png', WANET: 'assets/img/tokens/anet.png' };
+  const assetChipHtml = (a) => {
+    const src = ASSET_ICON[a];
+    if (!src) return esc(LABEL[a] || a);
+    return `<span class="dex-tok-chip"><span class="tm-logo" style="width:16px;height:16px"><img src="${src}" width="16" height="16" alt=""><img class="tm-chain-badge" src="assets/img/chains/bnb.png" width="9" height="9" alt="BNB Chain"></span><span>${esc(LABEL[a] || a)}</span></span>`;
+  };
   const SEL = {
     lock: '0x56764e14', claim: '0x84cc9dfb', refund: '0x7249fbb6', getLock: '0xd6f27b58', feeOf: '0xaf9e3a36',
     approve: '0x095ea7b3', allowance: '0xdd62ed3e', balanceOf: '0x70a08231',
@@ -387,7 +393,7 @@
               <label class="form-group"><span class="form-label">wANET per ANET</span><input class="form-input" id="p2p-sell-wanet" inputmode="decimal" autocomplete="off" value="1"></label>
             </div>
             <div class="p2p-assets" role="group" aria-label="Accepted payment">
-              ${ASSETS.map((a) => `<label class="token-mintable-option"><input type="checkbox" name="p2p-asset" value="${a}" checked><span>${LABEL[a]}</span></label>`).join('')}
+              ${ASSETS.map((a) => `<label class="token-mintable-option"><input type="checkbox" name="p2p-asset" value="${a}" checked>${assetChipHtml(a)}</label>`).join('')}
             </div>
             <label class="form-group"><span class="form-label">Receive on (BNB Chain)</span><select class="form-input" id="p2p-sell-payout"><option value="">Link an EVM wallet first</option></select></label>
             <div class="swap-status" id="p2p-sell-status" role="status" aria-live="polite"></div>
@@ -582,7 +588,7 @@
         <td><a class="mono" href="${L1}/explorer/accounts/${encodeURIComponent(o.seller_wallet)}" target="_blank" rel="noopener">${esc(short(o.seller_wallet))}</a><div class="stat-sub">${Number(o.sessions).toLocaleString('en-US')} sessions</div></td>
         <td class="mono">${esc(anet(o.amount_ants, 4))}<div class="stat-sub">min ${esc(anet(o.min_ants, 4))}</div></td>
         <td>${priceText(o)}</td>
-        <td>${o.assets.map((a) => esc(LABEL[a] || a)).join(', ')}</td>
+        <td><div class="p2p-asset-chips">${o.assets.map((a) => assetChipHtml(a)).join('')}</div></td>
         <td>${o.seller_wallet === mine ? '<span class="pill">Yours</span>' : `<button class="btn btn-primary btn-sm" type="button" data-buy="${esc(o.id)}"${live() ? '' : ' disabled'}>Buy</button>`}</td>
       </tr>`).join('');
   }

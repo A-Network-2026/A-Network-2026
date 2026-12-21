@@ -543,17 +543,107 @@ function tokenColor(sym) {
   return TOKEN_COLORS[sym?.toUpperCase()] || '#1a73e8';
 }
 
+const DEX_TOKEN_LOGOS = {
+  ANET: 'assets/img/tokens/anet.png',
+  WANET: 'assets/img/tokens/anet.png',
+  BNB: 'assets/img/tokens/bnb.png',
+  WBNB: 'assets/img/tokens/bnb.png',
+  BUSD: 'assets/img/tokens/bnb.png',
+  ETH: 'assets/img/tokens/eth.png',
+  WETH: 'assets/img/tokens/eth.png',
+  SOL: 'assets/img/tokens/sol.png',
+  WSOL: 'assets/img/tokens/sol.png',
+  USDT: 'assets/img/tokens/usdt.png',
+  USDC: 'assets/img/tokens/usdc.png',
+  BTCB: 'assets/img/tokens/btcb.png',
+  WBTC: 'assets/img/tokens/wbtc.png',
+  BTC: 'wallet/assets/img/networks/bitcoin.svg',
+  MATIC: 'wallet/assets/img/networks/polygon.svg',
+  POL: 'wallet/assets/img/networks/polygon.svg',
+  AVAX: 'wallet/assets/img/networks/avalanche-c-chain.svg',
+  ATOM: 'wallet/assets/img/networks/cosmos.svg',
+  TRX: 'wallet/assets/img/networks/tron.svg',
+  LTC: 'wallet/assets/img/networks/litecoin.svg',
+  DOGE: 'wallet/assets/img/networks/dogecoin.svg',
+  XRP: 'wallet/assets/img/networks/xrp-ledger.svg',
+  ADA: 'wallet/assets/img/networks/cardano.svg',
+  DOT: 'wallet/assets/img/networks/polkadot.svg',
+};
+
+const DEX_CHAIN_META = {
+  L1:    { label: 'A Network L1', short: 'L1',        icon: 'assets/img/tokens/anet.png' },
+  DEX:   { label: 'A Network L1', short: 'L1',        icon: 'assets/img/tokens/anet.png' },
+  Multi: { label: 'A Network L1', short: 'L1',        icon: 'assets/img/tokens/anet.png' },
+  BNB:   { label: 'BNB Chain',    short: 'BNB Chain', icon: 'assets/img/chains/bnb.png' },
+  56:    { label: 'BNB Chain',    short: 'BNB Chain', icon: 'assets/img/chains/bnb.png' },
+  ETH:   { label: 'Ethereum',     short: 'Ethereum',  icon: 'assets/img/chains/eth.png' },
+  1:     { label: 'Ethereum',     short: 'Ethereum',  icon: 'assets/img/chains/eth.png' },
+  SOL:   { label: 'Solana',       short: 'Solana',    icon: 'assets/img/chains/sol.png' },
+  MATIC: { label: 'Polygon',      short: 'Polygon',   icon: 'wallet/assets/img/networks/polygon.svg' },
+  137:   { label: 'Polygon',      short: 'Polygon',   icon: 'wallet/assets/img/networks/polygon.svg' },
+  AVAX:  { label: 'Avalanche',    short: 'Avalanche', icon: 'wallet/assets/img/networks/avalanche-c-chain.svg' },
+  43114: { label: 'Avalanche',    short: 'Avalanche', icon: 'wallet/assets/img/networks/avalanche-c-chain.svg' },
+  BTC:   { label: 'Bitcoin',      short: 'Bitcoin',   icon: 'wallet/assets/img/networks/bitcoin.svg' },
+  ARB:   { label: 'Arbitrum',     short: 'Arbitrum',  icon: 'assets/img/chains/eth.png' },
+  42161: { label: 'Arbitrum',     short: 'Arbitrum',  icon: 'assets/img/chains/eth.png' },
+  OP:    { label: 'Optimism',     short: 'Optimism',  icon: 'assets/img/chains/eth.png' },
+  10:    { label: 'Optimism',     short: 'Optimism',  icon: 'assets/img/chains/eth.png' },
+  8453:  { label: 'Base',         short: 'Base',      icon: 'assets/img/chains/eth.png' },
+};
+
+function dexTokenDisplaySym(sym) {
+  const s = normSym(sym);
+  return s === 'WANET' ? 'wANET' : (s || String(sym || ''));
+}
+
+function dexTokenChainKey(sym) {
+  const s = normSym(sym);
+  if (!s || s === 'ANET' || s === 'WANET') return 'L1';
+  if (s === 'WBNB' || s === 'BNB' || s === 'BUSD' || s === 'BTCB') return 'BNB';
+  if (s === 'WETH' || s === 'ETH') return 'ETH';
+  if (s === 'WBTC' || s === 'BTC') return 'BTC';
+  if (s === 'MATIC' || s === 'POL') return 'MATIC';
+  if (s === 'AVAX') return 'AVAX';
+  if (s === 'SOL' || s === 'WSOL') return 'SOL';
+  const known = KNOWN_TOKENS.find(t => t.symbol === s);
+  if (known && DEX_CHAIN_META[known.chain]) return known.chain;
+  return 'L1';
+}
+
+function dexTokenLogoHtml(sym, { size = 26, chain = 'auto', cls = '' } = {}) {
+  const s = normSym(sym);
+  const src = DEX_TOKEN_LOGOS[s] || null;
+  const resolvedChain = chain === 'auto'
+    ? (s === 'ANET' ? null : dexTokenChainKey(s))
+    : chain;
+  const chainMeta = resolvedChain != null ? DEX_CHAIN_META[resolvedChain] : null;
+  const badgeSize = Math.max(11, Math.round(size * 0.46));
+  const badgeHtml = chainMeta && chainMeta.icon
+    ? `<img class="tm-chain-badge" src="${chainMeta.icon}" alt="${escapeHtml(chainMeta.label)}" title="${escapeHtml(chainMeta.label)}" width="${badgeSize}" height="${badgeSize}">`
+    : '';
+  const wrapCls = s === 'WANET' ? 'tm-logo-wrapped' : '';
+  const extraCls = [wrapCls, cls].filter(Boolean).join(' ');
+  const fontPx = Math.max(9, Math.round(size * 0.38));
+  if (!src) {
+    const bg = tokenColor(s);
+    return `<span class="tm-logo tm-logo-monogram ${extraCls}" style="width:${size}px;height:${size}px;font-size:${fontPx}px;--tok-bg:${bg}">${escapeHtml(tokenInitials(s || sym))}${badgeHtml}</span>`;
+  }
+  return `<span class="tm-logo ${extraCls}" style="width:${size}px;height:${size}px;font-size:${fontPx}px"><img src="${src}" alt="${escapeHtml(dexTokenDisplaySym(s || sym))}" width="${size}" height="${size}" decoding="async">${badgeHtml}</span>`;
+}
+
+function dexPairLogoHtml(baseSym, quoteSym, { size = 28 } = {}) {
+  return `<span class="tm-pair-logo">${dexTokenLogoHtml(baseSym, { size, chain: null })}${dexTokenLogoHtml(quoteSym, { size, chain: 'auto', cls: 'tm-logo-quote' })}</span>`;
+}
+
+function dexChainPillHtml(chainKey) {
+  const meta = DEX_CHAIN_META[chainKey] || DEX_CHAIN_META.L1;
+  return `<span class="dex-chain-pill"><img src="${meta.icon}" width="13" height="13" alt=""><span>${escapeHtml(meta.short)}</span></span>`;
+}
+
 function tokenIconEl(sym, size = 22) {
-  const color = tokenColor(sym);
-  const el = document.createElement('div');
-  el.className = 'token-icon-placeholder';
-  el.style.width = size + 'px';
-  el.style.height = size + 'px';
-  el.style.fontSize = Math.floor(size * 0.38) + 'px';
-  el.style.background = '#f1f3f4';
-  el.style.color = '#5f6368';
-  el.textContent = tokenInitials(sym);
-  return el;
+  const wrap = document.createElement('span');
+  wrap.innerHTML = dexTokenLogoHtml(sym, { size, chain: 'auto' });
+  return wrap.firstElementChild || wrap;
 }
 
 /* ── Toast notifications ────────────────────── */
@@ -571,10 +661,14 @@ function toast(message, type = 'info', duration = 4000) {
 /* ── API layer ──────────────────────────────── */
 async function apiFetch(path, options = {}) {
   const url = CHAIN_API + path;
+  const method = String(options.method || 'GET').toUpperCase();
+  const isRead = method === 'GET' || method === 'HEAD';
+  const sameTrustedSite = typeof window !== 'undefined' && window.location && window.location.origin === 'https://a-network.net';
+  const headers = isRead ? { ...(options.headers || {}) } : { 'Content-Type': 'application/json', ...(options.headers || {}) };
   const res = await fetch(url, {
-    credentials: USING_CUSTOM_NODE ? 'omit' : 'include',
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    credentials: (USING_CUSTOM_NODE || (isRead && !sameTrustedSite)) ? 'omit' : 'include',
     ...options,
+    headers,
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -1253,7 +1347,7 @@ function renderAnrc20TokenStudio() {
       ? `<button class="btn btn-ghost btn-sm" type="button" data-click="openTokenMarket" data-arg="${escapeHtml(symbol)}">Trade</button>`
       : `<button class="btn btn-ghost btn-sm" type="button" data-click="openTokenPool" data-arg="${escapeHtml(symbol)}">Create pool</button>`;
     return `<tr>
-      <td><div class="token-registry-name"><strong>${escapeHtml(token.name)}</strong><span class="mono">${escapeHtml(symbol)}</span></div></td>
+      <td><div class="pair-cell">${dexTokenLogoHtml(symbol, { size: 28, chain: 'L1' })}<div class="token-registry-name"><strong>${escapeHtml(token.name)}</strong><span class="mono">${escapeHtml(dexTokenDisplaySym(symbol))}</span></div></div></td>
       <td class="mono">${escapeHtml(formatTokenUnits(supply, Number(token.decimals) || 0))}</td>
       <td>${fmt(Number(token.holders || 0), 0)}</td>
       <td class="mono">${escapeHtml(shortAddr(owner))}</td>
@@ -2743,27 +2837,27 @@ function renderPoolsSidebar() {
 
   container.innerHTML = state.pools.map(pool => {
     const sym = pool.token_symbol || '';
+    const dispSym = dexTokenDisplaySym(sym);
     const anetBal = parseFloat(pool.anet_reserve_anet || ants2anet(pool.anet_reserve_ants || 0));
     const tokenBal = tokenUnitsToAmount(sym, pool.token_reserve_units || 0);
-    const price = tokenBal > 0 ? (anetBal / tokenBal).toFixed(6) : '—';
+    const price = tokenBal > 0 ? fmt(anetBal / tokenBal, 6) : '—';
     const feePct = ((pool.fee_bps || 30) / 100).toFixed(2);
-    const holders = pool.lp_holders ?? 0;
     return `
     <div class="pool-card ${state.selectedPool === sym ? 'active' : ''}" data-click="selectPool" data-arg="${escapeHtml(sym)}">
       <div class="pool-card-header">
         <div class="pool-pair">
-          <div class="pool-icons">
-            <div class="token-icon-placeholder" style="font-size:8px;width:24px;height:24px;">ANT</div>
-            <div class="token-icon-placeholder" style="font-size:8px;width:24px;height:24px;margin-left:-8px;">${tokenInitials(sym)}</div>
+          ${dexPairLogoHtml('ANET', sym, { size: 28 })}
+          <div class="pool-pair-meta">
+            <span class="pool-pair-name">ANET / ${escapeHtml(dispSym)}</span>
+            <span class="pool-pair-sub"><img src="assets/img/tokens/anet.png" width="12" height="12" alt="">A Network L1 · AMM</span>
           </div>
-          <span class="pool-pair-name">ANET / ${sym}</span>
         </div>
-        <span class="pool-fee">${feePct}%</span>
+        <span class="pool-fee">${feePct}% fee</span>
       </div>
       <div class="pool-stats">
-        <div class="pool-stat"><div class="v">${fmt(anetBal, 2)}</div><div class="l">ANET Res.</div></div>
-        <div class="pool-stat"><div class="v">${fmt(tokenBal, 2)}</div><div class="l">${sym} Res.</div></div>
-        <div class="pool-stat"><div class="v">${price}</div><div class="l">Price</div></div>
+        <div class="pool-stat"><div class="l">ANET Reserve</div><div class="v mono">${fmt(anetBal, 4)}</div></div>
+        <div class="pool-stat"><div class="l">${escapeHtml(dispSym)} Reserve</div><div class="v mono">${fmt(tokenBal, 4)}</div></div>
+        <div class="pool-stat"><div class="l">Spot (ANET)</div><div class="v mono">${price}</div></div>
       </div>
     </div>`;
   }).join('');
@@ -2792,18 +2886,30 @@ function renderLiqPoolList() {
   }
   el.innerHTML = state.pools.map(pool => {
     const sym = pool.token_symbol || '';
+    const dispSym = dexTokenDisplaySym(sym);
     const anetRes = parseFloat(pool.anet_reserve_anet || ants2anet(pool.anet_reserve_ants || 0));
     const tokRes  = tokenUnitsToAmount(sym, pool.token_reserve_units || 0);
     const feePct  = ((pool.fee_bps || 30) / 100).toFixed(2);
+    const lpHolders = Number(pool.lp_holders || 0);
     return `
     <div class="lp-position-row">
-      <div>
-        <div class="lp-pair">ANET / ${sym}</div>
-        <div style="font-size:11px;color:var(--muted-2);margin-top:2px;">
-          ${fmt(anetRes,2)} ANET · ${fmt(tokRes,4)} ${sym} · Fee: ${feePct}%
+      <div class="lp-row-left">
+        ${dexPairLogoHtml('ANET', sym, { size: 30 })}
+        <div>
+          <div class="lp-pair-line">
+            <span class="lp-pair">ANET / ${escapeHtml(dispSym)}</span>
+            ${dexChainPillHtml('L1')}
+            <span class="pool-fee">${feePct}%</span>
+          </div>
+          <div class="lp-reserves-line">
+            <span>${dexTokenLogoHtml('ANET', { size: 15, chain: null })} ${fmt(anetRes, 4)} ANET</span>
+            <span class="dot-sep">·</span>
+            <span>${dexTokenLogoHtml(sym, { size: 15, chain: null })} ${fmt(tokRes, 4)} ${escapeHtml(dispSym)}</span>
+            ${lpHolders ? `<span class="dot-sep">·</span><span>${lpHolders} LP${lpHolders === 1 ? '' : 's'}</span>` : ''}
+          </div>
         </div>
       </div>
-      <button class="btn btn-ghost btn-sm" data-click="tradePool" data-arg="${escapeHtml(sym)}">Trade →</button>
+      <button class="btn btn-outline btn-sm" data-click="tradePool" data-arg="${escapeHtml(sym)}">Trade →</button>
     </div>`;
   }).join('');
 }
@@ -2814,7 +2920,7 @@ function updateHeroStats() {
   if (poolCount) poolCount.textContent = state.pools.length;
   if (tvlEl) {
     const totalAnet = state.pools.reduce((sum, p) => sum + parseFloat(p.anet_reserve_anet || ants2anet(p.anet_reserve_ants || 0)), 0);
-    tvlEl.textContent = fmt(totalAnet, 0) + ' ANET';
+    tvlEl.textContent = fmt(totalAnet, 2) + ' ANET';
   }
 }
 
@@ -2825,22 +2931,11 @@ function renderSwapTokenSelectors() {
   if (!fromBtn || !toBtn) return;
 
   function buildBtn(btn, sym) {
-    btn.innerHTML = '';
-    const icon = document.createElement('div');
-    icon.className = 'token-icon-placeholder';
-    icon.style.width = '22px'; icon.style.height = '22px'; icon.style.fontSize = '8px';
-    icon.style.background = '#f1f3f4';
-    icon.style.color = '#5f6368';
-    icon.textContent = tokenInitials(sym);
-    const label = document.createElement('span');
-    label.textContent = sym || 'Select';
-    const arrow = document.createElement('span');
-    arrow.textContent = '▾';
-    arrow.style.fontSize = '10px';
-    arrow.style.color = 'var(--muted)';
-    btn.appendChild(icon);
-    btn.appendChild(label);
-    btn.appendChild(arrow);
+    if (!sym || sym === 'Select') {
+      btn.innerHTML = `<span>Select token</span><svg class="tok-caret" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>`;
+      return;
+    }
+    btn.innerHTML = `${dexTokenLogoHtml(sym, { size: 26, chain: 'auto' })}<span class="tok-btn-sym">${escapeHtml(dexTokenDisplaySym(sym))}</span><svg class="tok-caret" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>`;
   }
 
   buildBtn(fromBtn, state.fromToken || 'Select');
@@ -2933,17 +3028,17 @@ function renderQuote(q, isAnetToToken) {
 
   priceInfo.style.display = 'flex';
   priceInfo.innerHTML = `
-    <div class="price-row"><span>You receive</span><span class="val">${fmt(amtOut, 6)} ${outSym}</span></div>
-    <div class="price-row"><span>Swap fee</span><span class="val">${fmt(fee, 6)} ${feeSym}</span></div>
+    <div class="price-row highlight"><span>You receive</span><span class="val dex-val-logo">${dexTokenLogoHtml(outSym, { size: 16, chain: null })} ${fmt(amtOut, 6)} ${escapeHtml(dexTokenDisplaySym(outSym))}</span></div>
+    <div class="price-row"><span>Pool LP fee (0.30%)</span><span class="val dex-val-logo">${dexTokenLogoHtml(feeSym, { size: 15, chain: null })} ${fmt(fee, 6)} ${escapeHtml(dexTokenDisplaySym(feeSym))}</span></div>
     ${networkFeeRowHtml()}
     <div class="price-row ${parseFloat(impact) > 2 ? 'warn' : ''}"><span>Price impact</span><span class="val">${impact}%</span></div>
-    <div class="price-row"><span>Min received (1% slip.)</span><span class="val">${fmt(minOut, 6)} ${outSym}</span></div>
+    <div class="price-row"><span>Min received (${escapeHtml(String(state.slippage || 1))}% slip.)</span><span class="val dex-val-logo">${dexTokenLogoHtml(outSym, { size: 15, chain: null })} ${fmt(minOut, 6)} ${escapeHtml(dexTokenDisplaySym(outSym))}</span></div>
   `;
 
   const swapBtn = document.getElementById('do-swap-btn');
   if (swapBtn) {
     swapBtn.disabled = false;
-    swapBtn.textContent = `Swap ${state.fromToken} → ${state.toToken}`;
+    swapBtn.textContent = `Swap ${dexTokenDisplaySym(state.fromToken)} → ${dexTokenDisplaySym(state.toToken)}`;
   }
 }
 
@@ -3253,15 +3348,18 @@ function renderPortfolioAssets() {
   list.innerHTML = rows.map(r => `
     <div class="asset-row">
       <div style="display:flex;align-items:center;gap:12px;">
-        <div class="token-icon-placeholder" style="width:34px;height:34px;font-size:12px;">${escapeHtml(r.icon)}</div>
+        ${dexTokenLogoHtml(r.symbol, { size: 34, chain: 'auto' })}
         <div>
-          <div style="font-size:13.5px;font-weight:700;">${escapeHtml(r.symbol)}</div>
-          <div style="font-size:11px;color:var(--muted-2);">${escapeHtml(r.label)}</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;">
+            <span>${escapeHtml(dexTokenDisplaySym(r.symbol))}</span>
+            ${dexChainPillHtml('L1')}
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">${escapeHtml(r.label)}</div>
         </div>
       </div>
       <div style="text-align:right;">
-        <div style="font-size:14px;font-weight:700;color:var(--accent-2);">${fmt(r.amount, 6)}</div>
-        <button class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:10.5px;" data-click="setTab" data-arg="swap">Trade →</button>
+        <div class="mono" style="font-size:14.5px;font-weight:700;color:var(--text);">${fmt(r.amount, 6)}</div>
+        <button class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:11px;" data-click="setTab" data-arg="swap">Trade →</button>
       </div>
     </div>`).join('');
 }
@@ -3412,15 +3510,17 @@ function renderTokenDropdownItems(side, filter) {
   const filtered = allTokens.filter(sym => !q || sym.includes(q));
 
   list.innerHTML = filtered.map(sym => {
-    const info = KNOWN_TOKENS.find(t => t.symbol === sym) || { name: sym + ' Token', chain: 'DEX' };
+    const liveMeta = state.tokenMeta[normSym(sym)];
+    const info = KNOWN_TOKENS.find(t => t.symbol === sym) || { name: liveMeta?.name || (sym + ' Token'), chain: 'L1' };
     const isSel = side === 'from' ? state.fromToken === sym : state.toToken === sym;
+    const chainKey = dexTokenChainKey(sym);
     return `<div class="token-list-item ${isSel ? 'selected' : ''}" data-click="selectToken" data-side="${side}" data-sym="${escapeHtml(sym)}">
-      <div class="token-icon-placeholder" style="font-size:8px;width:28px;height:28px;flex-shrink:0;">${tokenInitials(sym)}</div>
+      ${dexTokenLogoHtml(sym, { size: 30, chain: 'auto' })}
       <div class="token-info-col">
-        <div class="token-sym">${sym}</div>
-        <div class="token-name">${info.name}</div>
+        <div class="token-sym">${escapeHtml(dexTokenDisplaySym(sym))}</div>
+        <div class="token-name">${escapeHtml(info.name)}</div>
       </div>
-      <span class="token-chain-tag">${info.chain || 'DEX'}</span>
+      ${dexChainPillHtml(chainKey)}
     </div>`;
   }).join('') || '<div style="padding:14px;color:var(--muted-2);font-size:13px;text-align:center;">No tokens found</div>';
 }
@@ -3617,17 +3717,39 @@ function refreshSelectedMarketViews() {
 
 function hydrateMarketPairSelector() {
   const sel = document.getElementById('market-pair-select');
-  if (!sel) return;
+  const headBadge = document.getElementById('market-selected-pair');
   const pools = getMarketPoolsForView();
-  if (pools.length === 0) {
-    sel.innerHTML = '<option value="">No pools available</option>';
-    return;
+  if (pools.length && (!state.marketPair || !pools.some(p => p.token_symbol === state.marketPair))) {
+    state.marketPair = state.selectedPool && pools.some(p => p.token_symbol === state.selectedPool)
+      ? state.selectedPool
+      : pools[0].token_symbol;
   }
-  sel.innerHTML = pools.map(p => `<option value="${escapeHtml(p.token_symbol)}">ANET / ${escapeHtml(p.token_symbol)}</option>`).join('');
-  if (!state.marketPair || !pools.some(p => p.token_symbol === state.marketPair)) {
-    state.marketPair = state.selectedPool || pools[0].token_symbol;
+  if (sel) {
+    if (pools.length === 0) {
+      sel.innerHTML = '<option value="">No pools available</option>';
+      sel.hidden = true;
+    } else {
+      sel.innerHTML = pools.map(p => `<option value="${escapeHtml(p.token_symbol)}">ANET / ${escapeHtml(dexTokenDisplaySym(p.token_symbol))}</option>`).join('');
+      sel.value = state.marketPair;
+      sel.hidden = pools.length <= 1;
+    }
   }
-  sel.value = state.marketPair;
+  if (headBadge) {
+    const activePool = pools.find(p => p.token_symbol === state.marketPair) || pools[0];
+    if (!activePool) {
+      headBadge.innerHTML = '';
+    } else {
+      const sym = normSym(activePool.token_symbol);
+      const dispSym = dexTokenDisplaySym(sym);
+      const spot = getPoolPriceInAnet(activePool);
+      headBadge.innerHTML = `
+        ${dexPairLogoHtml('ANET', sym, { size: 24 })}
+        <strong class="market-spot-pair">ANET / ${escapeHtml(dispSym)}</strong>
+        ${spot != null ? `<span class="market-spot-val mono">${fmt(spot, 6)} ANET</span>` : ''}
+        ${dexChainPillHtml('L1')}
+      `;
+    }
+  }
 }
 
 function getSelectedMarketPool() {
@@ -3723,8 +3845,10 @@ function renderMarketsTable() {
     renderMarketEnvironmentNote();
     return;
   }
+  const activeSym = state.marketPair || (pools[0] && normSym(pools[0].token_symbol)) || '';
   tbody.innerHTML = pools.map(pool => {
     const symbol = normSym(pool.token_symbol);
+    const dispSym = dexTokenDisplaySym(symbol);
     const anetReserve = Number(pool.anet_reserve_anet || ants2anet(pool.anet_reserve_ants || 0));
     const tokenReserve = tokenUnitsToAmount(symbol, pool.token_reserve_units || 0);
     const price = tokenReserve > 0 ? anetReserve / tokenReserve : 0;
@@ -3732,23 +3856,37 @@ function renderMarketsTable() {
     const recentTrades = state.chainTrades.filter(trade => trade.tokenSymbol === symbol);
     const volumeAnet = recentTrades.reduce((sum, trade) => sum + (Number(trade.amountAnet) || 0), 0);
     const token = state.tokenMeta[symbol];
+    const known = KNOWN_TOKENS.find(t => t.symbol === symbol);
+    const tokenTitle = token?.name || known?.name || symbol;
     const supplyUnits = token?.total_supply_units ?? String(token?.total_supply ?? '0');
     const fdv = token ? tokenUnitsToAmount(symbol, supplyUnits) * price : null;
-    return `<tr data-symbol="${escapeHtml(symbol)}">
-      <td class="market-pair-cell"><div class="pair-cell"><span class="token-icon-placeholder">${escapeHtml(tokenInitials(symbol))}</span><span><strong>${escapeHtml(token?.name || symbol)}</strong><small class="mono">ANET / ${escapeHtml(symbol)}</small></span></div></td>
-      <td class="mono">${fmt(price, 8)} ANET</td>
+    const isSelected = symbol === activeSym;
+    return `<tr data-symbol="${escapeHtml(symbol)}" class="${isSelected ? 'is-selected' : ''}">
+      <td class="market-pair-cell">
+        <div class="pair-cell">
+          ${dexPairLogoHtml('ANET', symbol, { size: 30 })}
+          <div>
+            <strong>ANET / ${escapeHtml(dispSym)}</strong>
+            <small class="pair-sub-chain"><img src="assets/img/tokens/anet.png" width="12" height="12" alt=""><span>${escapeHtml(tokenTitle)} · A Network L1</span></small>
+          </div>
+        </div>
+      </td>
+      <td class="mono">${fmt(price, 6)} ANET</td>
       <td>${recentTrades.length}</td>
-      <td class="mono">${fmt(volumeAnet, 6)}</td>
-      <td class="mono">${fmt(anetReserve, 4)}</td>
-      <td class="mono">${fmt(tokenReserve, 6)} ${escapeHtml(symbol)}</td>
+      <td class="mono">${fmt(volumeAnet, 4)}</td>
+      <td class="mono"><span class="dex-val-logo">${dexTokenLogoHtml('ANET', { size: 15, chain: null })} ${fmt(anetReserve, 4)}</span></td>
+      <td class="mono"><span class="dex-val-logo">${dexTokenLogoHtml(symbol, { size: 15, chain: null })} ${fmt(tokenReserve, 4)} ${escapeHtml(dispSym)}</span></td>
       <td class="mono">${fdv == null ? '—' : fmt(fdv, 4)}</td>
-      <td>${fee}%</td>
-      <td><button class="btn btn-ghost btn-sm" type="button" data-trade="${escapeHtml(symbol)}">Trade</button></td>
+      <td><span class="pool-fee">${fee}%</span></td>
+      <td><button class="btn btn-outline btn-sm" type="button" data-trade="${escapeHtml(symbol)}">Trade →</button></td>
     </tr>`;
   }).join('');
   tbody.querySelectorAll('tr[data-symbol]').forEach(row => {
     row.addEventListener('click', () => {
       state.marketPair = row.dataset.symbol;
+      const sel = document.getElementById('market-pair-select');
+      if (sel) sel.value = state.marketPair;
+      tbody.querySelectorAll('tr[data-symbol]').forEach(r => r.classList.toggle('is-selected', r === row));
       refreshSelectedMarketViews();
     });
   });
@@ -4721,17 +4859,21 @@ function renderMultiChainTab() {
         ? '<span class="pill amber">Planned</span>'
         : '<span class="pill">Not scheduled</span>';
     const gasColor = { High:'#ff5c7a', Low:'#1a73e8', 'Very Low':'#188038' }[gasLevel];
+    const chainMeta = DEX_CHAIN_META[cid];
+    const chainIconHtml = chainMeta?.icon
+      ? `<img src="${chainMeta.icon}" width="18" height="18" alt="" style="border-radius:50%;flex-shrink:0;">`
+      : `<div style="width:10px;height:10px;border-radius:50%;background:${chain.color};flex-shrink:0;"></div>`;
     return `<tr>
       <td>
         <div style="display:flex;align-items:center;gap:9px;">
-          <div style="width:10px;height:10px;border-radius:50%;background:${chain.color};flex-shrink:0;"></div>
+          ${chainIconHtml}
           <span style="font-weight:700;font-size:13px;">${chain.name}</span>
         </div>
       </td>
       <td>
-        <span class="pill" style="font-size:10px;padding:1px 6px;">${nativeToken?.symbol || chain.symbol}</span>
+        <span class="pill dex-tok-chip">${dexTokenLogoHtml(nativeToken?.symbol || chain.symbol, { size: 14, chain: null })} ${nativeToken?.symbol || chain.symbol}</span>
         ${tokens.filter(t => !t.native).map(t =>
-          `<span class="pill" style="font-size:10px;padding:1px 6px;background:rgba(88,197,255,0.07);">${t.symbol}</span>`
+          `<span class="pill dex-tok-chip">${dexTokenLogoHtml(t.symbol, { size: 14, chain: null })} ${t.symbol}</span>`
         ).join(' ')}
       </td>
       <td>${stableStr || '<span style="color:var(--muted-2);font-size:12px;">—</span>'}</td>
@@ -4760,12 +4902,18 @@ function setSlippage(pct) {
 
 /* ── Network status bar ─────────────────────── */
 async function loadNetworkStats() {
+  const el = document.getElementById('network-block');
+  const supply = document.getElementById('network-supply');
   try {
     const data = await apiFetch('/stats/investor');
-    const el = document.getElementById('network-block');
-    const supply = document.getElementById('network-supply');
     if (el && data.latest_block_height != null) el.textContent = '#' + data.latest_block_height.toLocaleString();
     if (supply && data.activated_supply_anet) supply.textContent = fmt(parseFloat(data.activated_supply_anet), 0) + ' ANET';
+    return;
+  } catch (_) {}
+  try {
+    const sup = await apiFetch('/supply');
+    if (el && sup.height != null) el.textContent = '#' + Number(sup.height).toLocaleString();
+    if (supply && sup.outstanding_ants != null) supply.textContent = fmt(Number(sup.outstanding_ants) / ANTS_PER_ANET, 2) + ' ANET';
   } catch (_) {}
 }
 
@@ -4938,6 +5086,11 @@ onElement('#from-amount', 'input', () => onAmountChange());
 onElement('#co-anet-in', 'input', () => getCashoutQuote());
 onElement('#co-stable-token', 'change', () => getCashoutQuote());
 onElement('#market-search', 'input', () => renderMarketsTable());
+onElement('#market-pair-select', 'change', (event) => {
+  state.marketPair = event.target.value;
+  renderMarketsTable();
+  refreshSelectedMarketViews();
+});
 onElement('#create-discovery-mode', 'change', () => syncCreatePoolPegDraft());
 onElement('#token-create-form', 'submit', (event) => submitCreateToken(event));
 onElement('#token-mint-form', 'submit', (event) => submitMintToken(event));
