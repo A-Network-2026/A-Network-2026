@@ -58,6 +58,7 @@
 
     <div class="stack grid grid-2">
       <section class="card" id="core" aria-labelledby="core-title"><div class="card-head"><h2 id="core-title">ANET Core</h2></div><ul class="list">
+        <li><span class="row-main"><span class="row-title">ANET Core v0.11.1 <span class="hint">2026-12-21</span></span><span class="row-sub">Explorer reads; not consensus</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Core v0.11.1" aria-expanded="false" aria-controls="tip-r-0111"></button></span></li>
         <li><span class="row-main"><span class="row-title">ANET Core v0.11.0 <span class="hint">2026-12-20</span></span><span class="row-sub">AIP-8 at block 66,000</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Core v0.11.0" aria-expanded="false" aria-controls="tip-r-011"></button></span></li>
         <li><span class="row-main"><span class="row-title">ANET Core v0.10.1 <span class="hint">2026-12-19</span></span><span class="row-sub">Producer policy</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Core v0.10.1" aria-expanded="false" aria-controls="tip-r-0101"></button></span></li>
         <li><span class="row-main"><span class="row-title">ANET Core v0.10.0 <span class="hint">2026-12-19</span></span><span class="row-sub">AIP-5 and AIP-7 at block 60,000</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Core v0.10.0" aria-expanded="false" aria-controls="tip-r-0100"></button></span></li>
@@ -136,10 +137,15 @@
     <h3 id="tip-rel-lead-title">About these notes</h3>
     <ul><li>ANET Core entries come from the GitHub releases and whitepaper v6.2, Section 13. Extension entries come from its README and history.</li><li>App versions are shown in the App Store and Google Play listings.</li></ul>
   </div>
+  <div id="tip-r-0111" class="tip" role="dialog" aria-labelledby="tip-r-0111-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-r-0111-title">v0.11.1</h3>
+    <ul><li>Not a consensus change: blocks, validation, fees and signing are unchanged.</li><li>Every node answers GET /transactions/{hash} (a transaction or signed action by its hash, with its block, status and confirmations), GET /accounts/top (every account by balance, system addresses included) and GET /stats/daily (blocks, transactions, events, fees and new accounts per UTC day, up to 90 days).</li><li>Any website may read the public GET routes (CORS); POST routes keep the earlier rule: from a browser, only the A Network website.</li><li>Released with SHA256SUMS, a software bill of materials and build provenance. A node on v0.11.0 also meets block 66,000.</li></ul>
+  </div>
   <div id="tip-r-011" class="tip" role="dialog" aria-labelledby="tip-r-011-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-r-011-title">v0.11.0</h3>
-    <ul><li>AIP-8 at Layer 1 block 66,000: the bootstrap seats’ fee shares go to the owner’s signing wallet, then the seats retire; signed native burns (POST /native/burn) and an issuance cap that counts burns.</li><li>GET /burns on every node and new GET /supply fields; a supply and burns section in the explorer.</li><li>Released with SHA256SUMS, a software bill of materials and build provenance. Every node must run it before block 66,000.</li></ul>
+    <ul><li>AIP-8 at Layer 1 block 66,000: the bootstrap seats’ fee shares go to the owner’s signing wallet, then the seats retire; signed native burns (POST /native/burn) and an issuance cap that counts burns.</li><li>GET /burns on every node and new GET /supply fields; a supply and burns section in the explorer.</li><li>Released with SHA256SUMS, a software bill of materials and build provenance. Every node must run it, or a later release, before block 66,000.</li></ul>
   </div>
   <div id="tip-r-0101" class="tip" role="dialog" aria-labelledby="tip-r-0101-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>

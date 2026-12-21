@@ -215,7 +215,7 @@
 
       <h3 class="guide-level" id="v6-pro">Pro</h3>
       <ul class="list">
-        <li><span class="row-main"><span>Upgrade your node</span><span class="row-sub">0.11.0 · before block 66,000</span></span><button type="button" class="tip-btn" aria-label="About the node upgrade" aria-expanded="false" aria-controls="tip-v6-upgrade"></button></li>
+        <li><span class="row-main"><span>Upgrade your node</span><span class="row-sub">Latest 0.11.1 · 0.11.0+ before block 66,000</span></span><button type="button" class="tip-btn" aria-label="About the node upgrade" aria-expanded="false" aria-controls="tip-v6-upgrade"></button></li>
         <li><span class="row-main"><span>Integrate ANET (L1)</span><span class="row-sub">RPC, signing, fees</span></span><button type="button" class="tip-btn" aria-label="About developer integration" aria-expanded="false" aria-controls="tip-v6-dev"></button></li>
         <li><span class="row-main"><span>Release notes</span><span class="row-sub">Live, scheduled, proposed</span></span><button type="button" class="tip-btn" aria-label="About the release notes" aria-expanded="false" aria-controls="tip-v6-notes"></button></li>
       </ul>
@@ -662,7 +662,7 @@
       <li><strong>Offers and settings:</strong> <code>https://api.a-network.net/p2p/offers</code> lists the open offers and the contract, keeper, tokens and windows in use.</li>
       <li><strong>BNB Chain:</strong> the contract's <code>Locked</code>, <code>Claimed</code> and <code>Refunded</code> events and <code>getLock(id)</code> on BscScan; <code>feeOf(amount)</code> for the fee and <code>feesAccrued(token)</code> for the fees not yet swept.</li>
       <li><strong>Layer 1:</strong> <code>/htlc/&lt;id&gt;</code> on the explorer or on your own node shows the lock, its status, expiry and deadline, and the secret once claimed. Every block is public.</li>
-      <li>Credit only what your own node verified: ANET Core 0.10.0 or later, and 0.11.0 before block 66,000.</li>
+      <li>Credit only what your own node verified: ANET Core 0.10.0 or later, and 0.11.0 or later before block 66,000.</li>
     </ul>
     <p class="tip-links"><a href="https://bscscan.com/address/0x674b4843193178e9b449aebdddd86b43eab763a5#code" target="_blank" rel="noopener noreferrer">AnetAtomicSwap on BscScan ↗</a> · <a href="https://api.a-network.net/p2p/offers" target="_blank" rel="noopener noreferrer">P2P offers ↗</a></p>
   </div>
@@ -846,9 +846,10 @@
     <h3 id="tip-v6-upgrade-title">Upgrade your node</h3>
     <ul>
       <li>ANET Core 0.11.0 is released (20 December 2026). It carries AIP-8: from block 66,000 the fee shares of the two bootstrap seats go to the owner's signing wallet, the seat of the owner's own key is burned and the seat of another member's key is moved whole to that member's signing wallet (once, in block 66,000), any wallet may burn its own unlocked ANET (L1) with a signed request, and burned ANET never makes room for new issuance under the 21,000,000 cap.</li>
-      <li>Activation: Layer 1 block 66,000, expected around early February 2027 (a projection: blocks come only when there is work). Every node must run 0.11.0 before then, including the phone node in the A Network app (version 1.0.143 or later).</li>
+      <li>Activation: Layer 1 block 66,000, expected around early February 2027 (a projection: blocks come only when there is work). Every node must run 0.11.0 or later before then, including the phone node in the A Network app (version 1.0.143 or later).</li>
       <li>AIP-8 is not a soft fork: a 0.10.x node stops at block 65,999. It does not fork, and it resumes once upgraded.</li>
       <li>0.11.0 also enforces AIP-5 and AIP-7 (block 60,000), AIP-3 (53,000) and AIP-4 (58,000), and serves <code>GET /burns</code>, every burn record your node verified.</li>
+      <li>ANET Core 0.11.1 (21 December 2026) is the latest release and changes no consensus rule. It adds three reads to every node: <code>GET /transactions/&lt;hash&gt;</code> (a transaction or signed action by its hash, with its block and confirmations), <code>GET /accounts/top</code> (every account by balance) and <code>GET /stats/daily</code> (blocks, transactions, events, fees and new accounts per UTC day), and any website may read the public GET routes.</li>
       <li>Check every download (SHA256SUMS and build provenance), keep automatic network time on, and watch your node’s <code>/node/status</code>.</li>
       <li>Nothing else changes: fee, cap, vesting, the emission schedule, eligibility, .ant names and the one-way bridge.</li>
     </ul>
@@ -863,7 +864,7 @@
       <li><code>GET /health</code>: liveness and tip. <code>GET /accounts/&lt;addr&gt;</code>: balance, sessions, <code>locked_ants</code>, <code>unlocked_ants</code> and <code>unlocks</code>. <code>GET /accounts/&lt;addr&gt;/unlock-status</code>: what the wallet can do now. <code>GET /network/fee</code>: the fixed fee. <code>GET /blocks?limit=N</code>: the latest blocks.</li>
       <li><strong>Signing:</strong> keep a 32-byte secp256k1 key encrypted on the client; the address is ANET plus the first 36 hex characters of RIPEMD160 of the compressed public key. Read <code>next_nonce</code> from <code>/accounts/&lt;addr&gt;/activity</code>, sign the transfer locally (<code>signTransfer</code> in the TypeScript SDK, <code>@a-network/anet-sdk</code>), then <code>POST /transactions</code>. Nonces are strictly sequential and the fee is exactly 25,000 ANTS. Keys never leave the client.</li>
       <li>Show locked and unlocked balances: unlocked ANET (L1) can go to any address, locked ANET only to wallets with 1,000 sessions.</li>
-      <li>Credit deposits only from blocks your own node verified. Follower nodes serve <code>/node/status</code>, from 0.10.0 also <code>GET /supply</code>, and from 0.11.0 <code>GET /burns</code>.</li>
+      <li>Credit deposits only from blocks your own node verified. Follower nodes serve <code>/node/status</code>, from 0.10.0 also <code>GET /supply</code>, from 0.11.0 <code>GET /burns</code>, and from 0.11.1 <code>GET /transactions/&lt;hash&gt;</code>, <code>GET /accounts/top</code> and <code>GET /stats/daily</code>.</li>
     </ul>
     <p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/DEVELOPER_GUIDE.md" target="_blank" rel="noopener noreferrer">Developer guide ↗</a> · <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/EXCHANGE_INTEGRATION_KIT.md" target="_blank" rel="noopener noreferrer">Exchange kit ↗</a></p>
   </div>
@@ -873,6 +874,7 @@
     <h3 id="tip-v6-notes-title">Release notes</h3>
     <ul>
       <li><strong>19 December 2026 · White Paper v6.0:</strong> published. The Migration Wallet is retired (app 1.0.140; records kept read-only), legacy addresses are re-pointed to the signing address of the same recovery phrase, and the email stays fixed as the account’s identity. App 1.0.141 shows Spendable, Vesting, Mining rewards (restricted) and Pending, and opens Send for any wallet with unlocked ANET (L1). The DEX P2P tab lets any wallet sell its ANET (L1) once trading opens.</li>
+      <li><strong>ANET Core 0.11.1 (21 Dec 2026):</strong> not a consensus change. Explorer reads on every node (<code>GET /transactions/&lt;hash&gt;</code>, <code>GET /accounts/top</code>, <code>GET /stats/daily</code>), and the public GET routes answer any website. A 0.11.0 node also meets block 66,000.</li>
       <li><strong>ANET Core 0.11.0 (20 Dec 2026):</strong> AIP-8 (retired bootstrap seats and native burns; burned ANET never makes room for new issuance; <code>GET /burns</code>). Activates at block 66,000 (owner approval 20 Dec 2026); every node must upgrade before it.</li>
       <li><strong>ANET Core 0.10.0 (19 Dec 2026):</strong> AIP-5 (atomic swaps) and AIP-7 (the unlocked ANET (L1) of any wallet in swaps and on the native DEX; <code>GET /supply</code>). Activates at block 60,000 (owner approval 19 Dec 2026). In testing, the v6.0 scenarios A to F pass on the producer and a verifying follower, the devnet suite passes 78 of 78, and a 0.10.0 follower re-verified all 49,922 mainnet blocks.</li>
       <li><strong>Scheduled · ANET Core 0.9.0 (14 December 2026):</strong> AIP-3 at block 53,000 (followers derive the fee-recipient validators) and AIP-4 at block 58,000 (followers attribute every balance change; the legacy migration path closes).</li>

@@ -47,7 +47,7 @@
         <li>Checks every block</li>
         <li>No account</li>
         <li class="plain">Never mines</li>
-        <li class="warn">Update to v0.11.0 by block 66,000</li>
+        <li class="warn">v0.11.0 or later by block 66,000</li>
       </ul>
     </section>
 
@@ -56,8 +56,8 @@
         <h2 id="win-title">Windows</h2>
         <button type="button" class="tip-btn" aria-label="About the Windows installer" aria-expanded="false" aria-controls="tip-windows"></button>
       </div>
-      <a id="win-download" class="btn btn-block" href="https://github.com/A-Network-2026/anet-chain/releases/download/v0.11.0/anet-core-v0.11.0-windows-x86_64-setup.exe">Download for Windows</a>
-      <p id="win-version" class="hint fund-center">ANET Core v0.11.0 · Windows 10 and 11, 64-bit</p>
+      <a id="win-download" class="btn btn-block" href="https://github.com/A-Network-2026/anet-chain/releases/download/v0.11.1/anet-core-v0.11.1-windows-x86_64-setup.exe">Download for Windows</a>
+      <p id="win-version" class="hint fund-center">ANET Core v0.11.1 · Windows 10 and 11, 64-bit</p>
     </section>
 
     <section class="card" aria-labelledby="unix-title">
@@ -66,9 +66,9 @@
         <button type="button" class="tip-btn" aria-label="About Mac and Linux" aria-expanded="false" aria-controls="tip-unix"></button>
       </div>
       <p class="field-label">Mac (Apple silicon)</p>
-      <pre class="fund-mono" data-node-cmd="macos-arm64">mkdir -p ~/anet-node &amp;&amp; cd ~/anet-node &amp;&amp; curl -fsSL https://github.com/A-Network-2026/anet-chain/releases/download/v0.11.0/anet-core-v0.11.0-macos-arm64.tar.gz | tar -xz &amp;&amp; ./anet-private-mainnet</pre>
+      <pre class="fund-mono" data-node-cmd="macos-arm64">mkdir -p ~/anet-node &amp;&amp; cd ~/anet-node &amp;&amp; curl -fsSL https://github.com/A-Network-2026/anet-chain/releases/download/v0.11.1/anet-core-v0.11.1-macos-arm64.tar.gz | tar -xz &amp;&amp; ./anet-private-mainnet</pre>
       <p class="field-label">Linux (x86-64)</p>
-      <pre class="fund-mono" data-node-cmd="linux-x86_64">mkdir -p ~/anet-node &amp;&amp; cd ~/anet-node &amp;&amp; curl -fsSL https://github.com/A-Network-2026/anet-chain/releases/download/v0.11.0/anet-core-v0.11.0-linux-x86_64.tar.gz | tar -xz &amp;&amp; ./anet-private-mainnet</pre>
+      <pre class="fund-mono" data-node-cmd="linux-x86_64">mkdir -p ~/anet-node &amp;&amp; cd ~/anet-node &amp;&amp; curl -fsSL https://github.com/A-Network-2026/anet-chain/releases/download/v0.11.1/anet-core-v0.11.1-linux-x86_64.tar.gz | tar -xz &amp;&amp; ./anet-private-mainnet</pre>
       <p class="hint">Paste in Terminal. Your node opens in the browser.</p>
     </section>
 
@@ -175,7 +175,7 @@
       <li>Never produces blocks and has no way to create ANET. Running one earns nothing, and mining is the same with or without it.</li>
       <li>Needs no account, wallet, key or database, and sends nothing about you anywhere.</li>
       <li>Free and open source: ANET Core, the same software that runs A Network’s own nodes.</li>
-      <li>Update to v0.11.0 before block 66,000 (expected around early February 2027, a projection) by downloading it again. From that block (AIP-8) the two bootstrap seats retire, any wallet may burn its own unlocked ANET&nbsp;(L1), and burned ANET never makes room for new issuance under the 21,000,000 cap. A node older than 0.11.0 stops following the chain at block 65,999 and resumes once updated; it does not fork. 0.11.0 also checks the rules of blocks 53,000 (AIP-3), 58,000 (AIP-4) and 60,000 (AIP-5 and AIP-7), and serves <code>GET /supply</code> and <code>GET /burns</code>, the native supply and burn records as your node verified them.</li>
+      <li>Run v0.11.0 or later before block 66,000 (expected around early February 2027, a projection); the latest is v0.11.1. To update, download it again. From that block (AIP-8) the two bootstrap seats retire, any wallet may burn its own unlocked ANET&nbsp;(L1), and burned ANET never makes room for new issuance under the 21,000,000 cap. A node older than 0.11.0 stops following the chain at block 65,999 and resumes once updated; it does not fork. 0.11.0 also checks the rules of blocks 53,000 (AIP-3), 58,000 (AIP-4) and 60,000 (AIP-5 and AIP-7), and serves <code>GET /supply</code> and <code>GET /burns</code>, the native supply and burn records as your node verified them. v0.11.1 (21 December 2026) changes no rule; it adds <code>GET /transactions/{hash}</code>, <code>GET /accounts/top</code> and <code>GET /stats/daily</code>.</li>
     </ul>
   </div>
 
