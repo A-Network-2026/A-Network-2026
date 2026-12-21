@@ -402,11 +402,22 @@
       /^\d{1,15}$/.test(q.block || "") ? get("/blocks/" + q.block, RANGE_TIMEOUT_MS).catch(() => null) : null]);
     let hit = named && await findTx(hash, [named]);
     const first = Math.max(0, top - 2 * WINDOW + 1);
+    let scanned = [];
     if (!hit) {
       const near = Math.max(first, top - WINDOW + 1);
-      hit = await findTx(hash, (await Promise.all([range(near, top), first < near ? range(first, near - 1) : []])).flat());
+      scanned = (await Promise.all([range(near, top), first < near ? range(first, near - 1) : []])).flat();
+      hit = await findTx(hash, scanned);
     }
     const trail = [["Transactions", "#/txs"], [shortHash(hash, 8, 6)]];
+    if (!hit && !named) {
+      // The hash of a block: recent ones are already loaded; older ones are asked from the node.
+      const blk = scanned.find((b) => String(b.hash || "").toLowerCase() === hash)
+        || await get("/blocks/" + hash, RANGE_TIMEOUT_MS).catch(() => null);
+      if (blk && blk.block_height != null) {
+        location.replace("#/block/" + Number(blk.block_height));
+        return ["Block", view(trail, "Block", "", card("", "<p>Opening the block…</p>"))];
+      }
+    }
     if (!hit) {
       return ["Transaction", view(trail, "Transaction", mono(hash), card("", `<p>Not found in ${named ? `block #${esc(num(q.block))} or ` : ""}the latest 512 blocks (#${num(first)} to #${num(top)}).${tip("txscan")}</p>`))];
     }
@@ -699,10 +710,8 @@
     let c = L.classify(q, filter);
     if (!c) return say("Enter an address, transaction hash, block, .ant name or token symbol.");
     say("Searching…");
-    if (c.kind === "hash") {
-      const b = await get("/blocks/" + c.value, RANGE_TIMEOUT_MS).catch(() => null);
-      c = b ? { kind: "block", value: String(b.block_height) } : { kind: "tx", value: c.value };
-    }
+    // A 64-hex hash opens the transaction page, which also recognises a block hash.
+    if (c.kind === "hash") c = { kind: "tx", value: c.value };
     if (c.kind === "token") {
       const t = await get("/tokens/anrc20/" + c.value).catch(() => null);
       if (t) c = { kind: "token", value: t.symbol };
