@@ -21,6 +21,7 @@ async function boot({ local = {}, ls = {} } = {}) {
   const web = [];
   const confirms = [];
   const forget = { textContent: 'Remove wallet from this browser' };
+  const privacy = { href: 'https://a-network.net/privacy.html' };
   const body = { textContent: '', appendChild: (s) => { loaded.push(s.src); setImmediate(() => s.onload()); } };
   const answers = { init: { version: '1.5.0', local, ls }, save: true, post: { status: 200, body: '{"transaction_id":"tx-1"}' } };
   const ctx = vm.createContext({ console, setTimeout, setImmediate, Response, Event });
@@ -36,6 +37,7 @@ async function boot({ local = {}, ls = {} } = {}) {
     hidden: false,
     body,
     getElementById: (id) => (id === 'forget-btn' ? forget : null),
+    querySelector: (sel) => (sel === 'a[href="https://a-network.net/privacy.html"]' ? privacy : null),
     createElement: () => ({}),
     addEventListener: () => {},
     dispatchEvent: (e) => { events.push(e.type); },
@@ -48,7 +50,7 @@ async function boot({ local = {}, ls = {} } = {}) {
   for (let i = 0; i < 100 && !events.includes('DOMContentLoaded'); i++) await tick();
   assert.equal(body.textContent, '', 'the wallet started');
   const saves = () => native.filter((m) => m.op === 'save').map((m) => m.args);
-  return { ctx, native, loaded, events, web, confirms, forget, saves };
+  return { ctx, native, loaded, events, web, confirms, forget, privacy, saves };
 }
 
 test('the wallet scripts run in order only after the app has handed over the stored data', async () => {
@@ -105,9 +107,10 @@ test('Layer 1 POSTs go through the app; reads and other chains stay in the WebVi
   assert.deepEqual(app.web, [{ url: `${L1}/sync/head`, method: 'GET' }, { url: 'https://bsc-dataseed.bnbchain.org/', method: 'POST' }]);
 });
 
-test('the page speaks of this device, not a browser', async () => {
+test('the page speaks of this device, not a browser, and links the app privacy policy', async () => {
   const app = await boot();
   assert.equal(app.forget.textContent, 'Remove wallet from this device');
+  assert.equal(app.privacy.href, 'https://a-network.net/wallet-extension-privacy.html#app');
   app.ctx.confirm('Remove this wallet from this browser? Make sure you have your recovery phrase or key backed up.');
   assert.match(app.confirms[0], /^Remove this wallet from this device\?/);
 });

@@ -141,6 +141,8 @@
     // The page is worded for the browser extension.
     const forget = document.getElementById('forget-btn');
     if (forget) forget.textContent = 'Remove wallet from this device';
+    const privacy = document.querySelector('a[href="https://a-network.net/privacy.html"]');
+    if (privacy) privacy.href = 'https://a-network.net/wallet-extension-privacy.html#app';
     const pageConfirm = window.confirm.bind(window);
     window.confirm = (message) => pageConfirm(String(message).replace('from this browser', 'from this device'));
 
