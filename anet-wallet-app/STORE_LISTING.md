@@ -4,7 +4,9 @@
 developer account (a personal account). Internal testing: release 3 (1.1.0, import tokens), 26 December 2026, for the account's
 tester list (18 testers): https://play.google.com/apps/internaltest/4699841124475458367. Closed testing (Alpha): release
 2 (1.0.0) for the same list in all countries, sent to Google for review with the store listing and app content on 26
-December 2026 (financial features: cryptocurrency wallet, non-custodial, for every listed country). Testers join at
+December 2026 (financial features: cryptocurrency wallet, non-custodial, for every listed country). App content → Sign in
+details tells reviewers there is no account: they create a wallet on the device (steps and a sample password there).
+Testers join at
 https://play.google.com/apps/testing/com.anetwork.wallet once it is approved. Production requires that closed test to
 have at least 12 testers opted in for 14 days in a row (rule for personal accounts); then apply for production access.
 Upload key: `~/.secrets/android/anet-core-wallet-upload.jks`, outside the repository; Google Play holds the app
