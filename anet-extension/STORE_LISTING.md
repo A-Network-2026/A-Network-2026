@@ -4,7 +4,9 @@
 verified), approved and published on 22 December 2026:
 https://chromewebstore.google.com/detail/anet-core-wallet/iphcabiclimmobjehlknfoommoiokbon
 
-**Next submission: 1.5.0** (`anet-core-wallet-1.5.0.zip`, the contents of `anet-extension/` without `store/`,
+**In review: 1.5.0**, submitted on 26 December 2026 with "publish automatically after review" (status Pending
+review): the package below, the 1.5.0 description and screenshots, and the host-permission justification without
+`api.dexscreener.com`. Package: `anet-core-wallet-1.5.0.zip` (the contents of `anet-extension/` without `store/`,
 `README.md` and this file). 1.4.0 was never submitted; 1.5.0 includes its Swap and Buy ANET, adds the new home and
 setup, the send confirm screen and the ANET Core Wallet fee, and removes the `api.dexscreener.com` host permission.
 Images (`store/`, 24-bit PNG, no alpha): `screenshot-1-home`, `-2-fees`, `-3-setup`, `-4-approval` (1280×800, real
