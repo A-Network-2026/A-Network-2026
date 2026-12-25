@@ -91,7 +91,7 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 285,
+            "line": 457,
             "symbol": "async function loadBalance"
           },
           {
@@ -103,19 +103,19 @@
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 638,
+            "line": 803,
             "symbol": "async function confirmSendAnet"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 527,
+            "line": 692,
             "symbol": "/transactions"
           }
         ],
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 382,
+            "line": 547,
             "symbol": "$('nav-receive')"
           }
         ],
@@ -208,7 +208,7 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 202,
+            "line": 282,
             "symbol": "async function loadEvmBalance"
           },
           {
@@ -220,7 +220,7 @@
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 679,
+            "line": 844,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -232,12 +232,12 @@
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 183,
+            "line": 262,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 424,
+            "line": 589,
             "symbol": "function openReceive"
           }
         ],
@@ -334,7 +334,7 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 202,
+            "line": 282,
             "symbol": "async function loadEvmBalance"
           },
           {
@@ -346,7 +346,7 @@
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 679,
+            "line": 844,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -358,12 +358,12 @@
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 183,
+            "line": 262,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 424,
+            "line": 589,
             "symbol": "function openReceive"
           }
         ],
@@ -380,7 +380,7 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 847,
+            "line": 1012,
             "symbol": "async function confirmSwap"
           }
         ],

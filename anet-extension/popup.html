@@ -22,52 +22,87 @@
 
     <div id="toast" class="toast" hidden></div>
 
-    <!-- ONBOARDING -->
+    <!-- WELCOME -->
     <section id="view-onboarding" class="view" hidden>
-      <div class="hero">
-        <img src="icons/icon-128.png" alt="" width="72" height="72">
-        <p class="muted">Self-custody for ANET L1, BNB Smart Chain and Ethereum.</p>
-      </div>
-      <div class="tabs">
-        <button class="tab active" data-tab="create">Create</button>
-        <button class="tab" data-tab="import">Import</button>
-      </div>
-
-      <div id="pane-create" class="pane">
-        <label for="create-pw">Password</label>
-        <input type="password" id="create-pw" placeholder="At least 8 characters" autocomplete="new-password">
-        <label for="create-pw2">Confirm password</label>
-        <input type="password" id="create-pw2" placeholder="Repeat password" autocomplete="new-password">
-        <button class="btn primary" id="create-btn">Create wallet</button>
-        <p class="fine">Encrypted on this device only. <button type="button" class="tip-btn" data-tip="tip-create" aria-label="About new wallets" aria-expanded="false"></button></p>
-        <div class="tip" id="tip-create" hidden>
-          <p>You get a 12-word recovery phrase. It restores your ANET wallet in the A Network app and your BNB Smart Chain / Ethereum address in other wallets (path m/44'/60'/0'/0/0).</p>
-          <p>Nobody, including A Network, can recover it for you.</p>
+      <div class="welcome">
+        <img src="icons/icon-128.png" alt="" width="96" height="96">
+        <h2>ANET Core Wallet</h2>
+        <p class="muted">Your keys. Your assets. Your freedom.</p>
+        <div class="net-strip" aria-label="Networks">
+          <img src="icons/icon-32.png" alt="ANET Layer 1" width="22" height="22"><img src="icons/chain-56.svg" alt="BNB Smart Chain" width="22" height="22"><img src="icons/chain-1.svg" alt="Ethereum" width="22" height="22">
+          <span>ANET L1 · BNB Smart Chain · Ethereum</span>
         </div>
       </div>
+      <button class="btn primary" id="start-create">Create a new wallet</button>
+      <button class="btn ghost" id="start-import">I already have a wallet</button>
+    </section>
 
-      <div id="pane-import" class="pane" hidden>
-        <label for="import-secret">Recovery phrase or private key</label>
-        <textarea id="import-secret" rows="3" placeholder="word word word…  or  0x… hex key" autocomplete="off" spellcheck="false"></textarea>
-        <label for="import-pw">Password</label>
-        <input type="password" id="import-pw" placeholder="At least 8 characters" autocomplete="new-password">
-        <button class="btn primary" id="import-btn">Import wallet</button>
-        <p class="fine">Your phrase never leaves this device. <button type="button" class="tip-btn" data-tip="tip-import" aria-label="About importing" aria-expanded="false"></button></p>
-        <div class="tip" id="tip-import" hidden>
-          <p>ANET: the same address as the A Network app and earlier versions of this wallet.</p>
-          <p>BNB Smart Chain / Ethereum: a BIP-39 phrase gives the standard address (m/44'/60'/0'/0/0), as in other wallets. A private key gives the address of that same key.</p>
-        </div>
+    <!-- CREATE: the password -->
+    <section id="view-create" class="view" hidden>
+      <button class="btn link back" id="create-back">← Back</button>
+      <h3>Create a password <button type="button" class="tip-btn" data-tip="tip-create" aria-label="About new wallets" aria-expanded="false"></button></h3>
+      <p class="muted">It unlocks ANET Core Wallet on this computer only.</p>
+      <div class="tip" id="tip-create" hidden>
+        <p>You get a 12-word recovery phrase. It restores your ANET wallet in the A Network app and your BNB Smart Chain / Ethereum address in other wallets (path m/44'/60'/0'/0/0).</p>
+        <p>Your keys are encrypted with this password and never leave this computer. Nobody, including A Network, can recover them for you.</p>
       </div>
+      <label for="create-pw">New password</label>
+      <div class="pw"><input type="password" id="create-pw" placeholder="At least 8 characters" autocomplete="new-password"><button type="button" class="eye" data-eye="create-pw" aria-label="Show password"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <label for="create-pw2">Confirm password</label>
+      <div class="pw"><input type="password" id="create-pw2" placeholder="Repeat the password" autocomplete="new-password"><button type="button" class="eye" data-eye="create-pw2" aria-label="Show password"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <label class="check ack"><input type="checkbox" id="create-ack"> If I lose this password, A Network can't reset it.</label>
+      <button class="btn primary" id="create-btn" disabled>Create wallet</button>
+    </section>
+
+    <!-- IMPORT -->
+    <section id="view-import" class="view" hidden>
+      <button class="btn link back" id="import-back">← Back</button>
+      <h3>Import a wallet <button type="button" class="tip-btn" data-tip="tip-import" aria-label="About importing" aria-expanded="false"></button></h3>
+      <div class="tip" id="tip-import" hidden>
+        <p>ANET: the same address as the A Network app and earlier versions of this wallet.</p>
+        <p>BNB Smart Chain / Ethereum: a BIP-39 phrase gives the standard address (m/44'/60'/0'/0/0), as in other wallets. A private key gives the address of that same key.</p>
+        <p>Your phrase never leaves this computer.</p>
+      </div>
+      <label for="import-secret">Recovery phrase or private key</label>
+      <textarea id="import-secret" rows="3" placeholder="word word word…  or  0x… hex key" autocomplete="off" spellcheck="false"></textarea>
+      <label for="import-pw">New password</label>
+      <div class="pw"><input type="password" id="import-pw" placeholder="At least 8 characters" autocomplete="new-password"><button type="button" class="eye" data-eye="import-pw" aria-label="Show password"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <label for="import-pw2">Confirm password</label>
+      <div class="pw"><input type="password" id="import-pw2" placeholder="Repeat the password" autocomplete="new-password"><button type="button" class="eye" data-eye="import-pw2" aria-label="Show password"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <label class="check ack"><input type="checkbox" id="import-ack"> If I lose this password, A Network can't reset it.</label>
+      <button class="btn primary" id="import-btn" disabled>Import wallet</button>
     </section>
 
     <!-- BACKUP (after create, or Settings → Back up) -->
     <section id="view-backup" class="view" hidden>
-      <h3 id="backup-title">Your recovery phrase</h3>
+      <h3 id="backup-title">Save your recovery phrase</h3>
       <p class="muted" id="backup-text">Write it down in order and keep it offline. Anyone with it controls your funds.</p>
-      <div class="key-box" id="backup-key"></div>
-      <button class="btn ghost" id="copy-key-btn">Copy</button>
-      <label class="check"><input type="checkbox" id="backup-ack"> I saved it safely</label>
+      <div class="secret">
+        <div class="key-box" id="backup-key"></div>
+        <button type="button" class="reveal" id="backup-reveal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><b>Reveal</b><span>Make sure no one is watching your screen.</span></button>
+      </div>
+      <button class="btn ghost" id="copy-key-btn" disabled>Copy</button>
       <button class="btn primary" id="backup-done-btn" disabled>Continue</button>
+    </section>
+
+    <!-- CONFIRM the recovery phrase (new wallets) -->
+    <section id="view-confirm" class="view" hidden>
+      <button class="btn link back" id="confirm-back">← Back</button>
+      <h3>Confirm your recovery phrase</h3>
+      <p class="muted">Tap the missing words in order.</p>
+      <div class="key-box words quiz" id="quiz-grid"></div>
+      <div class="quiz-choices" id="quiz-choices"></div>
+      <button class="btn primary" id="quiz-btn" disabled>Confirm</button>
+    </section>
+
+    <!-- READY -->
+    <section id="view-ready" class="view" hidden>
+      <div class="welcome">
+        <span class="ready-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <h2>Your wallet is ready</h2>
+        <p class="muted">Keep your recovery phrase offline. The wallet locks itself after 15 minutes; change it in Settings.</p>
+      </div>
+      <button class="btn primary" id="ready-btn">Open wallet</button>
     </section>
 
     <!-- UNLOCK -->
@@ -112,23 +147,30 @@
           <p id="locked-next" hidden></p>
         </div>
       </div>
-      <div class="actions">
-        <button class="btn action" id="nav-send">Send</button>
-        <button class="btn action" id="nav-receive">Receive</button>
-        <button class="btn action" id="nav-swap" hidden>Swap</button>
+      <div class="tiles">
+        <div class="tile-wrap" id="buy-row">
+          <a class="tile" id="nav-buy" href="https://a-network.net/dex.html#p2p" target="_blank" rel="noopener"><span class="tile-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v17"/><path d="M16.5 7.5c0-1.9-2-3-4.5-3s-4.5 1.1-4.5 3c0 4.4 9 2.1 9 6.6 0 2-2 3.4-4.5 3.4s-4.5-1.3-4.5-3.3"/></svg></span><span>Buy</span></a>
+          <button type="button" class="tip-btn tile-tip" data-tip="tip-buy" aria-label="About Buy ANET" aria-expanded="false"></button>
+        </div>
+        <button class="tile" id="nav-swap" hidden><span class="tile-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V5"/><path d="M3.5 8.5L7 5l3.5 3.5"/><path d="M17 4v15"/><path d="M13.5 15.5L17 19l3.5-3.5"/></svg></span><span>Swap</span></button>
+        <button class="tile" id="nav-send"><span class="tile-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></span><span>Send</span></button>
+        <button class="tile" id="nav-receive"><span class="tile-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7L7 17"/><path d="M15.5 17H7V8.5"/></svg></span><span>Receive</span></button>
+      </div>
+      <div class="tip" id="tip-buy" hidden>
+        <p>Buy opens the A Network DEX P2P market: mined ANET from miners for USDT, USDC or wANET (BNB Chain). It opens at Layer 1 block 60,000. Each trade is an atomic swap: both sides complete or both are refunded. The buyer pays a 0.25 % fee.</p>
+      </div>
+      <div class="ant-name" id="dash-name" hidden></div>
+      <div class="tabs-row">
+        <div class="tabs" role="tablist" aria-label="Wallet">
+          <button class="tab active" id="tab-tokens" role="tab" aria-selected="true">Tokens</button>
+          <button class="tab" id="tab-activity" role="tab" aria-selected="false">Activity</button>
+        </div>
         <button class="icon-btn" id="refresh-btn" title="Refresh" aria-label="Refresh">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
         </button>
       </div>
-      <div class="buy" id="buy-row">
-        <a class="btn ghost" id="buy-anet" href="https://a-network.net/dex.html#p2p" target="_blank" rel="noopener">Buy ANET</a>
-        <button type="button" class="tip-btn" data-tip="tip-buy" aria-label="About Buy ANET" aria-expanded="false"></button>
-      </div>
-      <div class="tip" id="tip-buy" hidden>
-        <p>Buy mined ANET from miners for USDT, USDC or wANET (BNB Chain) on the DEX P2P market. It opens at Layer 1 block 60,000. Each trade is an atomic swap: both sides complete or both are refunded. The buyer pays a 0.25 % fee.</p>
-      </div>
-      <div class="ant-name" id="dash-name" hidden></div>
-      <div class="asset-list" id="asset-list" hidden></div>
+      <div class="asset-list" id="asset-list"></div>
+      <div class="asset-list" id="activity-list" hidden></div>
       <div class="foot-links">
         <button class="btn link" id="sites-btn">Connected sites</button>
         <a class="btn link" id="bridge-link" href="https://a-network.net/dex.html" target="_blank" rel="noopener">A Network DEX</a>

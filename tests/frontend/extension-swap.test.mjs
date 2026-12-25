@@ -111,7 +111,7 @@ async function bootPopup({ net = '56', bsc = fakeBsc() } = {}) {
     id, hidden: false, disabled: false, value: '', className: '', style: {}, dataset: {}, listeners: {}, children: [], text: '',
     get textContent() { return this.text + this.children.map((c) => c.textContent).join(''); },
     set textContent(v) { this.text = String(v); this.children = []; },
-    addEventListener(type, fn) { this.listeners[type] = fn; }, setAttribute() {},
+    addEventListener(type, fn) { this.listeners[type] = fn; }, setAttribute() {}, classList: { toggle() {}, add() {}, remove() {} },
     appendChild(n) { this.children.push(n); }, append(...n) { this.children.push(...n.map((x) => (typeof x === 'string' ? { textContent: x } : x))); },
   });
   const signed = [];

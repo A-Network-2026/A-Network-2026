@@ -138,6 +138,14 @@ window.anet.on('accountsChanged', (accts) => { /* … */ });
 
 ## Changes in 1.5.0
 
+- **A new home and setup**, on the layout people know from established wallets (studied in MetaMask's own extension,
+  drawn in A Network's design, no code or artwork copied): action tiles (Buy, Swap, Send, Receive), Tokens and
+  Activity tabs, the official token logos (A Network's own, and BNB, ETH, USDT and USDC as the DEX shows them, from
+  `assets/img/tokens`; a token carries its network's badge) and the ANET Layer 1 transfers from
+  `GET /accounts/:address/activity` (BNB Smart Chain and Ethereum link to their explorer). Setup: Create a new wallet /
+  I already have a wallet; the password typed twice, with show / hide and the acknowledgment that A Network cannot
+  reset it; the recovery phrase hidden until Reveal; three of its words to confirm before a new wallet opens; then
+  Your wallet is ready. Settings → Back up shows the phrase hidden until Reveal as well.
 - **Send confirm screen** on every network, instead of the browser's own dialog: the amount, the network, the
   recipient (with its `.ant` name), the network fee(s), on ANET L1 the ANET Core Wallet fee and the total.
   Nothing is signed before Confirm & Send; errors stay under the form. Amounts are read as exact decimals
@@ -280,6 +288,7 @@ Security fixes from the December 2026 audit.
 | `store/`, `STORE_LISTING.md` | Chrome Web Store images and listing text (not in the package) |
 | `lib/network-fee.js` | Reads `GET /network/fee` and formats the fixed network fee |
 | `lib/wallet-fee.js` | The ANET Core Wallet fee: its address, amount, the cost of a send and the fee memo |
+| `icons/tokens/` | Official BNB, ETH, USDT and USDC logos (copies of the DEX's `assets/img/tokens`) |
 | `lib/vesting.js` | Spendable and locked ANET of an account (AIP-2) |
 | `vendor/anet-crypto.bundle.js` | Vendored `@noble` secp256k1 / sha256 / ripemd160 |
 

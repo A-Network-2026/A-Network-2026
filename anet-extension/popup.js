@@ -76,34 +76,46 @@ async function route() {
   show('view-onboarding');
 }
 
-/* ── onboarding ──────────────────────────────────────────────────── */
+/* ── onboarding: welcome → password → recovery phrase → confirm 3 words → ready (or import) ── */
+let backupFresh = false; // a new wallet's phrase must be confirmed before the wallet opens
+let quiz = null; // { words, blanks: [3 positions], filled: [] }
+
 function initOnboarding() {
-  document.querySelectorAll('.tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
-      $('pane-create').hidden = tab.dataset.tab !== 'create';
-      $('pane-import').hidden = tab.dataset.tab !== 'import';
-    });
-  });
+  $('start-create').addEventListener('click', () => show('view-create'));
+  $('start-import').addEventListener('click', () => show('view-import'));
+  $('create-back').addEventListener('click', () => show('view-onboarding'));
+  $('import-back').addEventListener('click', () => show('view-onboarding'));
+  document.querySelectorAll('[data-eye]').forEach((b) => b.addEventListener('click', () => {
+    const input = $(b.dataset.eye), shown = input.type === 'text';
+    input.type = shown ? 'password' : 'text';
+    b.setAttribute('aria-label', shown ? 'Show password' : 'Hide password');
+  }));
+  // Each button waits for a long enough password, typed twice, and the acknowledgment that nobody can reset it.
+  const gate = (ids, btn, extra = () => true) => {
+    const check = () => { $(btn).disabled = !($(ids[0]).value.length >= 8 && $(ids[0]).value === $(ids[1]).value && $(ids[2]).checked && extra()); };
+    [...ids, 'import-secret'].forEach((id) => ['input', 'change'].forEach((t) => $(id).addEventListener(t, check)));
+  };
+  gate(['create-pw', 'create-pw2', 'create-ack'], 'create-btn');
+  gate(['import-pw', 'import-pw2', 'import-ack'], 'import-btn', () => !!$('import-secret').value.trim());
 
   // A new wallet is a 12-word BIP-39 phrase: ANET from the phrase as in the A Network app, EVM from m/44'/60'/0'/0/0.
   $('create-btn').addEventListener('click', async () => {
-    const pw = $('create-pw').value, pw2 = $('create-pw2').value;
-    if (pw.length < 8) return toast('Password must be at least 8 characters', 'err');
-    if (pw !== pw2) return toast('Passwords do not match', 'err');
+    const pw = $('create-pw').value;
+    if (pw.length < 8 || pw !== $('create-pw2').value) return toast('The passwords do not match', 'err');
     const btn = $('create-btn'); btn.disabled = true;
     try {
       const phrase = await K().create(pw);
-      $('create-pw').value = ''; $('create-pw2').value = '';
+      ['create-pw', 'create-pw2'].forEach((id) => { $(id).value = ''; });
+      $('create-ack').checked = false;
       showBackup('phrase', phrase, true);
-    } catch (e) { toast(e.message || 'Create failed', 'err'); } finally { btn.disabled = false; }
+    } catch (e) { toast(e.message || 'Create failed', 'err'); btn.disabled = false; }
   });
 
   $('import-btn').addEventListener('click', async () => {
     let secret = $('import-secret').value.trim();
     const pw = $('import-pw').value;
-    if (!secret) return toast('Enter your seed phrase or key', 'err');
-    if (pw.length < 8) return toast('Password must be at least 8 characters', 'err');
+    if (!secret) return toast('Enter your recovery phrase or key', 'err');
+    if (pw.length < 8 || pw !== $('import-pw2').value) return toast('The passwords do not match', 'err');
     try {
       const standard = W().standardPhrase(secret);
       if (standard) {
@@ -117,28 +129,51 @@ function initOnboarding() {
         if (useStandard) secret = standard;
       }
       await K().importSecret(secret, pw);
-      $('import-secret').value = ''; $('import-pw').value = '';
+      ['import-secret', 'import-pw', 'import-pw2'].forEach((id) => { $(id).value = ''; });
+      $('import-ack').checked = false;
       toast('Wallet imported', 'ok');
       openDashboard();
     } catch (e) { toast(e.message || 'Import failed', 'err'); }
   });
 
-  $('backup-ack').addEventListener('change', (e) => { $('backup-done-btn').disabled = !e.target.checked; });
+  $('backup-reveal').addEventListener('click', () => {
+    $('backup-key').classList.remove('blurred');
+    $('backup-reveal').hidden = true;
+    $('copy-key-btn').disabled = false;
+    $('backup-done-btn').disabled = false;
+  });
   $('copy-key-btn').addEventListener('click', () => { navigator.clipboard.writeText(backupKeyHex); toast('Copied. Clear your clipboard after saving it.', 'ok'); });
-  $('backup-done-btn').addEventListener('click', () => { backupKeyHex = ''; $('backup-key').textContent = ''; openDashboard(); });
-  document.querySelectorAll('[data-tip]').forEach((b) => b.addEventListener('click', () => toggleTip(b.dataset.tip, $(b.dataset.tip).hidden)));
+  $('backup-done-btn').addEventListener('click', () => {
+    if (backupFresh) { startQuiz(); return; }
+    endBackup();
+    openDashboard();
+  });
+  $('confirm-back').addEventListener('click', () => show('view-backup'));
+  $('quiz-btn').addEventListener('click', () => { endBackup(); show('view-ready'); });
+  $('ready-btn').addEventListener('click', openDashboard);
+  document.querySelectorAll('[data-tip]').forEach((b) => b.addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    toggleTip(b.dataset.tip, $(b.dataset.tip).hidden);
+  }));
 }
 
-// The backup screen: a phrase as numbered words, a key as text. `fresh` (just created) needs the checkbox.
+function endBackup() {
+  backupKeyHex = ''; backupFresh = false; quiz = null;
+  $('backup-key').textContent = '';
+  $('quiz-grid').textContent = '';
+}
+
+// The backup screen: a phrase as numbered words, a key as text, hidden until Reveal. A new wallet goes on to the check.
 function showBackup(kind, secret, fresh) {
   backupKeyHex = secret;
-  $('backup-title').textContent = kind === 'phrase' ? 'Your recovery phrase' : 'Your private key';
+  backupFresh = !!fresh && kind === 'phrase';
+  $('backup-title').textContent = kind === 'phrase' ? 'Save your recovery phrase' : 'Your private key';
   $('backup-text').textContent = kind === 'phrase'
-    ? 'Write the words down in order and keep them offline. Anyone with them controls your funds.'
+    ? 'Write the 12 words down in order and keep them offline. Anyone with them controls your funds.'
     : 'This wallet has no recovery phrase. Keep this key offline: anyone with it controls your funds.';
   const box = $('backup-key');
   box.textContent = '';
-  box.className = kind === 'phrase' ? 'key-box words' : 'key-box';
+  box.className = kind === 'phrase' ? 'key-box words blurred' : 'key-box blurred';
   if (kind === 'phrase') {
     String(secret).split(/\s+/).forEach((w, i) => {
       const cell = document.createElement('span');
@@ -147,8 +182,52 @@ function showBackup(kind, secret, fresh) {
       box.appendChild(cell);
     });
   } else box.textContent = secret;
-  $('backup-ack').checked = !fresh; $('backup-done-btn').disabled = fresh;
+  $('backup-reveal').hidden = false;
+  $('copy-key-btn').disabled = true;
+  $('backup-done-btn').disabled = true;
+  $('backup-done-btn').textContent = backupFresh ? 'Continue' : 'Done';
   show('view-backup');
+}
+
+// Three random words of the new phrase are left blank; the user taps them in order.
+function startQuiz() {
+  const words = String(backupKeyHex).split(/\s+/);
+  const blanks = new Set();
+  const r = new Uint32Array(1);
+  while (blanks.size < 3) { crypto.getRandomValues(r); blanks.add(r[0] % words.length); }
+  quiz = { words, blanks: [...blanks].sort((a, b) => a - b), filled: [] };
+  renderQuiz();
+  show('view-confirm');
+}
+
+function renderQuiz() {
+  const grid = $('quiz-grid');
+  grid.textContent = '';
+  quiz.words.forEach((w, i) => {
+    const k = quiz.blanks.indexOf(i);
+    const cell = document.createElement('span');
+    const n = document.createElement('b'); n.textContent = String(i + 1);
+    cell.append(n, document.createTextNode(k < 0 ? w : (quiz.filled[k] || '')));
+    if (k >= 0) cell.className = quiz.filled[k] ? 'blank filled' : k === quiz.filled.length ? 'blank next' : 'blank';
+    grid.appendChild(cell);
+  });
+  const choices = $('quiz-choices');
+  choices.textContent = '';
+  const used = quiz.filled.slice();
+  quiz.blanks.map((i) => quiz.words[i]).sort().forEach((w) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = w;
+    const at = used.indexOf(w);
+    if (at >= 0) { used.splice(at, 1); b.disabled = true; }
+    b.addEventListener('click', () => {
+      const want = quiz.words[quiz.blanks[quiz.filled.length]];
+      if (w !== want) { toast(`That is not word ${quiz.blanks[quiz.filled.length] + 1}. Check your written phrase.`, 'err'); return; }
+      quiz.filled.push(w);
+      renderQuiz();
+    });
+    choices.appendChild(b);
+  });
+  $('quiz-btn').disabled = quiz.filled.length < quiz.blanks.length;
 }
 
 /* ── unlock ──────────────────────────────────────────────────────── */
@@ -189,7 +268,8 @@ function renderAccount() {
   $('dash-addr').textContent = addr ? addr.slice(0, isEvm() ? 6 : 8) + '…' + addr.slice(-4) : '';
   $('dash-addr').title = addr;
   $('asset-list').textContent = ''; // the other network's rows never linger while this one loads
-  $('asset-list').hidden = true;
+  $('activity-list').textContent = '';
+  showTab(dashTab);
   $('evm-tip-btn').hidden = !isEvm();
   $('evm-tip-text').textContent = K() && K().evmSource() === 'phrase' ? TIP_PHRASE : TIP_KEY;
   toggleTip('evm-tip', false);
@@ -206,27 +286,119 @@ async function loadEvmBalance() {
   $('bal-ants').textContent = chain.name;
   $('dash-name').hidden = true;
   showLocked({ locked: 0, next: null });
-  const list = $('asset-list');
-  list.textContent = '';
-  list.hidden = !chain.tokens.length;
+  $('asset-list').textContent = '';
+  const native = tokenRow({ symbol: chain.symbol, name: chain.symbol === 'ETH' ? 'Ether' : chain.symbol, sub: chain.name, amount: '…' });
   try {
     const wei = BigInt(await EVM().rpc(id, 'eth_getBalance', [addr, 'latest']));
     if (Number(net) !== id) return;
     $('bal-anet').textContent = EVM().formatUnits(wei, 18, 5);
+    native.textContent = EVM().formatUnits(wei, 18, 6);
   } catch (_) {
     if (Number(net) !== id) return;
     $('bal-anet').textContent = '—';
     $('bal-ants').textContent = `${chain.name}: balance unavailable`;
+    native.textContent = '—';
   }
   chain.tokens.forEach((t) => {
-    const amt = document.createElement('span'); amt.textContent = '…';
-    const row = document.createElement('div'); row.className = 'asset-row';
-    const sym = document.createElement('b'); sym.textContent = t.symbol;
-    row.append(sym, amt); list.appendChild(row);
+    const amt = tokenRow({ symbol: t.symbol, name: t.symbol, sub: chain.name, amount: '…', badge: `icons/chain-${id}.svg` });
     EVM().tokenBalance(id, t.address, addr)
       .then((v) => { amt.textContent = EVM().formatUnits(v, t.decimals, 4); })
       .catch(() => { amt.textContent = '—'; });
   });
+}
+
+// The official logos (A Network's own; the others as the DEX shows them, assets/img/tokens).
+const TOKEN_LOGOS = { ANET: 'icons/icon-128.png', WANET: 'icons/icon-128.png', BNB: 'icons/tokens/bnb.png', ETH: 'icons/tokens/eth.png', USDT: 'icons/tokens/usdt.png', USDC: 'icons/tokens/usdc.png' };
+
+// One row of the Tokens tab: logo (a token carries its network's badge), name, network and amount. Returns the amount.
+function tokenRow({ symbol, name, sub, amount, badge }) {
+  const row = document.createElement('div'); row.className = 'asset-row';
+  const icon = document.createElement('span'); icon.className = 'tok';
+  const logo = TOKEN_LOGOS[String(symbol).toUpperCase()];
+  if (logo) { const img = document.createElement('img'); img.src = logo; img.alt = ''; icon.appendChild(img); } else { icon.classList.add('initials'); icon.textContent = String(symbol).slice(0, 2).toUpperCase(); }
+  if (badge) { const b = document.createElement('img'); b.className = 'badge'; b.src = badge; b.alt = ''; icon.appendChild(b); }
+  const text = document.createElement('span'); text.className = 'tok-text';
+  const nm = document.createElement('b'); nm.textContent = name;
+  const sb = document.createElement('small'); sb.textContent = sub;
+  text.append(nm, sb);
+  const amt = document.createElement('span'); amt.className = 'tok-amt'; amt.textContent = amount;
+  row.append(icon, text, amt);
+  $('asset-list').appendChild(row);
+  return amt;
+}
+
+/* ── Tokens / Activity tabs ── */
+let dashTab = 'tokens';
+function showTab(tab) {
+  dashTab = tab === 'activity' ? 'activity' : 'tokens';
+  [['tab-tokens', 'tokens'], ['tab-activity', 'activity']].forEach(([id, name]) => {
+    $(id).classList.toggle('active', name === dashTab);
+    $(id).setAttribute('aria-selected', String(name === dashTab));
+  });
+  $('asset-list').hidden = dashTab !== 'tokens';
+  $('activity-list').hidden = dashTab !== 'activity';
+  if (dashTab === 'activity') loadActivity();
+}
+
+const ARROW = {
+  out: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg>',
+  in: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7L7 17"/><path d="M15.5 17H7V8.5"/></svg>',
+};
+
+function listNote(text, href, label) {
+  const p = document.createElement('p'); p.className = 'empty'; p.textContent = text;
+  if (href) { const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label; p.append(' ', a); }
+  $('activity-list').appendChild(p);
+}
+
+// ANET L1 transfers from GET /accounts/:address/activity, newest first; BNB Smart Chain and Ethereum keep theirs on the explorer.
+async function loadActivity() {
+  const list = $('activity-list');
+  list.textContent = '';
+  if (isEvm()) {
+    const chain = evmChain();
+    return listNote(`Your ${chain.name} transactions are on ${chain.explorerName}.`, EVM().explorerAddress(chain.id, K().evmAddress()), `Open ${chain.explorerName}`);
+  }
+  const addr = W().currentAddress();
+  listNote('Loading…');
+  try {
+    const res = await fetch(`${API_BASE}/accounts/${encodeURIComponent(addr)}/activity?limit=50`);
+    const data = await res.json().catch(() => ({}));
+    if (isEvm() || dashTab !== 'activity' || W().currentAddress() !== addr) return;
+    list.textContent = '';
+    const rows = (Array.isArray(data.history) ? data.history : [])
+      .filter((h) => h.transaction_type === 'wallet_transfer' && (h.direction === 'incoming' || h.direction === 'outgoing'))
+      .slice(0, 20);
+    if (!rows.length) return listNote('No ANET transfers yet.');
+    rows.forEach((h) => list.appendChild(activityRow(h)));
+    listNote('', `https://a-network.net/scan.html#/address/${encodeURIComponent(addr)}`, 'View all on AnetScan');
+  } catch (_) {
+    list.textContent = '';
+    listNote('Activity is unavailable right now. Try Refresh.');
+  }
+}
+
+function activityRow(h) {
+  const out = h.direction === 'outgoing';
+  const fee = out && h.to_address === AnetWalletFee.FEE_WALLET;
+  const row = document.createElement(h.tx_hash ? 'a' : 'div');
+  row.className = 'asset-row act';
+  if (h.tx_hash) { row.href = SCAN_TX + encodeURIComponent(h.tx_hash); row.target = '_blank'; row.rel = 'noopener'; }
+  const icon = document.createElement('span'); icon.className = `tok act-ico ${out ? 'out' : 'in'}`; icon.innerHTML = ARROW[out ? 'out' : 'in'];
+  const text = document.createElement('span'); text.className = 'tok-text';
+  const title = document.createElement('b'); title.textContent = fee ? 'ANET Core Wallet fee' : out ? 'Sent' : 'Received';
+  const party = String(out ? h.to_address : h.from_address);
+  const sub = document.createElement('small');
+  sub.textContent = `${out ? 'To' : 'From'} ${party.slice(0, 8)}…${party.slice(-4)}`;
+  text.append(title, sub);
+  const amt = document.createElement('span'); amt.className = `tok-amt ${out ? '' : 'plus'}`;
+  amt.textContent = `${out ? '−' : '+'}${anetText(Number(h.amount) || 0)}`;
+  const when = new Date(h.confirmed_at || h.created_at);
+  const st = document.createElement('small');
+  st.textContent = h.status !== 'confirmed' ? 'Pending' : isNaN(when) ? '' : when.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  amt.appendChild(st);
+  row.append(icon, text, amt);
+  return row;
 }
 
 async function evmAvailable(chain, token) {
@@ -298,13 +470,13 @@ async function loadBalance(addr) {
     showLocked(bal);
     $('send-avail').textContent = `Available: ${anetText(ants)}`;
     $('send-avail').dataset.ants = String(ants);
-    await renderAssets(data.asset_balances || {});
+    await renderAssets(data.asset_balances || {}, ants);
   } catch (e) {
     if (isEvm()) return;
     $('bal-anet').textContent = '—';
     $('bal-ants').textContent = 'balance unavailable';
     showLocked({ locked: 0, next: null });
-    await renderAssets({});
+    await renderAssets({}, null);
   }
 }
 
@@ -344,7 +516,7 @@ function formatAssetUnits(units, decimals) {
   return fmt(amount, amount >= 1 ? 6 : 8);
 }
 
-async function renderAssets(rawBalances) {
+async function renderAssets(rawBalances, ants) {
   const list = $('asset-list');
   if (!list) return;
   const meta = await loadTokenMetadata();
@@ -359,23 +531,16 @@ async function renderAssets(rawBalances) {
     .filter((asset) => asset.symbol && Number.isFinite(asset.units) && asset.units > 0)
     .sort((a, b) => a.symbol.localeCompare(b.symbol));
 
-  list.hidden = entries.length === 0;
   list.textContent = '';
-  entries.forEach((asset) => {
-    const row = document.createElement('div');
-    row.className = 'asset-row';
-    const sym = document.createElement('b');
-    sym.textContent = asset.symbol;
-    const amt = document.createElement('span');
-    amt.textContent = formatAssetUnits(asset.units, asset.decimals);
-    row.append(sym, amt);
-    list.appendChild(row);
-  });
+  tokenRow({ symbol: 'ANET', name: 'ANET', sub: 'A Network Layer 1 · spendable', amount: ants == null ? '—' : fmt(ants / ANTS_PER_ANET, 8) });
+  entries.forEach((asset) => tokenRow({ symbol: asset.symbol, name: asset.symbol, sub: 'ANRC-20 · Layer 1', amount: formatAssetUnits(asset.units, asset.decimals) }));
 }
 
 function initDashboard() {
   $('copy-addr-btn').addEventListener('click', () => { navigator.clipboard.writeText(currentAddress()); toast('Address copied', 'ok'); });
   $('refresh-btn').addEventListener('click', openDashboard);
+  $('tab-tokens').addEventListener('click', () => showTab('tokens'));
+  $('tab-activity').addEventListener('click', () => showTab('activity'));
   $('locked-tip-btn').addEventListener('click', () => toggleLockedTip($('locked-tip').hidden));
   $('lock-btn').addEventListener('click', doLock);
   $('net-select').addEventListener('change', (e) => switchNetwork(e.target.value));

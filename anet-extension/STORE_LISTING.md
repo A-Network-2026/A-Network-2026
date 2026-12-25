@@ -5,9 +5,12 @@ verified), approved and published on 22 December 2026:
 https://chromewebstore.google.com/detail/anet-core-wallet/iphcabiclimmobjehlknfoommoiokbon
 
 **Next submission: 1.5.0** (`anet-core-wallet-1.5.0.zip`, the contents of `anet-extension/` without `store/`,
-`README.md` and this file). 1.4.0 was never submitted; 1.5.0 includes its Swap and Buy ANET, adds the send
-confirm screen and the ANET Core Wallet fee, and removes the `api.dexscreener.com` host permission. Images:
-`store/` (1280×800 screenshots, 440×280 promo tile; 24-bit PNG, no alpha). Store icon: `icons/icon-128.png`.
+`README.md` and this file). 1.4.0 was never submitted; 1.5.0 includes its Swap and Buy ANET, adds the new home and
+setup, the send confirm screen and the ANET Core Wallet fee, and removes the `api.dexscreener.com` host permission.
+Images (`store/`, 24-bit PNG, no alpha): `screenshot-1-home`, `-2-fees`, `-3-setup`, `-4-approval` (1280×800, real
+1.5.0 screens: a fresh wallet; the confirm screen with an example amount; Activity from a public Layer 1 account; the
+words of the throwaway phrase blurred) and `promo-440x280`. They replace the 1.3.0 screenshots, which showed a US dollar
+value the wallet no longer shows. Store icon: `icons/icon-128.png`.
 
 ## Store listing
 
@@ -39,6 +42,9 @@ ANET Core Wallet is A Network's own self-custody wallet for ANET Layer 1, BNB Sm
   confirm. Token approvals are for the exact amount, never unlimited.
 - Buy ANET. A shortcut on the ANET view opens the A Network DEX P2P market, where miners sell mined ANET for
   USDT, USDC or wANET (BNB Chain) in atomic swaps.
+- Clear and familiar. A home screen with Buy, Swap, Send and Receive, your tokens with their official logos and
+  your ANET activity, and a guided setup that hides your recovery phrase until you reveal it and checks three of
+  its words.
 - Fees shown before you send. Every send opens a confirm screen with the network, the recipient, the amount,
   the network fee and the total. On ANET Layer 1, ANET Core Wallet charges a wallet fee of 0.00025 ANET
   (25,000 ANTS) per send, paid to A Network as a second transfer right after yours, with its own Layer 1
