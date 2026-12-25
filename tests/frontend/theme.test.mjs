@@ -6,8 +6,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { read, ROOT } from './harness.mjs';
 
-// wallet/ has its own copy (wallet/assets/js/theme-init.js); tools/deploy-*.html load nothing from the network.
-const SKIP = new Set(['wallet', 'tools', 'anet-extension', 'contracts', 'node_modules', 'tests']);
+// wallet/ has its own copy (wallet/assets/js/theme-init.js); tools/deploy-*.html load nothing from the network;
+// anet-wallet-app/ only holds a generated copy of the extension's page.
+const SKIP = new Set(['wallet', 'tools', 'anet-extension', 'anet-wallet-app', 'contracts', 'node_modules', 'tests']);
 const pages = (dir = '') => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => {
   const rel = path.posix.join(dir, e.name);
   if (e.isDirectory()) return SKIP.has(e.name) || e.name.startsWith('.') ? [] : pages(rel);

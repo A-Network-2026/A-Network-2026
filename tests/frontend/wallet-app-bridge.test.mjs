@@ -1,0 +1,113 @@
+// ANET Core Wallet app (anet-wallet-app/web/bridge.js): the extension's wallet page gets the app's stored data
+// before any wallet script runs, every change is saved back in the app (the session only in memory), an expired
+// session locks when the app returns, and only Layer 1 POSTs go through the app.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const BRIDGE = fs.readFileSync(path.join(ROOT, 'anet-wallet-app/web/bridge.js'), 'utf8');
+const plain = (value) => JSON.parse(JSON.stringify(value));
+const tick = () => new Promise((resolve) => setImmediate(resolve));
+const L1 = 'https://explorer.a-network.net';
+
+async function boot({ local = {}, ls = {} } = {}) {
+  const native = [];
+  const loaded = [];
+  const events = [];
+  const web = [];
+  const confirms = [];
+  const forget = { textContent: 'Remove wallet from this browser' };
+  const body = { textContent: '', appendChild: (s) => { loaded.push(s.src); setImmediate(() => s.onload()); } };
+  const answers = { init: { version: '1.5.0', local, ls }, save: true, post: { status: 200, body: '{"transaction_id":"tx-1"}' } };
+  const ctx = vm.createContext({ console, setTimeout, setImmediate, Response, Event });
+  ctx.window = ctx;
+  ctx.AnetNative = {
+    postMessage: (raw) => {
+      const m = JSON.parse(raw);
+      native.push(m);
+      setImmediate(() => ctx.__anetBridge.resolve(m.id, true, answers[m.op]));
+    },
+  };
+  ctx.document = {
+    hidden: false,
+    body,
+    getElementById: (id) => (id === 'forget-btn' ? forget : null),
+    createElement: () => ({}),
+    addEventListener: () => {},
+    dispatchEvent: (e) => { events.push(e.type); },
+  };
+  ctx.navigator = { clipboard: { writeText: async () => {} } };
+  ctx.fetch = async (url, init) => { web.push({ url: String(url), method: (init && init.method) || 'GET' }); return new Response('{}'); };
+  ctx.confirm = (message) => { confirms.push(message); return true; };
+  ctx.__ANET_SCRIPTS = ['lib/theme.js', 'lib/anet-wallet.js', 'popup.js'];
+  vm.runInContext(BRIDGE, ctx, { filename: 'bridge.js' });
+  for (let i = 0; i < 100 && !events.includes('DOMContentLoaded'); i++) await tick();
+  assert.equal(body.textContent, '', 'the wallet started');
+  const saves = () => native.filter((m) => m.op === 'save').map((m) => m.args);
+  return { ctx, native, loaded, events, web, confirms, forget, saves };
+}
+
+test('the wallet scripts run in order only after the app has handed over the stored data', async () => {
+  const app = await boot({ local: { 'acw:net': 'bsc' }, ls: { 'acw:vault': 'encrypted' } });
+  assert.equal(app.native[0].op, 'init');
+  assert.deepEqual(app.loaded, ['lib/theme.js', 'lib/anet-wallet.js', 'popup.js']);
+  assert.deepEqual(app.events, ['DOMContentLoaded']);
+  assert.equal(app.ctx.localStorage.getItem('acw:vault'), 'encrypted');
+  assert.equal(app.ctx.localStorage.getItem('missing'), null);
+  assert.deepEqual(plain(await app.ctx.chrome.storage.local.get({ 'acw:net': 'anet', 'acw:autolock': 15 })), { 'acw:net': 'bsc', 'acw:autolock': 15 });
+  assert.equal(app.ctx.chrome.runtime.getManifest().version, '1.5.0');
+});
+
+test('every change is saved in the app, and the unlocked session stays in memory', async () => {
+  const app = await boot({ ls: { 'acw:vault': 'encrypted' } });
+  const changes = [];
+  app.ctx.chrome.storage.onChanged.addListener((c, area) => changes.push(plain({ c, area })));
+
+  app.ctx.localStorage.setItem('acw:theme', 'dark');
+  await app.ctx.chrome.storage.local.set({ 'acw:net': 'eth' });
+  await app.ctx.chrome.storage.session.set({ 'acw:session': { until: Date.now() + 60000 } });
+  await tick();
+
+  assert.deepEqual(app.saves(), [
+    { key: 'ls', value: { 'acw:vault': 'encrypted', 'acw:theme': 'dark' } },
+    { key: 'local', value: { 'acw:net': 'eth' } },
+  ]);
+  assert.deepEqual(changes.map((x) => x.area), ['local', 'session']);
+  assert.deepEqual(changes[0].c, { 'acw:net': { newValue: 'eth' } });
+});
+
+test('an expired session is locked when the app comes back, a live one is kept', async () => {
+  const app = await boot();
+  const { session } = app.ctx.chrome.storage;
+  await session.set({ 'acw:session': { until: Date.now() + 60000 } });
+  app.ctx.__anetBridge.resumed();
+  assert.ok((await session.get('acw:session'))['acw:session']);
+
+  await session.set({ 'acw:session': { until: Date.now() - 1 } });
+  app.ctx.__anetBridge.resumed();
+  await tick();
+  assert.deepEqual(plain(await session.get('acw:session')), {});
+});
+
+test('Layer 1 POSTs go through the app; reads and other chains stay in the WebView', async () => {
+  const app = await boot();
+  const res = await app.ctx.fetch(`${L1}/transactions`, { method: 'POST', body: '{"tx_hash":"h"}' });
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).transaction_id, 'tx-1');
+  assert.deepEqual(app.native.at(-1), { id: app.native.at(-1).id, op: 'post', args: { url: `${L1}/transactions`, body: '{"tx_hash":"h"}' } });
+
+  await app.ctx.fetch(`${L1}/sync/head`);
+  await app.ctx.fetch('https://bsc-dataseed.bnbchain.org/', { method: 'POST', body: '{}' });
+  assert.deepEqual(app.web, [{ url: `${L1}/sync/head`, method: 'GET' }, { url: 'https://bsc-dataseed.bnbchain.org/', method: 'POST' }]);
+});
+
+test('the page speaks of this device, not a browser', async () => {
+  const app = await boot();
+  assert.equal(app.forget.textContent, 'Remove wallet from this device');
+  app.ctx.confirm('Remove this wallet from this browser? Make sure you have your recovery phrase or key backed up.');
+  assert.match(app.confirms[0], /^Remove this wallet from this device\?/);
+});
