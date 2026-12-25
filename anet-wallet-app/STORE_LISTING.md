@@ -1,7 +1,7 @@
 # ANET Core Wallet app — Google Play and App Store
 
 **Google Play:** "ANET Core Wallet" (`com.anetwork.wallet`), app id 4974678083663281287, in the "A Network Dev"
-developer account (a personal account). Internal testing: release 1 (1.0.0), 26 December 2026, for the account's
+developer account (a personal account). Internal testing: release 3 (1.1.0, import tokens), 26 December 2026, for the account's
 tester list (18 testers): https://play.google.com/apps/internaltest/4699841124475458367. Closed testing (Alpha): release
 2 (1.0.0) for the same list in all countries, sent to Google for review with the store listing and app content on 26
 December 2026 (financial features: cryptocurrency wallet, non-custodial, for every listed country). Testers join at
@@ -11,8 +11,8 @@ Upload key: `~/.secrets/android/anet-core-wallet-upload.jks`, outside the reposi
 signing key (Play App Signing).
 
 **App Store:** app id 6852229539 (`com.anetwork.wallet`, SKU anetcorewallet001) on team L792KSQ9VC (A Network LLC
-in App Store Connect; the team that signs the A Network app), profile "ANET Core Wallet App Store". Builds 1 and 2
-(1.0.0) are in TestFlight for the internal group "A Network Testers". Upload: `flutter build ipa --release
+in App Store Connect; the team that signs the A Network app), profile "ANET Core Wallet App Store". Builds 1, 2 (1.0.0)
+and 3 (1.1.0) are in TestFlight for the internal group "A Network Testers" (three team members). Upload: `flutter build ipa --release
 --export-options-plist=ios/ExportOptions.plist`, then `xcrun altool --upload-app` with the App Store Connect API key.
 The App Store listing, screenshots and review submission come before production.
 
