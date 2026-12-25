@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ANET Core Wallet Extension Privacy Policy - A Network</title>
-  <meta name="description" content="Privacy Policy of the ANET Core Wallet browser extension: a self-custody wallet whose keys never leave your browser.">
+  <title>ANET Core Wallet Privacy Policy (extension and app) - A Network</title>
+  <meta name="description" content="Privacy Policy of ANET Core Wallet, the browser extension and the Android and iOS app: a self-custody wallet whose keys never leave your device.">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network">
-  <meta property="og:title" content="ANET Core Wallet Extension Privacy Policy - A Network">
-  <meta property="og:description" content="Privacy Policy of the ANET Core Wallet browser extension: a self-custody wallet whose keys never leave your browser.">
+  <meta property="og:title" content="ANET Core Wallet Privacy Policy (extension and app) - A Network">
+  <meta property="og:description" content="Privacy Policy of ANET Core Wallet, the browser extension and the Android and iOS app: a self-custody wallet whose keys never leave your device.">
   <meta property="og:url" content="https://a-network.net/wallet-extension-privacy.html">
   <meta property="og:image" content="https://a-network.net/logo.png">
   <link rel="canonical" href="https://a-network.net/wallet-extension-privacy.html">
@@ -44,8 +44,8 @@
   <main id="main" class="page doc">
     <section class="hero">
       <p class="muted">Last updated: December 26, 2026</p>
-      <h1>ANET Core Wallet Extension Privacy Policy</h1>
-      <p>ANET Core Wallet (until version 1.2.4: ANET Wallet) is a self-custody browser wallet for A Network Layer 1, BNB Smart Chain and Ethereum. Your private key and recovery phrase never leave your browser, and A Network does not collect personal information through the extension. The main <a href="privacy.html">A Network Privacy Policy</a> covers our app, website and services.</p>
+      <h1>ANET Core Wallet Privacy Policy</h1>
+      <p>ANET Core Wallet (until version 1.2.4: ANET Wallet) is a self-custody browser wallet for A Network Layer 1, BNB Smart Chain and Ethereum. Your private key and recovery phrase never leave your browser, and A Network does not collect personal information through the extension. Sections 1 to 4 describe the browser extension; section 5 describes the Android and iOS app. The main <a href="privacy.html">A Network Privacy Policy</a> covers the A Network mining app, website and services.</p>
     </section>
 
     <section class="card">
@@ -82,8 +82,19 @@
       <p>No analytics, no tracking of your browsing, no advertising, and no sale or sharing of personal information.</p>
     </section>
 
+    <section class="card" id="app">
+      <h2>5. The Android and iOS app</h2>
+      <ul>
+        <li>The app (<code>com.anetwork.wallet</code>) is the same wallet as the extension. Your encrypted private key and recovery phrase, your public addresses and your settings are stored only on your phone: in the iOS Keychain, or on Android in storage encrypted with a key from the Android Keystore. They never move to another device: Android backups exclude the app, and on iOS they are this-device-only Keychain items, which cannot be restored to a different device.</li>
+        <li>The key derived from your password is kept only in the app's memory while the wallet is unlocked. Auto-lock, Lock and closing the app clear it. Android blocks screenshots of the app, and both systems hide it in the app switcher.</li>
+        <li>The app sends the same data as the extension to the same networks (section 2). It does not connect to websites, so section 3 does not apply. Links such as AnetScan open in your browser.</li>
+        <li><strong>Remove wallet</strong> in the app erases its data from the phone. Deleting the app does the same on Android; on iOS the system keeps Keychain data after an app is deleted, so use Remove wallet first if you want the encrypted wallet gone from the iPhone.</li>
+        <li>No analytics, no advertising and no tracking, as in section 4.</li>
+      </ul>
+    </section>
+
     <section class="card">
-      <h2>5. Changes and contact</h2>
+      <h2>6. Changes and contact</h2>
       <p>If this policy changes, the new version will be posted on this page with a new date. Questions: <a href="mailto:info@a-network.net">info@a-network.net</a>.</p>
     </section>
   </main>

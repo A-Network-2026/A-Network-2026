@@ -1,1 +1,7 @@
 #include "Generated.xcconfig"
+// App Store signing (team L792KSQ9VC, which also signs the A Network app). The distribution certificate must be in
+// the login keychain; the profile is installed from App Store Connect.
+CODE_SIGN_STYLE=Manual
+CODE_SIGN_IDENTITY=Apple Distribution
+DEVELOPMENT_TEAM=L792KSQ9VC
+PROVISIONING_PROFILE_SPECIFIER=ANET Core Wallet App Store
