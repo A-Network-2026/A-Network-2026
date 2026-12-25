@@ -42,17 +42,21 @@ wallet as the ANET Core Wallet browser extension, on your phone.
   minimum you will receive and a confirm screen before anything is signed. Swaps go through A Network's fee router
   and include a 0.875 % A Network fee, shown before you confirm. Token approvals are for the exact amount, never
   unlimited.
-- Import tokens. On BNB Smart Chain and Ethereum, add any ERC-20 / BEP-20 token by its contract address: the
-  wallet reads its symbol and decimals from the chain, then shows its balance and can send it.
-- Buy ANET. A shortcut opens the A Network DEX P2P market in your browser, where miners sell mined ANET for USDT,
-  USDC or wANET (BNB Chain) in atomic swaps.
+- Swap on A Network Layer 1. Swap ANET for ANRC-20 tokens through Layer 1's own pools, with the quote, the minimum
+  you receive, the pool fee and every fee shown first.
+- Tokens. Import and send ANRC-20 tokens on Layer 1 by their symbol, and add any ERC-20 / BEP-20 token on BNB Smart
+  Chain and Ethereum by its contract address: the wallet reads the token from the chain, then shows its balance.
+- Trade. Swap here, or open the A Network P2P market, where miners sell mined ANET for USDT, USDC or wANET in atomic
+  swaps, the DEX and the chart in your browser.
+- Activity with links. Every transaction opens on AnetScan, BscScan or Etherscan.
+- Test networks. Show the ANET testnet in Settings to try everything with free test ANET.
 - Fees shown before you send. Every send opens a confirm screen with the network, the recipient, the amount, the
   network fee and the total. On ANET Layer 1, ANET Core Wallet charges a wallet fee of 0.00025 ANET (25,000 ANTS)
   per send, paid to A Network as a second transfer right after yours, with its own Layer 1 network fee; it is sent
   only after Layer 1 accepts your transfer. Sends in the A Network app have no wallet fee.
 - Private by design. Screenshots of the wallet are blocked, the app switcher shows no balances, and the wallet locks
   itself after the time you choose.
-- Clear and familiar. A home screen with Buy, Send and Receive, your tokens with their official logos and your ANET
+- Clear and familiar. A home screen with Trade, Swap, Send and Receive, your tokens with their official logos and your ANET
   activity, and a guided setup that hides your recovery phrase until you reveal it and checks three of its words.
 
 No analytics, no tracking, no ads. Privacy policy: https://a-network.net/wallet-extension-privacy.html#app

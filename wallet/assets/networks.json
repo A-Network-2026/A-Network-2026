@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "title": "A Network Wallet: network registry",
-  "checked_on": "2026-12-20",
+  "checked_on": "2026-12-26",
   "statement": "ANET (Layer 1), BNB Smart Chain and Ethereum are supported by A Network wallet software: ANET Core Wallet (browser extension 1.3.0) holds keys for all three; ANET Core and the app hold ANET (Layer 1) only. Solana is available for swaps on the A Network DEX with the visitor’s own wallet. Every other network is planned and not yet supported.",
   "capability_definitions": {
     "view": "A Network software shows the user’s own balance of the network’s native coin (and listed tokens) for a wallet the user holds or connects.",
@@ -79,7 +79,7 @@
         "note": "The official A Network logo, not redesigned."
       },
       "availability": "live",
-      "scope": "Wallet: view, send, receive and sign with ANET Core Wallet and ANET Core. Swap on the native Layer 1 DEX.",
+      "scope": "Wallet: view, send, receive and sign with ANET Core Wallet and ANET Core, ANRC-20 tokens included. Swap on the native Layer 1 DEX, in ANET Core Wallet and on the DEX page.",
       "capabilities": {
         "view": true,
         "send": true,
@@ -91,7 +91,7 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 462,
+            "line": 517,
             "symbol": "async function loadBalance"
           },
           {
@@ -103,19 +103,19 @@
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 891,
+            "line": 1150,
             "symbol": "async function confirmSendAnet"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 780,
+            "line": 942,
             "symbol": "/transactions"
           }
         ],
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 555,
+            "line": 631,
             "symbol": "$('nav-receive')"
           }
         ],
@@ -124,6 +124,11 @@
             "file": "assets/js/dex.js",
             "line": 1106,
             "symbol": "anetSignAction('dex_swap'"
+          },
+          {
+            "file": "anet-extension/lib/anet-l1.js",
+            "line": 71,
+            "symbol": "path: '/dex/swap/execute'"
           }
         ],
         "sign": [
@@ -208,7 +213,7 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 286,
+            "line": 294,
             "symbol": "async function loadEvmBalance"
           },
           {
@@ -220,7 +225,7 @@
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 932,
+            "line": 1214,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -232,12 +237,12 @@
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 265,
+            "line": 273,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 677,
+            "line": 803,
             "symbol": "function openReceive"
           }
         ],
@@ -334,7 +339,7 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 286,
+            "line": 294,
             "symbol": "async function loadEvmBalance"
           },
           {
@@ -346,7 +351,7 @@
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 932,
+            "line": 1214,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -358,12 +363,12 @@
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 265,
+            "line": 273,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 677,
+            "line": 803,
             "symbol": "function openReceive"
           }
         ],
@@ -380,7 +385,7 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1100,
+            "line": 1393,
             "symbol": "async function confirmSwap"
           }
         ],

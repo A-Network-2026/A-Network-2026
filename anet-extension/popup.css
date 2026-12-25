@@ -120,7 +120,10 @@ textarea { resize: vertical; font-family: var(--mono); font-size: 14px; }
 .asset-list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 .asset-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; font-size: 15px; color: var(--text); text-decoration: none; }
 .asset-row + .asset-row, .asset-list > .empty + .asset-row, .asset-row + .empty { border-top: 1px solid var(--line); }
-a.asset-row:hover { background: var(--soft-2); }
+a.asset-row:hover, button.asset-row:hover { background: var(--soft-2); }
+button.asset-row { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.balance-card { position: relative; }
+.test-pill { position: absolute; top: 10px; right: 10px; color: var(--amber); background: var(--amber-soft); }
 .tok { position: relative; flex: 0 0 38px; width: 38px; height: 38px; }
 .tok > img:first-child { width: 38px; height: 38px; border-radius: 50%; display: block; }
 .tok .badge { position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--bg); background: var(--bg); }

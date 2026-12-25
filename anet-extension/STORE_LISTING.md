@@ -14,12 +14,16 @@ Images (`store/`, 24-bit PNG, no alpha): `screenshot-1-home`, `-2-fees`, `-3-set
 words of the throwaway phrase blurred) and `promo-440x280`. They replace the 1.3.0 screenshots, which showed a US dollar
 value the wallet no longer shows. Store icon: `icons/icon-128.png`.
 
-**Next: 1.6.0** (in this repository; the Chrome Web Store takes one submission at a time, so it goes in after
-1.5.0 is approved): Import tokens on BNB Smart Chain and Ethereum, the "coming soon" rows (ANRC-20 trading on Layer 1,
-Solana) and the Activity fix. For it, add this item to the full description after "Swap on BNB Smart Chain":
+**Next: 1.7.0** (in this repository, with 1.6.0; the Chrome Web Store takes one submission at a time, so it goes in
+after 1.5.0 is approved): Import tokens (ERC-20 / BEP-20 and ANRC-20), ANRC-20 Send, Swap on Layer 1, Trade, Activity
+links on every network and the ANET testnet. For it, add these items to the full description after "Swap on BNB Smart
+Chain":
 
-- Import tokens. On BNB Smart Chain and Ethereum, add any ERC-20 / BEP-20 token by its contract address: the wallet
-  reads its symbol and decimals from the chain, then shows its balance and can send it.
+- Swap on A Network Layer 1. Swap ANET for ANRC-20 tokens through Layer 1's own pools, with every fee shown first.
+- Tokens. Import and send ANRC-20 tokens on Layer 1 by their symbol, and any ERC-20 / BEP-20 token on BNB Smart Chain
+  and Ethereum by its contract address.
+- Activity. Every transaction opens on AnetScan, BscScan or Etherscan.
+- Test networks. Show the ANET testnet in Settings to build and test with free test ANET.
 
 ## Store listing
 

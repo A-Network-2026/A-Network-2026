@@ -77,7 +77,7 @@ test('every code block has a head for its button, and every link and anchor of t
     for (const [, href] of page.matchAll(/<a [^>]*href="([^"]+)"/g)) {
       if (/^(https?:|mailto:)/.test(href)) continue;
       const [target, hash] = href.split('#');
-      let rel = target ? path.posix.normalize(path.posix.join('developers', target)) : `developers/${file}`;
+      let rel = target ? path.posix.normalize(path.posix.join('developers', target.split('?')[0])) : `developers/${file}`;
       if (rel.endsWith('/')) rel += 'index.html';
       assert.ok(fs.existsSync(path.join(ROOT, rel)), `${file}: ${href} -> ${rel}`);
       if (hash && rel.endsWith('.html')) assert.ok(read(rel).includes(`id="${hash}"`), `${file}: ${href} has no #${hash}`);

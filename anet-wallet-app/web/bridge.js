@@ -123,7 +123,7 @@
     window.fetch = async (input, options) => {
       const url = String(typeof input === 'string' ? input : (input && input.url) || '');
       const method = String((options && options.method) || 'GET').toUpperCase();
-      if (method === 'POST' && url.startsWith('https://explorer.a-network.net/')) {
+      if (method === 'POST' && /^https:\/\/(explorer|testnet)\.a-network\.net\//.test(url)) {
         const r = await call('post', { url, body: String((options && options.body) || '') });
         return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json' } });
       }

@@ -482,3 +482,39 @@ test('an imported token must be a contract with a symbol and decimals, new to th
   assert.match(T.check(bsc, full, CAKE).error, /up to 50 tokens/);
   assert.equal(T.list({ 56: [{ address: 'nope', symbol: 'X', decimals: 18 }, ...full.slice(0, 1)] }, 56).length, 1, 'a damaged entry is skipped');
 });
+
+// ANRC-20 imports (by symbol, per Layer 1 chain id), Layer 1 amounts and the local EVM history.
+test('an ANRC-20 import must exist on the node; amounts stay exact; the EVM history keeps each hash once, newest first', () => {
+  const ctx = vm.createContext({});
+  for (const f of ['lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js']) vm.runInContext(ext(f), ctx);
+  const T = ctx.AnetUserTokens, L1 = ctx.AnetL1, H = ctx.AnetEvmHistory, MAIN = 'anet-private-mainnet-1';
+
+  assert.match(T.checkL1([], 'bad symbol!').error, /1 to 16 characters/);
+  assert.match(T.checkL1([], 'anet').error, /always in your list/);
+  assert.match(T.checkL1([], 'TUSD', null).error, /no ANRC-20 token TUSD/);
+  const ok = T.checkL1([], 'tusd', { symbol: 'TUSD', name: 'Test\u202e USD', decimals: 6 });
+  assert.deepEqual(JSON.parse(JSON.stringify(ok.token)), { symbol: 'TUSD', name: 'Test USD', decimals: 6 });
+  let store = T.add({}, MAIN, ok.token);
+  assert.match(T.checkL1(T.list(store, MAIN), 'TUSD').error, /already in your list/);
+  assert.equal(T.list(store, 'anet-testnet-1').length, 0, 'mainnet and testnet lists are apart');
+  store = T.remove(store, MAIN, 'tusd');
+  assert.equal(T.list(store, MAIN).length, 0);
+
+  assert.equal(L1.toUnits('1.5', 6), '1500000');
+  assert.equal(L1.toUnits('1.1234567', 6), null, 'more decimals than the token has');
+  assert.equal(L1.toUnits('0', 6), null);
+  assert.equal(L1.toUnits('18446744073709551616', 0), null, 'above u64');
+  assert.equal(L1.fromUnits('123456789', 6), '123.456789');
+  assert.equal(L1.fromUnits(1500000000000n, 6, false), '1500000');
+  assert.ok(L1.isArchived(MAIN, 'cj') && !L1.isArchived('anet-testnet-1', 'CJ'));
+  assert.deepEqual([L1.dexOpen(MAIN, 59998, 0), L1.dexOpen(MAIN, 59999, 0), L1.dexOpen(MAIN, 100, 1000), L1.dexOpen('anet-testnet-1', 5, 0)], [false, true, true, true]);
+
+  const a = '0x' + 'a'.repeat(64), b = '0x' + 'b'.repeat(64);
+  let h = H.add({}, 56, { hash: a, title: 'Sent', at: 1 });
+  h = H.add(h, 56, { hash: b, title: 'Swap', at: 2 });
+  h = H.add(h, 56, { hash: a.toUpperCase().replace('0X', '0x'), title: 'Sent again', at: 3 });
+  assert.deepEqual(JSON.parse(JSON.stringify(H.list(h, 56).map((e) => [e.hash, e.title]))), [[a, 'Sent again'], [b, 'Swap']]);
+  assert.equal(H.add(h, 56, { hash: 'nope' }), h, 'not a transaction hash: nothing stored');
+  for (let i = 0; i < 60; i++) h = H.add(h, 1, { hash: '0x' + String(i).padStart(64, '0') });
+  assert.equal(H.list(h, 1).length, H.MAX);
+});

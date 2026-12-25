@@ -105,6 +105,12 @@ test('Layer 1 POSTs go through the app; reads and other chains stay in the WebVi
   await app.ctx.fetch(`${L1}/sync/head`);
   await app.ctx.fetch('https://bsc-dataseed.bnbchain.org/', { method: 'POST', body: '{}' });
   assert.deepEqual(app.web, [{ url: `${L1}/sync/head`, method: 'GET' }, { url: 'https://bsc-dataseed.bnbchain.org/', method: 'POST' }]);
+
+  // The testnet's node too (test networks shown); a look-alike host stays in the WebView.
+  await app.ctx.fetch('https://testnet.a-network.net/dex/swap/execute', { method: 'POST', body: '{}' });
+  assert.equal(app.native.at(-1).args.url, 'https://testnet.a-network.net/dex/swap/execute');
+  await app.ctx.fetch('https://testnet.a-network.net.evil.example/transactions', { method: 'POST', body: '{}' });
+  assert.equal(app.web.at(-1).url, 'https://testnet.a-network.net.evil.example/transactions');
 });
 
 test('the page speaks of this device, not a browser, and links the app privacy policy', async () => {

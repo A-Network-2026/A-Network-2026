@@ -39,6 +39,12 @@
 
 /* ── Hero and search: query on its own row on phones, one row from 720px ── */
 .scan-chips .v { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.scan-nets { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin: 14px 0 6px; }
+.scan-nets > a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; color: var(--muted); font-weight: 600; border: 1px solid var(--line); border-radius: 999px; }
+.scan-nets > a:hover { color: var(--text); text-decoration: none; background: var(--soft); }
+.scan-nets > a[aria-current] { color: var(--blue-2); background: var(--blue-soft); border-color: transparent; }
+.scan-node { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; max-width: 460px; margin: 8px auto; }
+.scan-node .msg { grid-column: 1 / -1; margin: 0; }
 .scan-search { margin-top: 16px; }
 .search-row {
   display: grid;

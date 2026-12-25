@@ -10,9 +10,10 @@
   var ANTS_PER_ANET = 100000000;
   var FALLBACK = { active: false, fixed_fee_ants: 25000, legacy_min_fee_ants: 1000, fee_routes: [], payload_key: 'network_fee_ants' };
 
-  async function load() {
+  // `node`: the Layer 1 node to ask (the testnet's for the testnet); mainnet by default.
+  async function load(node) {
     try {
-      var res = await fetch(NODE + '/network/fee', { cache: 'no-store' });
+      var res = await fetch((node || NODE) + '/network/fee', { cache: 'no-store' });
       if (res.ok) return Object.assign({}, FALLBACK, await res.json());
     } catch (_) { /* offline or old node: legacy rules */ }
     return Object.assign({}, FALLBACK);

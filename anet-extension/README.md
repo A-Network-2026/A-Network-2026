@@ -29,10 +29,27 @@ phrase or private key.
   address (`lib/user-tokens.js`): the wallet checks there is a contract, reads its symbol and decimals from the
   chain, then lists its balance and offers it under Send. Up to 50 per network, kept in `chrome.storage.local`
   (`acw:tokens`); Remove on the same screen.
-- **Coming soon** (1.6.0) — marked in the wallet, not working yet: buying and selling Layer 1 ANET for ANRC-20
-  tokens (a row under ANET), and Solana (a disabled choice in the network switcher).
-- **Buy ANET** (1.4.0) — on the ANET L1 view, opens the DEX P2P market (`a-network.net/dex.html#p2p`).
-- **Network switcher** — ANET L1 / BNB Smart Chain / Ethereum in the account header. The EVM
+- **ANRC-20 tokens** (1.7.0) — on ANET Layer 1, import any token by its symbol (`GET /tokens/anrc20/:symbol`
+  names it; kept under the chain id in `acw:tokens`) and send it: a signed `anrc20_transfer`
+  (`lib/anet-l1.js`, the DEX page's shape, with `network_fee_ants`), then the ANET Core Wallet fee as its own
+  transfer once Layer 1 accepted it. Fees in ANET: 0.00075 ANET in all. CJ, CJC and DG, the 2026 live tests,
+  show as archived test tokens.
+- **Swap on Layer 1** (1.7.0) — ANET for an ANRC-20 token or back through the native DEX pools: `POST
+  /dex/swap/quote`, then a signed `dex_swap` with `min_amount_out` = the node's 1 % minimum, then the wallet fee.
+  Every wallet from block 60,000 (AIP-5, the node's `unlocked_anet_trades_freely`); before it the wallet says
+  so and signs nothing for a wallet below 1,000 sessions.
+- **Trade** (1.7.0, replaces Buy) — Swap in the wallet, the DEX P2P market (`a-network.net/dex.html#p2p`), the
+  DEX and the wANET chart (GeckoTerminal), as links: nothing is read from them.
+- **Activity** — Layer 1 transfers, token transfers and swaps from `/accounts/:address/activity`, each linked
+  to AnetScan (its testnet pages on the testnet); on BNB Smart Chain and Ethereum (1.7.0) the transactions
+  this wallet sent (Send, Swap, approvals, site requests: `lib/evm-history.js`, `acw:evm-history`, 50 per
+  network, on this device), each linked to BscScan / Etherscan.
+- **Test networks** (1.7.0) — Settings → Show test networks (`acw:testnets`) adds ANET Testnet
+  (`anet-testnet-1`, `https://testnet.a-network.net`) with a Testnet label. Each Layer 1 network is pinned to
+  its own chain id; the same account signs on both (every signature names its chain). Approvals for websites
+  stay on mainnet.
+- **Coming soon** — Solana, a disabled choice in the network switcher.
+- **Network switcher** — ANET L1 / (ANET Testnet) / BNB Smart Chain / Ethereum in the account header. The EVM
   network is also the one connected sites use (they get `chainChanged`).
 - **View balance** — live ANET / ANTS balance from the L1 explorer API (no US dollar value: native
   ANET has no price of its own, and the wallet does not borrow wANET's). Once AIP-2 is active (block
@@ -141,6 +158,14 @@ const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000
 
 window.anet.on('accountsChanged', (accts) => { /* … */ });
 ```
+
+## Changes in 1.7.0
+
+- **ANRC-20 tokens** on Layer 1: import by symbol and send, with the ANET Core Wallet fee (above).
+- **Swap on Layer 1** through the native pools, replacing the "coming soon" row (above).
+- **Trade** replaces the Buy tile; **Activity** links every transaction, on BNB Smart Chain and Ethereum too.
+- **Test networks**: ANET Testnet behind Settings → Show test networks; host permission
+  `https://testnet.a-network.net/*` (already covered by the content scripts' https match, so no new prompt).
 
 ## Changes in 1.6.0
 

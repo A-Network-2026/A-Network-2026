@@ -65,6 +65,8 @@
         <li><span class="row-main"><span class="row-label">Status</span><span id="tn-status">Checking…</span></span></li>
         <li><span class="row-main"><span class="row-label">Network fee</span><span>25,000 ANTS (0.00025 test ANET)</span></span></li>
         <li><span class="row-main"><span class="row-label">Rules</span><span>Mainnet's, from block 1</span></span><button type="button" class="tip-btn" aria-label="About the testnet rules" aria-expanded="false" aria-controls="tip-tn-rules"></button></li>
+        <li><span class="row-main"><span class="row-label">Explorer</span><a href="../scan.html?net=testnet">AnetScan · Testnet</a></span></li>
+        <li><span class="row-main"><span class="row-label">Wallet</span><span>ANET Core Wallet: Settings → Show test networks</span></span><button type="button" class="tip-btn" aria-label="About the testnet in ANET Core Wallet" aria-expanded="false" aria-controls="tip-tn-wallet"></button></li>
       </ul>
     </section>
 
@@ -117,13 +119,45 @@ set -a; . ./testnet.env; set +a
       </section>
     </div>
 
+    <section class="card" id="own" aria-labelledby="tn-own-title">
+      <p class="dev-level">Pro</p>
+      <div class="card-head">
+        <h2 id="tn-own-title">Your own testnet</h2>
+        <button type="button" class="tip-btn" aria-label="About running your own testnet" aria-expanded="false" aria-controls="tip-tn-own"></button>
+      </div>
+      <p>The whole testnet on your computer in one command, the way Bitcoin developers use regtest: a producer, a verifying follower and a funded wallet. Then open it in AnetScan.</p>
+      <div class="code"><div class="code-head">Shell</div><pre tabindex="0"><code>git clone https://github.com/A-Network-2026/anet-chain && cd anet-chain
+TESTNET_FAUCET_ADDRESS=ANET… PG_BIN=/path/to/postgresql/bin scripts/testnet/run-local.sh
+
+# AnetScan → Your node → http://127.0.0.1:18781</code></pre></div>
+    </section>
+
+    <section class="card" id="aip" aria-labelledby="tn-aip-title">
+      <div class="card-head">
+        <h2 id="tn-aip-title">From testnet to mainnet</h2>
+        <button type="button" class="tip-btn" aria-label="About AIPs" aria-expanded="false" aria-controls="tip-tn-aip"></button>
+      </div>
+      <p>A change to what Layer 1 accepts reaches mainnet only through an ANET Improvement Proposal (AIP), as Bitcoin uses BIPs.</p>
+      <ol class="dev-points">
+        <li>Build and test it on the public testnet or your own.</li>
+        <li>Open an issue <code>AIP draft: &lt;title&gt;</code> in anet-chain.</li>
+        <li>Propose <code>docs/aips/aip-&lt;n&gt;.md</code> with its code, tests and a devnet run.</li>
+        <li>Maintainers and node operators review it in the open.</li>
+        <li>The maintainer, A Network, approves it in writing (logged in FREEZE.md).</li>
+        <li>A release ships it; every node enforces it from its activation block.</li>
+      </ol>
+      <ul class="list links">
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/AIP.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>The AIP process</span><span class="row-sub">Kinds, required sections, activation rules, record</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </section>
+
     <section class="card" id="separate" aria-labelledby="tn-sep-title">
       <div class="card-head"><h2 id="tn-sep-title">Separate from mainnet</h2></div>
       <ul class="dev-points">
         <li>Test ANET has no value. It is never sold, bridged or exchanged for ANET.</li>
         <li>Every signature includes the chain ID: a testnet transaction is refused on mainnet, and a mainnet one on the testnet.</li>
-        <li>Use a new key for testing, never a mainnet recovery phrase or key.</li>
-        <li>The A Network app and ANET Core Wallet sign for mainnet only. Use the SDK or the command-line wallet.</li>
+        <li>In scripts and servers, use a new test key, never a mainnet recovery phrase or key.</li>
+        <li>ANET Core Wallet 1.7.0 and later signs on the testnet too (Settings → Show test networks). The A Network app signs for mainnet only.</li>
         <li>The testnet may be reset: blocks and balances then start again.</li>
       </ul>
       <ul class="list links">
@@ -240,6 +274,40 @@ set -a; . ./testnet.env; set +a
       <li>The wallet signs with <code>--chain-id anet-testnet-1</code> and checks balances against your node.</li>
     </ul>
     <p class="tip-links"><a href="nodes.html#node">Run a node</a></p>
+  </div>
+
+  <div id="tip-tn-wallet" class="tip" role="dialog" aria-labelledby="tip-tn-wallet-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-tn-wallet-title">The testnet in ANET Core Wallet</h3>
+    <ul>
+      <li>From version 1.7.0: Settings → Show test networks, then pick ANET Testnet in the network list. A Testnet label stays on screen.</li>
+      <li>The same account works on both networks, as in other wallets: every signature names its chain, so nothing signed on one can be replayed on the other.</li>
+      <li>Send, ANRC-20 tokens, Swap and Activity work as on mainnet, with test ANET. The ANET Core Wallet fee applies too, in test ANET.</li>
+    </ul>
+  </div>
+
+  <div id="tip-tn-own" class="tip" role="dialog" aria-labelledby="tip-tn-own-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-tn-own-title">Your own testnet</h3>
+    <ul>
+      <li>Needs cargo, curl, openssl, python3, psql and the PostgreSQL server binaries. The script builds ANET Core first.</li>
+      <li>It starts a throwaway database, a producer on 127.0.0.1:18780 and a follower that verifies every block on 127.0.0.1:18781, with every mainnet rule.</li>
+      <li>It funds TESTNET_FAUCET_ADDRESS (else its own faucet wallet) with 1,000 test ANET (TESTNET_FUND_ANET). Without a key of yours, a throwaway key signs the blocks.</li>
+      <li>Control-C stops everything; TESTNET_KEEP=1 keeps the data. Nothing touches mainnet or the public testnet.</li>
+    </ul>
+    <p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/scripts/testnet/README.md" target="_blank" rel="noopener noreferrer">Testnet README</a></p>
+  </div>
+
+  <div id="tip-tn-aip" class="tip" role="dialog" aria-labelledby="tip-tn-aip-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-tn-aip-title">ANET Improvement Proposals</h3>
+    <ul>
+      <li>Anyone can propose. Kinds: consensus (which blocks and transactions are valid), interface (routes, SDK, wallet formats) and process.</li>
+      <li>Required: motivation, exact specification with its activation height, compatibility (soft forks preferred), security and a test plan, including a replay of the full chain history.</li>
+      <li>Consensus changes activate at a published block, at least a day after their release, so every node can upgrade first. No AIP can change the 21,000,000 ANET cap, the issuance schedule or existing balances.</li>
+      <li>Tokens and apps need no AIP: ANRC-20 tokens, .ant names and DEX pools already run on Layer 1 for every eligible wallet.</li>
+    </ul>
+    <p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/tree/main/docs/aips" target="_blank" rel="noopener noreferrer">Accepted AIPs</a></p>
   </div>
 
   <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>

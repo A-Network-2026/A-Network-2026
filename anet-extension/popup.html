@@ -125,6 +125,7 @@
           <img id="net-icon" src="icons/icon-32.png" alt="" width="18" height="18">
           <select id="net-select" aria-label="Network">
             <option value="anet">ANET L1</option>
+            <option value="anet-test" id="opt-testnet" hidden>ANET Testnet</option>
             <option value="56">BNB Smart Chain</option>
             <option value="1">Ethereum</option>
             <option value="sol" disabled>Solana · coming soon</option>
@@ -136,6 +137,7 @@
       <div class="tip" id="evm-tip" hidden><p id="evm-tip-text"></p></div>
 
       <div class="balance-card">
+        <span class="pill test-pill" id="test-pill" hidden>Testnet</span>
         <div class="bal-row"><span class="bal-anet" id="bal-anet">—</span><span class="bal-lbl" id="bal-lbl">ANET</span></div>
         <div class="bal-ants" id="bal-ants">— ANTS</div>
         <div class="bal-locked" id="bal-locked" hidden>
@@ -149,16 +151,10 @@
         </div>
       </div>
       <div class="tiles">
-        <div class="tile-wrap" id="buy-row">
-          <a class="tile" id="nav-buy" href="https://a-network.net/dex.html#p2p" target="_blank" rel="noopener"><span class="tile-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v17"/><path d="M16.5 7.5c0-1.9-2-3-4.5-3s-4.5 1.1-4.5 3c0 4.4 9 2.1 9 6.6 0 2-2 3.4-4.5 3.4s-4.5-1.3-4.5-3.3"/></svg></span><span>Buy</span></a>
-          <button type="button" class="tip-btn tile-tip" data-tip="tip-buy" aria-label="About Buy ANET" aria-expanded="false"></button>
-        </div>
+        <button class="tile" id="nav-trade"><span class="tile-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17l6-6 4 4 7-7"/><path d="M14.5 8h6v6"/></svg></span><span>Trade</span></button>
         <button class="tile" id="nav-swap" hidden><span class="tile-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V5"/><path d="M3.5 8.5L7 5l3.5 3.5"/><path d="M17 4v15"/><path d="M13.5 15.5L17 19l3.5-3.5"/></svg></span><span>Swap</span></button>
         <button class="tile" id="nav-send"><span class="tile-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></svg></span><span>Send</span></button>
         <button class="tile" id="nav-receive"><span class="tile-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7L7 17"/><path d="M15.5 17H7V8.5"/></svg></span><span>Receive</span></button>
-      </div>
-      <div class="tip" id="tip-buy" hidden>
-        <p>Buy opens the A Network DEX P2P market: mined ANET from miners for USDT, USDC or wANET (BNB Chain). It opens at Layer 1 block 60,000. Each trade is an atomic swap: both sides complete or both are refunded. The buyer pays a 0.25 % fee.</p>
       </div>
       <div class="ant-name" id="dash-name" hidden></div>
       <div class="tabs-row">
@@ -199,9 +195,9 @@
         <button type="button" class="tip-btn" data-tip="tip-send-fee" aria-label="About the fees" aria-expanded="false"></button>
       </div>
       <div class="tip" id="tip-send-fee" hidden>
-        <p>Network fee: 0.00025 ANET (25,000 ANTS) for each Layer 1 transfer, paid to the miners of its block.</p>
+        <p>Network fee: 0.00025 ANET (25,000 ANTS) for each Layer 1 transfer or token transfer, paid to the miners of its block.</p>
         <p>ANET Core Wallet fee: 0.00025 ANET (25,000 ANTS) to A Network (ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52), sent as a second transfer right after yours, so it pays one more network fee. Sends in the A Network app have no wallet fee.</p>
-        <p>Fees come from your spendable ANET. If your transfer is refused, nothing else is sent.</p>
+        <p>Fees come from your spendable ANET, also when you send an ANRC-20 token. If your transfer is refused, nothing else is sent.</p>
       </div>
       <div class="info" id="send-info"></div>
       <button class="btn primary" id="send-btn">Review</button>
@@ -229,13 +225,17 @@
       <button class="btn primary" id="sc-done" hidden>Done</button>
     </section>
 
-    <!-- SWAP (BNB Smart Chain, through the A Network fee router: lib/swap.js) -->
+    <!-- SWAP: BNB Smart Chain through the A Network fee router (lib/swap.js), or Layer 1 through the native DEX pools (lib/anet-l1.js) -->
     <section id="view-swap" class="view" hidden>
       <button class="btn link back" id="swap-back">← Back</button>
-      <h3>Swap <button type="button" class="tip-btn" data-tip="tip-swap" aria-label="About Swap" aria-expanded="false"></button></h3>
+      <h3><span id="swap-title">Swap</span> <button type="button" class="tip-btn" id="swap-tip-btn" data-tip="tip-swap" aria-label="About Swap" aria-expanded="false"></button></h3>
       <div class="tip" id="tip-swap" hidden>
         <p>On BNB Smart Chain, through A Network's fee router on PancakeSwap V2. In one transaction, 0.875 % of what you swap goes to the A Network treasury and the rest is swapped. If the swap fails, no fee is taken.</p>
         <p>Prices are read from the chain. Nothing is sent until you confirm.</p>
+      </div>
+      <div class="tip" id="tip-swap-l1" hidden>
+        <p>On A Network Layer 1, through its native DEX pools: ANET for an ANRC-20 token or back. The pool's fee goes to its liquidity providers.</p>
+        <p>From Layer 1 block 60,000 every wallet can swap; before it, only wallets with 1,000 sessions. The ANET Core Wallet fee follows once Layer 1 accepts the swap. Nothing is sent until you confirm.</p>
       </div>
       <label for="swap-amount">From</label>
       <div class="inline">
@@ -250,14 +250,17 @@
       <select id="swap-to"></select>
       <div class="quote" id="swap-quote" hidden>
         <div class="q-row"><span>You receive</span><b id="sq-out"></b></div>
-        <div class="q-row"><span>Minimum received <button type="button" class="tip-btn" data-tip="tip-sq-min" aria-label="About the minimum" aria-expanded="false"></button></span><b id="sq-min"></b></div>
+        <div class="q-row"><span>Minimum received <button type="button" class="tip-btn" id="sq-min-tip-btn" data-tip="tip-sq-min" aria-label="About the minimum" aria-expanded="false"></button></span><b id="sq-min"></b></div>
         <div class="tip" id="tip-sq-min" hidden><p>The estimate less 2 % slippage. If the price moves further before the swap is included, the swap fails: only the network fee is spent and no A Network fee is taken.</p></div>
+        <div class="tip" id="tip-l1-min" hidden><p>The estimate less 1 % slippage. If the pool moves further before the next block, Layer 1 refuses the swap: nothing is spent and no wallet fee is sent.</p></div>
         <div class="q-row"><span>Price impact <button type="button" class="tip-btn" data-tip="tip-sq-impact" aria-label="About price impact" aria-expanded="false"></button></span><b id="sq-impact"></b></div>
-        <div class="tip" id="tip-sq-impact" hidden><p>How much the size of this swap moves the pool price against you. PancakeSwap's own pool fee (0.25 % per pool) goes to its liquidity providers and is already in the estimate.</p></div>
-        <div class="q-row"><span>A Network fee 0.875 % <button type="button" class="tip-btn" data-tip="tip-sq-fee" aria-label="About the A Network fee" aria-expanded="false"></button></span><b id="sq-fee"></b></div>
+        <div class="tip" id="tip-sq-impact" hidden><p>How much the size of this swap moves the pool price against you. The pool's own fee goes to its liquidity providers and is already in the estimate.</p></div>
+        <div class="q-row"><span><span id="sq-fee-lbl">A Network fee 0.875 %</span> <button type="button" class="tip-btn" id="sq-fee-tip-btn" data-tip="tip-sq-fee" aria-label="About this fee" aria-expanded="false"></button></span><b id="sq-fee"></b></div>
         <div class="tip" id="tip-sq-fee" hidden><p>Taken from the amount you swap by A Network's fee router (AnetFeeRouter 0x3eb8…9774, a contract with no owner) and sent to the A Network treasury in the same transaction.</p></div>
-        <div class="q-row"><span>Network fee (gas) <button type="button" class="tip-btn" data-tip="tip-sq-gas" aria-label="About the network fee" aria-expanded="false"></button></span><b id="sq-gas"></b></div>
+        <div class="tip" id="tip-l1-fee" hidden><p>The pool's fee, taken from what you swap and left in the pool for its liquidity providers. It is already in the estimate.</p></div>
+        <div class="q-row"><span><span id="sq-gas-lbl">Network fee (gas)</span> <button type="button" class="tip-btn" id="sq-gas-tip-btn" data-tip="tip-sq-gas" aria-label="About the network fee" aria-expanded="false"></button></span><b id="sq-gas"></b></div>
         <div class="tip" id="tip-sq-gas" hidden><p>Paid in BNB to BNB Smart Chain, not to A Network. Swapping a token may first need an exact approval (step 1 of 2); the estimate then includes it.</p></div>
+        <div class="tip" id="tip-l1-fees" hidden><p>Paid in spendable ANET: the swap's network fee, 0.00025 ANET (25,000 ANTS), to the miners of its block, and the ANET Core Wallet fee, 0.00025 ANET to A Network (ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52), sent as a transfer right after the swap with its own network fee. 0.00075 ANET in all.</p></div>
       </div>
       <div class="info" id="swap-info"></div>
       <button class="btn primary" id="swap-btn" disabled>Review swap</button>
@@ -276,20 +279,40 @@
       <button class="btn primary" id="swc-done" hidden>Done</button>
     </section>
 
-    <!-- IMPORT TOKENS (BNB Smart Chain / Ethereum: lib/user-tokens.js) -->
+    <!-- IMPORT TOKENS (ERC-20 / BEP-20 by address, ANRC-20 by symbol: lib/user-tokens.js) -->
     <section id="view-import-token" class="view" hidden>
       <button class="btn link back" id="it-back">← Back</button>
-      <h3><span id="it-title">Import tokens</span> <button type="button" class="tip-btn" data-tip="tip-import" aria-label="About importing tokens" aria-expanded="false"></button></h3>
+      <h3><span id="it-title">Import tokens</span> <button type="button" class="tip-btn" id="it-tip-btn" data-tip="tip-import" aria-label="About importing tokens" aria-expanded="false"></button></h3>
       <div class="tip" id="tip-import" hidden>
         <p>Add any ERC-20 / BEP-20 token of this network by its contract address. The wallet reads the token's symbol and decimals from the chain, then shows its balance and can send it.</p>
         <p>Anyone can create a token, including copies of real ones with the same name. Import only contract addresses you trust, taken from the project's own site or the network's explorer.</p>
       </div>
-      <label for="it-address">Token contract address</label>
+      <div class="tip" id="tip-import-l1" hidden>
+        <p>Add any ANRC-20 token of this network by its symbol, the token's unique name on Layer 1. The wallet reads its name and decimals from the chain, then shows its balance, even before you hold any, and can send it.</p>
+        <p>Tokens you hold appear by themselves. Anyone with 1,000 sessions can create a token: check its symbol on AnetScan before you rely on it.</p>
+      </div>
+      <label for="it-address" id="it-label">Token contract address</label>
       <input type="text" id="it-address" placeholder="0x…" autocomplete="off" spellcheck="false">
       <dl class="rows" id="it-preview" hidden></dl>
       <div class="info" id="it-info"></div>
       <button class="btn primary" id="it-add" disabled>Import</button>
       <div class="asset-list" id="it-list" hidden></div>
+    </section>
+
+    <!-- TRADE: swap here, or the P2P market, the DEX and the chart on their pages (this wallet signs each step) -->
+    <section id="view-trade" class="view" hidden>
+      <button class="btn link back" id="trade-back">← Back</button>
+      <h3>Trade <button type="button" class="tip-btn" data-tip="tip-trade" aria-label="About Trade" aria-expanded="false"></button></h3>
+      <div class="tip" id="tip-trade" hidden>
+        <p>Swap runs in this wallet. The P2P market and the DEX open on a-network.net, where this wallet connects; every step comes back here for your approval before anything is signed.</p>
+        <p>The P2P market opens at Layer 1 block 60,000: sellers set their own prices, each trade is an atomic swap (both sides complete or both are refunded) and the buyer pays a 0.25 % fee. Prices are set by sellers. Not investment advice.</p>
+      </div>
+      <div class="asset-list">
+        <button class="asset-row act trade-row" id="trade-swap"><span class="tok act-ico out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V5"/><path d="M3.5 8.5L7 5l3.5 3.5"/><path d="M17 4v15"/><path d="M13.5 15.5L17 19l3.5-3.5"/></svg></span><span class="tok-text"><b>Swap</b><small id="trade-swap-sub">In this wallet</small></span></button>
+        <a class="asset-row act" href="https://a-network.net/dex.html#p2p" target="_blank" rel="noopener"><span class="tok act-ico out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></svg></span><span class="tok-text"><b>P2P market</b><small>ANET (L1) for USDT, USDC or wANET</small></span></a>
+        <a class="asset-row act" href="https://a-network.net/dex.html" target="_blank" rel="noopener"><span class="tok act-ico out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7"/><path d="M12 8.5v7"/></svg></span><span class="tok-text"><b>DEX</b><small>Pools, liquidity and ANRC-20 tokens</small></span></a>
+        <a class="asset-row act" href="https://www.geckoterminal.com/bsc/pools/0xb90071e377a31a6ea2cfdebe19a4d5226c420b6b" target="_blank" rel="noopener"><span class="tok act-ico out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17l6-6 4 4 7-7"/><path d="M14.5 8h6v6"/></svg></span><span class="tok-text"><b>Chart</b><small>wANET / WBNB · GeckoTerminal</small></span></a>
+      </div>
     </section>
 
     <!-- RECEIVE -->
@@ -330,6 +353,7 @@
             <option value="dark">Dark</option>
           </select>
         </label>
+        <label class="row" for="testnets-toggle"><span>Show test networks</span><input type="checkbox" id="testnets-toggle"></label>
         <button class="row" id="export-btn"><span>Export addresses</span><span class="muted">public only</span></button>
         <button class="row" id="reveal-btn"><span>Back up</span><span class="muted">password</span></button>
         <button class="row" id="settings-lock"><span>Lock now</span></button>
@@ -346,6 +370,8 @@
   <script src="vendor/ethers-6.17.0.umd.min.js"></script>
   <script src="lib/evm-core.js"></script>
   <script src="lib/user-tokens.js"></script>
+  <script src="lib/anet-l1.js"></script>
+  <script src="lib/evm-history.js"></script>
   <script src="lib/swap.js"></script>
   <script src="lib/keyring.js"></script>
   <script src="popup.js"></script>

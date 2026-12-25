@@ -7,15 +7,28 @@
   "use strict";
 
   const L = window.AnetScanLib;
-  const CHAIN_NODE = "https://explorer.a-network.net";
+  // Mainnet by default. ?net=testnet reads the public testnet (anet-testnet-1); ?node= a node on this computer, such as
+  // a testnet run with anet-chain scripts/testnet/run-local.sh (localhost only: no other site is ever read).
+  const NET = (() => {
+    const q = new URLSearchParams(location.search);
+    const node = String(q.get("node") || "").trim().replace(/\/+$/, "");
+    if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(node)) return { id: "local", node, label: "Your node" };
+    if (q.get("net") === "testnet") return { id: "testnet", node: "https://testnet.a-network.net", label: "Testnet" };
+    return { id: "mainnet", node: "https://explorer.a-network.net", label: "Mainnet" };
+  })();
+  const CHAIN_NODE = NET.node;
+  const MAINNET = NET.id === "mainnet";
   // The node's Web2 views (/account/full) answer browsers only on the website's own origins (ANET Core 0.11.1 CORS);
-  // AnetScan served from anywhere else reads the public routes alone.
-  const SITE_ORIGIN = /^https:\/\/(www\.)?a-network\.net$/.test(location.origin);
+  // AnetScan served from anywhere else, or on another network, reads the public routes alone.
+  const SITE_ORIGIN = MAINNET && /^https:\/\/(www\.)?a-network\.net$/.test(location.origin);
+  // ANRC-20 tokens of the 2026 live tests: still on chain (ANRC-20 has no burn), shown as archived.
+  const ARCHIVED = MAINNET ? ["CJ", "CJC", "DG"] : [];
   const API_TIMEOUT_MS = 8000;
   const RANGE_TIMEOUT_MS = 30000; // 256 blocks can be megabytes when they carry many events
   const WINDOW = 256; // the largest range GET /blocks?from=&to= returns
   const PER_PAGE = 25;
   const FIXED_FEE_ANTS = 25000;
+  if (!MAINNET) document.title = `AnetScan | A Network ${NET.id === "local" ? "explorer of your node" : "Testnet Explorer"}`;
   const TITLE = document.title;
 
   async function fetchJson(url, timeoutMs = API_TIMEOUT_MS) {
@@ -34,11 +47,12 @@
   const tipHeight = () => get("/sync/head").then((h) => Number(h.tip_height) || 0);
 
   // The wANET price of the PancakeSwap v2 ANET/WBNB pool (DexScreener), as on the wANET page (wanet.js); kept a minute.
+  // Mainnet only: test ANET has no value.
   let priceAsk = null;
   let priceAt = 0;
   function anetPrice() {
     const W = window.AnetWanet;
-    if (!W) return Promise.resolve(null);
+    if (!W || !MAINNET) return Promise.resolve(null);
     if (!priceAsk || Date.now() - priceAt > 60000) {
       priceAt = Date.now();
       priceAsk = fetch(`https://api.dexscreener.com/latest/dex/pairs/bsc/${W.PAIR}`, { headers: { accept: "application/json" } })
@@ -332,7 +346,7 @@
     fill("#homeStats", statsHtml({ price, supply, validators, latest, gap, accounts, fee: fee && fee.fixed_fee_ants != null ? fee.fixed_fee_ants : FIXED_FEE_ANTS }));
     const net = $("#scanNet");
     net.className = blocks ? "good live" : "bad";
-    net.textContent = blocks ? "Mainnet" : "Node unreachable";
+    net.textContent = blocks ? NET.label : "Node unreachable";
     const offline = '<li class="empty">Could not reach the A Network chain node. Retrying…</li>';
     fill("#latestBlocks", list.length ? list.slice(0, 6).map(blockRow).join("") : offline);
     const txs = (await txsOf(list)).slice(0, 6);
@@ -599,11 +613,13 @@
     const data = [
       [`<a href="#/supply">ANET</a>`, "A Network (native)", supply ? anet(supply.issued_ants) : "—", "—", "—", tag("Native", "good")],
       ...(Array.isArray(list) ? list : []).map((t) => [`<a href="${to("token", t.symbol)}">${esc(t.symbol)}</a>`, esc(t.name),
-        L.units(t.total_supply_units != null ? t.total_supply_units : t.total_supply, t.decimals), num(t.holders), addrA(t.owner), tag("ANRC-20")]),
-      [`<a href="${esc(wanet)}" target="_blank" rel="noopener">wANET ↗</a>`, "Wrapped ANET on BNB Chain", "—", "—", "—", tag("BEP-20")],
+        L.units(t.total_supply_units != null ? t.total_supply_units : t.total_supply, t.decimals), num(t.holders), addrA(t.owner), tokenTag(t.symbol)]),
+      ...(MAINNET ? [[`<a href="${esc(wanet)}" target="_blank" rel="noopener">wANET ↗</a>`, "Wrapped ANET on BNB Chain", "—", "—", "—", tag("BEP-20")]] : []),
     ];
     return ["Tokens", view([["Tokens"]], `Tokens${tip("tokens")}`, "", card("", table(["Token", "Name", "Total supply|r", "Holders|r", "Owner", "Standard"], data, "No tokens.")))];
   }
+
+  const tokenTag = (symbol) => (ARCHIVED.includes(String(symbol).toUpperCase()) ? tag("ANRC-20 · archived test", "warn") : tag("ANRC-20"));
 
   async function pageToken(id) {
     const sym = String(id).toUpperCase();
@@ -624,7 +640,7 @@
     ]);
     const data = holders.slice(0, 100).map(([who, amount], i) => [num(i + 1), addrA(who, false),
       L.units(amount, t.decimals), esc(pct(Number(amount) / Number(supply)))]);
-    return [`${t.symbol} token`, view([["Tokens", "#/tokens"], [sym]], `${esc(t.name)} <span class="muted">(${esc(t.symbol)})</span>`, tag("ANRC-20"),
+    return [`${t.symbol} token`, view([["Tokens", "#/tokens"], [sym]], `${esc(t.name)} <span class="muted">(${esc(t.symbol)})</span>`, tokenTag(sym),
       card("Overview", overview) + card(`Holders${tip("holders")}`, table(["#", "Address", "Quantity|r", "Share|r"], data, "No holders in the latest block.")))];
   }
 
@@ -807,6 +823,24 @@
     });
     render(false);
     // scan.html?q=… (the member portal and the guide link here) runs that search.
+    // The network switch: the shown network marked; "Your node" opens a node on this computer (localhost only).
+    document.querySelectorAll("[data-net]").forEach((a) => { if (a.dataset.net === NET.id) a.setAttribute("aria-current", "page"); });
+    if (!MAINNET) {
+      $(".scan-chips").insertAdjacentHTML("beforeend", `<li class="warn">${NET.id === "testnet" ? "Test ANET has no value" : esc(NET.node)}</li>`);
+      $(".scan-nav").insertAdjacentHTML("beforeend", `<a href="#/" class="tag warn" title="AnetScan is showing ${esc(NET.label.toLowerCase())}">${esc(NET.label)}</a>`);
+    }
+    const nodeForm = $("#scanNodeForm");
+    $("#scanYourNode").addEventListener("click", (e) => {
+      e.preventDefault();
+      nodeForm.hidden = !nodeForm.hidden;
+      if (!nodeForm.hidden) { $("#scanNodeUrl").value = NET.id === "local" ? NET.node : "http://127.0.0.1:18781"; $("#scanNodeUrl").focus(); }
+    });
+    nodeForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const url = $("#scanNodeUrl").value.trim().replace(/\/+$/, "");
+      if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(url)) { $("#scanNodeMsg").textContent = "Enter a node on this computer, for example http://127.0.0.1:18781."; return; }
+      location.href = `scan.html?node=${encodeURIComponent(url)}`;
+    });
     const initial = String(new URLSearchParams(location.search).get("q") || "").trim().slice(0, 128);
     if (initial && (L.parseRoute(location.hash) || { page: "home" }).page === "home") {
       $("#scanQuery").value = initial;

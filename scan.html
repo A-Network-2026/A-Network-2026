@@ -8,7 +8,7 @@
   <meta name="description" content="The A Network mainnet explorer. Blocks, transactions, addresses, tokens, validators, supply and DEX pools of A Network Layer 1, live from the chain node.">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://explorer.a-network.net https://api.dexscreener.com; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://explorer.a-network.net https://testnet.a-network.net http://127.0.0.1:* http://localhost:* https://api.dexscreener.com; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network">
@@ -71,6 +71,18 @@
       </div>
       <h1 id="scan-title">AnetScan</h1>
       <p class="lead">The A Network Layer 1 explorer. <button type="button" class="tip-btn" aria-label="About AnetScan" aria-expanded="false" aria-controls="tip-scan"></button></p>
+      <nav class="scan-nets" aria-label="Network">
+        <a href="scan.html" data-net="mainnet">Mainnet</a>
+        <a href="scan.html?net=testnet" data-net="testnet">Testnet</a>
+        <a href="#" id="scanYourNode" data-net="local">Your node</a>
+        <button type="button" class="tip-btn" aria-label="About the networks" aria-expanded="false" aria-controls="tip-scan-nets"></button>
+      </nav>
+      <form class="scan-node" id="scanNodeForm" hidden novalidate>
+        <label for="scanNodeUrl" class="sr">Address of your node</label>
+        <input id="scanNodeUrl" type="url" placeholder="http://127.0.0.1:18781" autocomplete="off" spellcheck="false">
+        <button type="submit" class="btn">Open</button>
+        <p class="msg" id="scanNodeMsg" role="status"></p>
+      </form>
       <ul class="chips scan-chips" aria-label="Network status">
         <li id="scanNet" class="plain">Mainnet</li>
       </ul>
@@ -189,11 +201,21 @@
   </footer>
 
   <!-- (i) popovers (assets/js/anet-ui.js); the explorer pages add theirs from assets/js/scan.js -->
+  <div id="tip-scan-nets" class="tip" role="dialog" aria-labelledby="tip-scan-nets-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-scan-nets-title">Mainnet, testnet and your node</h3>
+    <ul>
+      <li>Mainnet: A Network Layer 1 (anet-private-mainnet-1), where ANET has value.</li>
+      <li>Testnet: the public test network (anet-testnet-1) with every mainnet rule. Its test ANET is free from the faucet, has no value and may be reset.</li>
+      <li>Your node: a node on this computer, such as a testnet you run yourself with ANET Core (scripts/testnet/run-local.sh), the way Bitcoin developers use regtest. AnetScan opens only localhost addresses.</li>
+      <li>Links stay on their network: share a testnet page and it opens on the testnet.</li>
+    </ul>
+  </div>
   <div id="tip-scan" class="tip" role="dialog" aria-labelledby="tip-scan-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-scan-title">About AnetScan</h3>
     <ul>
-      <li>AnetScan reads the A Network Layer 1 chain node at explorer.a-network.net directly. The home page refreshes every 15 seconds.</li>
+      <li>AnetScan reads an A Network Layer 1 chain node directly: explorer.a-network.net for mainnet, testnet.a-network.net for the testnet, or your own node. The home page refreshes every 15 seconds.</li>
       <li>Search by address, transaction hash, block height or hash, .ant name or token symbol.</li>
       <li>Every block, transaction, address and token has its own page, so you can share its link.</li>
       <li>The closed-loop ANTS economy: 1 ANET = 100,000,000 ANTS, capped at 21,000,000 ANET.</li>
