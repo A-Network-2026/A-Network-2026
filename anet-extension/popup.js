@@ -9,7 +9,7 @@
 'use strict';
 
 const API_BASE = 'https://explorer.a-network.net';
-const ANET_TOKEN = '0x791055A7d52AA392eaE8De04250497f33807E46A'; // for USD price
+const SCAN_TX = 'https://a-network.net/scan.html#/tx/';
 const ANTS_PER_ANET = 100000000;
 const DEFAULT_ASSET_DECIMALS = 8;
 // Pinned: this wallet signs only for the A Network mainnet. The chain id the node reports is checked against it, never adopted.
@@ -18,6 +18,7 @@ let backupKeyHex = ''; // the secret on the backup screen (recovery phrase or pr
 let tokenMetaCache = null;
 let FEE_INFO = null; // GET /network/fee; null → legacy rules
 let net = 'anet'; // the popup's network: 'anet' | '56' (BNB Smart Chain) | '1' (Ethereum)
+let sendPlan = null; // what the send confirm screen signs
 
 const $ = (id) => document.getElementById(id);
 const W = () => window.AnetWallet;
@@ -203,7 +204,6 @@ async function loadEvmBalance() {
   $('bal-lbl').textContent = chain.symbol;
   $('bal-anet').textContent = '…';
   $('bal-ants').textContent = chain.name;
-  $('bal-usd').textContent = '';
   $('dash-name').hidden = true;
   showLocked({ locked: 0, next: null });
   const list = $('asset-list');
@@ -296,9 +296,8 @@ async function loadBalance(addr) {
     $('bal-anet').textContent = fmt(anet, 4);
     $('bal-ants').textContent = fmt(ants, 0) + ' ANTS';
     showLocked(bal);
-    loadUsd(anet);
-    $('send-avail').textContent = `Available: ${fmt(anet, 4)} ANET`;
-    $('send-avail').dataset.anet = String(anet);
+    $('send-avail').textContent = `Available: ${anetText(ants)}`;
+    $('send-avail').dataset.ants = String(ants);
     await renderAssets(data.asset_balances || {});
   } catch (e) {
     if (isEvm()) return;
@@ -374,16 +373,6 @@ async function renderAssets(rawBalances) {
   });
 }
 
-async function loadUsd(anet) {
-  try {
-    const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${ANET_TOKEN}`);
-    const data = await res.json();
-    const pair = (data.pairs || []).sort((a, b) => (b.liquidity?.usd || 0) - (a.liquidity?.usd || 0))[0];
-    const price = pair ? parseFloat(pair.priceUsd) : null;
-    if (price && !isEvm()) $('bal-usd').textContent = '≈ $' + fmt(anet * price, 2) + ' USD';
-  } catch (_) {}
-}
-
 function initDashboard() {
   $('copy-addr-btn').addEventListener('click', () => { navigator.clipboard.writeText(currentAddress()); toast('Address copied', 'ok'); });
   $('refresh-btn').addEventListener('click', openDashboard);
@@ -398,11 +387,13 @@ function initDashboard() {
   $('send-back').addEventListener('click', openDashboard);
   $('send-max').addEventListener('click', async () => {
     if (isEvm()) { $('send-amount').value = await evmMax(); return; }
-    const avail = parseFloat($('send-avail').dataset.anet || '0');
-    const fee = AnetNetworkFee.transferFeeAnts(FEE_INFO) / ANTS_PER_ANET;
-    $('send-amount').value = Math.max(0, avail - fee).toFixed(8);
+    const max = Number($('send-avail').dataset.ants || 0) - anetSendPlan(0).total;
+    $('send-amount').value = (Math.max(0, max) / ANTS_PER_ANET).toFixed(8);
   });
   $('send-btn').addEventListener('click', doSend);
+  $('sc-ok').addEventListener('click', confirmSend);
+  $('sc-cancel').addEventListener('click', () => show('view-send'));
+  $('sc-done').addEventListener('click', openDashboard);
   $('nav-swap').addEventListener('click', openSwap);
   $('swap-back').addEventListener('click', openDashboard);
   ['swap-from', 'swap-to', 'swap-amount'].forEach((id) => $(id).addEventListener('input', refreshSwap));
@@ -441,18 +432,23 @@ function openReceive() {
   show('view-receive');
 }
 
-function openSend() {
+async function openSend() {
   const evm = isEvm();
-  $('send-info').textContent = '';
+  $('send-info').textContent = ''; $('send-info').className = 'info';
   $('send-asset').hidden = !evm; $('send-asset-lbl').hidden = !evm;
   $('send-to-lbl').textContent = evm ? 'Recipient (0x…)' : 'Recipient address or .ant name';
   $('send-to').placeholder = evm ? '0x…' : 'ANET… or name.ant';
   $('send-amount-lbl').textContent = 'Amount';
+  $('send-fee').hidden = true;
+  toggleTip('tip-send-fee', false);
   if (!evm) {
     $('send-title').textContent = 'Send ANET';
     $('send-amount-lbl').textContent = 'Amount (ANET)';
     show('view-send');
     loadBalance(W().currentAddress());
+    if (!FEE_INFO) FEE_INFO = await AnetNetworkFee.load();
+    $('send-fee-amt').textContent = anetText(anetSendPlan(0).total);
+    $('send-fee').hidden = false;
     return;
   }
   const chain = evmChain();
@@ -488,90 +484,216 @@ async function evmMax() {
   } catch (_) { return ''; }
 }
 
-async function doSend() { return isEvm() ? doSendEvm() : doSendAnet(); }
+async function doSend() { return isEvm() ? reviewSendEvm() : reviewSendAnet(); }
+async function confirmSend() { return sendPlan && sendPlan.kind === 'evm' ? confirmSendEvm() : confirmSendAnet(); }
 
-async function doSendEvm() {
+// A Send that cannot go ahead: the reason stays under the form.
+function sendError(message) {
+  const info = $('send-info');
+  info.className = 'info err';
+  info.textContent = message;
+}
+
+// "1.5" → 150000000 ANTS; null unless a positive amount with at most 8 decimals (no float rounding).
+function toAnts(text) {
+  const m = /^(\d{1,9})(?:\.(\d{1,8}))?$/.exec(String(text == null ? '' : text).trim());
+  if (!m) return null;
+  const ants = Number(m[1]) * ANTS_PER_ANET + Number((m[2] || '').padEnd(8, '0'));
+  return Number.isSafeInteger(ants) && ants > 0 ? ants : null;
+}
+
+// 150075000 → "1.50075 ANET"
+function anetText(ants) {
+  const whole = Math.floor(ants / ANTS_PER_ANET);
+  const frac = String(ants % ANTS_PER_ANET).padStart(8, '0').replace(/0+$/, '');
+  return `${whole.toLocaleString('en-US')}${frac ? `.${frac}` : ''} ANET`;
+}
+
+// What an ANET Send of `amountAnts` costs from this wallet: a network fee per transfer and the wallet fee.
+function anetSendPlan(amountAnts) {
+  return AnetWalletFee.plan(W().currentAddress(), amountAnts, AnetNetworkFee.transferFeeAnts(FEE_INFO));
+}
+
+// Spendable ANTS now (AIP-2: unlocked and not committed to queued transfers); a wallet Layer 1 has never seen holds 0.
+async function spendableAnts(addr) {
+  const res = await fetch(`${API_BASE}/accounts/${encodeURIComponent(addr)}`);
+  if (res.status === 404) return 0;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Your balance could not be read. Try again.');
+  return AnetVesting.balances(data).spendable;
+}
+
+async function broadcastAnet(signed) {
+  const res = await fetch(`${API_BASE}/transactions`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(signed),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || data.message || 'Transaction rejected');
+  return String(data.transaction_id || signed.tx_hash);
+}
+
+async function reviewSendEvm() {
   const chain = evmChain(), token = sendToken(), from = K().evmAddress();
   const to = $('send-to').value.trim();
-  if (!EVM().isAddress(to)) return toast('Enter a valid 0x address', 'err');
+  $('send-info').textContent = ''; $('send-info').className = 'info';
+  if (!EVM().isAddress(to)) return sendError('Enter a valid 0x address.');
   let amount;
-  try { amount = EVM().parseUnits($('send-amount').value, token ? token.decimals : 18); } catch (e) { return toast(e.message, 'err'); }
-  if (amount <= 0n) return toast('Enter an amount', 'err');
+  try { amount = EVM().parseUnits($('send-amount').value, token ? token.decimals : 18); } catch (e) { return sendError(e.message); }
+  if (amount <= 0n) return sendError('Enter an amount.');
   const tx = token
     ? { from, to: token.address, value: '0x0', data: EVM().encodeTransfer(to, amount) }
     : { from, to, value: EVM().toHex(amount), data: '0x' };
   const btn = $('send-btn'); btn.disabled = true; btn.textContent = 'Checking…';
-  $('send-info').textContent = '';
   try {
     const prep = await EVM().prepareTx(chain.id, tx);
     if (prep.request.gasLimit == null) throw new Error(`This transfer would fail: ${prep.estimateError}`);
     const sym = token ? token.symbol : chain.symbol;
-    const summary = [
-      `To: ${to}`,
-      `Amount: ${EVM().formatUnits(amount, token ? token.decimals : 18, 8)} ${sym}`,
-      `Network fee: ≈ ${EVM().formatUnits(prep.feeWei, 18, 8)} ${chain.symbol} (max)`,
-      `Network: ${chain.name}`,
-    ].join('\n');
-    if (!confirm(`Send this transaction?\n\n${summary}`)) { $('send-info').textContent = 'Cancelled.'; return; }
-    btn.textContent = 'Signing…';
-    prep.request.nonce = Number(BigInt(await EVM().rpc(chain.id, 'eth_getTransactionCount', [from, 'pending'])));
-    const hash = await K().broadcast(chain.id, await K().signTransaction(prep.request));
-    $('send-info').textContent = '✓ Sent. ';
-    $('send-info').appendChild(txLink(chain.id, hash));
-    toast('Transaction sent', 'ok');
-    $('send-to').value = ''; $('send-amount').value = '';
-    setTimeout(showEvmAvailable, 3000);
+    sendPlan = { kind: 'evm', chain, to, sym, amountText: EVM().formatUnits(amount, token ? token.decimals : 18, 8), prep };
+    showSendConfirm();
   } catch (e) {
-    toast(e.message || 'Send failed', 'err');
-  } finally { btn.disabled = false; btn.textContent = 'Review & Send'; }
+    sendError(e.message || 'Send failed');
+  } finally { btn.disabled = false; btn.textContent = 'Review'; }
 }
 
-async function doSendAnet() {
-  const amt = parseFloat($('send-amount').value);
-  if (!(amt > 0)) return toast('Enter an amount', 'err');
-  const amountAnts = Math.round(amt * ANTS_PER_ANET);
+// ANET L1: Send moves spendable ANET only, and the fees come from it too, so the wallet fee can always follow.
+async function reviewSendAnet() {
+  $('send-info').textContent = ''; $('send-info').className = 'info';
+  const amountAnts = toAnts($('send-amount').value);
+  if (!amountAnts) return sendError('Enter an amount in ANET (up to 8 decimals).');
   const btn = $('send-btn'); btn.disabled = true; btn.textContent = 'Checking…';
-  $('send-info').textContent = '';
   try {
     const mismatch = await chainError();
     if (mismatch) throw new Error(mismatch);
     const target = await resolveRecipient($('send-to').value);
     FEE_INFO = await AnetNetworkFee.load();
     const fee = AnetNetworkFee.transferFeeAnts(FEE_INFO);
-    const summary = [
-      target.name ? `To: ${target.name}\nResolves to: ${target.to}` : `To: ${target.to}`,
-      `Amount: ${(amountAnts / ANTS_PER_ANET).toFixed(8)} ANET (${amountAnts} ANTS)`,
-      `Network fee: ${AnetNetworkFee.describe(fee)}`,
-      `Network: A Network Layer 1 (${CHAIN_ID})`,
-    ].join('\n');
-    if (!confirm(`Send this transfer?\n\n${summary}`)) { $('send-info').textContent = 'Cancelled.'; return; }
-    if (target.name && (await resolveRecipient(target.name)).to !== target.to) {
-      throw new Error(`${target.name} now points to a different wallet. Review the transfer again.`);
+    const plan = AnetWalletFee.plan(W().currentAddress(), amountAnts, fee);
+    const spendable = await spendableAnts(W().currentAddress());
+    if (plan.total > spendable) {
+      throw new Error(`Not enough spendable ANET. With fees this send needs ${anetText(plan.total)}; you have ${anetText(spendable)}.`);
     }
-    btn.textContent = 'Signing…';
-    $('send-info').textContent = 'Signing transfer locally…';
-    const nonce = await nextNonce(W().currentAddress());
-    const signed = W().signTransfer({ to: target.to, amountAnts, nonce, feeAnts: fee, chainId: CHAIN_ID });
-    $('send-info').textContent = 'Broadcasting to A Network L1…';
-    const res = await fetch(`${API_BASE}/transactions`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(signed),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || data.message || 'Transaction rejected');
-    const id = String(data.transaction_id || signed.tx_hash);
+    sendPlan = { kind: 'anet', target, amountAnts, fee, plan };
+    showSendConfirm();
+  } catch (e) {
+    sendError(e.message || 'Send failed');
+  } finally { btn.disabled = false; btn.textContent = 'Review'; }
+}
+
+function showSendConfirm() {
+  const p = sendPlan;
+  let rows;
+  if (p.kind === 'anet') {
+    $('sc-amount').textContent = anetText(p.amountAnts);
+    $('sc-to').textContent = `to ${p.target.name || shortAddr(p.target.to)}`;
+    rows = [
+      ['Network', 'A Network Layer 1'],
+      ['To', p.target.name ? `${p.target.name}\n${p.target.to}` : p.target.to],
+      ['Amount', anetText(p.amountAnts)],
+      ['Network fee', p.plan.walletFee ? `${anetText(p.plan.networkFees)}\n2 transfers` : anetText(p.plan.networkFees)],
+      ...(p.plan.walletFee ? [['ANET Core Wallet fee', anetText(p.plan.walletFee)]] : []),
+      ['Total', anetText(p.plan.total), 'total'],
+    ];
+  } else {
+    $('sc-amount').textContent = `${p.amountText} ${p.sym}`;
+    $('sc-to').textContent = `to ${shortAddr(p.to)}`;
+    rows = [
+      ['Network', p.chain.name],
+      ['To', p.to],
+      ['Amount', `${p.amountText} ${p.sym}`],
+      ['Network fee', `≈ ${EVM().formatUnits(p.prep.feeWei, 18, 8)} ${p.chain.symbol}\nat most`],
+    ];
+  }
+  const dl = $('sc-rows');
+  dl.textContent = '';
+  rows.forEach(([k, v, cls]) => {
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd'); dd.textContent = v;
+    if (cls) { dt.className = cls; dd.className = cls; }
+    dl.append(dt, dd);
+  });
+  $('sc-fee-note').hidden = !(p.kind === 'anet' && p.plan.walletFee);
+  toggleTip('tip-sc-fee', false);
+  $('sc-info').textContent = ''; $('sc-info').className = 'info';
+  $('sc-buttons').hidden = false;
+  $('sc-ok').disabled = false; $('sc-cancel').disabled = false;
+  $('sc-done').hidden = true;
+  show('view-send-confirm');
+}
+
+// One line of a send's result, with the transaction on AnetScan when there is one.
+function report(text, hash) {
+  const line = document.createElement('p');
+  line.textContent = hash ? `${text} ` : text;
+  if (hash) {
     const link = document.createElement('a');
-    link.href = `${API_BASE}/explorer/accounts/${encodeURIComponent(target.to)}`;
-    link.target = '_blank'; link.rel = 'noopener';
-    link.textContent = `${id.slice(0, 16)}…`;
-    $('send-info').textContent = `✓ Submitted to ${target.name || target.to}. Pending until the next block. Tx `;
-    $('send-info').appendChild(link);
+    link.href = SCAN_TX + encodeURIComponent(hash); link.target = '_blank'; link.rel = 'noopener';
+    link.textContent = `${hash.slice(0, 12)}…`;
+    line.appendChild(link);
+  }
+  $('sc-info').appendChild(line);
+}
+
+// The transfer, then (nonce + 1) the ANET Core Wallet fee: the fee is signed and sent only once Layer 1 has accepted
+// the transfer, so a refused transfer never pays it.
+async function confirmSendAnet() {
+  const p = sendPlan, info = $('sc-info');
+  let sent = '';
+  $('sc-ok').disabled = true; $('sc-cancel').disabled = true;
+  info.className = 'info'; info.textContent = 'Signing on this device…';
+  try {
+    const mismatch = await chainError();
+    if (mismatch) throw new Error(mismatch);
+    if (p.target.name && (await resolveRecipient(p.target.name)).to !== p.target.to) {
+      throw new Error(`${p.target.name} now points to a different wallet. Cancel and review the send again.`);
+    }
+    // Checked again here: what Review read may have changed, and the fee must still be covered after the transfer.
+    if (p.plan.total > await spendableAnts(W().currentAddress())) {
+      throw new Error('Your spendable ANET changed and no longer covers this send with its fees. Cancel and review it again.');
+    }
+    const nonce = await nextNonce(W().currentAddress());
+    const signed = W().signTransfer({ to: p.target.to, amountAnts: p.amountAnts, nonce, feeAnts: p.fee, chainId: CHAIN_ID });
+    info.textContent = 'Sending to A Network Layer 1…';
+    sent = await broadcastAnet(signed);
+    $('sc-buttons').hidden = true;
+    info.className = 'info ok'; info.textContent = '';
+    report(`Sent ${anetText(p.amountAnts)} to ${p.target.name || shortAddr(p.target.to)}. Pending until the next block.`, sent);
+    if (p.plan.walletFee) {
+      try {
+        const feeTx = W().signTransfer({
+          to: AnetWalletFee.FEE_WALLET, amountAnts: p.plan.walletFee, nonce: nonce + 1, feeAnts: p.fee, chainId: CHAIN_ID,
+          payload: { memo: AnetWalletFee.memo(sent) },
+        });
+        report(`ANET Core Wallet fee: ${anetText(p.plan.walletFee)}.`, await broadcastAnet(feeTx));
+      } catch (e) {
+        report(`The ANET Core Wallet fee was not sent (${e.message || 'refused'}). Your transfer is not affected.`);
+      }
+    }
     toast('Transfer submitted', 'ok');
     $('send-to').value = ''; $('send-amount').value = '';
-    setTimeout(() => loadBalance(W().currentAddress()), 1500);
   } catch (e) {
-    $('send-info').textContent = '';
-    toast(e.message || 'Send failed', 'err');
-  } finally { btn.disabled = false; btn.textContent = 'Review & Send'; }
+    if (!sent) { info.className = 'info err'; info.textContent = e.message || 'Send failed'; $('sc-ok').disabled = false; $('sc-cancel').disabled = false; return; }
+  }
+  $('sc-done').hidden = false;
+}
+
+async function confirmSendEvm() {
+  const p = sendPlan, info = $('sc-info'), from = K().evmAddress();
+  let sent = false;
+  $('sc-ok').disabled = true; $('sc-cancel').disabled = true;
+  info.className = 'info'; info.textContent = 'Signing on this device…';
+  try {
+    p.prep.request.nonce = Number(BigInt(await EVM().rpc(p.chain.id, 'eth_getTransactionCount', [from, 'pending'])));
+    const hash = await K().broadcast(p.chain.id, await K().signTransaction(p.prep.request));
+    sent = true;
+    $('sc-buttons').hidden = true;
+    info.className = 'info ok'; info.textContent = `Sent ${p.amountText} ${p.sym}. `;
+    info.appendChild(txLink(p.chain.id, hash));
+    toast('Transaction sent', 'ok');
+    $('send-to').value = ''; $('send-amount').value = '';
+  } catch (e) {
+    if (!sent) { info.className = 'info err'; info.textContent = e.message || 'Send failed'; $('sc-ok').disabled = false; $('sc-cancel').disabled = false; return; }
+  }
+  $('sc-done').hidden = false;
 }
 
 // A transaction's explorer link (BscScan / Etherscan).

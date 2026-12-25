@@ -67,6 +67,7 @@
         <li><span class="row-main"><span class="row-title">ANET Core v0.7.0 and v0.7.1 <span class="hint">2026-12-10</span></span><span class="row-sub">Command-line wallet; AIP-2</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Core v0.7.0 and v0.7.1" aria-expanded="false" aria-controls="tip-r-07"></button></span></li>
       </ul></section>
       <section class="card" id="ext" aria-labelledby="ext-title"><div class="card-head"><h2 id="ext-title">ANET Core Wallet extension</h2></div><ul class="list">
+        <li><span class="row-main"><span class="row-title">ANET Core Wallet 1.5.0 <span class="hint">2026-12-26</span></span><span class="row-sub">Send confirm screen; ANET Core Wallet fee</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Core Wallet 1.5.0" aria-expanded="false" aria-controls="tip-r-e150"></button></span></li>
         <li><span class="row-main"><span class="row-title">ANET Core Wallet 1.4.0 <span class="hint">2026-12-21</span></span><span class="row-sub">Swap on BNB Smart Chain; Buy ANET</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Core Wallet 1.4.0" aria-expanded="false" aria-controls="tip-r-e140"></button></span></li>
         <li><span class="row-main"><span class="row-title">ANET Core Wallet 1.3.0 <span class="hint">2026-12-21</span></span><span class="row-sub">BNB Smart Chain and Ethereum</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Core Wallet 1.3.0" aria-expanded="false" aria-controls="tip-r-e130"></button></span></li>
         <li><span class="row-main"><span class="row-title">ANET Wallet 1.2.4 <span class="hint">2026-12-21</span></span><span class="row-sub">Security fixes</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About ANET Wallet 1.2.4" aria-expanded="false" aria-controls="tip-r-e124"></button></span></li>
@@ -172,10 +173,15 @@
     <h3 id="tip-r-07-title">v0.7.x</h3>
     <ul><li>v0.7.0 added the command-line wallet. v0.7.1 carried AIP-2 (locked and unlocked ANET) from block 48,000.</li></ul>
   </div>
+  <div id="tip-r-e150" class="tip" role="dialog" aria-labelledby="tip-r-e150-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-r-e150-title">Extension 1.5.0</h3>
+    <ul><li>Send shows its own confirm screen, on every network: the network, the recipient, the amount, the fees and, on ANET Layer 1, the total. Nothing is signed before you confirm.</li><li>ANET Core Wallet fee: an ANET Layer 1 send pays 0.00025 ANET (25,000 ANTS) to A Network’s wallet-fee address ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52, as a second transfer with its own network fee, sent only after Layer 1 accepts yours. Send moves spendable ANET only, and the fees come from it. The A Network app has no wallet fee.</li><li>The DEX P2P market asks for the same fee with a seller’s lock when the seller’s spendable ANET covers it (from block 60,000).</li><li>Native ANET no longer shows a US dollar value borrowed from the price of wANET on BNB Chain, and the wallet no longer contacts api.dexscreener.com.</li><li>Larger, clearer text throughout, and the approval window waits until a request is on screen before Approve works.</li><li>Install it from source today; it is the next Chrome Web Store update after 1.3.0.</li></ul>
+  </div>
   <div id="tip-r-e140" class="tip" role="dialog" aria-labelledby="tip-r-e140-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-r-e140-title">Extension 1.4.0</h3>
-    <ul><li>Swap on BNB Smart Chain inside the wallet: BNB, wANET, USDT and USDC through A Network’s AnetFeeRouter on PancakeSwap V2. The 0.875% A Network fee, the minimum you receive, the price impact and the network fee are shown before you confirm. Token approvals are for the exact amount.</li><li>Buy ANET on the ANET (L1) view opens the DEX P2P market.</li><li>Install it from source today. The Chrome Web Store gets it after 1.3.0, which is in review.</li></ul>
+    <ul><li>Swap on BNB Smart Chain inside the wallet: BNB, wANET, USDT and USDC through A Network’s AnetFeeRouter on PancakeSwap V2. The 0.875% A Network fee, the minimum you receive, the price impact and the network fee are shown before you confirm. Token approvals are for the exact amount.</li><li>Buy ANET on the ANET (L1) view opens the DEX P2P market.</li><li>Not published on its own: the Chrome Web Store goes from 1.3.0 to 1.5.0, which includes it.</li></ul>
   </div>
   <div id="tip-r-e130" class="tip" role="dialog" aria-labelledby="tip-r-e130-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>

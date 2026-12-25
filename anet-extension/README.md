@@ -28,15 +28,23 @@ phrase or private key.
 - **Buy ANET** (1.4.0) — on the ANET L1 view, opens the DEX P2P market (`a-network.net/dex.html#p2p`).
 - **Network switcher** — ANET L1 / BNB Smart Chain / Ethereum in the account header. The EVM
   network is also the one connected sites use (they get `chainChanged`).
-- **View balance** — live ANET / ANTS balance (and a USD estimate) from the L1
-  explorer API. Once AIP-2 is active (block 48,000) the balance shown is the
-  spendable part, with a `Locked: X ANET` line and an (i) note when some ANET is
-  still vesting.
+- **View balance** — live ANET / ANTS balance from the L1 explorer API (no US dollar value: native
+  ANET has no price of its own, and the wallet does not borrow wANET's). Once AIP-2 is active (block
+  48,000) the balance shown is the spendable part, with a `Locked: X ANET` line and an (i) note when
+  some ANET is still vesting.
 - **Send / receive** native ANET (signs locally, broadcasts to `POST /transactions`).
   The recipient may be an ANET address or a `.ant` name: the wallet resolves the name,
-  shows the name, resolved address, amount, fee and network for confirmation, re-checks
+  shows the name, resolved address, amount, fees and network on its confirm screen, re-checks
   the name just before signing, and signs the transfer to the address. Your primary
   `.ant` name is shown on the dashboard and the Receive screen.
+- **ANET Core Wallet fee** (1.5.0) — an ANET send from the Send screen pays 25,000 ANTS (0.00025 ANET)
+  to A Network's wallet-fee address `ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52` (`lib/wallet-fee.js`).
+  Layer 1 takes exactly one fixed network fee per transfer (to the miners), so the wallet fee is a second
+  transfer, nonce + 1, signed and posted only after Layer 1 accepted yours, with its own network fee:
+  0.00075 ANET of fees per send. Send moves spendable ANET only and the fees come from it (the fee address
+  has no 1,000 sessions, so vesting ANET cannot reach it, AIP-2). Its memo names the transfer it paid for.
+  Requests from websites (`window.anet`) pay no wallet fee; the DEX P2P page asks for one with a seller's
+  lock itself. The fee wallet sending from this wallet pays none.
 - **Network fee** — transfers and approval windows show the fixed network fee
   (`Network fee: 0.00025 ANET (25,000 ANTS)`) once it is active on the L1
   (`GET /network/fee`); before activation the legacy 1,000 ANTS transfer fee applies.
@@ -127,6 +135,23 @@ const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000
 
 window.anet.on('accountsChanged', (accts) => { /* … */ });
 ```
+
+## Changes in 1.5.0
+
+- **Send confirm screen** on every network, instead of the browser's own dialog: the amount, the network, the
+  recipient (with its `.ant` name), the network fee(s), on ANET L1 the ANET Core Wallet fee and the total.
+  Nothing is signed before Confirm & Send; errors stay under the form. Amounts are read as exact decimals
+  (at most 8 places for ANET), never through floating point.
+- **ANET Core Wallet fee** on ANET Layer 1 sends (above). Before signing, the wallet reads the account again
+  and stops when spendable ANET does not cover the amount and every fee; MAX leaves the fees. The result shows
+  both transactions with AnetScan links. If Layer 1 refuses the transfer, nothing else is signed or sent.
+- The approval window titles a transfer to the fee address **Approve ANET Core Wallet fee** (the DEX P2P lock
+  asks for it sign-only and sends it once the lock is accepted), groups ANTS with thousands separators, and
+  keeps Approve disabled until the request is on screen.
+- Native ANET no longer shows a US dollar estimate taken from the DexScreener price of wANET (BNB Chain):
+  that is another token's price. The `https://api.dexscreener.com/*` host permission is removed.
+- Larger type for every amount, label, row and tip (13–15 px; balances 34 px), checked at the popup's
+  360 px width in light and dark.
 
 ## Changes in 1.4.0
 
@@ -254,6 +279,7 @@ Security fixes from the December 2026 audit.
 | `vendor/ethers-6.17.0.umd.min.js` | Vendored ethers (MIT, `vendor/LICENSE-ethers.md`) |
 | `store/`, `STORE_LISTING.md` | Chrome Web Store images and listing text (not in the package) |
 | `lib/network-fee.js` | Reads `GET /network/fee` and formats the fixed network fee |
+| `lib/wallet-fee.js` | The ANET Core Wallet fee: its address, amount, the cost of a send and the fee memo |
 | `lib/vesting.js` | Spendable and locked ANET of an account (AIP-2) |
 | `vendor/anet-crypto.bundle.js` | Vendored `@noble` secp256k1 / sha256 / ripemd160 |
 

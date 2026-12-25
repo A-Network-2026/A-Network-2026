@@ -52,7 +52,7 @@
     <section class="page-hero" aria-labelledby="page-title">
       <div class="blob" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12h6"/></svg></div>
       <h1 id="page-title">Fees</h1>
-      <p class="lead">Only fees that exist, quoted from the whitepaper and checked in the code. <button type="button" class="tip-btn" aria-label="How the fees were checked" aria-expanded="false" aria-controls="tip-fees-lead"></button></p>
+      <p class="lead">Only fees that exist, quoted from the whitepaper or set by A Network, and checked in the code. <button type="button" class="tip-btn" aria-label="How the fees were checked" aria-expanded="false" aria-controls="tip-fees-lead"></button></p>
       
     </section>
 
@@ -65,6 +65,11 @@
         <blockquote class="quote"><p>Exactly 25,000 ANTS from block 44,650 (amendment 4.9)</p></blockquote>
         <blockquote class="quote"><p>Mining sessions, activation, sign-in, read-only requests, NFT Identity issuance and failed actions pay no fee.</p></blockquote>
         <p class="src">Sources: <a href="https://a-network.net/whitepaper.html#p2p-transfers" target="_blank" rel="noopener noreferrer">Whitepaper v6.2, Section 20</a> · <a href="https://github.com/A-Network-2026/anet-chain/blob/v0.11.1/src/fee.rs#L24" target="_blank" rel="noopener noreferrer">ANET Core src/fee.rs</a> · <a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/anet-extension/lib/network-fee.js#L11" target="_blank" rel="noopener noreferrer">extension network-fee.js</a> · <a href="https://explorer.a-network.net/network/fee" target="_blank" rel="noopener noreferrer">live GET /network/fee</a></p>
+      </li>
+      <li class="card fee" id="wallet-fee">
+        <h3><span>ANET Core Wallet fee</span><span class="row-end"><span class="avail avail-live">Live</span><button type="button" class="tip-btn" aria-label="About ANET Core Wallet fee" aria-expanded="false" aria-controls="tip-fee-wallet"></button></span></h3>
+        <p class="fee-figure">25,000 ANTS <span class="hint">(0.00025 ANET) per ANET Layer 1 send in ANET Core Wallet 1.5.0</span></p>
+        <p class="src">Sources: <a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/anet-extension/lib/wallet-fee.js" target="_blank" rel="noopener noreferrer">extension wallet-fee.js</a> · <a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/assets/js/dex-p2p.js" target="_blank" rel="noopener noreferrer">dex-p2p.js WALLET_FEE_ADDRESS</a> · <a href="https://explorer.a-network.net/explorer/accounts/ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52" target="_blank" rel="noopener noreferrer">fee address on Layer 1</a></p>
       </li>
       <li class="card fee" id="pool-fee">
         <h3><span>Native DEX pool fee</span><span class="row-end"><span class="avail avail-live">Live</span><button type="button" class="tip-btn" aria-label="About Native DEX pool fee" aria-expanded="false" aria-controls="tip-fee-pool"></button></span></h3>
@@ -162,12 +167,17 @@
   <div id="tip-fees-lead" class="tip" role="dialog" aria-labelledby="tip-fees-lead-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-fees-lead-title">How this page was checked</h3>
-    <ul><li>Each fee below is quoted word for word from whitepaper v6.2 and was found in the code that applies it. The sources are listed under every fee.</li><li>Fees on BNB Chain were also read from the contracts on 20 December 2026: AnetFeeRouter feeNumerator() is 875 of 100,000, and AnetAtomicSwap v2 feeOf(10,000) is 25.</li><li>Blockchain fees on other networks are paid to those networks, not to A Network.</li><li>Not financial advice.</li></ul>
+    <ul><li>Each fee below is quoted word for word from whitepaper v6.2 and was found in the code that applies it. The sources are listed under every fee.</li><li>The ANET Core Wallet fee is A Network’s decision of 26 December 2026 and is not in whitepaper v6.2. It was checked in the code and against Layer 1, which accepted the wallet’s signed transfers as valid.</li><li>Fees on BNB Chain were also read from the contracts on 20 December 2026: AnetFeeRouter feeNumerator() is 875 of 100,000, and AnetAtomicSwap v2 feeOf(10,000) is 25.</li><li>Blockchain fees on other networks are paid to those networks, not to A Network.</li><li>Not financial advice.</li></ul>
   </div>
   <div id="tip-fee-net" class="tip" role="dialog" aria-labelledby="tip-fee-net-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-fee-net-title">Layer 1 network fee</h3>
-    <ul><li>Paid by every native transfer and by every signed action on a fee route, such as DEX actions, .ant names, ANRC-20 tokens and Creator NFTs.</li><li>The fees of each block are split equally among the block’s fee-recipient validators; the remainder goes to the fee reserve. It creates no ANET.</li><li>A transfer has one recipient and one fee, so ANET Core Wallet and ANET Core add nothing on top.</li></ul>
+    <ul><li>Paid by every native transfer and by every signed action on a fee route, such as DEX actions, .ant names, ANRC-20 tokens and Creator NFTs.</li><li>The fees of each block are split equally among the block’s fee-recipient validators; the remainder goes to the fee reserve. It creates no ANET.</li><li>A transfer has one recipient and one fee. ANET Core Wallet adds its wallet fee as a second transfer (see ANET Core Wallet fee); ANET Core and the A Network app add nothing on top.</li></ul>
+  </div>
+  <div id="tip-fee-wallet" class="tip" role="dialog" aria-labelledby="tip-fee-wallet-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-fee-wallet-title">ANET Core Wallet fee</h3>
+    <ul><li>A service fee of A Network on ANET Layer 1 sends made in the ANET Core Wallet browser extension, from version 1.5.0. Sends in the A Network app, and in ANET Core, have no wallet fee.</li><li>It goes to A Network’s wallet-fee address ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52, separate from the EVM Reserve Treasury and the bridge vault.</li><li>Layer 1 lets a transfer carry exactly one network fee, which goes to the miners, so the wallet fee is a second transfer right after yours, with its own 0.00025 ANET network fee: 0.00075 ANET of fees per send in all (0.00025 ANET to A Network, 0.0005 ANET to the miners). The confirm screen shows every part and the total before you sign.</li><li>It is signed only after Layer 1 accepts your transfer, so a refused transfer never pays it, and it is paid from spendable (unlocked) ANET: ANET still vesting cannot reach the fee address (AIP-2). Send in ANET Core Wallet moves spendable ANET only; vesting ANET moves in the A Network app.</li><li>P2P (from Layer 1 block 60,000): a seller’s lock pays the same wallet fee when the seller’s spendable ANET covers the lock and its fees. It is approved with the lock, sent only after Layer 1 accepts the lock, and not returned if the buyer does not claim. A lock of vesting ANET pays only the network fee.</li><li>Requests from other websites (window.anet) pay no wallet fee. Each fee transfer carries a memo naming the send or the P2P trade it paid for, so anyone can check it on Layer 1.</li></ul>
   </div>
   <div id="tip-fee-pool" class="tip" role="dialog" aria-labelledby="tip-fee-pool-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>

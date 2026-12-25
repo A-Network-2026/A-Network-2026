@@ -102,7 +102,6 @@
       <div class="balance-card">
         <div class="bal-row"><span class="bal-anet" id="bal-anet">—</span><span class="bal-lbl" id="bal-lbl">ANET</span></div>
         <div class="bal-ants" id="bal-ants">— ANTS</div>
-        <div class="bal-usd" id="bal-usd"></div>
         <div class="bal-locked" id="bal-locked" hidden>
           <span>Locked: <span id="bal-locked-amt"></span> ANET</span>
           <button type="button" class="tip-btn" id="locked-tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="locked-tip"></button>
@@ -151,8 +150,39 @@
         <span id="send-avail" class="muted"></span>
         <span class="link" id="send-max">MAX</span>
       </div>
+      <div class="fee-line" id="send-fee" hidden>
+        <span>Fees <b id="send-fee-amt"></b></span>
+        <button type="button" class="tip-btn" data-tip="tip-send-fee" aria-label="About the fees" aria-expanded="false"></button>
+      </div>
+      <div class="tip" id="tip-send-fee" hidden>
+        <p>Network fee: 0.00025 ANET (25,000 ANTS) for each Layer 1 transfer, paid to the miners of its block.</p>
+        <p>ANET Core Wallet fee: 0.00025 ANET (25,000 ANTS) to A Network (ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52), sent as a second transfer right after yours, so it pays one more network fee. Sends in the A Network app have no wallet fee.</p>
+        <p>Fees come from your spendable ANET. If your transfer is refused, nothing else is sent.</p>
+      </div>
       <div class="info" id="send-info"></div>
-      <button class="btn primary" id="send-btn">Review &amp; Send</button>
+      <button class="btn primary" id="send-btn">Review</button>
+    </section>
+
+    <!-- SEND: what will be signed, before signing -->
+    <section id="view-send-confirm" class="view" hidden>
+      <h3>Confirm send</h3>
+      <div class="sc-hero">
+        <div class="sc-amount" id="sc-amount"></div>
+        <div class="sc-to" id="sc-to"></div>
+      </div>
+      <dl class="rows" id="sc-rows"></dl>
+      <p class="fine" id="sc-fee-note" hidden>Includes the ANET Core Wallet fee <button type="button" class="tip-btn" data-tip="tip-sc-fee" aria-label="About the ANET Core Wallet fee" aria-expanded="false"></button></p>
+      <div class="tip" id="tip-sc-fee" hidden>
+        <p>Every Layer 1 transfer pays a fixed network fee of 0.00025 ANET (25,000 ANTS) to the miners of its block.</p>
+        <p>ANET Core Wallet adds a wallet fee of 0.00025 ANET (25,000 ANTS) for A Network, sent to ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52 as a second transfer right after yours. That transfer pays its own network fee, so the fees total 0.00075 ANET.</p>
+        <p>The wallet fee is sent only after Layer 1 accepts your transfer. Sends in the A Network app have no wallet fee.</p>
+      </div>
+      <div class="info" id="sc-info"></div>
+      <div class="btn-row" id="sc-buttons">
+        <button class="btn" id="sc-cancel">Cancel</button>
+        <button class="btn primary" id="sc-ok">Confirm &amp; Send</button>
+      </div>
+      <button class="btn primary" id="sc-done" hidden>Done</button>
     </section>
 
     <!-- SWAP (BNB Smart Chain, through the A Network fee router: lib/swap.js) -->
@@ -251,6 +281,7 @@
   <script src="vendor/anet-crypto.bundle.js"></script>
   <script src="lib/anet-wallet.js"></script>
   <script src="lib/network-fee.js"></script>
+  <script src="lib/wallet-fee.js"></script>
   <script src="lib/vesting.js"></script>
   <script src="vendor/ethers-6.17.0.umd.min.js"></script>
   <script src="lib/evm-core.js"></script>

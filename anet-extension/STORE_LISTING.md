@@ -1,14 +1,13 @@
-# ANET Core Wallet 1.3.0 — Chrome Web Store listing
+# ANET Core Wallet — Chrome Web Store listing
 
-Submitted for review on 21 December 2026 (item `iphcabiclimmobjehlknfoommoiokbon`, publisher
-"A Network LLC", contact info@a-network.net verified; auto-publish after review). Screenshots 1–2 and the
-promo tile were uploaded; `screenshot-3-dex.png` was not (it shows stub data). The store page will be
-https://chromewebstore.google.com/detail/iphcabiclimmobjehlknfoommoiokbon once Google approves it.
+**Live:** 1.3.0, item `iphcabiclimmobjehlknfoommoiokbon`, publisher "A Network LLC" (contact info@a-network.net
+verified), approved and published on 22 December 2026:
+https://chromewebstore.google.com/detail/anet-core-wallet/iphcabiclimmobjehlknfoommoiokbon
 
-Package: `anet-core-wallet-1.3.0.zip` (the contents of `anet-extension/` without `store/`,
-`README.md` and this file). Images: `store/` (1280×800 screenshots, 440×280 promo tile; 24-bit PNG,
-no alpha). Store icon: `icons/icon-128.png`. Next submission: `anet-core-wallet-1.4.0.zip`, built the same
-way; not submitted yet (it waits for the 1.3.0 review).
+**Next submission: 1.5.0** (`anet-core-wallet-1.5.0.zip`, the contents of `anet-extension/` without `store/`,
+`README.md` and this file). 1.4.0 was never submitted; 1.5.0 includes its Swap and Buy ANET, adds the send
+confirm screen and the ANET Core Wallet fee, and removes the `api.dexscreener.com` host permission. Images:
+`store/` (1280×800 screenshots, 440×280 promo tile; 24-bit PNG, no alpha). Store icon: `icons/icon-128.png`.
 
 ## Store listing
 
@@ -21,8 +20,8 @@ Self-custody wallet for A Network: ANET Layer 1, BNB Smart Chain and Ethereum. K
 
 **Homepage:** https://a-network.net/wallet/ · **Support:** https://a-network.net/wallet/support.html
 
-**Full description** (for the next submission, 1.4.0; the 1.3.0 text in review is the same without the
-Swap and Buy ANET items and with "BNB, ETH and wANET"):
+**Full description** (for the 1.5.0 submission; the live 1.3.0 text is the same without the Swap, Buy ANET
+and fee items and with "BNB, ETH and wANET"):
 
 ANET Core Wallet is A Network's own self-custody wallet for ANET Layer 1, BNB Smart Chain and Ethereum.
 
@@ -40,6 +39,11 @@ ANET Core Wallet is A Network's own self-custody wallet for ANET Layer 1, BNB Sm
   confirm. Token approvals are for the exact amount, never unlimited.
 - Buy ANET. A shortcut on the ANET view opens the A Network DEX P2P market, where miners sell mined ANET for
   USDT, USDC or wANET (BNB Chain) in atomic swaps.
+- Fees shown before you send. Every send opens a confirm screen with the network, the recipient, the amount,
+  the network fee and the total. On ANET Layer 1, ANET Core Wallet charges a wallet fee of 0.00025 ANET
+  (25,000 ANTS) per send, paid to A Network as a second transfer right after yours, with its own Layer 1
+  network fee; it is sent only after Layer 1 accepts your transfer. Sends in the A Network app have no wallet
+  fee.
 - See what you sign. Every connection, signature and transaction opens the wallet's own approval window:
   the network, the account, the recipient, the amount, token approvals decoded with the token's symbol and
   decimals, and the network fee. Unlimited token approvals are flagged, and you can set an exact amount.
@@ -65,7 +69,6 @@ encrypted keys, shows balances, sends funds and signs requests from web apps aft
 | `storage` | Saves the encrypted wallet, the public addresses, the connected websites, the chosen network and settings in the browser; session storage holds the unlocked session (memory only) until auto-lock. |
 | `alarms` | Auto-lock: ends the unlocked session at the time the user set, even when no wallet window is open. |
 | `https://explorer.a-network.net/*` | The A Network Layer 1 API: ANET balance, .ant names, the next transaction number, the network fee and chain id, and sending the transfers the user approves. |
-| `https://api.dexscreener.com/*` | The public ANET price for the US dollar estimate (only the token address is sent). |
 | `https://bsc-dataseed.binance.org/*`, `https://bsc-rpc.publicnode.com/*`, `https://bsc-dataseed1.defibit.io/*`, `https://bsc-dataseed1.ninicoin.io/*`, `https://1rpc.io/*` | Fixed public BNB Smart Chain RPC endpoints (1rpc.io also serves Ethereum), tried in order: balances, token details, swap quotes, fee and nonce for a transaction, read requests of connected web apps, and sending the transactions the user approves. |
 | `https://ethereum-rpc.publicnode.com/*`, `https://eth.drpc.org/*`, `https://eth-mainnet.public.blastapi.io/*`, `https://eth.meowrpc.com/*` | The same for Ethereum. |
 | Content scripts on `https://*/*` and `http://localhost/*` | Add the wallet interfaces (window.anet, and the EIP-1193 provider announced with EIP-6963) so web apps can ask to connect. A site gets an address only after the user approves; every signature and transaction needs approval in the wallet's window. The scripts do not read or change page content. |

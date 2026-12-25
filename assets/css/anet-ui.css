@@ -296,6 +296,7 @@ code, .mono { font-family: var(--mono); overflow-wrap: anywhere; }
   font-size: 15px;
   line-height: 1.5;
   text-align: left;
+  overflow-wrap: anywhere; /* long addresses wrap */
   color: var(--text);
   background: var(--panel);
   border-radius: 24px 24px 0 0;

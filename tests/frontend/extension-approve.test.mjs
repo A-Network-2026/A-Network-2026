@@ -67,7 +67,7 @@ test('a transfer shows what will be signed: amount, nonce, chain, mode and the w
   const details = w.text('ap-details');
   assert.match(details, new RegExp(`From:\\s+${WALLET}`));
   assert.match(details, new RegExp(`To:\\s+${PAYEE}\\n`), 'the recipient as signed (upper case)');
-  assert.match(details, /Amount: 1\.5 ANET \(150000000 ANTS\)/);
+  assert.match(details, /Amount: 1\.5 ANET \(150,000,000 ANTS\)/);
   assert.match(details, /Network fee: 0\.00025 ANET/);
   assert.match(details, /Nonce:  42 \(your account's next nonce\)/);
   assert.match(details, /Chain:  anet-private-mainnet-1/);

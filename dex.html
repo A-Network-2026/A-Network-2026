@@ -1182,7 +1182,7 @@
       <li>0.25% of the payment, paid by the buyer on top: the seller receives the full price.</li>
       <li>It is kept only when the trade completes and goes to A Network's EVM Reserve Treasury. A refund returns everything, fee included.</li>
       <li>It is fixed in the AnetAtomicSwap contract: no one can change it. This page checks it on-chain before you approve.</li>
-      <li><strong>Total cost:</strong> the buyer pays the price, the 0.25% fee on top (refunded with the payment on a refund) and BNB gas. The seller pays the 0.00025 ANET Layer 1 network fee for the lock.</li>
+      <li><strong>Total cost:</strong> the buyer pays the price, the 0.25% fee on top (refunded with the payment on a refund) and BNB gas. The seller pays the 0.00025 ANET Layer 1 network fee for the lock, plus the ANET Core Wallet fee when their spendable ANET (L1) covers it (see Selling ANET (L1)).</li>
     </ul>
   </div>
 
@@ -1195,6 +1195,7 @@
       <li>Set a USD price for USDT and USDC, and a wANET (BNB Chain) price for wANET payments. Payment goes straight to your linked EVM wallet.</li>
       <li>You receive your full price: the buyer pays the 0.25% P2P fee on top.</li>
       <li>When a buyer locks a payment, accept it here and approve the lock in ANET Core Wallet that holds your wallet. Each lock pays the 0.00025 ANET network fee.</li>
+      <li><strong>ANET Core Wallet fee:</strong> when your spendable (unlocked) ANET (L1) covers the lock and its fees, the lock also pays 0.00025 ANET (25,000 ANTS) to A Network (ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52). It is a second transfer, so it pays one more 0.00025 ANET network fee: 0.00075 ANET per lock in all. You approve it with the lock, and it is sent only after Layer 1 accepts the lock; it is not returned if the buyer does not claim. A lock of ANET (L1) still vesting pays only the network fee, because vesting ANET cannot go to that address (AIP-2).</li>
       <li>Your ANET (L1) leaves your wallet only to the buyer, and only once their payment is locked for you.</li>
     </ul>
   </div>
@@ -1213,7 +1214,7 @@
   <script src="assets/js/anet-wallet.js?v=20261202-auth"></script>
   <script src="assets/js/anet-auth.js?v=20261215"></script>
   <script src="assets/js/evm-wallets.js?v=20261221-acw"></script>
-  <script src="assets/js/dex.js?v=20261222-logos"></script>
+  <script src="assets/js/dex.js?v=20261226-walletfee"></script>
   <!-- TradingView Lightweight Charts™ (Apache-2.0, self-hosted — see assets/js/vendor/README-crypto.md) -->
   <script src="assets/js/vendor/lightweight-charts.standalone.production.js?v=5.2.1"></script>
   <script src="assets/js/dex-terminal.js?v=20261216"></script>
@@ -1221,7 +1222,7 @@
   <script src="assets/js/dex-bridge.js?v=20261211-aip2"></script>
   <script src="assets/js/dex-rango.js?v=20261204"></script>
   <script src="assets/js/wanet.js?v=20261221-acw"></script>
-  <script src="assets/js/dex-p2p.js?v=20261222-logos"></script>
+  <script src="assets/js/dex-p2p.js?v=20261226-walletfee"></script>
 
 </body>
 </html>

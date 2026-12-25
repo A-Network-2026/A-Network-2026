@@ -772,6 +772,20 @@ async function anetSignAction(actionType, payload) {
   return window.AnetWallet.signAction(actionType, signedPayload, activeChainId());
 }
 
+// Signs a Layer 1 transfer WITHOUT sending it, for the page to send later (the P2P lock's ANET Core Wallet fee, once
+// the lock is accepted): ANET Core Wallet or the legacy in-page vault. The A Network app signs no trades (White Paper 6.1).
+async function anetSignTransfer({ to, amountAnts, feeAnts, payload }) {
+  const wallet = requireAnetSigner();
+  if (state.anetWallet.viaExtension || (state.anetWallet.viaAuth && await extensionMatchesWallet(wallet))) {
+    if (!window.anet) throw new Error('ANET Core Wallet not found. Reload the page.');
+    return window.anet.signTransfer({ to, amountAnts, feeAnts, payload, broadcast: false });
+  }
+  if (state.anetWallet.viaAuth) throw new Error('Approve this in ANET Core Wallet holding your A Network wallet.');
+  const { next_nonce: nonce } = await apiFetch(`/accounts/${encodeURIComponent(wallet)}/activity?limit=1`);
+  if (!Number.isSafeInteger(nonce)) throw new Error('Your next Layer 1 transaction number could not be read. Try again.');
+  return window.AnetWallet.signTransfer({ to, amountAnts, nonce, feeAnts, chainId: activeChainId(), payload });
+}
+
 // Gate helper: verify the ANET Auth wallet, connect the extension (when
 // present) or open the connect modal.
 function ensureAnetSigner() {

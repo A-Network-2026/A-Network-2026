@@ -171,7 +171,7 @@ function loadPage({ trades = [], htlcs = {}, apiContract = CONTRACT, offers = []
     }
     return els.get(id);
   };
-  const log = { rpc: [], sent: [], apiFetch: [], api: [], signed: [], toasts: [] };
+  const log = { rpc: [], sent: [], apiFetch: [], api: [], signed: [], feeSigned: [], toasts: [] };
   const store = new Map();
   const reply = (status, body) => ({ status, ok: status < 400, json: async () => body });
   const page = {
@@ -215,7 +215,13 @@ function loadPage({ trades = [], htlcs = {}, apiContract = CONTRACT, offers = []
     },
     ensureAnetSigner: () => true,
     anetSignAction: async (type, payload) => { log.signed.push(payload); if (page.onSign) page.onSign(); return { action_hash: 'bb'.repeat(32) }; },
-    apiFetch: async (path, opts) => { log.apiFetch.push([path, JSON.parse(opts.body)]); return { id: 'aa'.repeat(32) }; },
+    anetSignTransfer: async (opts) => { log.feeSigned.push(JSON.parse(JSON.stringify(opts))); return { tx_hash: 'fe'.repeat(32), ...opts }; },
+    apiFetch: async (path, opts) => {
+      if (page.refuse && page.refuse(path)) throw new Error(`${path} refused`);
+      log.apiFetch.push([path, JSON.parse(opts.body)]);
+      return { id: 'aa'.repeat(32) };
+    },
+    AnetUI: { balances: (account) => ({ spendable: account ? account.spendable_ants : 0 }) }, // assets/js/anet-ui.js on the page
     toast: (message, type) => log.toasts.push([type, message]),
   };
   page.window = page;
@@ -262,6 +268,48 @@ test('page: the seller\'s lock uses the pinned contract and the chain\'s timeloc
   assert.equal(t.log.signed.length, 2);
   assert.deepEqual(t.log.apiFetch.map(([path]) => path), ['/htlc/lock'], 'no second Layer 1 lock');
   assert.match(t.log.toasts.at(-1)[1], /no longer takes your lock[\s\S]*Nothing was locked/);
+});
+
+test('walletFeeDue: the ANET Core Wallet fee is due only when spendable ANET covers the lock, its network fee and the fee transfer', () => {
+  const ext = { console };
+  ext.window = ext;
+  vm.createContext(ext);
+  vm.runInContext(read('anet-extension/lib/wallet-fee.js'), ext, { filename: 'wallet-fee.js' });
+  assert.equal(P.WALLET_FEE_ADDRESS, ext.AnetWalletFee.FEE_WALLET, 'the DEX pays the address the extension uses');
+  assert.equal(P.walletFeeDue(100_075_000, '100000000'), true);
+  assert.equal(P.walletFeeDue(100_074_999, '100000000'), false, 'one ANTS short');
+  assert.equal(P.walletFeeDue(183, '100000000'), false, 'a lock of vesting coins pays only the network fee');
+  assert.equal(P.walletFeeDue(undefined, '1'), false);
+});
+
+test('page: the ANET Core Wallet fee follows an accepted lock when spendable ANET covers it, and never a refused one', async () => {
+  const hashlock = 'cd'.repeat(32);
+  const onChain = Math.floor(Date.now() / 1000) + 50 * 3600;
+  const trade = {
+    id: '9', offer_id: '3', role: 'seller', seller_wallet: SELLER, payout_address: SELLER_EVM, buyer_wallet: WALLET, buyer_evm: BUYER_EVM, asset: 'USDT',
+    token_amount: '10180000000000000000', ants: '100000000', hashlock, bsc_lock_id: 'ef'.repeat(32), bsc_timelock: onChain + 22 * 3600, l1_lock_id: null, status: 'paid',
+  };
+  const lock = swap.encodeFunctionResult('getLock', [BUYER_EVM, SELLER_EVM, USDT, trade.token_amount, `0x${hashlock}`, onChain, `0x${'ab'.repeat(32)}`, 1]);
+  const accept = async (account, refuse) => {
+    const t = loadPage({ trades: [trade], blocks: { [`/accounts/${SELLER}`]: account } });
+    Object.assign(t.page, { getLockResult: lock, refuse });
+    await t.open();
+    await t.click('accept', '9');
+    return t;
+  };
+
+  const paid = await accept({ ants_balance: 200_000_000, spendable_ants: 100_075_000 });
+  assert.deepEqual(paid.log.feeSigned, [{ to: P.WALLET_FEE_ADDRESS, amountAnts: 25000, feeAnts: 25000, payload: { memo: 'ANET Core Wallet fee for P2P trade 9' } }]);
+  assert.deepEqual(paid.log.apiFetch.map(([path]) => path), ['/htlc/lock', '/transactions'], 'the fee is sent after the lock');
+  assert.equal(paid.log.apiFetch[1][1].tx_hash, 'fe'.repeat(32));
+
+  const refused = await accept({ ants_balance: 200_000_000, spendable_ants: 100_075_000 }, (path) => path === '/htlc/lock');
+  assert.equal(refused.log.feeSigned.length, 1);
+  assert.deepEqual(refused.log.apiFetch, [], 'a refused lock sends no fee');
+
+  const vesting = await accept({ ants_balance: 702_683_274, spendable_ants: 183 });
+  assert.deepEqual(vesting.log.feeSigned, []);
+  assert.deepEqual(vesting.log.apiFetch.map(([path]) => path), ['/htlc/lock']);
 });
 
 test('page: the seller collects with the secret read from Layer 1 before the API shows the claim', async () => {

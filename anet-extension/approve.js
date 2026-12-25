@@ -118,8 +118,8 @@ function transferDetails(t, addr) {
     : `${t.nonce} (chosen by the page${nextNonce == null ? '' : `; your account's next nonce is ${nextNonce}`})`;
   return [
     `From:   ${addr}`,
-    `To:     ${t.to}`,
-    `Amount: ${anet} ANET (${t.amountAnts} ANTS)`,
+    `To:     ${t.to}${window.AnetWalletFee && t.to === window.AnetWalletFee.FEE_WALLET ? ' (A Network, ANET Core Wallet fee)' : ''}`,
+    `Amount: ${anet} ANET (${t.amountAnts.toLocaleString('en-US')} ANTS)`,
     `Network fee: ${AnetNetworkFee.describe(t.feeAnts)}`,
     `Nonce:  ${nonce}`,
     `Chain:  ${CHAIN_ID}`,
@@ -147,10 +147,13 @@ function render() {
     $('ap-approve').textContent = 'Connect';
   } else if (method === 'signTransfer') {
     const t = transferRequest(params);
-    $('ap-title').textContent = 'Approve transfer';
-    $('ap-desc').textContent = t.send
-      ? `${origin} is requesting a Layer-1 transfer from your wallet.`
-      : `${origin} wants you to sign a Layer-1 transfer WITHOUT sending it. The signed transaction goes to the page, which can send it later.`;
+    const walletFee = !t.error && window.AnetWalletFee && t.to === window.AnetWalletFee.FEE_WALLET;
+    $('ap-title').textContent = walletFee ? 'Approve ANET Core Wallet fee' : 'Approve transfer';
+    $('ap-desc').textContent = walletFee
+      ? `${origin} asks for the ANET Core Wallet fee: a transfer to A Network's wallet-fee address${t.send ? '.' : ', which the page sends once the step it pays for is accepted.'}`
+      : t.send
+        ? `${origin} is requesting a Layer-1 transfer from your wallet.`
+        : `${origin} wants you to sign a Layer-1 transfer WITHOUT sending it. The signed transaction goes to the page, which can send it later.`;
     $('ap-details').textContent = t.error ? JSON.stringify(params, null, 2) : transferDetails(t, addr);
     $('ap-approve').textContent = t.send ? 'Sign & Send' : 'Sign only (not sent)';
     warning = nonceWarning(t);
@@ -258,5 +261,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   render();
   $('ap-approve').addEventListener('click', approve);
   $('ap-reject').addEventListener('click', reject);
+  if (!blockedReason()) $('ap-approve').disabled = false; // usable only once the request is on screen
   window.addEventListener('beforeunload', () => { chrome.runtime.sendMessage({ type: 'REJECT', reqId }).catch(() => {}); });
 });

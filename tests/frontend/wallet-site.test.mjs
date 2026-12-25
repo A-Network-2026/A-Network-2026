@@ -149,7 +149,7 @@ function target(href, from) {
 }
 
 test('every link, script, stylesheet and image on every page resolves to a file, with relative links only', () => {
-  const HOSTS = new Set(['a-network.net', 'explorer.a-network.net', 'api.a-network.net', 'github.com', 'apps.apple.com', 'play.google.com', 'anet-private-mainnet.onrender.com']);
+  const HOSTS = new Set(['a-network.net', 'explorer.a-network.net', 'api.a-network.net', 'github.com', 'apps.apple.com', 'play.google.com', 'chromewebstore.google.com', 'anet-private-mainnet.onrender.com']);
   let checked = 0;
   for (const file of PAGES) {
     const html = page(file);

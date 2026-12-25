@@ -3,14 +3,15 @@
  *   1. The buyer locks the payment in AnetAtomicSwap on BNB Chain under sha256(secret), for the seller's
  *      linked EVM wallet. The secret stays in this browser (and in the backup file the buyer saves).
  *   2. The seller locks the ANET (L1) for the buyer under the same hash (AIP-5 htlc_lock, signed in ANET Core Wallet:
- *      the A Network app signs no trades, White Paper 6.1).
+ *      the A Network app signs no trades, White Paper 6.1). When the seller's spendable ANET (L1) covers it, the
+ *      ANET Core Wallet fee follows the accepted lock: 25,000 ANTS to A Network's wallet-fee address.
  *   3. The buyer's page claims the ANET (L1) with the secret, which publishes it on Layer 1.
  *   4. The seller is paid on BNB Chain with that secret: the keeper sends it, or the seller from here.
  * Each side gets its funds back after its lock's timeout. Offers and trade references come from
  * api.a-network.net/p2p; every transfer is on-chain. The page never trusts that data with funds: it pays
  * only into the pinned contract and tokens, checks each quote against the public offer and its own price
  * rule, reads the seller's side of a lock from BNB Chain, and reveals the secret only for the Layer 1 lock
- * that pays the wallet and amount it saved when it paid. Uses dex.js: state, anetSignAction, apiFetch,
+ * that pays the wallet and amount it saved when it paid. Uses dex.js: state, anetSignAction, anetSignTransfer, apiFetch,
  * toast, continueWithAnetwork, ensureAnetSigner.
  */
 (function (root) {
@@ -30,6 +31,11 @@
   });
   // Its fixed fee: the buyer pays 0.25% on top, kept only when the trade completes (refunds are fee-free).
   const FEE_BPS = 25n;
+  // The ANET Core Wallet fee on a seller's lock (same address and amount as anet-extension/lib/wallet-fee.js). It is a
+  // second Layer 1 transfer, so it pays the fixed network fee too.
+  const WALLET_FEE_ADDRESS = 'ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52';
+  const WALLET_FEE_ANTS = 25000n;
+  const NETWORK_FEE_ANTS = 25000n;
   const L1_WINDOW = 72; // blocks the buyer has to claim (about 7 to 12 hours)
   const BSC_LOCK_S = 72 * 3600; // the buyer's BNB Chain timelock
   const MAX_LOCK_S = 73 * 3600; // never longer, whatever a quote asks (the API registers locks up to 73 hours)
@@ -68,6 +74,14 @@
 
   /** What the buyer locks for a payment: the seller's amount plus the contract's fee (feeOf, floored). */
   const withFee = (units) => units + units * FEE_BPS / 10000n;
+
+  /**
+   * Whether a lock of `ants` leaves the seller's spendable (unlocked) ANET (L1) enough for the ANET Core Wallet fee: the
+   * lock and its network fee, then the fee transfer and its own. A lock spends unlocked coins first, and ANET still
+   * vesting cannot reach the fee address (it has no 1,000 sessions, AIP-2), so a lock of vesting coins pays only the
+   * network fee.
+   */
+  const walletFeeDue = (spendable, ants) => BigInt(Math.max(0, Math.floor(Number(spendable) || 0))) >= BigInt(ants) + 2n * NETWORK_FEE_ANTS + WALLET_FEE_ANTS;
 
   /** "1.5" → 150000000n for decimals = 8; null unless a plain non-negative decimal within `decimals`. */
   function toUnits(text, decimals) {
@@ -215,8 +229,8 @@
   }
 
   root.AnetP2P = {
-    SWAP_CONTRACT, TOKENS, toUnits, fromUnits, payment, withFee, lockCall, lockIdOf, decodeLock, htlcPayload,
-    swapRef, quoteTimelock, claimable, acceptTimelock, revealedSecret, blockEta, open: () => {},
+    SWAP_CONTRACT, TOKENS, WALLET_FEE_ADDRESS, toUnits, fromUnits, payment, withFee, walletFeeDue, lockCall, lockIdOf, decodeLock,
+    htlcPayload, swapRef, quoteTimelock, claimable, acceptTimelock, revealedSecret, blockEta, open: () => {},
   };
 
   const doc = root.document;
@@ -818,9 +832,18 @@
     if (typeof ensureAnetSigner === 'function' && !ensureAnetSigner()) return false;
     // The buyer's lock as BNB Chain shows it: its token and timelock, not the API's copy, set the Layer 1 lock.
     const timelock = acceptTimelock(trade, await getLock(trade.bsc_lock_id), nowS());
-    const health = await l1Get('/health');
+    const [health, account] = await Promise.all([l1Get('/health'), l1Get(`/accounts/${encodeURIComponent(ui.me.wallet)}`)]);
     const payload = htlcPayload(ui.me.wallet, { ...trade, bsc_timelock: timelock }, Number(health.latest_block_height), SWAP_CONTRACT);
     const signed = await anetSignAction('htlc_lock', payload);
+    // Signed with the lock, sent only once Layer 1 accepts it: a refused lock never pays the wallet fee.
+    const walletFee = walletFeeDue(root.AnetUI.balances(account).spendable, trade.ants)
+      ? await anetSignTransfer({
+        to: WALLET_FEE_ADDRESS,
+        amountAnts: Number(WALLET_FEE_ANTS),
+        feeAnts: Number(NETWORK_FEE_ANTS),
+        payload: { memo: `ANET Core Wallet fee for P2P trade ${String(trade.id).slice(0, 100)}` },
+      })
+      : null;
     // Approving can take minutes: lock only if the trade still waits for this lock and the window is still open.
     const fresh = ((await api('/trades/mine')).trades || []).find((t) => t.id === trade.id);
     if (!fresh || fresh.status !== 'paid' || timelock - nowS() < ACCEPT_WINDOW_S) {
@@ -828,6 +851,11 @@
     }
     const { route, ...body } = payload;
     const view = await apiFetch('/htlc/lock', { method: 'POST', body: JSON.stringify({ ...body, auth: signed }) });
+    if (walletFee) {
+      // The lock stands whatever happens to the fee.
+      await apiFetch('/transactions', { method: 'POST', body: JSON.stringify(walletFee) })
+        .catch((err) => notify(`ANET (L1) locked. The ANET Core Wallet fee was not sent: ${err.message}`, 'info', 6000));
+    }
     await api(`/trades/${encodeURIComponent(trade.id)}/l1-lock`, { l1_lock_id: (view && view.id) || signed.action_hash });
     return true;
   }

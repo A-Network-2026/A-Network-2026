@@ -60,7 +60,7 @@
       <section class="card" id="steps" aria-labelledby="steps-title"><div class="card-head"><h2 id="steps-title">How a send works</h2></div><ul class="list">
         <li><span class="row-main"><span class="row-title">1. Choose the recipient</span><span class="row-sub">An ANET address or a .ant name</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the recipient" aria-expanded="false" aria-controls="tip-s1"></button></span></li>
         <li><span class="row-main"><span class="row-title">2. Enter the amount</span><span class="row-sub">Only spendable ANET can be sent</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the amount" aria-expanded="false" aria-controls="tip-s2"></button></span></li>
-        <li><span class="row-main"><span class="row-title">3. Check the fee</span><span class="row-sub">Exactly 25,000 ANTS (0.00025 ANET)</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the network fee" aria-expanded="false" aria-controls="tip-s3"></button></span></li>
+        <li><span class="row-main"><span class="row-title">3. Check the fees</span><span class="row-sub">Network fee 0.00025 ANET · ANET Core Wallet adds its wallet fee</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the network fee" aria-expanded="false" aria-controls="tip-s3"></button></span></li>
         <li><span class="row-main"><span class="row-title">4. Confirm and sign on your device</span><span class="row-sub">The key never leaves it</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About signing" aria-expanded="false" aria-controls="tip-s4"></button></span></li>
         <li><span class="row-main"><span class="row-title">5. Broadcast and wait</span><span class="row-sub">Pending until a block seals it</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About settlement" aria-expanded="false" aria-controls="tip-s5"></button></span></li>
       </ul></section>
@@ -156,12 +156,12 @@
   <div id="tip-s2" class="tip" role="dialog" aria-labelledby="tip-s2-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-s2-title">Amount</h3>
-    <ul><li>Spendable is unlocked ANET minus transfers already waiting for a block.</li><li>Locked (vesting) ANET can move only to a wallet with 1,000 sessions, and keeps its unlock dates there.</li><li>The extension’s Send screen offers MAX as your spendable ANET minus the fee.</li></ul>
+    <ul><li>Spendable is unlocked ANET minus transfers already waiting for a block.</li><li>Locked (vesting) ANET can move only to a wallet with 1,000 sessions, and keeps its unlock dates there.</li><li>The extension’s Send screen offers MAX as your spendable ANET minus its fees, and sends spendable ANET only.</li></ul>
   </div>
   <div id="tip-s3" class="tip" role="dialog" aria-labelledby="tip-s3-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-s3-title">Network fee</h3>
-    <ul><li>The fee is shown before you sign. Before the fixed fee was active the minimum was 1,000 ANTS; today the transfer fee is exactly 25,000 ANTS.</li><li>It is shared by the validators of the block and creates no ANET.</li></ul><p class="tip-links"><a href="fees.html">Fees</a></p>
+    <ul><li>The fee is shown before you sign. Before the fixed fee was active the minimum was 1,000 ANTS; today the transfer fee is exactly 25,000 ANTS.</li><li>It is shared by the validators of the block and creates no ANET.</li><li>ANET Core Wallet 1.5.0 also charges the ANET Core Wallet fee: 0.00025 ANET to A Network, sent as a second transfer with its own network fee, so a send there costs 0.00075 ANET in fees. The A Network app and ANET Core charge no wallet fee.</li></ul><p class="tip-links"><a href="fees.html#wallet-fee">Fees</a></p>
   </div>
   <div id="tip-s4" class="tip" role="dialog" aria-labelledby="tip-s4-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -176,7 +176,7 @@
   <div id="tip-sw-ext" class="tip" role="dialog" aria-labelledby="tip-sw-ext-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-sw-ext-title">ANET Core Wallet extension</h3>
-    <ul><li>Review &amp; Send shows the recipient, amount, fee and network before it signs and posts the transfer.</li></ul>
+    <ul><li>Review opens a confirm screen with the network, the recipient, the amount, the network fees, the ANET Core Wallet fee and the total. Nothing is signed before you confirm.</li><li>Your transfer is posted first; the wallet fee follows only once Layer 1 has accepted it.</li></ul>
   </div>
   <div id="tip-sw-core" class="tip" role="dialog" aria-labelledby="tip-sw-core-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>

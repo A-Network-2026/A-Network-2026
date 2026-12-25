@@ -53,6 +53,7 @@
     <nav class="card" aria-label="Choose your level">
       <ul class="list links">
         <li><a href="#p2p"><span class="row-main"><span>P2P market</span><span class="row-sub">Buy and sell ANET (L1) · from block 60,000</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="#wallet"><span class="row-main"><span>ANET Core Wallet</span><span class="row-sub">Browser wallet · sends and fees</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="#v61"><span class="row-main"><span>Version 6.1</span><span class="row-sub">App for mining · website for buying</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="#v6"><span class="row-main"><span>Version 6.0</span><span class="row-sub">What changed, at every level</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="#start"><span class="row-main"><span>First time</span><span class="row-sub">App, wallet, first session</span></span><span class="chev" aria-hidden="true">›</span></a></li>
@@ -111,7 +112,7 @@
         <li><span class="step-num">6</span><span class="row-main"><span>Accept within 36 hours</span><span class="row-sub">Then you are paid in full on BNB Chain</span></span></li>
       </ol>
       <ul class="list">
-        <li><span class="row-main"><span>Fees</span><span class="row-sub">0.25% buyer fee · 0.00025 ANET per lock</span></span><button type="button" class="tip-btn" aria-label="About the fees" aria-expanded="false" aria-controls="tip-p2p-fees"></button></li>
+        <li><span class="row-main"><span>Fees</span><span class="row-sub">0.25% buyer fee · 0.00025 ANET network fee per lock · wallet fee from spendable ANET</span></span><button type="button" class="tip-btn" aria-label="About the fees" aria-expanded="false" aria-controls="tip-p2p-fees"></button></li>
         <li><span class="row-main"><span>Timeouts and refunds</span><span class="row-sub">72 hours · 36 hours · refunds without fee</span></span><button type="button" class="tip-btn" aria-label="About timeouts and refunds" aria-expanded="false" aria-controls="tip-p2p-time"></button></li>
       </ul>
 
@@ -124,6 +125,47 @@
       <div class="fund-actions">
         <a class="btn btn-alt btn-sm" href="https://github.com/A-Network-2026/A-Network-2026/blob/main/contracts/ATOMIC_SWAP.md" target="_blank" rel="noopener noreferrer">Swap contract</a>
         <a class="btn btn-alt btn-sm" href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-5.md" target="_blank" rel="noopener noreferrer">AIP-5</a>
+      </div>
+    </section>
+
+    <section class="card" id="wallet" aria-labelledby="wallet-title">
+      <div class="card-head">
+        <h2 id="wallet-title">ANET Core Wallet</h2>
+        <button type="button" class="tip-btn" aria-label="About ANET Core Wallet" aria-expanded="false" aria-controls="tip-w-what"></button>
+      </div>
+      <ul class="chips guide-jump" aria-label="ANET Core Wallet by level">
+        <li><a href="#wallet-first">First time</a></li>
+        <li><a href="#wallet-beginner">Beginner</a></li>
+        <li><a href="#wallet-expert">Expert</a></li>
+        <li><a href="#wallet-pro">Pro</a></li>
+      </ul>
+
+      <h3 class="guide-level" id="wallet-first">First time</h3>
+      <ul class="list">
+        <li><span class="row-main"><span>What it is</span><span class="row-sub">Your wallet in Chrome · your keys stay with you</span></span><button type="button" class="tip-btn" aria-label="About the wallet" aria-expanded="false" aria-controls="tip-w-what"></button></li>
+        <li><span class="row-main"><span>Install it</span><span class="row-sub">Chrome Web Store · offered by A Network LLC</span></span><button type="button" class="tip-btn" aria-label="About installing" aria-expanded="false" aria-controls="tip-w-install"></button></li>
+      </ul>
+
+      <h3 class="guide-level" id="wallet-beginner">Beginner</h3>
+      <ul class="list">
+        <li><span class="row-main"><span>Send ANET (L1)</span><span class="row-sub">Review · check the confirm screen · send</span></span><button type="button" class="tip-btn" aria-label="About sending" aria-expanded="false" aria-controls="tip-w-send"></button></li>
+        <li><span class="row-main"><span>Fees on a send</span><span class="row-sub">0.00075 ANET in all · 0.00025 ANET to A Network</span></span><button type="button" class="tip-btn" aria-label="About the fees on a send" aria-expanded="false" aria-controls="tip-w-fees"></button></li>
+      </ul>
+
+      <h3 class="guide-level" id="wallet-expert">Expert</h3>
+      <ul class="list">
+        <li><span class="row-main"><span>Spendable ANET only</span><span class="row-sub">Vesting ANET moves in the A Network app</span></span><button type="button" class="tip-btn" aria-label="About spendable ANET" aria-expanded="false" aria-controls="tip-w-spendable"></button></li>
+        <li><span class="row-main"><span>P2P lock fee</span><span class="row-sub">With the lock · from spendable ANET</span></span><button type="button" class="tip-btn" aria-label="About the P2P lock fee" aria-expanded="false" aria-controls="tip-w-p2p"></button></li>
+      </ul>
+
+      <h3 class="guide-level" id="wallet-pro">Pro</h3>
+      <ul class="list">
+        <li><span class="row-main"><span>Check it on Layer 1</span><span class="row-sub">Two transfers · the memo links them</span></span><button type="button" class="tip-btn" aria-label="About checking the fee" aria-expanded="false" aria-controls="tip-w-check"></button></li>
+        <li><span class="row-main"><span>Why two transfers</span><span class="row-sub">One fixed network fee per transfer · consensus</span></span><button type="button" class="tip-btn" aria-label="About the two transfers" aria-expanded="false" aria-controls="tip-w-why"></button></li>
+      </ul>
+      <div class="fund-actions">
+        <a class="btn btn-alt btn-sm" href="../wallet/fees.html#wallet-fee">Fees</a>
+        <a class="btn btn-alt btn-sm" href="https://github.com/A-Network-2026/A-Network-2026/blob/main/anet-extension/lib/wallet-fee.js" target="_blank" rel="noopener noreferrer">Source</a>
       </div>
     </section>
 
@@ -600,7 +642,7 @@
       <li><strong>Protect your account</strong> in the app: turn on your authenticator and your node. The app asks for your code, and approves transfers and Layer 1 requests only once your node shows Verified.</li>
       <li><strong>ANET Core Wallet</strong> on your computer, holding the same wallet: import it yourself from your 12 words, typed only there. It signs your Layer 1 lock; no version of the A Network app signs trades (White Paper 6.1). Then Continue with A Network on the P2P tab and verify your wallet (Connect ANET Wallet, Verify wallet ownership).</li>
       <li><strong>Link your payout wallet:</strong> the BNB Chain address that receives your payments, under Sign-in methods in the Member Portal.</li>
-      <li><strong>Post your offer:</strong> the ANET (L1) to sell, the minimum per trade, a USD price per ANET for USDT and USDC, a wANET price per ANET for wANET, and the assets you take. One open offer per wallet; posting again replaces it. Your balance must cover the amount plus 0.00025 ANET for each lock.</li>
+      <li><strong>Post your offer:</strong> the ANET (L1) to sell, the minimum per trade, a USD price per ANET for USDT and USDC, a wANET price per ANET for wANET, and the assets you take. One open offer per wallet; posting again replaces it. Your balance must cover the amount plus 0.00025 ANET for each lock, and 0.0005 ANET more of spendable ANET (L1) when the ANET Core Wallet fee applies (see Fees).</li>
       <li><strong>Accept within 36 hours.</strong> When a buyer locks a payment, My trades shows Payment locked · accept. Press Accept and approve the lock in ANET Core Wallet; the page first checks the buyer's lock on BNB Chain. When the buyer claims, the keeper pays your full price on BNB Chain, usually within a minute, or press Collect payment. If the buyer does not claim, your ANET (L1) comes back when the lock expires.</li>
     </ol>
     <p>Unlocked ANET (L1) sells to any buyer. ANET (L1) still vesting can move only to a wallet with 1,000 sessions, so it sells only to those buyers, with its unlock dates.</p>
@@ -613,9 +655,87 @@
     <ul>
       <li><strong>Buyer:</strong> 0.25% of the payment, on top of the price, kept only when the trade completes; a refund returns everything, fee included. Plus BNB gas for the approval and the lock.</li>
       <li><strong>Seller:</strong> receives the full price. Each Layer 1 lock pays the 0.00025 ANET (25,000 ANTS) network fee to the validators, which a refund does not return.</li>
+      <li><strong>ANET Core Wallet fee (seller):</strong> when the seller's spendable (unlocked) ANET (L1) covers the lock and its fees, the lock also pays 0.00025 ANET (25,000 ANTS) to A Network (ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52) as a second transfer with its own 0.00025 ANET network fee: 0.00075 ANET per lock in all. It is approved with the lock, sent only after Layer 1 accepts the lock, and not returned on a refund. A lock of ANET (L1) still vesting pays only the network fee: vesting ANET cannot go to that address (AIP-2).</li>
       <li>The 0.25% is fixed in the AnetAtomicSwap contract: nobody can change it, and it can never exceed 1%. The page reads it on-chain before you approve. It goes to A Network's EVM Reserve Treasury.</li>
       <li>A Network's keeper pays the BNB gas of the claims and refunds it sends. Collecting or refunding from the page costs your own gas.</li>
       <li>The fee is a service charge, not interest, a dividend, a profit share or a yield, and it creates no ANET.</li>
+    </ul>
+  </div>
+
+  <div id="tip-w-what" class="tip" role="dialog" aria-labelledby="tip-w-what-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-w-what-title">ANET Core Wallet</h3>
+    <ul>
+      <li>A Network’s own browser wallet for ANET Layer 1, BNB Smart Chain and Ethereum. Your keys are encrypted on your computer and never sent to A Network; nobody, A Network included, can recover them for you.</li>
+      <li>It is separate from the A Network app: the app is for mining and your Mainnet Wallet; the browser wallet is for sending, swapping and signing on websites such as the DEX and its P2P market.</li>
+    </ul>
+  </div>
+
+  <div id="tip-w-install" class="tip" role="dialog" aria-labelledby="tip-w-install-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-w-install-title">Install it</h3>
+    <ul>
+      <li>Install it only from its Chrome Web Store page, offered by A Network LLC, or from the A-Network-2026 repository on GitHub. Copies from messages, ads or other publishers are not ours.</li>
+      <li>Create a wallet (12 words) or import yours, typed only into the wallet itself, and set a password. Write the 12 words down offline.</li>
+    </ul>
+    <p class="tip-links"><a href="../wallet/download.html#extension">Download</a></p>
+  </div>
+
+  <div id="tip-w-send" class="tip" role="dialog" aria-labelledby="tip-w-send-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-w-send-title">Send ANET (L1)</h3>
+    <ol>
+      <li>On ANET L1, press Send and enter an ANET address or a .ant name and the amount. MAX leaves room for the fees.</li>
+      <li>Press Review. The wallet checks the network and your spendable ANET, then shows the confirm screen: network, recipient, amount, network fees, the ANET Core Wallet fee and the total.</li>
+      <li>Press Confirm &amp; Send. Your transfer is signed on your computer and sent; once Layer 1 accepts it, the wallet fee follows. Both wait for the next block.</li>
+    </ol>
+  </div>
+
+  <div id="tip-w-fees" class="tip" role="dialog" aria-labelledby="tip-w-fees-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-w-fees-title">Fees on a send</h3>
+    <ul>
+      <li><strong>Network fee:</strong> 0.00025 ANET (25,000 ANTS) per Layer 1 transfer, paid to the miners of its block.</li>
+      <li><strong>ANET Core Wallet fee:</strong> 0.00025 ANET to A Network (ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52), sent as a second transfer, which pays one more network fee. In all a send costs 0.00075 ANET in fees: 0.00025 ANET to A Network and 0.0005 ANET to the miners.</li>
+      <li>Sends in the A Network app have no wallet fee. If Layer 1 refuses your transfer, the wallet fee is never sent.</li>
+    </ul>
+  </div>
+
+  <div id="tip-w-spendable" class="tip" role="dialog" aria-labelledby="tip-w-spendable-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-w-spendable-title">Spendable ANET only</h3>
+    <ul>
+      <li>Send in ANET Core Wallet moves spendable (unlocked) ANET, and its fees come from it too. Review stops, before anything is signed, when spendable ANET does not cover the amount and every fee.</li>
+      <li>ANET still vesting can move only to a wallet with 1,000 sessions (AIP-2); move it with the A Network app, which charges no wallet fee. The wallet-fee address has no sessions, so vesting ANET could never pay the fee.</li>
+    </ul>
+  </div>
+
+  <div id="tip-w-p2p" class="tip" role="dialog" aria-labelledby="tip-w-p2p-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-w-p2p-title">P2P lock fee</h3>
+    <ul>
+      <li>From Layer 1 block 60,000, when a seller accepts a trade on the DEX P2P tab, the lock also pays the ANET Core Wallet fee if the seller’s spendable ANET covers the lock and its fees: 0.00075 ANET of fees per lock in all.</li>
+      <li>The seller approves the fee with the lock; the page sends it only after Layer 1 accepts the lock, and it is not returned if the buyer does not claim. A lock of vesting ANET pays only the 0.00025 ANET network fee.</li>
+    </ul>
+    <p class="tip-links"><a href="#p2p">P2P guide</a></p>
+  </div>
+
+  <div id="tip-w-check" class="tip" role="dialog" aria-labelledby="tip-w-check-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-w-check-title">Check it on Layer 1</h3>
+    <ul>
+      <li>After a send the wallet shows both transactions with AnetScan links: your transfer, and the wallet fee with the next nonce of your account.</li>
+      <li>The fee transfer’s memo reads “ANET Core Wallet fee for” and the hash of your transfer (or the P2P trade), so anyone can match each fee to what it paid for. Every fee lands on ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52, a public address on AnetScan.</li>
+    </ul>
+    <p class="tip-links"><a href="../scan.html">AnetScan</a></p>
+  </div>
+
+  <div id="tip-w-why" class="tip" role="dialog" aria-labelledby="tip-w-why-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-w-why-title">Why two transfers</h3>
+    <ul>
+      <li>Consensus (amendment 4.9, from block 44,650) makes every transfer pay exactly 25,000 ANTS to the block’s miners, and a transfer has one recipient. A wallet cannot add its fee to your transfer without a consensus change, so it sends the fee as its own transfer.</li>
+      <li>Nothing about ANET changes: no consensus rule, no supply, no vesting. The wallet fee is a service charge of the browser wallet, not interest, a dividend, a profit share or a yield.</li>
     </ul>
   </div>
 
