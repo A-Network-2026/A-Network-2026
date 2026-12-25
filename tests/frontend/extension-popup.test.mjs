@@ -60,7 +60,7 @@ async function boot({ chainId = PINNED, head, account = { ants_balance: 90000000
   });
   ctx.window = ctx;
   ctx.AnetWallet = signer;
-  for (const file of ['lib/network-fee.js', 'lib/wallet-fee.js', 'lib/vesting.js', 'popup.js']) vm.runInContext(read(`anet-extension/${file}`), ctx, { filename: file });
+  for (const file of ['lib/network-fee.js', 'lib/wallet-fee.js', 'lib/vesting.js', 'lib/user-tokens.js', 'popup.js']) vm.runInContext(read(`anet-extension/${file}`), ctx, { filename: file });
   ready(); // DOMContentLoaded: what the popup does when it opens
   await new Promise((resolve) => setImmediate(resolve));
   // Review (the confirm screen), then Confirm & Send.

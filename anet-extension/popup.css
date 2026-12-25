@@ -126,7 +126,8 @@ a.asset-row:hover { background: var(--soft-2); }
 .tok .badge { position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--bg); background: var(--bg); }
 .tok.initials { display: grid; place-items: center; border-radius: 50%; background: var(--blue-soft); color: var(--blue); font: 700 14px var(--font); }
 .tok-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.tok-text b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tok-text b, .tok-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tok-text b { font-size: 15px; }
 .tok-text small, .tok-amt small { font-size: 13px; color: var(--muted); }
 .tok-amt { text-align: right; font: 600 15px var(--font); font-variant-numeric: tabular-nums; display: flex; flex-direction: column; align-items: flex-end; }
 .tok-amt.plus { color: var(--green); }
@@ -135,6 +136,8 @@ a.asset-row:hover { background: var(--soft-2); }
 .act-ico.in { color: var(--green); background: var(--green-soft); }
 .empty a { font-weight: 600; }
 .foot-links { display: flex; justify-content: space-between; margin-top: 2px; }
+.import-btn { align-self: center; }
+#it-list { margin-top: 6px; }
 .ant-name { font-size: 14px; color: var(--green); text-align: center; }
 
 /* onboarding */

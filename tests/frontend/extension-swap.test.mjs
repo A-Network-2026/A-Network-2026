@@ -135,7 +135,7 @@ async function bootPopup({ net = '56', bsc = fakeBsc() } = {}) {
       return '0x' + String(signed.length).repeat(64);
     },
   };
-  for (const f of ['lib/network-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/swap.js', 'popup.js']) vm.runInContext(ext(f), ctx, { filename: f });
+  for (const f of ['lib/network-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/swap.js', 'popup.js']) vm.runInContext(ext(f), ctx, { filename: f });
   await ready();
   const rows = () => {
     const kids = element('swc-rows').children, o = {};

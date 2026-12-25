@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ANET Core Wallet",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Self-custody wallet for A Network: ANET Layer 1, BNB Smart Chain and Ethereum. Keys stay encrypted on your device.",
   "minimum_chrome_version": "111",
   "icons": {

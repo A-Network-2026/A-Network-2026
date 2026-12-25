@@ -452,3 +452,33 @@ test('the provider is announced via EIP-6963 and never replaces another wallet\'
   assert.deepEqual(JSON.parse(JSON.stringify({ ...withOther.posted[0], id: typeof withOther.posted[0].id })), { channel: 'ANET_WALLET', direction: 'to-extension', id: 'string', ns: 'evm', method: 'eth_chainId', params: [] });
   await assert.rejects(withOther.announced()[0].detail.provider.request({}), (e) => e.code === -32600);
 });
+
+// Import tokens (lib/user-tokens.js): only a contract that answers like a token is added, once, up to the cap.
+test('an imported token must be a contract with a symbol and decimals, new to the list, and within the cap', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(ext('lib/evm-core.js'), ctx);
+  vm.runInContext(ext('lib/user-tokens.js'), ctx);
+  const T = ctx.AnetUserTokens, bsc = ctx.AnetEvmCore.CHAINS[56];
+  const CAKE = '0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82';
+  const code = '0x6080';
+
+  assert.match(T.check(bsc, [], '0x1234').error, /contract address/);
+  assert.match(T.check(bsc, [], WANET.toLowerCase()).error, /wANET is already in your list/);
+  assert.equal(T.check(bsc, [], CAKE).error, undefined, 'the address alone passes before the chain is read');
+  assert.match(T.check(bsc, [], CAKE, { symbol: 'Cake', decimals: 18 }, '0x').error, /no contract/);
+  assert.match(T.check(bsc, [], CAKE, { symbol: '', decimals: 18 }, code).error, /does not answer like a token/);
+  assert.match(T.check(bsc, [], CAKE, { symbol: 'Cake', decimals: null }, code).error, /does not answer like a token/);
+  const ok = T.check(bsc, [], CAKE, { symbol: 'Ca\u202eke <b>', decimals: 18 }, code);
+  assert.deepEqual(JSON.parse(JSON.stringify(ok.token)), { address: CAKE.toLowerCase(), symbol: 'Cake<b>', decimals: 18 });
+
+  let store = T.add({}, 56, ok.token);
+  assert.equal(T.list(store, 56).length, 1);
+  assert.equal(T.list(store, 1).length, 0, 'tokens are per network');
+  assert.match(T.check(bsc, T.list(store, 56), CAKE).error, /Cake<b> is already in your list/);
+  store = T.remove(store, 56, CAKE);
+  assert.equal(T.list(store, 56).length, 0);
+
+  const full = Array.from({ length: T.MAX }, (_, i) => ({ address: '0x' + String(i + 1).padStart(40, '0'), symbol: 'T' + i, decimals: 18 }));
+  assert.match(T.check(bsc, full, CAKE).error, /up to 50 tokens/);
+  assert.equal(T.list({ 56: [{ address: 'nope', symbol: 'X', decimals: 18 }, ...full.slice(0, 1)] }, 56).length, 1, 'a damaged entry is skipped');
+});

@@ -127,6 +127,7 @@
             <option value="anet">ANET L1</option>
             <option value="56">BNB Smart Chain</option>
             <option value="1">Ethereum</option>
+            <option value="sol" disabled>Solana · coming soon</option>
           </select>
         </label>
         <button class="addr-chip" id="copy-addr-btn" title="Copy address"><span class="addr" id="dash-addr"></span><span aria-hidden="true">⧉</span></button>
@@ -171,6 +172,7 @@
       </div>
       <div class="asset-list" id="asset-list"></div>
       <div class="asset-list" id="activity-list" hidden></div>
+      <button class="btn link import-btn" id="import-token-btn" hidden>+ Import tokens</button>
       <div class="foot-links">
         <button class="btn link" id="sites-btn">Connected sites</button>
         <a class="btn link" id="bridge-link" href="https://a-network.net/dex.html" target="_blank" rel="noopener">A Network DEX</a>
@@ -274,6 +276,22 @@
       <button class="btn primary" id="swc-done" hidden>Done</button>
     </section>
 
+    <!-- IMPORT TOKENS (BNB Smart Chain / Ethereum: lib/user-tokens.js) -->
+    <section id="view-import-token" class="view" hidden>
+      <button class="btn link back" id="it-back">← Back</button>
+      <h3><span id="it-title">Import tokens</span> <button type="button" class="tip-btn" data-tip="tip-import" aria-label="About importing tokens" aria-expanded="false"></button></h3>
+      <div class="tip" id="tip-import" hidden>
+        <p>Add any ERC-20 / BEP-20 token of this network by its contract address. The wallet reads the token's symbol and decimals from the chain, then shows its balance and can send it.</p>
+        <p>Anyone can create a token, including copies of real ones with the same name. Import only contract addresses you trust, taken from the project's own site or the network's explorer.</p>
+      </div>
+      <label for="it-address">Token contract address</label>
+      <input type="text" id="it-address" placeholder="0x…" autocomplete="off" spellcheck="false">
+      <dl class="rows" id="it-preview" hidden></dl>
+      <div class="info" id="it-info"></div>
+      <button class="btn primary" id="it-add" disabled>Import</button>
+      <div class="asset-list" id="it-list" hidden></div>
+    </section>
+
     <!-- RECEIVE -->
     <section id="view-receive" class="view" hidden>
       <button class="btn link back" id="receive-back">← Back</button>
@@ -327,6 +345,7 @@
   <script src="lib/vesting.js"></script>
   <script src="vendor/ethers-6.17.0.umd.min.js"></script>
   <script src="lib/evm-core.js"></script>
+  <script src="lib/user-tokens.js"></script>
   <script src="lib/swap.js"></script>
   <script src="lib/keyring.js"></script>
   <script src="popup.js"></script>

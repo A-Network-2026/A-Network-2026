@@ -144,12 +144,15 @@
       <ul class="list">
         <li><span class="row-main"><span>What it is</span><span class="row-sub">Your wallet in Chrome · your keys stay with you</span></span><button type="button" class="tip-btn" aria-label="About the wallet" aria-expanded="false" aria-controls="tip-w-what"></button></li>
         <li><span class="row-main"><span>Install it</span><span class="row-sub">Chrome Web Store · offered by A Network LLC</span></span><button type="button" class="tip-btn" aria-label="About installing" aria-expanded="false" aria-controls="tip-w-install"></button></li>
+        <li><span class="row-main"><span>On your phone</span><span class="row-sub">Android and iOS · in testing</span></span><button type="button" class="tip-btn" aria-label="About the phone app" aria-expanded="false" aria-controls="tip-w-phone"></button></li>
       </ul>
 
       <h3 class="guide-level" id="wallet-beginner">Beginner</h3>
       <ul class="list">
         <li><span class="row-main"><span>Send ANET (L1)</span><span class="row-sub">Review · check the confirm screen · send</span></span><button type="button" class="tip-btn" aria-label="About sending" aria-expanded="false" aria-controls="tip-w-send"></button></li>
         <li><span class="row-main"><span>Fees on a send</span><span class="row-sub">0.00075 ANET in all · 0.00025 ANET to A Network</span></span><button type="button" class="tip-btn" aria-label="About the fees on a send" aria-expanded="false" aria-controls="tip-w-fees"></button></li>
+        <li><span class="row-main"><span>Import tokens</span><span class="row-sub">BNB Smart Chain and Ethereum · contract address</span></span><button type="button" class="tip-btn" aria-label="About importing tokens" aria-expanded="false" aria-controls="tip-w-import"></button></li>
+        <li><span class="row-main"><span>Coming soon</span><span class="row-sub">Buy and sell ANET with ANRC-20 · Solana</span></span><button type="button" class="tip-btn" aria-label="About what is coming" aria-expanded="false" aria-controls="tip-w-soon"></button></li>
       </ul>
 
       <h3 class="guide-level" id="wallet-expert">Expert</h3>
@@ -681,6 +684,32 @@
     <p class="tip-links"><a href="../wallet/download.html#extension">Download</a></p>
   </div>
 
+  <div id="tip-w-phone" class="tip" role="dialog" aria-labelledby="tip-w-phone-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-w-phone-title">On your phone</h3>
+    <ul>
+      <li>ANET Core Wallet for Android (Google Play) and iOS (App Store) is the same wallet as the Chrome extension, with the same fees. It is in testing with A Network's testers; the public release follows Google's and Apple's reviews.</li>
+      <li>Your keys stay encrypted on the phone, in the iOS Keychain or Android Keystore-protected storage. Screenshots of the wallet are blocked and it locks itself after the time you choose.</li>
+    </ul>
+  </div>
+  <div id="tip-w-import" class="tip" role="dialog" aria-labelledby="tip-w-import-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-w-import-title">Import tokens</h3>
+    <ul>
+      <li>On BNB Smart Chain or Ethereum, tap Import tokens under your tokens and paste the token's contract address. The wallet reads its symbol and decimals from the chain, then shows its balance and can send it.</li>
+      <li>Anyone can create a token, including copies of real ones with the same name. Take the contract address from the project's own site or the network's explorer.</li>
+      <li>Remove a token on the same screen. On ANET Layer 1 your ANRC-20 tokens appear by themselves.</li>
+    </ul>
+  </div>
+  <div id="tip-w-soon" class="tip" role="dialog" aria-labelledby="tip-w-soon-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-w-soon-title">Coming soon</h3>
+    <ul>
+      <li>Buying and selling Layer 1 ANET for ANRC-20 tokens, Layer 1's own tokens, right in the wallet.</li>
+      <li>Solana as a network next to ANET Layer 1, BNB Smart Chain and Ethereum.</li>
+      <li>Neither works yet; the wallet marks both "coming soon".</li>
+    </ul>
+  </div>
   <div id="tip-w-send" class="tip" role="dialog" aria-labelledby="tip-w-send-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-w-send-title">Send ANET (L1)</h3>

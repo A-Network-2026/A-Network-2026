@@ -25,6 +25,12 @@ phrase or private key.
   to the A Network treasury inside the swap, 2 % slippage, a 20-minute deadline. Quotes are on-chain reads
   through the fixed RPCs. A token is first approved for exactly the amount (step 1 of 2, never unlimited);
   a confirm screen shows what will be signed.
+- **Import tokens** (1.6.0) — on BNB Smart Chain and Ethereum, any ERC-20 / BEP-20 token by its contract
+  address (`lib/user-tokens.js`): the wallet checks there is a contract, reads its symbol and decimals from the
+  chain, then lists its balance and offers it under Send. Up to 50 per network, kept in `chrome.storage.local`
+  (`acw:tokens`); Remove on the same screen.
+- **Coming soon** (1.6.0) — marked in the wallet, not working yet: buying and selling Layer 1 ANET for ANRC-20
+  tokens (a row under ANET), and Solana (a disabled choice in the network switcher).
 - **Buy ANET** (1.4.0) — on the ANET L1 view, opens the DEX P2P market (`a-network.net/dex.html#p2p`).
 - **Network switcher** — ANET L1 / BNB Smart Chain / Ethereum in the account header. The EVM
   network is also the one connected sites use (they get `chainChanged`).
@@ -135,6 +141,15 @@ const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000
 
 window.anet.on('accountsChanged', (accts) => { /* … */ });
 ```
+
+## Changes in 1.6.0
+
+- **Import tokens** on BNB Smart Chain and Ethereum (above).
+- **Coming soon** rows: buy and sell ANET with ANRC-20 tokens (Layer 1), and Solana in the network switcher.
+- Activity names the fee transfer **Wallet fee** and no longer wraps long addresses.
+- Checked end to end on the A Network testnet (`anet-testnet-1`): a Send from the popup sealed the payment and the
+  ANET Core Wallet fee (nonce + 1); the sender paid the amount plus 75,000 ANTS and the fee wallet received 25,000.
+- The same wallet runs as the ANET Core Wallet app for Android and iOS (`../anet-wallet-app`).
 
 ## Changes in 1.5.0
 

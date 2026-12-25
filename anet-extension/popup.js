@@ -19,6 +19,7 @@ let tokenMetaCache = null;
 let FEE_INFO = null; // GET /network/fee; null → legacy rules
 let net = 'anet'; // the popup's network: 'anet' | '56' (BNB Smart Chain) | '1' (Ethereum)
 let sendPlan = null; // what the send confirm screen signs
+let userTokens = {}; // imported tokens per chain (lib/user-tokens.js), from chrome.storage.local
 
 const $ = (id) => document.getElementById(id);
 const W = () => window.AnetWallet;
@@ -26,6 +27,8 @@ const K = () => window.AnetKeyring;
 const EVM = () => window.AnetEvmCore;
 const isEvm = () => net !== 'anet';
 const evmChain = () => EVM().CHAINS[Number(net)];
+// The chain's tokens: the wallet's own, then the ones the user imported.
+const chainTokens = (chain) => [...chain.tokens, ...AnetUserTokens.list(userTokens, chain.id)];
 const TIP_PHRASE = "From your recovery phrase, path m/44'/60'/0'/0/0: the same phrase shows this address in other wallets. One address for BNB Smart Chain and Ethereum.";
 const TIP_KEY = 'This wallet has no recovery phrase, so this address uses the same private key as your ANET address: importing that key in another wallet shows it. One address for BNB Smart Chain and Ethereum.';
 
@@ -277,6 +280,7 @@ function renderAccount() {
   $('names-link').hidden = isEvm();
   $('buy-row').hidden = isEvm();
   $('nav-swap').hidden = net !== '56';
+  $('import-token-btn').hidden = !isEvm();
 }
 
 async function loadEvmBalance() {
@@ -299,7 +303,7 @@ async function loadEvmBalance() {
     $('bal-ants').textContent = `${chain.name}: balance unavailable`;
     native.textContent = '—';
   }
-  chain.tokens.forEach((t) => {
+  chainTokens(chain).forEach((t) => {
     const amt = tokenRow({ symbol: t.symbol, name: t.symbol, sub: chain.name, amount: '…', badge: `icons/chain-${id}.svg` });
     EVM().tokenBalance(id, t.address, addr)
       .then((v) => { amt.textContent = EVM().formatUnits(v, t.decimals, 4); })
@@ -310,8 +314,9 @@ async function loadEvmBalance() {
 // The official logos (A Network's own; the others as the DEX shows them, assets/img/tokens).
 const TOKEN_LOGOS = { ANET: 'icons/icon-128.png', WANET: 'icons/icon-128.png', BNB: 'icons/tokens/bnb.png', ETH: 'icons/tokens/eth.png', USDT: 'icons/tokens/usdt.png', USDC: 'icons/tokens/usdc.png' };
 
-// One row of the Tokens tab: logo (a token carries its network's badge), name, network and amount. Returns the amount.
-function tokenRow({ symbol, name, sub, amount, badge }) {
+// One row of a token list (the Tokens tab unless `list`): logo (a token carries its network's badge), name, network
+// and amount. Returns the amount.
+function tokenRow({ symbol, name, sub, amount, badge }, list = $('asset-list')) {
   const row = document.createElement('div'); row.className = 'asset-row';
   const icon = document.createElement('span'); icon.className = 'tok';
   const logo = TOKEN_LOGOS[String(symbol).toUpperCase()];
@@ -323,7 +328,7 @@ function tokenRow({ symbol, name, sub, amount, badge }) {
   text.append(nm, sb);
   const amt = document.createElement('span'); amt.className = 'tok-amt'; amt.textContent = amount;
   row.append(icon, text, amt);
-  $('asset-list').appendChild(row);
+  list.appendChild(row);
   return amt;
 }
 
@@ -386,7 +391,7 @@ function activityRow(h) {
   if (h.tx_hash) { row.href = SCAN_TX + encodeURIComponent(h.tx_hash); row.target = '_blank'; row.rel = 'noopener'; }
   const icon = document.createElement('span'); icon.className = `tok act-ico ${out ? 'out' : 'in'}`; icon.innerHTML = ARROW[out ? 'out' : 'in'];
   const text = document.createElement('span'); text.className = 'tok-text';
-  const title = document.createElement('b'); title.textContent = fee ? 'ANET Core Wallet fee' : out ? 'Sent' : 'Received';
+  const title = document.createElement('b'); title.textContent = fee ? 'Wallet fee' : out ? 'Sent' : 'Received';
   const party = String(out ? h.to_address : h.from_address);
   const sub = document.createElement('small');
   sub.textContent = `${out ? 'To' : 'From'} ${party.slice(0, 8)}…${party.slice(-4)}`;
@@ -534,6 +539,9 @@ async function renderAssets(rawBalances, ants) {
   list.textContent = '';
   tokenRow({ symbol: 'ANET', name: 'ANET', sub: 'A Network Layer 1 · spendable', amount: ants == null ? '—' : fmt(ants / ANTS_PER_ANET, 8) });
   entries.forEach((asset) => tokenRow({ symbol: asset.symbol, name: asset.symbol, sub: 'ANRC-20 · Layer 1', amount: formatAssetUnits(asset.units, asset.decimals) }));
+  // Next on Layer 1: buying and selling ANET for ANRC-20 tokens in the wallet.
+  const soon = document.createElement('span'); soon.className = 'pill'; soon.textContent = 'Coming soon';
+  tokenRow({ symbol: 'ANET', name: 'Buy & sell ANET', sub: 'With ANRC-20 tokens', amount: '' }).appendChild(soon);
 }
 
 function initDashboard() {
@@ -548,6 +556,10 @@ function initDashboard() {
   $('receive-back').addEventListener('click', openDashboard);
   $('receive-copy').addEventListener('click', () => { navigator.clipboard.writeText(currentAddress()); toast('Address copied', 'ok'); });
   $('nav-send').addEventListener('click', openSend);
+  $('import-token-btn').addEventListener('click', openImport);
+  $('it-back').addEventListener('click', openDashboard);
+  $('it-address').addEventListener('input', checkImport);
+  $('it-add').addEventListener('click', addImport);
   $('send-asset').addEventListener('change', () => showEvmAvailable());
   $('send-back').addEventListener('click', openDashboard);
   $('send-max').addEventListener('click', async () => {
@@ -586,6 +598,82 @@ async function switchNetwork(value) {
   openDashboard();
 }
 
+/* ── Import tokens (BNB Smart Chain / Ethereum) ── */
+let importToken = null; // what Import adds, once the contract answered like a token
+
+async function loadUserTokens() {
+  try { userTokens = (await chrome.storage.local.get(AnetUserTokens.KEY))[AnetUserTokens.KEY] || {}; } catch (_) { userTokens = {}; }
+}
+async function saveUserTokens(store) {
+  userTokens = store;
+  await chrome.storage.local.set({ [AnetUserTokens.KEY]: store });
+}
+
+function openImport() {
+  $('it-title').textContent = `Import tokens · ${evmChain().name}`;
+  $('it-address').value = '';
+  showImportCheck({});
+  renderImported();
+  toggleTip('tip-import', false);
+  show('view-import-token');
+}
+
+function showImportCheck({ error, token, busy }) {
+  importToken = token || null;
+  $('it-add').disabled = !token;
+  const info = $('it-info');
+  info.className = error ? 'info err' : 'info';
+  info.textContent = error || (busy ? 'Reading the token…' : '');
+  const rows = $('it-preview');
+  rows.textContent = '';
+  rows.hidden = !token;
+  if (token) [['Token', token.symbol], ['Decimals', String(token.decimals)], ['Network', evmChain().name]].forEach(([k, v]) => {
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd'); dd.textContent = v;
+    rows.append(dt, dd);
+  });
+}
+
+// The contract is read once the address is complete: bytecode, symbol and decimals, from the network's RPCs.
+async function checkImport() {
+  const chain = evmChain(), address = $('it-address').value.trim();
+  const imported = AnetUserTokens.list(userTokens, chain.id);
+  if (!address) return showImportCheck({});
+  const pre = AnetUserTokens.check(chain, imported, address);
+  if (pre.error) return showImportCheck(pre);
+  showImportCheck({ busy: true });
+  const [code, info] = await Promise.all([
+    EVM().rpc(chain.id, 'eth_getCode', [address, 'latest']).catch(() => null),
+    EVM().tokenInfo(chain.id, address).catch(() => null),
+  ]);
+  if ($('it-address').value.trim() !== address || evmChain() !== chain) return; // the address or network changed meanwhile
+  if (code == null) return showImportCheck({ error: `${chain.name} could not be reached. Try again.` });
+  showImportCheck(AnetUserTokens.check(chain, imported, address, info || {}, code));
+}
+
+async function addImport() {
+  const token = importToken, chain = evmChain();
+  if (!token) return;
+  try { await saveUserTokens(AnetUserTokens.add(userTokens, chain.id, token)); } catch (_) { return showImportCheck({ error: 'The token could not be saved.' }); }
+  toast(`${token.symbol} imported`, 'ok');
+  openDashboard();
+}
+
+function renderImported() {
+  const list = $('it-list'), chain = evmChain(), tokens = AnetUserTokens.list(userTokens, chain.id);
+  list.textContent = '';
+  list.hidden = !tokens.length;
+  tokens.forEach((t) => {
+    const btn = document.createElement('button'); btn.className = 'btn link danger'; btn.textContent = 'Remove';
+    btn.setAttribute('aria-label', `Remove ${t.symbol}`);
+    btn.addEventListener('click', async () => {
+      try { await saveUserTokens(AnetUserTokens.remove(userTokens, chain.id, t.address)); } catch (_) {}
+      renderImported();
+    });
+    tokenRow({ symbol: t.symbol, name: t.symbol, sub: shortAddr(t.address), amount: '' }, list).appendChild(btn);
+  });
+}
+
 function openReceive() {
   const evm = isEvm();
   $('receive-title').textContent = evm ? `Receive on ${evmChain().name}` : 'Receive ANET';
@@ -620,14 +708,14 @@ async function openSend() {
   $('send-title').textContent = `Send on ${chain.name}`;
   const sel = $('send-asset');
   sel.textContent = '';
-  [{ symbol: chain.symbol, address: 'native' }, ...chain.tokens].forEach((t) => {
+  [{ symbol: chain.symbol, address: 'native' }, ...chainTokens(chain)].forEach((t) => {
     const o = document.createElement('option'); o.value = t.address; o.textContent = t.symbol; sel.appendChild(o);
   });
   show('view-send');
   showEvmAvailable();
 }
 
-function sendToken() { return evmChain().tokens.find((t) => t.address === $('send-asset').value) || null; }
+function sendToken() { return chainTokens(evmChain()).find((t) => t.address === $('send-asset').value) || null; }
 
 // "Available: …" of a token (null: the native coin) under Send or Swap.
 async function showEvmAvailable(el = 'send-avail', token = sendToken()) {
@@ -1169,6 +1257,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // keep the mirrored address in sync if a vault already exists
   if (W() && W().hasVault()) chrome.storage.local.set({ walletAddress: W().vaultAddress() });
   await loadNetwork();
+  await loadUserTokens();
   watchSession();
   if (W() && W().onLock) W().onLock(() => route()); // the in-page auto-lock timer
   ['click', 'keydown'].forEach((type) => document.addEventListener(type, () => { if (K()) K().touch(); }));

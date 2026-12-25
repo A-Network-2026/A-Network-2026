@@ -14,6 +14,13 @@ Images (`store/`, 24-bit PNG, no alpha): `screenshot-1-home`, `-2-fees`, `-3-set
 words of the throwaway phrase blurred) and `promo-440x280`. They replace the 1.3.0 screenshots, which showed a US dollar
 value the wallet no longer shows. Store icon: `icons/icon-128.png`.
 
+**Next: 1.6.0** (in this repository; the Chrome Web Store takes one submission at a time, so it goes in after
+1.5.0 is approved): Import tokens on BNB Smart Chain and Ethereum, the "coming soon" rows (ANRC-20 trading on Layer 1,
+Solana) and the Activity fix. For it, add this item to the full description after "Swap on BNB Smart Chain":
+
+- Import tokens. On BNB Smart Chain and Ethereum, add any ERC-20 / BEP-20 token by its contract address: the wallet
+  reads its symbol and decimals from the chain, then shows its balance and can send it.
+
 ## Store listing
 
 **Name** (from the manifest): ANET Core Wallet

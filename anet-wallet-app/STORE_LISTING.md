@@ -40,6 +40,8 @@ wallet as the ANET Core Wallet browser extension, on your phone.
   minimum you will receive and a confirm screen before anything is signed. Swaps go through A Network's fee router
   and include a 0.875 % A Network fee, shown before you confirm. Token approvals are for the exact amount, never
   unlimited.
+- Import tokens. On BNB Smart Chain and Ethereum, add any ERC-20 / BEP-20 token by its contract address: the
+  wallet reads its symbol and decimals from the chain, then shows its balance and can send it.
 - Buy ANET. A shortcut opens the A Network DEX P2P market in your browser, where miners sell mined ANET for USDT,
   USDC or wANET (BNB Chain) in atomic swaps.
 - Fees shown before you send. Every send opens a confirm screen with the network, the recipient, the amount, the
