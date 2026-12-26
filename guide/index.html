@@ -792,7 +792,7 @@
     <ul>
       <li><strong>Network fee:</strong> 0.00025 ANET (25,000 ANTS) per Layer 1 transfer, paid to the miners of its block.</li>
       <li><strong>ANET Core Wallet fee:</strong> 0.00025 ANET to A Network (ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52), sent as a second transfer, which pays one more network fee. In all a send costs 0.00075 ANET in fees: 0.00025 ANET to A Network and 0.0005 ANET to the miners.</li>
-      <li>Sends in the A Network app have no wallet fee. If Layer 1 refuses your transfer, the wallet fee is never sent.</li>
+      <li>From app version 1.0.145, sends in the A Network app pay the same 25,000-ANTS company fee, from spendable ANET only. If Layer 1 refuses your transfer, the fee is never sent.</li>
     </ul>
   </div>
 
@@ -801,7 +801,7 @@
     <h3 id="tip-w-spendable-title">Spendable ANET only</h3>
     <ul>
       <li>Send in ANET Core Wallet moves spendable (unlocked) ANET, and its fees come from it too. Review stops, before anything is signed, when spendable ANET does not cover the amount and every fee.</li>
-      <li>ANET still vesting can move only to a wallet with 1,000 sessions (AIP-2); move it with the A Network app, which charges no wallet fee. The wallet-fee address has no sessions, so vesting ANET could never pay the fee.</li>
+      <li>ANET still vesting can move only to a wallet with 1,000 sessions (AIP-2); move it with the A Network app. Vesting ANET never pays the company fee: the fee address has no sessions, so the fee comes only from spendable ANET.</li>
     </ul>
   </div>
 

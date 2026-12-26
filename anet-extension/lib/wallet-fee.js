@@ -3,9 +3,9 @@
  * A Send from this wallet's own screen is followed by a second transfer of 25,000 ANTS to A Network's
  * wallet-fee address. Layer 1 lets a transfer carry exactly one fixed network fee, paid to the block's
  * miners, so the fee transfer pays that network fee as well. It is paid from spendable ANET only: the
- * fee address has no 1,000 sessions, so ANET still vesting cannot reach it (AIP-2). Sends in the
- * A Network app have no wallet fee; requests from websites pay none either, except the P2P lock fee
- * that the DEX page asks for itself.
+ * fee address has no 1,000 sessions, so ANET still vesting cannot reach it (AIP-2). The A Network app
+ * charges the same fee on its sends from version 1.0.145; requests from websites pay none, except the
+ * P2P lock fee that the DEX page asks for itself.
  */
 (function (global) {
   'use strict';
