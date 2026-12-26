@@ -11,10 +11,12 @@
  * can never become a new single point of failure.
  *
  * What it does
- *   - POST /rpc/:chain   chain = bsc | eth | solana  (aliases: 56, 1, bnb, sol)
- *     Validates the JSON-RPC body (read-only method allowlist, bounded size),
- *     forwards it to the first healthy upstream, fails over on provider errors,
- *     returns genuine call errors (e.g. an eth_call revert) untouched.
+ *   - POST /rpc/:chain   chain = bsc | eth | solana  (aliases: 56, 1, bnb, sol), the EVM networks of
+ *     ANET Core Wallet by chain id (WALLET_CHAINS, e.g. /rpc/8453 for Base), and multichain (Ankr Advanced
+ *     API: indexed history, balances and prices for one address).
+ *     Validates the JSON-RPC body (read-only method allowlist plus eth_sendRawTransaction for transactions
+ *     the wallet signed itself, bounded size), forwards it to the first healthy upstream, fails over on
+ *     provider errors, returns genuine call errors (e.g. an eth_call revert) untouched.
  *   - Result cache for immutable queries (eth_getLogs over a closed block range,
  *     eth_getBlockByNumber by number): fresh for CACHE_TTL_MS, and served STALE
  *     for up to CACHE_STALE_MS when every upstream is down, so the proof-of-
@@ -55,6 +57,16 @@ const num = (v, dflt) => { const n = Number(v); return Number.isFinite(n) && n >
 
 const CHAIN_ALIASES = { bsc: 'bsc', 56: 'bsc', bnb: 'bsc', eth: 'eth', 1: 'eth', ethereum: 'eth', solana: 'solana', sol: 'solana' };
 const ANKR_PATH = { bsc: 'bsc', eth: 'eth', solana: 'solana' };
+// The EVM networks of ANET Core Wallet, by chain id (the wallet calls /rpc/<chainId>) → Ankr path.
+const WALLET_CHAINS = {
+  8453: 'base', 42161: 'arbitrum', 10: 'optimism', 137: 'polygon', 59144: 'linea', 43114: 'avalanche', 324: 'zksync_era',
+  143: 'monad_mainnet', 1329: 'sei_evm', 11155111: 'eth_sepolia', 84532: 'base_sepolia', 97: 'bsc_testnet_chapel',
+  421614: 'arbitrum_sepolia', 11155420: 'optimism_sepolia', 80002: 'polygon_amoy', 10143: 'monad_testnet', 43113: 'avalanche_fuji',
+};
+for (const [id, path] of Object.entries(WALLET_CHAINS)) { ANKR_PATH[path] = path; CHAIN_ALIASES[id] = path; CHAIN_ALIASES[path] = path; }
+// Ankr Advanced API (indexed history, balances and prices across chains).
+ANKR_PATH.multichain = 'multichain';
+CHAIN_ALIASES.multichain = 'multichain';
 
 /* Read-only methods the website needs. Nothing that broadcasts: wallets send
    their own transactions through their own provider. */
@@ -68,7 +80,11 @@ const SOLANA_METHODS = new Set([
   'getLatestBlockhash', 'getSignatureStatuses', 'getSignaturesForAddress', 'getTransaction', 'getSlot', 'getBlockHeight',
   'getEpochInfo', 'getVersion', 'getHealth', 'getMinimumBalanceForRentExemption', 'getRecentPrioritizationFees', 'simulateTransaction',
 ]);
-const METHODS = { bsc: EVM_METHODS, eth: EVM_METHODS, solana: SOLANA_METHODS };
+// ANET Core Wallet also broadcasts the transactions it signed itself: a signed transaction holds no secret.
+const WALLET_EVM_METHODS = new Set([...EVM_METHODS, 'eth_sendRawTransaction']);
+const ADVANCED_METHODS = new Set(['ankr_getTransactionsByAddress', 'ankr_getTokenTransfers', 'ankr_getAccountBalance', 'ankr_getTokenPrice']);
+const METHODS = { bsc: WALLET_EVM_METHODS, eth: WALLET_EVM_METHODS, solana: SOLANA_METHODS, multichain: ADVANCED_METHODS };
+for (const path of Object.values(WALLET_CHAINS)) METHODS[path] = WALLET_EVM_METHODS;
 
 const MAX_BATCH = 20;
 const MAX_TOPICS = 4;
@@ -144,6 +160,16 @@ function validateCall(chain, call) {
   const { id, method, params } = call;
   if (id !== undefined && id !== null && typeof id !== 'string' && typeof id !== 'number') return rpcError(null, -32600, 'invalid id');
   if (typeof method !== 'string' || !METHODS[chain].has(method)) return rpcError(id, -32601, `method not allowed on this relay: ${String(method).slice(0, 64)}`);
+  if (chain === 'multichain') {
+    // Advanced API: one wallet address per call, a few chains, bounded pages.
+    const q = params;
+    if (!q || typeof q !== 'object' || Array.isArray(q)) return rpcError(id, -32602, 'params must be an object');
+    if (method !== 'ankr_getTokenPrice' && !isAddress(q.address) && !(Array.isArray(q.address) && q.address.length === 1 && isAddress(q.address[0]))) return rpcError(id, -32602, 'address must be one 0x address');
+    const chains = q.blockchain === undefined ? [] : Array.isArray(q.blockchain) ? q.blockchain : [q.blockchain];
+    if (chains.length > 20 || !chains.every((c) => typeof c === 'string' && /^[a-z0-9_]{2,32}$/.test(c))) return rpcError(id, -32602, 'blockchain must be up to 20 chain names');
+    if (q.pageSize !== undefined && !(Number.isInteger(q.pageSize) && q.pageSize >= 1 && q.pageSize <= 100)) return rpcError(id, -32602, 'pageSize must be 1-100');
+    return null;
+  }
   if (params !== undefined && !Array.isArray(params)) return rpcError(id, -32602, 'params must be an array');
   const p = params || [];
   if (method === 'eth_getLogs') {

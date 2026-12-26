@@ -18,7 +18,14 @@ If the relay is unreachable the page behaves exactly as before it existed.
 ## What it enforces
 
 - **Read-only allowlist per chain** (`eth_call`, `eth_getBalance`, `eth_getLogs`, …; `getBalance`,
-  `getTokenAccountsByOwner`, …). Nothing that broadcasts: wallets send their own transactions.
+  `getTokenAccountsByOwner`, …), plus `eth_sendRawTransaction` so ANET Core Wallet can broadcast the
+  transactions it signed itself (a signed transaction holds no secret). Nothing else that writes.
+- **ANET Core Wallet networks** by chain id: `POST /rpc/<chainId>` for Base, Arbitrum, OP, Polygon, Linea,
+  Avalanche, zkSync Era, Monad, Sei and their test networks (`WALLET_CHAINS` in `server.js`), and
+  `POST /rpc/multichain` for the Ankr Advanced API (`ankr_getTransactionsByAddress`, `ankr_getTokenTransfers`,
+  `ankr_getAccountBalance`, `ankr_getTokenPrice`; one address per call, pages of at most 100).
+- The Ankr project behind `ANKR_KEY` only accepts Render's outbound address ranges and is rate limited
+  (100 requests per 10 s per network), so a leaked key cannot run up the bill. Never put the key in client code.
 - `eth_getLogs` must name 1–10 contract addresses (no whole-chain scans); block data is relayed
   without full transaction objects.
 - **Upstream failover**: Ankr first, then any `UPSTREAMS_*` you add; a failing upstream is skipped

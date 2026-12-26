@@ -869,6 +869,7 @@
           <div class="card-header">
             <h2 class="card-title" id="last-trades-title">Last trades</h2>
             <span class="pill green">DEX + Chain</span>
+            <button type="button" class="tip-btn" aria-label="About last trades and the interface fee" aria-expanded="false" aria-controls="tip-last-trades"></button>
           </div>
           <div class="markets-table-wrap scroll-y">
             <table class="markets-table" aria-label="Last trades">
@@ -981,6 +982,17 @@
       <li>A Network never holds your funds.</li>
     </ul>
     <p class="tip-links"><a href="whitepaper.html" target="_blank" rel="noopener">Whitepaper</a> · <a href="reserves.html" target="_blank" rel="noopener">Proof of reserves</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a></p>
+  </div>
+
+  <div id="tip-last-trades" class="tip" role="dialog" aria-labelledby="tip-last-trades-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-last-trades-title">Last trades and the interface fee</h3>
+    <ul>
+      <li>This list shows every trade of the wANET pool on PancakeSwap, from any app: this page, ANET Core Wallet, Binance Wallet, CoW Swap, LI.FI, other aggregators or PancakeSwap itself.</li>
+      <li>Only swaps made on this page or in ANET Core Wallet go through the AnetFeeRouter and pay the 0.875% interface fee to the EVM Reserve Treasury (0x9C7C1058fdc9b710f688ECb7562924D9AE771417). Trades made in other apps pay that app's fees, not A Network's.</li>
+      <li>On BscScan the fee of a BNB swap appears under the treasury's <strong>Internal Transactions</strong> (the router contract sends it inside the swap); the fee of a token swap appears under its <strong>Token Transfers</strong>.</li>
+    </ul>
+    <p class="tip-links"><a href="https://bscscan.com/txsInternal?a=0x9C7C1058fdc9b710f688ECb7562924D9AE771417" target="_blank" rel="noopener">Treasury internal transactions</a> · <a href="https://bscscan.com/address/0x3eb86b47c570773f55476432ac8fdf9ec9cc9774" target="_blank" rel="noopener">AnetFeeRouter</a></p>
   </div>
 
   <div id="tip-wallets" class="tip" role="dialog" aria-labelledby="tip-wallets-title" tabindex="-1" hidden>

@@ -67,7 +67,7 @@ test('only read-only allow-listed methods are relayed; eth_getLogs must name a c
   const up = await mockUpstream((b) => ({ body: reply(b.id, 'ok') }));
   const p = await startProxy({ UPSTREAMS_BSC: up.url, UPSTREAMS_SOLANA: up.url });
   try {
-    for (const method of ['eth_sendRawTransaction', 'eth_sendTransaction', 'personal_sign', 'debug_traceTransaction', 'admin_peers', 'sendTransaction', 'requestAirdrop']) {
+    for (const method of ['eth_sendTransaction', 'personal_sign', 'debug_traceTransaction', 'admin_peers', 'sendTransaction', 'requestAirdrop']) {
       const r = await p.post(method.startsWith('eth_') || method.includes('_') ? '/rpc/bsc' : '/rpc/solana', { jsonrpc: '2.0', id: 1, method, params: [] });
       assert.equal(r.status, 400, method); assert.equal(r.json.error.code, -32601, method);
     }
@@ -162,7 +162,7 @@ test('routing, CORS allowlist, health, unconfigured chains, body cap, gzip and k
   const keyed = await startProxy({ ANKR_KEY: key });
   const p = await startProxy({ UPSTREAMS_BSC: up.url, MAX_BODY_BYTES: '512' });
   try {
-    const health = await keyed.get('/health'); assert.equal(health.status, 200); assert.equal(health.json.ok, true); assert.deepEqual(health.json.configured, ['bsc', 'eth', 'solana']);
+    const health = await keyed.get('/health'); assert.equal(health.status, 200); assert.equal(health.json.ok, true); assert.deepEqual(health.json.configured.slice(0, 3), ['bsc', 'eth', 'solana']); for (const c of ['base', 'arbitrum', 'eth_sepolia', 'multichain']) assert.ok(health.json.configured.includes(c), c);
     const status = await keyed.get('/');
     assert.equal(status.json.chains.bsc.upstreams[0].upstream, 'rpc.ankr.com/bsc/***');
     assert.doesNotMatch(JSON.stringify(status.json), new RegExp(key), 'status never shows the key');
@@ -243,4 +243,36 @@ test('rate limits key on the address Render saw, not on forgeable headers', () =
   assert.equal(clientIp(req({ 'x-forwarded-for': '203.0.113.9', 'cf-connecting-ip': '1.2.3.4' })), '203.0.113.9');
   assert.equal(clientIp(req({ 'x-forwarded-for': '198.51.100.7, 162.158.1.2', 'cf-connecting-ip': '198.51.100.7' })), '198.51.100.7');
   assert.equal(clientIp(req({ 'x-forwarded-for': 'junk' }, '::ffff:192.0.2.5')), '192.0.2.5');
+});
+
+test('ANET Core Wallet: every wallet chain by chain id, its own signed transactions, and the Advanced API with checked params', async () => {
+  const up = await mockUpstream((b) => ({ body: reply(b.id, 'ok') }));
+  const p = await startProxy({ UPSTREAMS_BASE: up.url, UPSTREAMS_ETH_SEPOLIA: up.url, UPSTREAMS_MULTICHAIN: up.url, UPSTREAMS_BSC: up.url });
+  try {
+    for (const path of ['/rpc/8453', '/rpc/base', '/rpc/11155111']) {
+      const r = await p.post(path, { jsonrpc: '2.0', id: 1, method: 'eth_chainId', params: [] });
+      assert.equal(r.status, 200, path); assert.equal(r.json.result, 'ok', path);
+    }
+    const sent = await p.post('/rpc/56', { jsonrpc: '2.0', id: 2, method: 'eth_sendRawTransaction', params: ['0x02f8'] });
+    assert.equal(sent.status, 200); assert.equal(up.calls.at(-1).method, 'eth_sendRawTransaction');
+    const unknown = await p.post('/rpc/999999', { jsonrpc: '2.0', id: 3, method: 'eth_chainId', params: [] });
+    assert.equal(unknown.status, 404);
+
+    const history = { jsonrpc: '2.0', id: 4, method: 'ankr_getTransactionsByAddress', params: { blockchain: 'base', address: '0x9C7C1058fdc9b710f688ECb7562924D9AE771417', pageSize: 50, descOrder: true } };
+    const ok = await p.post('/rpc/multichain', history);
+    assert.equal(ok.status, 200); assert.deepEqual(up.calls.at(-1).params, history.params);
+    const before = up.calls.length;
+    for (const [params, why] of [
+      [[], 'params must be an object'],
+      [{ blockchain: 'base' }, 'address must be one 0x address'],
+      [{ blockchain: 'base', address: ['0x9C7C1058fdc9b710f688ECb7562924D9AE771417', '0x9C7C1058fdc9b710f688ECb7562924D9AE771417'] }, 'address must be one 0x address'],
+      [{ blockchain: 'base', address: '0x9C7C1058fdc9b710f688ECb7562924D9AE771417', pageSize: 1000 }, 'pageSize must be 1-100'],
+    ]) {
+      const r = await p.post('/rpc/multichain', { jsonrpc: '2.0', id: 5, method: 'ankr_getTransactionsByAddress', params });
+      assert.equal(r.status, 400, why); assert.equal(r.json.error.message, why);
+    }
+    const notAdvanced = await p.post('/rpc/multichain', { jsonrpc: '2.0', id: 6, method: 'eth_chainId', params: {} });
+    assert.equal(notAdvanced.json.error.code, -32601);
+    assert.equal(up.calls.length, before, 'nothing invalid reached the upstream');
+  } finally { await p.close(); await closeAll(up); }
 });
