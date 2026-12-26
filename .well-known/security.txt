@@ -1,0 +1,8 @@
+Contact: https://github.com/A-Network-2026/A-Network-2026/security/advisories/new
+Contact: https://github.com/A-Network-2026/anet-chain/security/advisories/new
+Contact: mailto:info@a-network.net
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://a-network.net/.well-known/security.txt
+Policy: https://github.com/A-Network-2026/A-Network-2026/blob/main/SECURITY.md
+Policy: https://github.com/A-Network-2026/anet-chain/blob/main/SECURITY.md

@@ -53,7 +53,7 @@
       <div class="blob" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)"/></svg></div>
       <h1 id="page-title">Quantum Security</h1>
       <p class="lead">Nothing post-quantum is live. A roadmap exists and is still a plan. <button type="button" class="tip-btn" aria-label="What the quantum plan means for you" aria-expanded="false" aria-controls="tip-q-lead"></button></p>
-      <p class="avail-row"><span class="avail avail-planned">Planned</span> <button type="button" class="tip-btn" aria-label="Why post-quantum is Planned" aria-expanded="false" aria-controls="tip-q-why"></button></p><div class="cta"><a class="btn" href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/QUANTUM_PLAN.md" target="_blank" rel="noopener noreferrer">Read the plan</a><a class="btn btn-alt" href="security.html">Security Center</a></div>
+      <p class="avail-row"><span class="avail avail-planned">Planned</span> <button type="button" class="tip-btn" aria-label="Why post-quantum is Planned" aria-expanded="false" aria-controls="tip-q-why"></button></p><div class="cta"><a class="btn" href="https://a-network.net/post-quantum-roadmap/" target="_blank" rel="noopener noreferrer">Full roadmap and evidence</a><a class="btn btn-alt" href="security.html">Security Center</a></div>
     </section>
 
     <div class="stack">
@@ -69,8 +69,8 @@
           <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Phase</th><th scope="col" role="columnheader">Target</th><th scope="col" role="columnheader">What</th><th scope="col" role="columnheader">Status</th></tr></thead>
           <tbody role="rowgroup">
           <tr role="row"><td role="cell" data-label="Phase">0</td><td role="cell" data-label="Target">December 2026</td><td role="cell" data-label="What">Preparation: a producer signature on every block, a published successor key, a daily public archive <button type="button" class="tip-btn" aria-label="About phase 0" aria-expanded="false" aria-controls="tip-q-p0"></button></td><td role="cell" data-label="Status"><span class="chip plain">Preparation only</span></td></tr>
-          <tr role="row"><td role="cell" data-label="Phase">1</td><td role="cell" data-label="Target">Q1 2027 (target)</td><td role="cell" data-label="What">Hybrid block signatures: ECDSA plus SLH-DSA (FIPS 205) <button type="button" class="tip-btn" aria-label="About phase 1" aria-expanded="false" aria-controls="tip-q-p1"></button></td><td role="cell" data-label="Status"><span class="avail avail-planned">Planned</span></td></tr>
-          <tr role="row"><td role="cell" data-label="Phase">2</td><td role="cell" data-label="Target">2027 (target)</td><td role="cell" data-label="What">Post-quantum accounts (ML-DSA, FIPS 204, or SLH-DSA) <button type="button" class="tip-btn" aria-label="About phase 2" aria-expanded="false" aria-controls="tip-q-p2"></button></td><td role="cell" data-label="Status"><span class="avail avail-planned">Planned</span></td></tr>
+          <tr role="row"><td role="cell" data-label="Phase">1</td><td role="cell" data-label="Target">Q1 2027 (target, at risk)</td><td role="cell" data-label="What">Hybrid block signatures: ECDSA plus SLH-DSA (FIPS 205) <button type="button" class="tip-btn" aria-label="About phase 1" aria-expanded="false" aria-controls="tip-q-p1"></button></td><td role="cell" data-label="Status"><span class="avail avail-planned">Planned</span></td></tr>
+          <tr role="row"><td role="cell" data-label="Phase">2</td><td role="cell" data-label="Target">2027 (target)</td><td role="cell" data-label="What">Post-quantum accounts: hybrid ECDSA and ML-DSA-65 (FIPS 204) <button type="button" class="tip-btn" aria-label="About phase 2" aria-expanded="false" aria-controls="tip-q-p2"></button></td><td role="cell" data-label="Status"><span class="avail avail-planned">Planned</span></td></tr>
           <tr role="row"><td role="cell" data-label="Phase">3</td><td role="cell" data-label="Target">2028–2029</td><td role="cell" data-label="What">Migration window: wallets move users automatically <button type="button" class="tip-btn" aria-label="About phase 3" aria-expanded="false" aria-controls="tip-q-p3"></button></td><td role="cell" data-label="Status"><span class="avail avail-planned">Planned</span></td></tr>
           <tr role="row"><td role="cell" data-label="Phase">4</td><td role="cell" data-label="Target">Before 2030</td><td role="cell" data-label="What">A height after which new ECDSA signatures are no longer accepted <button type="button" class="tip-btn" aria-label="About phase 4" aria-expanded="false" aria-controls="tip-q-p4"></button></td><td role="cell" data-label="Status"><span class="avail avail-planned">Planned</span></td></tr>
           </tbody>
@@ -156,7 +156,7 @@
   <div id="tip-q4" class="tip" role="dialog" aria-labelledby="tip-q4-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-q4-title">NIST timeline</h3>
-    <ul><li>NIST published post-quantum signature standards in August 2024: FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA).</li><li>NIST IR 8547 deprecates ECDSA after 2030 and disallows it after 2035. A Network’s plan targets finishing the migration before 2030.</li></ul>
+    <ul><li>NIST published post-quantum signature standards in August 2024: FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA).</li><li>Under NIST standards, NIST IR 8547 (final, October 2026) deprecates quantum-vulnerable signatures such as ECDSA after 2030 and disallows them after 2035. A Network’s plan targets finishing the migration before 2030.</li></ul>
   </div>
   <div id="tip-q-p0" class="tip" role="dialog" aria-labelledby="tip-q-p0-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -166,12 +166,12 @@
   <div id="tip-q-p1" class="tip" role="dialog" aria-labelledby="tip-q-p1-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-q-p1-title">Phase 1</h3>
-    <ul><li>Every block would carry the ECDSA producer signature and an SLH-DSA signature from a new producer key. Nodes would require both from an activation height, so a block stays authentic if either scheme holds.</li></ul>
+    <ul><li>Every block would carry the ECDSA producer signature and an SLH-DSA signature from a new producer key. Nodes would require both from an activation height, so a block stays authentic if either scheme holds.</li><li>At risk: the implementation has not started. It activates only after an approved amendment, public testnet validation and an independent review, at a height announced in advance.</li></ul>
   </div>
   <div id="tip-q-p2" class="tip" role="dialog" aria-labelledby="tip-q-p2-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-q-p2-title">Phase 2</h3>
-    <ul><li>A new address type derived with SHA-256 from a post-quantum public key. The app, the extension and the SDK would create them, and one signed transfer would move a balance, names and NFTs from an ECDSA account. Same network fee.</li></ul>
+    <ul><li>A new 256-bit address type derived with SHA-256 from the account’s public keys. The first type needs both an ECDSA and an ML-DSA-65 signature. The app, ANET Core Wallet and the SDK would create them, and one signed migration would move a balance, vesting, sessions, names and NFTs from an ECDSA account. Same network fee.</li></ul>
   </div>
   <div id="tip-q-p3" class="tip" role="dialog" aria-labelledby="tip-q-p3-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -186,7 +186,7 @@
   <div id="tip-q-road" class="tip" role="dialog" aria-labelledby="tip-q-road-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-q-road-title">About the roadmap</h3>
-    <ul><li>The plan was adopted by the owner on 6 December 2026. It is a commitment about process and timing: each phase ships as its own protocol amendment, tested, replayed against the whole history and sealed on Layer 1 before it activates.</li><li>The dates are targets, not commitments.</li></ul><p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/QUANTUM_PLAN.md" target="_blank" rel="noopener noreferrer">QUANTUM_PLAN.md</a></p>
+    <ul><li>The plan was adopted by the owner on 6 December 2026 and revised on 26 December 2026. It is a commitment about process: each phase ships as its own protocol amendment, tested on devnets and the public testnet, replayed against the whole mainnet history, independently reviewed and described in a white-paper version sealed on Layer 1 before it activates.</li><li>The dates are targets, not commitments. Phase 1’s Q1 2027 target is at risk: its implementation has not started.</li></ul><p class="tip-links"><a href="https://a-network.net/post-quantum-roadmap/" target="_blank" rel="noopener noreferrer">Full roadmap and evidence</a> · <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/QUANTUM_PLAN.md" target="_blank" rel="noopener noreferrer">QUANTUM_PLAN.md</a></p>
   </div>
 
   <script src="assets/js/wallet-ui.js?v=20261220"></script>

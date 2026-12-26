@@ -11,7 +11,7 @@ import { read, ROOT } from './harness.mjs';
 // Layer 1: a footer link in this list may be on one side only until the next whitepaper version.
 // google<token>.html is Google Search Console's ownership file (Play Console website verification), not a page.
 const SKIP = new Set(['nft-marketplace.html', ...JSON.parse(read('whitepaper-seal.json')).versions.map((v) => `whitepaper-v${v.version}.html`)]);
-const AFTER_WHITEPAPER_SEAL = ['<a href="https://wallet.a-network.net/">Wallet</a>', '<a href="developers/">Developers</a>'];
+const AFTER_WHITEPAPER_SEAL = ['<a href="https://wallet.a-network.net/">Wallet</a>', '<a href="developers/">Developers</a>', '<a href="post-quantum-roadmap/">Post-quantum roadmap</a>'];
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const pages = [
   ...fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && !SKIP.has(f) && !/^google[0-9a-f]+\.html$/.test(f)),
@@ -24,6 +24,7 @@ const pages = [
   'wanet/index.html',
   'guide/index.html',
   'tokenomics/index.html',
+  'post-quantum-roadmap/index.html',
   ...fs.readdirSync(path.join(ROOT, 'developers')).filter((f) => f.endsWith('.html')).map((f) => `developers/${f}`),
 ];
 // Root-relative form of local links, so 'dex.html', '../dex.html' and '/dex.html' compare equal.

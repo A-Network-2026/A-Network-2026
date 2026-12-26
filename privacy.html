@@ -52,9 +52,9 @@
   <main id="main" class="page doc">
 
     <section class="hero">
-      <p class="muted">Last updated: December 11, 2026 · Version privacy-2026-12-11</p>
+      <p class="muted">Last updated: December 26, 2026 (clarification of section 4B; no change to the data we collect) · Version privacy-2026-12-11</p>
       <h1>Privacy Policy</h1>
-      <p>A Network ("we", "our", or "us") operates the A Network application and related services. This Privacy Policy explains how we collect, use, store, and disclose information when users access current Web2 mining, wallet continuity, account recovery, Web3 visibility, Phase 5 decentralized mining proofs, and future Web4-related features.</p>
+      <p>A Network ("we", "our", or "us") operates the A Network application and related services. This Privacy Policy explains how we collect, use, store, and disclose information when users access current Web2 mining, wallet continuity, account recovery, Web3 visibility, Phase 5 decentralized mining proofs (designed but not in use, see section 4B), and future Web4-related features.</p>
       <div class="notice">A Network is a long-term ecosystem project. It is not a guaranteed-profit program, not financial advice, and not a get-rich-quick scheme.</div>
     </section>
 
@@ -67,7 +67,7 @@
         <li>Device, IP, and session identifiers used to secure accounts, apply trusted-device logic, detect abuse, and maintain service integrity.</li>
         <li>Mining activity data, including session start/completion, elapsed time checks, heartbeat validation, successful session counters, ANTS balances, and claim-related audit signals.</li>
         <li>Wallet addresses, migration wallet addresses, wallet PIN status, encrypted seed vault metadata, or related wallet identifiers when users access Web3 or migration features.</li>
-        <li>Phase 5 mining proof data, including proof hashes, difficulty levels, nonce counters, and proof submission timestamps when users generate and submit decentralized proofs to the chain.</li>
+        <li>Phase 5 mining proof data, including proof hashes, difficulty levels, nonce counters, and proof submission timestamps, only if users generate and submit decentralized proofs to the chain. This feature is not in use, so no proof data is collected today (see section 4B).</li>
         <li>AI assistant inputs, including the text prompts, questions, and optional voice input you provide to the in-app support assistant, together with related conversation metadata, processed to generate responses.</li>
         <li>Support or contact information when users communicate with us.</li>
       </ul>
@@ -80,7 +80,7 @@
         <li>Provide, operate, maintain, and secure the application.</li>
         <li>Authenticate users, verify email ownership with OTP flows, process one-time account-restore requests, and manage trusted-device sessions.</li>
         <li>Operate mining features, ANTS-first reward accounting, referral activation logic, anti-abuse checks, and supply protection controls.</li>
-        <li>Support Phase 5 decentralized proof generation, signing, submission to blockchain validators, and proof verification on the Layer 1 chain.</li>
+        <li>Support Phase 5 decentralized proof generation, signing, submission and verification on the Layer 1 chain, if that feature is enabled (it is not in use today; see section 4B).</li>
         <li>Support app features across off-chain Web2 services, on-chain Web3 visibility, migration wallet handling, and future Web4 preparation.</li>
         <li>Operate the optional in-app AI support assistant, including processing text or optional voice prompts to generate responses and answer product questions.</li>
         <li>Improve functionality, performance, user experience, and fraud detection.</li>
@@ -123,15 +123,12 @@
     </section>
 
     <section class="card">
-      <h2>4B. Phase 5: Decentralized Proof Generation and Submission</h2>
-      <p>Phase 5 introduces decentralized mining proofs, enabling miners to generate proofs locally and submit them directly to community validators on the Layer 1 blockchain.</p>
+      <h2>4B. Phase 5: Decentralized Proof Generation and Submission (not in use)</h2>
+      <p>Phase 5 describes decentralized mining proofs that the app could generate on the device and submit to the Layer 1 chain. <strong>This feature is not in use:</strong> the app does not generate or submit mining proofs, and no proof has ever been included in a block. Mining sessions are timed by the A Network service, and each wallet's session totals are committed on Layer 1.</p>
       <ul>
-        <li>Proof generation occurs entirely on the user's device using SHA256 hashing; the mobile app does not transmit partial proofs or intermediate data to the server.</li>
-        <li>Once a proof is generated, the user signs it with their secp256k1 private key (derived from their BIP39 seed phrase) before submission.</li>
-        <li>Signed proofs are submitted to the Layer 1 blockchain validators, not to a central mining server. Validators independently verify the signature and proof difficulty.</li>
-        <li>Accepted proofs are included in blockchain blocks and become part of the permanent, distributed ledger. This means proof data (miner address, proof hash, difficulty, and timestamp) becomes publicly visible on the blockchain.</li>
-        <li>Proof nonce values are tracked persistently in the chain's database to prevent replay attacks. A miner cannot submit the same proof twice.</li>
-        <li>Only the signature is submitted with a proof; the private key is not sent with it. Wallets created by app versions before 1.0.137 have an encrypted backup of the recovery phrase in our seed vault (see section 5) until the user removes it. Wallets created in app version 1.0.137 or later, and wallets whose server copy was removed, are held only on the user's devices and in the user's written recovery phrase.</li>
+        <li>The proof format exists in ANET Core: a proof would be hashed with SHA-256 and signed with the wallet's secp256k1 key, whose private key is the SHA-256 hash of the wallet's recovery phrase.</li>
+        <li>If the feature is ever enabled, a proof included in a block would be public, permanent ledger data (miner address, proof hash, difficulty and timestamp), and its nonce would prevent the same proof from being submitted twice. We will update this policy before any proof data is collected.</li>
+        <li>Signing never sends the private key. Wallets created by app versions before 1.0.137 have an encrypted backup of the recovery phrase in our seed vault (see section 5) until the user removes it. Wallets created in app version 1.0.137 or later, and wallets whose server copy was removed, are held only on the user's devices and in the user's written recovery phrase.</li>
       </ul>
     </section>
 
@@ -256,6 +253,7 @@
       <nav aria-labelledby="ft-network">
         <p id="ft-network" class="footer-title">Network</p>
         <a href="whitepaper.html">Whitepaper</a>
+        <a href="post-quantum-roadmap/">Post-quantum roadmap</a>
         <a href="tokenomics/">Tokenomics</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="reserves.html">Proof of reserves</a>

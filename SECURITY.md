@@ -13,7 +13,7 @@ The following components are in scope for security disclosure:
 | `AnetBridgeVault.sol` | `contracts/src/AnetBridgeVault.sol` | wANET escrow on BSC. Highest-severity asset. |
 | `AnetSwap.sol` | `contracts/src/AnetSwap.sol` | Entry-side swap router (v3.6). |
 | ANET BEP-20 token | on-chain `0x791055A7d52AA392eaE8De04250497f33807E46A` | Ownership renounced; report-only. |
-| A-Network L1 chain | `anet-chain/` (separate repo) | Rust binary. |
+| A-Network L1 chain (ANET Core) | `anet-chain` (separate repo) | Covered by its own policy: https://github.com/A-Network-2026/anet-chain/blob/main/SECURITY.md |
 | pi-backend relayer | `pi-backend/` | Node.js bridge relayer. |
 | Mobile app | `anet-mobile-app/` | Flutter app (iOS + Android). |
 | Web frontend | `*.html` in this repo | dex.html, index.html, profile.html, etc. |
@@ -26,11 +26,14 @@ attacks without a working PoC.
 
 **Do not open a public GitHub issue for security disclosures.**
 
-Email: **security@a-network.dev**
+- **GitHub private vulnerability reporting:** open
+  https://github.com/A-Network-2026/A-Network-2026/security/advisories/new
+  (for the node, use
+  https://github.com/A-Network-2026/anet-chain/security/advisories/new).
+- **Email:** info@a-network.net, with "Security" in the subject.
 
-If you cannot email, contact the project lead directly via signed
-DM on X (`@Joel_Dupalco`) and request a secure channel. Do not
-include exploit details in the first DM.
+These are the same channels as the ANET Core policy, and they are
+listed in https://a-network.net/.well-known/security.txt.
 
 When reporting, please include:
 
@@ -58,18 +61,16 @@ When reporting, please include:
 ## Recognition program (in lieu of bounty)
 
 A-Network does **not** currently offer monetary rewards — not in
-fiat and not in wANET. The founder allocation is reserved for the
-project's published economic functions (validator grants, treasury,
-liquidity). Issuing it as security bounties would dilute the supply
-commitment we've made publicly.
+fiat, not in ANET and not in wANET. There is no founder, developer or
+administrative allocation of ANET to pay bounties from.
 
 What we offer instead is **public recognition** for external
 findings. We will:
 
 - Credit you by name or chosen handle in the patch commit message.
 - Credit you in the relevant `whitepaper.html` changelog section.
-- Add your finding to the public `SECURITY_FINDINGS.md` log (one
-  row per disclosure, severity, fix commit, your attribution).
+- Publish your finding as a GitHub security advisory on the affected
+  repository once it is fixed (severity, fix commit, your attribution).
 - For a Critical or High finding, name you in a pinned acknowledgement
   on the project X account.
 - Provide a signed letter of acknowledgement on project letterhead

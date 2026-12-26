@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://explorer.a-network.net https://testnet.a-network.net; manifest-src 'self'; form-action 'none'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>Post-Quantum Security &amp; Migration Roadmap | A Network</title>
+  <meta name="description" content="A Network's verified post-quantum status: today's secp256k1 ECDSA, the ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) targets, the hybrid design, the migration phases, test results and the evidence behind each.">
+  <link rel="canonical" href="https://a-network.net/post-quantum-roadmap/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network">
+  <meta property="og:title" content="Post-Quantum Security &amp; Migration Roadmap | A Network">
+  <meta property="og:description" content="Nothing post-quantum is live yet. The verified status, the plan, the tests and the evidence, in one place.">
+  <meta property="og:url" content="https://a-network.net/post-quantum-roadmap/">
+  <meta property="og:image" content="https://a-network.net/logo.png">
+  <link rel="alternate" type="application/json" href="../security/pqc-status.json" title="Post-quantum status (machine-readable)">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
+  <script src="../assets/js/theme-init.js?v=20261221"></script>
+  <link rel="stylesheet" href="../assets/css/pqc.css?v=20261227">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page pqc">
+    <section class="page-hero" aria-labelledby="pqc-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg>
+      </div>
+      <h1 id="pqc-title">Engineering Cryptographic Resilience for the Quantum Era</h1>
+      <p class="lead">A Network is developing a phased migration toward post-quantum cryptographic security, designed to preserve network continuity, asset ownership and independently verifiable blockchain history. <button type="button" class="tip-btn" aria-label="How this page is verified" aria-expanded="false" aria-controls="tip-verified"></button></p>
+      <ul class="chips" aria-label="Status">
+        <li class="warn">Nothing post-quantum is live</li>
+        <li class="plain">Draft specification</li>
+        <li class="plain">Not audited</li>
+      </ul>
+    </section>
+
+    <nav class="card" aria-label="On this page">
+      <ol class="pqc-index">
+        <li><a href="#overview"><b>01</b>Overview</a></li>
+        <li><a href="#threat"><b>02</b>Quantum threat</a></li>
+        <li><a href="#architecture"><b>03</b>Today's cryptography</a></li>
+        <li><a href="#standards"><b>04</b>Standards</a></li>
+        <li><a href="#hybrid"><b>05</b>Hybrid design</a></li>
+        <li><a href="#roadmap"><b>06</b>Roadmap</a></li>
+        <li><a href="#readiness"><b>07</b>Readiness</a></li>
+        <li><a href="#evidence"><b>08</b>Evidence</a></li>
+        <li><a href="#migration"><b>09</b>Migration</a></li>
+        <li><a href="#limitations"><b>10</b>Limitations</a></li>
+        <li><a href="#references"><b>11</b>References</a></li>
+        <li><a href="#faq"><b>12</b>FAQ</a></li>
+      </ol>
+    </nav>
+
+    <section class="card" id="overview" aria-labelledby="h-overview">
+      <div class="card-head">
+        <h2 id="h-overview"><b>01</b>Executive overview</h2>
+        <button type="button" class="tip-btn" aria-label="About these figures" aria-expanded="false" aria-controls="tip-overview"></button>
+      </div>
+      <ul id="pqc-facts" class="pqc-facts" aria-live="polite"></ul>
+      <p id="pqc-load" class="notice bad" role="status" hidden></p>
+      <noscript><p class="notice plain">This page reads its figures from <a href="../security/pqc-status.json">security/pqc-status.json</a>. Nothing post-quantum is live on A Network: every Layer 1 signature is secp256k1 ECDSA.</p></noscript>
+    </section>
+
+    <section class="card" id="threat" aria-labelledby="h-threat">
+      <div class="card-head"><h2 id="h-threat"><b>02</b>Understanding the quantum threat</h2></div>
+      <ul class="list">
+        <li><span class="row-main"><span>Shor's algorithm breaks ECDSA</span><span class="row-sub">A large quantum computer could derive a private key from its public key</span></span><button type="button" class="tip-btn" aria-label="About Shor's algorithm" aria-expanded="false" aria-controls="tip-shor"></button></li>
+        <li><span class="row-main"><span>Grover's algorithm only weakens hashing</span><span class="row-sub">SHA-256 keeps a large margin</span></span><button type="button" class="tip-btn" aria-label="About Grover's algorithm" aria-expanded="false" aria-controls="tip-grover"></button></li>
+        <li><span class="row-main"><span>Exposed public keys come first</span><span class="row-sub">An address that has signed has published its public key</span></span><button type="button" class="tip-btn" aria-label="About exposed public keys" aria-expanded="false" aria-controls="tip-exposed"></button></li>
+        <li><span class="row-main"><span>Blocks and accounts both rely on ECDSA</span><span class="row-sub">Block authentication is protected first</span></span><button type="button" class="tip-btn" aria-label="About blocks and accounts" aria-expanded="false" aria-controls="tip-blocks"></button></li>
+        <li><span class="row-main"><span>Quantum-resistant is not absolutely secure</span><span class="row-sub">New algorithms still need careful implementation and review</span></span><button type="button" class="tip-btn" aria-label="About resistance and security" aria-expanded="false" aria-controls="tip-resistant"></button></li>
+      </ul>
+    </section>
+
+    <section class="card" id="architecture" aria-labelledby="h-architecture">
+      <div class="card-head">
+        <h2 id="h-architecture"><b>03</b>Current cryptographic architecture</h2>
+        <button type="button" class="tip-btn" aria-label="Layer 1 operations and external contracts" aria-expanded="false" aria-controls="tip-fixed"></button>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table pqc-stack">
+          <caption class="sr">How each operation is protected today</caption>
+          <thead><tr><th scope="col">Operation</th><th scope="col">Protection today</th><th scope="col">Where</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Account and transaction signatures</th><td>secp256k1 ECDSA (RFC 6979, recoverable, low-s) over SHA-256 of the <span class="mono">v1|…</span> and <span class="mono">action-v1|…</span> texts; the chain id and a nonce are signed</td><td>Layer 1</td></tr>
+            <tr><th scope="row">Producer block signatures</th><td>ECDSA over <span class="mono">anet-block-v1|chain_id|height|hash</span>, required on every block from position 44,684 (Amendment 5.3)</td><td>Layer 1</td></tr>
+            <tr><th scope="row">Follower verification</th><td>Recompute every block hash; check the producer signature, every sealed signature and the ledger rules</td><td>Layer 1 nodes</td></tr>
+            <tr><th scope="row">Addresses</th><td><span class="mono">ANET</span> + the first 18 bytes of RIPEMD-160 of the compressed public key (144 bits)</td><td>Layer 1</td></tr>
+            <tr><th scope="row">Block hashing</th><td>SHA-256 of the canonical block (hash version 4)</td><td>Layer 1</td></tr>
+            <tr><th scope="row">Merkle commitments</th><td>Bitcoin-style double-SHA-256 trees for sealed proofs and session progress; the state root is a single double-SHA-256 commitment</td><td>Layer 1</td></tr>
+            <tr><th scope="row">Wallet encryption</th><td>ANET Core Wallet: PBKDF2-SHA256 (310,000 rounds) and AES-256-GCM; ANET Core CLI: Argon2id and AES-256-GCM; phone apps: iOS Keychain and Android Keystore</td><td>Wallets</td></tr>
+            <tr><th scope="row">Recovery phrase</th><td>New phrases: BIP-39, 12 words. First ANET account: SHA-256 of the phrase text. EVM: BIP-39 seed, path <span class="mono">m/44'/60'/0'/0/0</span></td><td>Wallets</td></tr>
+            <tr><th scope="row">Mining sessions</th><td>Server-timed sessions; per-wallet totals committed on Layer 1 in double-SHA-256 trees. The on-device proof format has never been used on mainnet</td><td>App service and Layer 1</td></tr>
+            <tr><th scope="row">ANRC-20 tokens</th><td>A fixed-function registry, not smart contracts; create, mint and transfer are signed actions</td><td>Layer 1 record type</td></tr>
+            <tr><th scope="row">Native DEX</th><td>Signed actions, sealed and checked by every node from block 58,000 (AIP-4); by the producer before</td><td>Layer 1 record type</td></tr>
+            <tr><th scope="row">NFT Identity, Creator NFTs, .ant names</th><td>Signed actions; identifiers derived with SHA-256</td><td>Layer 1 record types</td></tr>
+            <tr><th scope="row">Atomic swaps</th><td>Hash-time locks from block 60,000 (AIP-5): signed lock, SHA-256 hashlock. BNB Chain side: the AnetAtomicSwap contract</td><td>Layer 1 and BNB Chain</td></tr>
+            <tr><th scope="row">Bridge</th><td>BNB Chain vault releasing with 2-of-3 ECDSA signers (EIP-712); paused</td><td>BNB Chain</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="standards" aria-labelledby="h-standards">
+      <div class="card-head">
+        <h2 id="h-standards"><b>04</b>Post-quantum cryptographic standards</h2>
+        <button type="button" class="tip-btn" aria-label="Security assumptions and limitations" aria-expanded="false" aria-controls="tip-standards"></button>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table pqc-cards">
+          <caption class="sr">Algorithms: use, measured sizes, verification time and status</caption>
+          <thead><tr><th scope="col">Algorithm</th><th scope="col">Intended use</th><th scope="col">Public key</th><th scope="col">Signature or ciphertext</th><th scope="col">Verify (median)</th><th scope="col">Status</th></tr></thead>
+          <tbody id="pqc-algos"></tbody>
+        </table>
+      </div>
+      <p class="hint">Measured on 26 December 2026 with the project's benchmark (Apple A18 Pro, one thread). <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/PQC_BENCHMARKS.md" target="_blank" rel="noopener noreferrer">Benchmark report</a></p>
+    </section>
+
+    <section class="card" id="hybrid" aria-labelledby="h-hybrid">
+      <div class="card-head">
+        <h2 id="h-hybrid"><b>05</b>Hybrid security architecture</h2>
+        <button type="button" class="tip-btn" aria-label="The hybrid verification policy" aria-expanded="false" aria-controls="tip-hybrid"></button>
+      </div>
+      <figure class="pqc-flow-fig">
+        <ol class="pqc-flow" aria-label="From ECDSA to post-quantum authorization">
+          <li class="now">
+            <span class="tag">Today · Mainnet active</span>
+            <b>ECDSA authorization</b>
+            <ul>
+              <li>Blocks: producer ECDSA signature</li>
+              <li>Accounts: secp256k1 ECDSA</li>
+              <li>Hashes: SHA-256</li>
+            </ul>
+          </li>
+          <li class="next">
+            <span class="tag">Hybrid · Draft specification</span>
+            <b>Hybrid authentication</b>
+            <ul>
+              <li>Blocks: ECDSA and SLH-DSA, both required</li>
+              <li>Accounts: ECDSA and ML-DSA-65, both required</li>
+              <li>Each move signed by the old and the new key</li>
+            </ul>
+          </li>
+          <li class="later">
+            <span class="tag">Target · Before 2030</span>
+            <b>Post-quantum authorization</b>
+            <ul>
+              <li>Accounts: ML-DSA-65 (FIPS 204)</li>
+              <li>Blocks: SLH-DSA (FIPS 205)</li>
+              <li>No new ECDSA-only signatures</li>
+            </ul>
+          </li>
+        </ol>
+        <figcaption>Every step starts at an approved activation height. Earlier blocks stay valid under the rules of their time.</figcaption>
+      </figure>
+      <ul class="list">
+        <li><span class="row-main"><span>Signature encoding and algorithm identifiers</span><span class="row-sub">Versioned records name their scheme; unknown ids are refused</span></span><button type="button" class="tip-btn" aria-label="About encoding" aria-expanded="false" aria-controls="tip-encoding"></button></li>
+        <li><span class="row-main"><span>Domain separation and chain-id binding</span><span class="row-sub">A signature for one chain or record type never verifies for another</span></span><button type="button" class="tip-btn" aria-label="About domain separation" aria-expanded="false" aria-controls="tip-domain"></button></li>
+        <li><span class="row-main"><span>Replay and downgrade protection</span><span class="row-sub">Nonces stay; a hybrid rule never accepts one signature alone</span></span><button type="button" class="tip-btn" aria-label="About replay and downgrade" aria-expanded="false" aria-controls="tip-downgrade"></button></li>
+        <li><span class="row-main"><span>Deterministic verification at an activation height</span><span class="row-sub">Every node checks the same bytes with the same rules</span></span><button type="button" class="tip-btn" aria-label="About activation" aria-expanded="false" aria-controls="tip-activation"></button></li>
+      </ul>
+    </section>
+
+    <section class="card" id="roadmap" aria-labelledby="h-roadmap">
+      <div class="card-head">
+        <h2 id="h-roadmap"><b>06</b>Official migration roadmap</h2>
+        <button type="button" class="tip-btn" aria-label="About the dates" aria-expanded="false" aria-controls="tip-dates"></button>
+      </div>
+      <ol id="pqc-timeline" class="pqc-timeline"></ol>
+    </section>
+
+    <section class="card" id="readiness" aria-labelledby="h-readiness">
+      <div class="card-head">
+        <h2 id="h-readiness"><b>07</b>Cryptographic readiness dashboard</h2>
+        <button type="button" class="tip-btn" aria-label="About the status labels" aria-expanded="false" aria-controls="tip-labels"></button>
+      </div>
+      <div class="pqc-filters">
+        <label>Status
+          <select id="pqc-filter-status">
+            <option value="all">All statuses</option>
+            <option value="research">Research</option>
+            <option value="draft">Draft specification</option>
+            <option value="progress">Implementation in progress</option>
+            <option value="implemented">Implemented</option>
+            <option value="devnet">Devnet verified</option>
+            <option value="testnet">Public testnet verified</option>
+            <option value="scheduled">Scheduled for mainnet</option>
+            <option value="mainnet">Mainnet active</option>
+            <option value="audited">Independently audited</option>
+          </select>
+        </label>
+        <label>Area
+          <select id="pqc-filter-area">
+            <option value="all">All areas</option>
+            <option value="protocol">Layer 1 protocol</option>
+            <option value="wallet">Wallets and keys</option>
+            <option value="apps">Native protocol operations</option>
+            <option value="external">External chains</option>
+            <option value="tooling">SDKs and nodes</option>
+          </select>
+        </label>
+        <output id="pqc-filter-count" aria-live="polite"></output>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table pqc-cards">
+          <caption class="sr">Post-quantum readiness of each layer</caption>
+          <thead><tr><th scope="col">Layer</th><th scope="col">Today</th><th scope="col">Post-quantum target</th><th scope="col">Status</th><th scope="col">Evidence</th></tr></thead>
+          <tbody id="pqc-matrix"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="evidence" aria-labelledby="h-evidence">
+      <div class="card-head">
+        <h2 id="h-evidence"><b>08</b>Public verification center</h2>
+        <button type="button" class="tip-btn" aria-label="About seals and evidence" aria-expanded="false" aria-controls="tip-evidence"></button>
+      </div>
+      <ul id="pqc-evidence" class="list links pqc-evidence"></ul>
+      <ul class="list links">
+        <li><a href="../security/pqc-status.json"><span class="row-main"><span>Machine-readable status</span><span class="row-sub">security/pqc-status.json, the data behind this page</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="../security/pqc-seal.json"><span class="row-main"><span>Layer 1 seal of this status</span><span class="row-sub">security/pqc-seal.json: digest, block and explorer link</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+      </ul>
+      <p class="section-label">Latest test results</p>
+      <ul id="pqc-tests" class="list"></ul>
+    </section>
+
+    <section class="card" id="migration" aria-labelledby="h-migration">
+      <div class="card-head">
+        <h2 id="h-migration"><b>09</b>Wallet migration and asset protection</h2>
+        <button type="button" class="tip-btn" aria-label="The key-transition mechanism" aria-expanded="false" aria-controls="tip-keymigration"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-main"><span>ANET Core Wallet, its app and ANET Core CLI</span><span class="row-sub">One owner-signed migration moves the account; the phrase never leaves the device</span></span></li>
+        <li><span class="row-main"><span>Mining-app wallets</span><span class="row-sub">Phone-created wallets migrate the same way; hosted wallets get their new key from a fresh device phrase</span></span><button type="button" class="tip-btn" aria-label="About hosted wallets" aria-expanded="false" aria-controls="tip-hosted"></button></li>
+        <li><span class="row-main"><span>New post-quantum wallets</span><span class="row-sub">A 256-bit address type that commits to the scheme and the public keys</span></span></li>
+        <li><span class="row-main"><span>Spendable, locked and vesting balances</span><span class="row-sub">Move with the account; vesting schedules continue unchanged</span></span></li>
+        <li><span class="row-main"><span>Native tokens, names and NFTs</span><span class="row-sub">Move in the same migration</span></span></li>
+        <li><span class="row-main"><span>Validator eligibility and mining sessions</span><span class="row-sub">Session counts and eligibility carry over; history stays on chain</span></span></li>
+      </ul>
+      <p class="section-label">Preserved without exception</p>
+      <ul class="chips">
+        <li class="plain">21,000,000 ANET maximum supply</li>
+        <li class="plain">Cumulative issuance</li>
+        <li class="plain">Balances and vesting</li>
+        <li class="plain">Mining history and eligibility</li>
+        <li class="plain">Transaction history</li>
+        <li class="plain">Asset ownership</li>
+        <li class="plain">Fee rules</li>
+        <li class="plain">One-way bridge policy</li>
+      </ul>
+      <p class="notice plain">No administrative confiscation, no key replacement without the owner, no automatic redistribution and no new issuance.</p>
+    </section>
+
+    <section class="card" id="limitations" aria-labelledby="h-limitations">
+      <div class="card-head">
+        <h2 id="h-limitations"><b>10</b>Security limitations and audit transparency</h2>
+        <button type="button" class="tip-btn" aria-label="All known limitations" aria-expanded="false" aria-controls="tip-limits"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-main"><span>Consensus</span><span class="row-sub">One operator-run producer signs every block; post-quantum signatures do not change that</span></span></li>
+        <li><span class="row-main"><span>Producer key</span><span class="row-sub">Held on its hosting service, with more than 7,500 public signatures</span></span></li>
+        <li><span class="row-main"><span>Wallet custody</span><span class="row-sub">Hosted app wallets are recoverable by the server</span></span></li>
+        <li><span class="row-main"><span>Legacy addresses</span><span class="row-sub">Can move only by revealing the private key, until block 58,000</span></span></li>
+        <li><span class="row-main"><span>External contracts</span><span class="row-sub">wANET, the bridge vault and the swap contract rely on BNB Chain cryptography</span></span></li>
+        <li><span class="row-main"><span>Independent audit</span><span class="row-sub">None completed; CertiK has not audited A Network</span></span><button type="button" class="tip-btn" aria-label="About CertiK" aria-expanded="false" aria-controls="tip-certik"></button></li>
+      </ul>
+    </section>
+
+    <section class="card" id="references" aria-labelledby="h-references">
+      <div class="card-head"><h2 id="h-references"><b>11</b>Research and technical references</h2></div>
+      <ul class="list links">
+        <li><a href="https://csrc.nist.gov/pubs/fips/203/final" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>NIST FIPS 203: ML-KEM</span><span class="row-sub">Module-Lattice-Based Key-Encapsulation Mechanism Standard, August 2024</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>NIST FIPS 204: ML-DSA</span><span class="row-sub">Module-Lattice-Based Digital Signature Standard, August 2024</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://csrc.nist.gov/pubs/fips/205/final" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>NIST FIPS 205: SLH-DSA</span><span class="row-sub">Stateless Hash-Based Digital Signature Standard, August 2024</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://csrc.nist.gov/pubs/ir/8547/final" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>NIST IR 8547 (final)</span><span class="row-sub">Transition to Post-Quantum Cryptography Standards: deprecated after 2030, disallowed after 2035</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="../whitepaper.html"><span class="row-main"><span>A Network White Paper (sealed)</span><span class="row-sub">Post-quantum plan and risk sections</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/QUANTUM_PLAN.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Quantum plan</span><span class="row-sub">docs/QUANTUM_PLAN.md</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/PQC_ARCHITECTURE.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Post-quantum architecture (draft)</span><span class="row-sub">Scheme registry, version-2 records, addresses and the hybrid policy</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/PQC_MIGRATION_SPEC.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Migration specification (draft)</span><span class="row-sub">KeyMigration, asset preservation and legacy keys</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/AMENDMENT_v5.3_BLOCK_SIGNING_AUTHORITY.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Amendment 5.3: block signing authority</span><span class="row-sub">The producer signature and the offline successor key</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/SECURITY_MODEL.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Security model</span><span class="row-sub">docs/SECURITY_MODEL.md</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/CONSENSUS_TRANSITION_PROPOSAL.md" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Consensus transition proposal</span><span class="row-sub">docs/CONSENSUS_TRANSITION_PROPOSAL.md</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://github.com/A-Network-2026/anet-chain" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Public source code</span><span class="row-sub">ANET Core (Rust)</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="../wallet/quantum-security.html"><span class="row-main"><span>Quantum security for wallet users</span><span class="row-sub">The short version, in the Wallet Center</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+      </ul>
+    </section>
+
+    <section class="card pqc-faq" id="faq" aria-labelledby="h-faq">
+      <div class="card-head"><h2 id="h-faq"><b>12</b>Frequently asked questions</h2></div>
+      <details><summary>Is A Network quantum-resistant today?</summary><p>No. Every Layer 1 signature is secp256k1 ECDSA and nothing post-quantum is live. The SHA-256 hashes that chain the blocks together keep a large security margin against quantum computers.</p></details>
+      <details><summary>What is post-quantum cryptography?</summary><p>Public-key algorithms designed to resist attacks by both classical and quantum computers. NIST published the first standards in August 2024: ML-KEM (FIPS 203) for key establishment, and ML-DSA (FIPS 204) and SLH-DSA (FIPS 205) for signatures.</p></details>
+      <details><summary>Why is A Network migrating from ECDSA?</summary><p>A large fault-tolerant quantum computer running Shor's algorithm could forge ECDSA signatures. No such computer exists today, but migrating a blockchain takes years. Under NIST IR 8547, ECDSA is deprecated after 2030 and disallowed after 2035.</p></details>
+      <details><summary>Will existing ANET balances be affected?</summary><p>No. An account moves only with its owner's own signatures, and balances, vesting schedules and history move with it unchanged. There is no new issuance and no confiscation.</p></details>
+      <details><summary>Will miners lose their mining sessions?</summary><p>No. Session counts and validator eligibility move with the account, and the history already committed on Layer 1 stays there.</p></details>
+      <details><summary>Will users need new wallets?</summary><p>In Phase 2 each user gets a new post-quantum address in the same wallet apps, and one signed migration moves everything to it. Nothing needs to be done today.</p></details>
+      <details><summary>Will historical blocks remain valid?</summary><p>Yes. New rules start at an activation height. Earlier blocks are verified under the rules of their time, as with every amendment so far.</p></details>
+      <details><summary>Does post-quantum cryptography change ANET's supply?</summary><p>No. The 21,000,000 ANET maximum supply and the issuance rules are unchanged.</p></details>
+      <details><summary>Does post-quantum cryptography make consensus decentralized?</summary><p>No. One operator-run producer signs every block. New signatures make blocks harder to forge; decentralization is a separate proposal.</p></details>
+      <details><summary>Are the external BNB Chain contracts quantum-resistant?</summary><p>No. wANET, the bridge vault and the swap contract depend on BNB Chain's cryptography, which this roadmap cannot change.</p></details>
+      <details><summary>Has CertiK independently audited the implementation?</summary><p>No. There is no implementation to audit yet. A Network submitted the CertiK Post-Quantum Tracker form on 22 December 2026; there is no CertiK audit, certification or partnership.</p></details>
+      <details><summary>How can developers test the new cryptography?</summary><p>Run the project's benchmark (<span class="mono">research/pq-bench</span>, <span class="mono">./run.sh</span>) to reproduce the sizes, timings and known-answer tests. The public testnet anet-testnet-1 runs today's rules; post-quantum rules will run there before mainnet.</p></details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-network">
+        <p id="ft-network" class="footer-title">Network</p>
+        <a href="../whitepaper.html">Whitepaper</a>
+        <a href="../post-quantum-roadmap/">Post-quantum roadmap</a>
+        <a href="../tokenomics/">Tokenomics</a>
+        <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
+        <a href="../reserves.html">Proof of reserves</a>
+        <a href="../miners.html">Miners</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer">Chain archive</a>
+        <a href="../node/">Run a node</a>
+        <a href="../wanet/">wANET (BNB Chain)</a>
+      </nav>
+      <nav aria-labelledby="ft-apps">
+        <p id="ft-apps" class="footer-title">Apps</p>
+        <a href="../dex.html">DEX</a>
+        <a href="https://wallet.a-network.net/">Wallet</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../nft.html">NFT gallery</a>
+        <a href="../portal.html">Member Portal</a>
+      </nav>
+      <nav aria-labelledby="ft-learn">
+        <p id="ft-learn" class="footer-title">Learn</p>
+        <a href="../guide/">Guide</a>
+        <a href="../developers/">Developers</a>
+        <a href="../ants-program.html">ANTS Program</a>
+        <a href="../web4.html">Web4</a>
+        <a href="../web5.html">Web5</a>
+        <a href="../support.html">Support</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <nav aria-labelledby="ft-legal">
+        <p id="ft-legal" class="footer-title">Legal</p>
+        <a href="../terms.html">Terms of Service</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../nft-identity-terms.html">NFT Identity Terms</a>
+        <a href="../nft-payment-policy.html">Payment Policy</a>
+        <a href="../badge-policy.html">Badge Policy</a>
+        <a href="../marketplace-terms.html">Marketplace Terms</a>
+        <a href="../wallet-extension-privacy.html">Wallet Extension Privacy</a>
+        <a href="../delete-account.html">Delete Account</a>
+      </nav>
+    </div>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">Every status on this page comes from security/pqc-status.json and the public nodes. Dates are engineering targets, not commitments.</p>
+  </footer>
+
+  <div id="tip-verified" class="tip" role="dialog" aria-labelledby="tip-verified-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-verified-title">How this page is verified</h3>
+    <ul>
+      <li>Every status, size and date comes from security/pqc-status.json, the same file used for external submissions, so the page and the submissions cannot silently differ.</li>
+      <li>Mainnet and testnet tips are read live from the public nodes. When a node does not answer, the page says so and shows the last verified time. Nothing is simulated.</li>
+      <li>Code references are pinned to commit c95d673 of ANET Core, whose node source is identical to release v0.11.1.</li>
+      <li>Verify, do not trust: each row links to the code, document or result behind it.</li>
+    </ul>
+  </div>
+
+  <div id="tip-overview" class="tip" role="dialog" aria-labelledby="tip-overview-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-overview-title">About these figures</h3>
+    <ul>
+      <li>Nothing post-quantum runs on mainnet, the testnet, the wallets or the apps. The draft specification is published for review; it is not an approved amendment.</li>
+      <li>Release: the latest ANET Core release and the commit it was built from.</li>
+      <li>Chain ids and genesis hashes are checked against the public nodes; a node answering for another chain is not shown.</li>
+      <li>Audit: no independent audit of ANET Core or of the post-quantum work has been completed.</li>
+    </ul>
+  </div>
+
+  <div id="tip-shor" class="tip" role="dialog" aria-labelledby="tip-shor-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-shor-title">Shor's algorithm</h3>
+    <ul>
+      <li>A large, fault-tolerant quantum computer running Shor's algorithm could compute a secp256k1 private key from its public key, and then sign as its owner.</li>
+      <li>No such computer exists today. Public estimates of when one could exist vary widely; that uncertainty, and the years a migration takes, are why the work starts now.</li>
+      <li>It affects every elliptic-curve and RSA signature, including ECDSA on Bitcoin, Ethereum and A Network.</li>
+    </ul>
+  </div>
+
+  <div id="tip-grover" class="tip" role="dialog" aria-labelledby="tip-grover-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-grover-title">Grover's algorithm</h3>
+    <ul>
+      <li>Grover's algorithm gives at most a square-root speed-up for searching, and it does not parallelize well.</li>
+      <li>SHA-256 keeps about 128 bits of preimage security, enough for block hashes, transaction digests, Merkle trees and the hashlocks of atomic swaps.</li>
+      <li>ANET addresses use a 144-bit hash of the public key, about 72 bits against a theoretical quantum preimage search. The draft post-quantum address uses the full 256-bit SHA-256.</li>
+    </ul>
+  </div>
+
+  <div id="tip-exposed" class="tip" role="dialog" aria-labelledby="tip-exposed-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-exposed-title">Exposed public keys</h3>
+    <ul>
+      <li>ANET signatures are recoverable: anyone can compute the public key from any signature an address made.</li>
+      <li>An address that has signed (a transfer, a website action, an NFT Identity claim, a DEX trade) has its public key on record and would be among the first at risk.</li>
+      <li>An address that never signed is protected by the hash of its public key until it signs.</li>
+    </ul>
+  </div>
+
+  <div id="tip-blocks" class="tip" role="dialog" aria-labelledby="tip-blocks-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-blocks-title">Blocks and accounts</h3>
+    <ul>
+      <li>Block authentication: one producer key has signed more than 7,500 blocks since position 44,684. A forged producer signature could make nodes accept a forged block, so blocks are protected first (Phase 1).</li>
+      <li>Account authorization: forging an account's signature needs that account's public key, so it is a risk for every address that has signed (Phase 2).</li>
+    </ul>
+  </div>
+
+  <div id="tip-resistant" class="tip" role="dialog" aria-labelledby="tip-resistant-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-resistant-title">Quantum-resistant is not absolutely secure</h3>
+    <ul>
+      <li>The new algorithms resist every known quantum attack under current analysis. They can still suffer implementation bugs, side channels or future cryptanalysis.</li>
+      <li>That is why the design is hybrid, uses standardized algorithms from maintained libraries, and needs an independent review before activation.</li>
+    </ul>
+  </div>
+
+  <div id="tip-fixed" class="tip" role="dialog" aria-labelledby="tip-fixed-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-fixed-title">Layer 1 operations and external contracts</h3>
+    <ul>
+      <li>A Network Layer 1 has no general-purpose smart-contract engine. ANRC-20 tokens, the DEX, .ant names, NFTs, hash-time locks and burns are fixed record types built into ANET Core.</li>
+      <li>Contracts on BNB Chain (wANET, the swap contract and the bridge vault) are external. They rely on that chain's cryptography and are outside this roadmap's protection.</li>
+      <li>Off-chain sign-in tokens use HMAC-SHA256 and the genesis attestation is Ed25519; neither authorizes a Layer 1 transaction.</li>
+    </ul>
+  </div>
+
+  <div id="tip-standards" class="tip" role="dialog" aria-labelledby="tip-standards-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-standards-title">Assumptions and limitations</h3>
+    <ul>
+      <li>ML-DSA-65 (FIPS 204): security category 3, based on module-lattice problems; 1,952-byte public keys and 3,309-byte signatures. Chosen over ML-DSA-44 for margin.</li>
+      <li>SLH-DSA-SHA2-128s (FIPS 205): security category 1, relying only on SHA-256; 32-byte public keys, 7,856-byte signatures, slow signing (about 0.1 s) and fast verification. Suited to one signature per block.</li>
+      <li>ML-KEM-768 (FIPS 203): key establishment only. The protocol does not establish keys; hosting edges already offer hybrid X25519MLKEM768 TLS to capable clients.</li>
+      <li>SHA-256 (FIPS 180-4): about 128-bit preimage security under Grover.</li>
+      <li>The benchmarked libraries (RustCrypto ml-dsa, slh-dsa, ml-kem) state that they have not been independently audited. They pass the NIST known-answer tests and were cross-checked against Cryspen's libcrux.</li>
+    </ul>
+  </div>
+
+  <div id="tip-hybrid" class="tip" role="dialog" aria-labelledby="tip-hybrid-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-hybrid-title">The hybrid verification policy</h3>
+    <ul>
+      <li>Blocks: from the activation height, a block is valid only if both its ECDSA and its SLH-DSA producer signatures verify.</li>
+      <li>Accounts: the first post-quantum account type is hybrid, so every record needs both its ECDSA and its ML-DSA-65 signature. Pure ML-DSA-65 accounts may be allowed later. Each migration record is signed by both the old ECDSA key and the new key.</li>
+      <li>No hybrid rule falls back to one signature, so breaking one scheme is not enough to forge.</li>
+      <li>This is a draft for review (docs/PQC_ARCHITECTURE.md). It becomes a rule only through an approved amendment.</li>
+    </ul>
+  </div>
+
+  <div id="tip-encoding" class="tip" role="dialog" aria-labelledby="tip-encoding-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-encoding-title">Encoding and algorithm identifiers</h3>
+    <ul>
+      <li>Version-2 records carry a scheme id and the signature, plus the public key on first use; later records refer to the registered key.</li>
+      <li>Draft registry: 0x0001 ECDSA, 0x0102 ML-DSA-65, 0x0201 SLH-DSA-SHA2-128s, 0x0301 ECDSA + ML-DSA-65 (the first post-quantum account type), 0x0302 ECDSA + SLH-DSA-SHA2-128s (blocks). Ids 0x0101, 0x0103 and 0x0202 are reserved for ML-DSA-44, ML-DSA-87 and SLH-DSA-SHA2-128f.</li>
+      <li>Fields are base64url with fixed byte limits. An unknown id, an oversized field or a malformed key is refused before any signature is checked.</li>
+    </ul>
+  </div>
+
+  <div id="tip-domain" class="tip" role="dialog" aria-labelledby="tip-domain-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-domain-title">Domain separation and chain id</h3>
+    <ul>
+      <li>Each record type has its own versioned prefix: v2|, action-v2|, proof-v2| and anet-block-v2|. Post-quantum signatures also carry the FIPS 204/205 context string anet/&lt;chain_id&gt;/&lt;record&gt;/v2.</li>
+      <li>The chain id is inside what is signed, as it already is today, so a mainnet signature never verifies on the testnet or on another chain.</li>
+    </ul>
+  </div>
+
+  <div id="tip-downgrade" class="tip" role="dialog" aria-labelledby="tip-downgrade-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-downgrade-title">Replay and downgrade</h3>
+    <ul>
+      <li>Replay: transfers keep sequential nonces and signed actions keep per-wallet, per-action nonces. A version-2 signature never verifies over a version-1 message.</li>
+      <li>Downgrade: the scheme id is inside every signed message, so a hybrid record stripped to one signature is refused. A migrated address accepts no further signature, and once blocks require both signatures, a block with only the ECDSA signature is refused.</li>
+    </ul>
+  </div>
+
+  <div id="tip-activation" class="tip" role="dialog" aria-labelledby="tip-activation-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-activation-title">Activation and determinism</h3>
+    <ul>
+      <li>Every node verifies the same bytes with the same rules, so a block is valid on every platform or on none.</li>
+      <li>An activation height is fixed in a published ANET Core release before it is reached, as for every amendment so far. No height is set for any post-quantum rule.</li>
+      <li>Historical blocks are never rewritten.</li>
+    </ul>
+  </div>
+
+  <div id="tip-dates" class="tip" role="dialog" aria-labelledby="tip-dates-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-dates-title">About the dates</h3>
+    <ul>
+      <li>The phases and target dates are those of the sealed white paper. They are engineering targets, not guaranteed delivery commitments.</li>
+      <li>Phase 1's Q1 2027 target is at risk: its implementation has not started. It will activate only after an approved amendment, public testnet validation and an independent review.</li>
+      <li>Any change to a target is published here and in the next sealed white paper.</li>
+    </ul>
+  </div>
+
+  <div id="tip-labels" class="tip" role="dialog" aria-labelledby="tip-labels-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-labels-title">Status labels</h3>
+    <ul>
+      <li>Deployment uses one scale: Research, Draft specification, Implementation in progress, Implemented, Devnet verified, Public testnet verified, Scheduled for mainnet, Mainnet active, Independently audited.</li>
+      <li>Audit status is tracked separately and is "Not audited" everywhere today.</li>
+      <li>Every row has evidence and a verification date. There are no completion percentages.</li>
+    </ul>
+  </div>
+
+  <div id="tip-evidence" class="tip" role="dialog" aria-labelledby="tip-evidence-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-evidence-title">Seals and evidence</h3>
+    <ul>
+      <li>The status file's SHA-256 digest is recorded on Layer 1 with the same mechanism that seals the white paper.</li>
+      <li>A seal proves that this exact file was published at that block and has not changed since. It does not prove that every statement in it is correct; the evidence links are for that.</li>
+      <li>Where evidence does not exist yet, the page says "Not yet available".</li>
+    </ul>
+  </div>
+
+  <div id="tip-keymigration" class="tip" role="dialog" aria-labelledby="tip-keymigration-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-keymigration-title">The key-transition mechanism (draft)</h3>
+    <ul>
+      <li>A KeyMigration record is signed by the account's current ECDSA key and by its new post-quantum key, and binds the old address, the new address, the chain id and a nonce.</li>
+      <li>It moves the balance, vesting, tokens, names, NFTs, sessions and eligibility in one step, and can be used only once.</li>
+      <li>Nobody can migrate an account without its owner's key. Inaccessible or unmigrated keys get their own policy, decided openly in a separate amendment and sealed, with at least 24 months' notice; it can never confiscate or redistribute.</li>
+      <li>New keys are derived from the recovery phrase with HKDF-SHA-256, or from fresh entropy for any phrase that has ever left the device.</li>
+    </ul>
+  </div>
+
+  <div id="tip-hosted" class="tip" role="dialog" aria-labelledby="tip-hosted-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-hosted-title">Hosted app wallets</h3>
+    <ul>
+      <li>Wallets created by the A Network app before version 1.0.137 have a server-held encrypted copy of the recovery phrase; newer wallets are created on the phone.</li>
+      <li>A phrase that has been on a server must not protect a post-quantum key, so these accounts get their post-quantum key from a fresh phrase created on the device. The old key signs the migration once, as for any wallet.</li>
+    </ul>
+  </div>
+
+  <div id="tip-limits" class="tip" role="dialog" aria-labelledby="tip-limits-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-limits-title">All known limitations</h3>
+    <ul id="pqc-limits"></ul>
+  </div>
+
+  <div id="tip-certik" class="tip" role="dialog" aria-labelledby="tip-certik-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-certik-title">CertiK</h3>
+    <ul>
+      <li>A Network submitted the CertiK Post-Quantum Tracker form on 22 December 2026 and is preparing an updated technical submission.</li>
+      <li>CertiK has not audited, certified or partnered with A Network. Any review will be announced with its report.</li>
+    </ul>
+  </div>
+
+  <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
+  <script src="../assets/js/pqc-roadmap.js?v=20261227"></script>
+</body>
+</html>

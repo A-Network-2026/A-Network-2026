@@ -1,0 +1,21 @@
+{
+  "document": "https://a-network.net/security/pqc-status.json",
+  "page": "https://a-network.net/post-quantum-roadmap/",
+  "how_to_verify": "SHA-256 of the exact bytes of the archived manifest must equal document_sha256, and the ProtocolUpdate event with that digest must be in block_height on A Network Layer 1 (https://explorer.a-network.net/blocks/height/<block_height>). The live security/pqc-status.json is byte-identical to the latest archived version until the next sealed version. A seal proves that these exact bytes were published at that block and have not changed since; it does not prove that every statement in them is correct.",
+  "note": "A document seal only: it records the manifest's digest and changes no protocol rule, balance or activation height.",
+  "versions": [
+    {
+      "version": "PQ-roadmap-1.0.0",
+      "manifest_version": "1.0.0",
+      "title": "A Network Post-Quantum Status 1.0.0: document seal, no protocol change",
+      "archive": "https://a-network.net/security/pqc-status-v1.0.0.json",
+      "document_sha256": "7609ee9e91d12283a6653e316a77e201d5712ddcbb3ed19aaa5ec2288f22bbc3",
+      "block_height": 52447,
+      "block_hash": "6e1f0fd76b0ef12fc9bf4f76568a86d56316743bff77b140824d4b24b6dafa7b",
+      "sealed_at": "2026-12-26T19:27:38Z",
+      "event": "ProtocolUpdate",
+      "block_url": "https://explorer.a-network.net/blocks/height/52447",
+      "explorer_url": "https://explorer.a-network.net/explorer/blocks/52447"
+    }
+  ]
+}

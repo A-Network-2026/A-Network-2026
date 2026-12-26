@@ -1,5 +1,12 @@
 # A-Network Development Roadmap 2026
 
+> **Superseded, kept for the record (26 December 2026).** This file is not the current plan. A Network
+> Layer 1 has **no smart-contract layer and no virtual machine**: ANRC-20 tokens, the DEX, `.ant` names
+> and NFTs are fixed record types built into ANET Core, and Phase 4 below ("Smart Contracts — EVM Layer",
+> the Q4 2026 to Q2 2027 smart-contract dates) is not scheduled. The current plan is the sealed
+> [White Paper](https://a-network.net/whitepaper.html); the post-quantum plan is at
+> [a-network.net/post-quantum-roadmap](https://a-network.net/post-quantum-roadmap/).
+
 **Updated:** December 13, 2026 (seed nodes open; bridge vault moving to a keyless governor)
 
 ---
