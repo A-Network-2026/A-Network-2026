@@ -236,7 +236,7 @@ function loadPage({ trades = [], htlcs = {}, apiContract = CONTRACT, offers = []
     for (const fn of el('p2p-offers').handlers.click) fn({ target: { closest: () => ({ dataset: { buy: offerId } }) } });
     Object.assign(el('p2p-buy-amount'), { value: amount });
     Object.assign(el('p2p-buy-asset'), { value: asset });
-    for (const fn of el('p2p-buy').handlers.submit) fn({ preventDefault() {} });
+    for (const fn of el('p2p-buy').handlers.submit) await fn({ preventDefault() {} }); // buy() is async: wait for it, not for a number of ticks
     await settle();
   };
   const records = () => JSON.parse(store.get('anet:p2p:secrets') || '{}');
