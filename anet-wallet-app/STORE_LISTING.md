@@ -7,9 +7,11 @@ https://play.google.com/apps/internaltest/4699841124475458367. Closed testing (A
 the selected testers in 178 countries / regions since 26 December 2026 (financial features: cryptocurrency wallet,
 non-custodial, for every listed country).
 App content → Sign in details tells reviewers there is no account: they create a wallet on the device (steps and a
-sample password there). In review since 26 December 2026: the app-level trader status (the account is a trader; no
-separate Terms of Service URL, as terms.html is not specific to the app) and the 1.4.0 store listing below. Production is
-open (organization accounts have no 12-tester, 14-day test rule) and has no release yet: the owner decides when.
+sample password there). The app-level trader status (the account is a trader; no separate Terms of Service URL, as terms.html is
+not specific to the app) and the 1.4.0 store listing below were approved and published on 26 December 2026.
+**Production: release 6 (1.4.0), live on Google Play since 26 December 2026** (owner-approved; full rollout in 178
+countries / regions; organization accounts have no 12-tester, 14-day test rule):
+https://play.google.com/store/apps/details?id=com.anetwork.wallet
 Testers join at https://play.google.com/apps/testing/com.anetwork.wallet. Upload key:
 `~/.secrets/android/anet-core-wallet-upload.jks`, outside the repository; Google Play holds the app signing key (Play
 App Signing).
