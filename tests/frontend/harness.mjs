@@ -123,6 +123,54 @@ export const CREATED = '0x' + 'cd'.repeat(20);
 const DEPLOY_TX = '0x' + '11'.repeat(32);
 
 /**
+ * A permissive fake DOM for page scripts: getElementById makes any id'd element on first use; nodes keep their
+ * children, attributes and listeners. node.fire(type, event) runs the listeners; find(root, text) returns the first
+ * node under `root` whose textContent is `text`.
+ */
+export function fakeDom() {
+  const byId = new Map();
+  const node = (tag = 'div') => ({
+    tagName: String(tag).toUpperCase(), value: '', hidden: false, disabled: false, checked: false, className: '', href: '', src: '',
+    title: '', textContent: '', dataset: {}, attrs: {}, children: [], handlers: {},
+    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    getAttribute(k) { return this.attrs[k] ?? null; },
+    removeAttribute(k) { delete this.attrs[k]; },
+    addEventListener(type, fn) { (this.handlers[type] ||= []).push(fn); },
+    append(...kids) { this.children.push(...kids); },
+    appendChild(kid) { this.children.push(kid); return kid; },
+    replaceChildren(...kids) { this.children = kids; },
+    removeChild(kid) { this.children = this.children.filter((c) => c !== kid); },
+    get firstChild() { return this.children[0] || null; },
+    querySelector: () => node('button'),
+    querySelectorAll: () => [],
+    closest: () => null,
+    focus() {}, reset() {}, showModal() { this.open = true; }, close() { this.open = false; },
+    fire(type, event = {}) {
+      return Promise.all((this.handlers[type] || []).map((fn) => fn({ preventDefault() {}, currentTarget: this, target: this, ...event })));
+    },
+  });
+  const el = (id) => {
+    if (!byId.has(id)) byId.set(id, node());
+    return byId.get(id);
+  };
+  const find = (root, text) => {
+    if (root.textContent === text) return root;
+    for (const kid of root.children || []) {
+      const hit = kid && typeof kid === 'object' ? find(kid, text) : null;
+      if (hit) return hit;
+    }
+    return null;
+  };
+  return { document: { getElementById: el, createElement: node, querySelectorAll: () => [], addEventListener() {} }, el, find };
+}
+
+// Lets every pending promise and setImmediate callback of a page run.
+export async function settle() {
+  for (let i = 0; i < 50; i++) await new Promise((resolve) => setImmediate(resolve));
+}
+
+/**
  * A deploy page: its HTML, inline script and embedded contract JSON, plus
  * - fakeWallet(opts): an EIP-1193 stand-in that answers like MetaMask; the "deployed" contract's getters
  *   (contract.selectors, in constructor order) return its constructor arguments, or what

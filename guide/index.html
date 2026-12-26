@@ -162,6 +162,7 @@
         <li><span class="row-main"><span>Spendable ANET only</span><span class="row-sub">Vesting ANET moves in the A Network app</span></span><button type="button" class="tip-btn" aria-label="About spendable ANET" aria-expanded="false" aria-controls="tip-w-spendable"></button></li>
         <li><span class="row-main"><span>Swap on Layer 1</span><span class="row-sub">ANET ⇄ ANRC-20 · every wallet from block 60,000</span></span><button type="button" class="tip-btn" aria-label="About Swap on Layer 1" aria-expanded="false" aria-controls="tip-w-l1swap"></button></li>
         <li><span class="row-main"><span>P2P lock fee</span><span class="row-sub">With the lock · from spendable ANET</span></span><button type="button" class="tip-btn" aria-label="About the P2P lock fee" aria-expanded="false" aria-controls="tip-w-p2p"></button></li>
+        <li><span class="row-main"><span>.ant names and NFTs</span><span class="row-sub">Wallet fee on registering and publishing · from spendable ANET</span></span><button type="button" class="tip-btn" aria-label="About the fee on .ant names and NFTs" aria-expanded="false" aria-controls="tip-w-create"></button></li>
       </ul>
 
       <h3 class="guide-level" id="wallet-pro">Pro</h3>
@@ -787,12 +788,24 @@
     <p class="tip-links"><a href="#p2p">P2P guide</a></p>
   </div>
 
+  <div id="tip-w-create" class="tip" role="dialog" aria-labelledby="tip-w-create-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-w-create-title">Fee on .ant names and NFTs</h3>
+    <ul>
+      <li>Registering a .ant name on the names page, or publishing a Creator NFT on the Marketplace, with ANET Core Wallet also pays the ANET Core Wallet fee: 0.00025 ANET (25,000 ANTS) to A Network (ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52), with its own 0.00025 ANET network fee. With the action’s network fee that is 0.00075 ANET in all.</li>
+      <li>You approve it right after the registration or the NFT; the page sends it only after Layer 1 accepts them, so a refused action never pays it.</li>
+      <li>It is paid from spendable ANET. A wallet whose ANET is still vesting cannot send it, so it registers or publishes with only the network fee.</li>
+      <li>Buying, selling, listing, bidding and transfers of names and NFTs pay no wallet fee. The memo names what the fee paid for.</li>
+    </ul>
+    <p class="tip-links"><a href="../domains.html">.ant names</a> · <a href="../marketplace/">Marketplace</a> · <a href="../wallet/fees.html">All fees</a></p>
+  </div>
+
   <div id="tip-w-check" class="tip" role="dialog" aria-labelledby="tip-w-check-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-w-check-title">Check it on Layer 1</h3>
     <ul>
       <li>After a send the wallet shows both transactions with AnetScan links: your transfer, and the wallet fee with the next nonce of your account.</li>
-      <li>The fee transfer’s memo reads “ANET Core Wallet fee for” and the hash of your transfer (or the P2P trade), so anyone can match each fee to what it paid for. Every fee lands on ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52, a public address on AnetScan.</li>
+      <li>The fee transfer’s memo reads “ANET Core Wallet fee for” and the hash of your transfer, the P2P trade, the .ant name or the Creator NFT publication, so anyone can match each fee to what it paid for. Every fee lands on ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52, a public address on AnetScan.</li>
     </ul>
     <p class="tip-links"><a href="../scan.html">AnetScan</a></p>
   </div>

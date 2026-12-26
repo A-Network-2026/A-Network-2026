@@ -3,8 +3,8 @@
  * Reads use the public node RPC. Changes are signed `action-v1` envelopes exactly like the DEX: the
  * ANET Wallet extension when connected, otherwise a wallet saved in this browser by an earlier
  * version (anet-wallet.js, shared with dex.html). This page never asks for a recovery phrase or
- * private key. Name actions pay no registration fee; once the fixed network fee is active the signed
- * payload carries `network_fee_ants` (assets/js/anet-auth.js).
+ * private key. Once the fixed network fee is active the signed payload carries `network_fee_ants`
+ * (assets/js/anet-auth.js). Registering also pays the ANET Core Wallet fee when spendable ANET covers it.
  */
 (function (global) {
   'use strict';
@@ -24,6 +24,11 @@
     ant_list: 'List', ant_cancel: 'Cancel listing of', ant_buy: 'Buy', ant_bid: 'Bid on', ant_settle: 'Settle auction of'
   };
   const KINDS = { fixed: 'Fixed price', auction: 'Auction', 'domain-auction': 'Domain auction' };
+  // The ANET Core Wallet fee on a registration (same address and amount as anet-extension/lib/wallet-fee.js). It is a
+  // second Layer 1 transfer, so it pays the fixed network fee too.
+  const WALLET_FEE_ADDRESS = 'ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52';
+  const WALLET_FEE_ANTS = 25000;
+  const NETWORK_FEE_ANTS = 25000;
   const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 
   // ── Pure helpers (window.AnetDomains, tested in tests/frontend/domains.test.mjs) ──
@@ -92,7 +97,11 @@
     return `${v / ANTS_PER_ANET}.${(v % ANTS_PER_ANET).toString().padStart(8, '0')}`;
   }
 
-  global.AnetDomains = { normalizeName, buildPayload, anetToAnts, antsToAnet };
+  // Vesting ANET pays network fees but cannot be sent, so the fee is due only when spendable ANET covers it with both
+  // network fees (the registration's and the fee transfer's); otherwise the name is registered without it.
+  const walletFeeDue = (spendable) => Number(spendable) >= WALLET_FEE_ANTS + 2 * NETWORK_FEE_ANTS;
+
+  global.AnetDomains = { WALLET_FEE_ADDRESS, normalizeName, buildPayload, anetToAnts, antsToAnet, walletFeeDue };
 
   // ── Page ──
   const document = global.document;
@@ -170,6 +179,15 @@
     }
     if (!extension()) throw new Error('ANET Wallet extension not found. Reload the page.');
     return extension().signAction(action, signed);
+  }
+
+  // The ANET Core Wallet fee of a registration: signed with it, sent only once Layer 1 accepts the registration.
+  async function signWalletFee(name) {
+    const opts = { to: WALLET_FEE_ADDRESS, amountAnts: WALLET_FEE_ANTS, feeAnts: NETWORK_FEE_ANTS, payload: { memo: `ANET Core Wallet fee for registering ${name}` } };
+    if (state.viaExtension) return extension().signTransfer(Object.assign({ broadcast: false }, opts));
+    const { next_nonce: nonce } = await api(`/accounts/${state.address}/activity?limit=1`);
+    if (!Number.isSafeInteger(nonce)) throw new Error('Your next Layer 1 transaction number could not be read. Try again.');
+    return keystore().signTransfer(Object.assign({ nonce, chainId: state.chainId }, opts));
   }
 
   function setWallet(address, viaExtension) {
@@ -281,10 +299,10 @@
     if (name !== state.searched) return;
     if (v.reserved) show(el('p', { class: 'bad', text: `${v.name} is reserved and cannot be registered.` }));
     else if (v.available) {
-      const fee = state.fee && state.fee.active ? `Network fee: ${feeText(state.fee.fixed_fee_ants)}` : 'no network fee';
+      const fee = state.fee && state.fee.active ? `Network fee ${feeText(state.fee.fixed_fee_ants)}` : 'No network fee';
       show(el('p', { class: 'good', text: `${v.name} is available.` }),
         el('button', { type: 'button', class: 'btn', text: `Register ${v.name}`, onclick: (e) => runAction(e.currentTarget, 'ant_register', v.name) }),
-        el('p', { class: 'hint', text: `No registration fee; ${fee}. Ownership is permanent.` }));
+        el('p', { class: 'hint', text: `${fee} · ANET Core Wallet fee ${feeText(WALLET_FEE_ANTS)}. Ownership is permanent.` }));
     } else {
       show(el('p', { text: `${v.name} is registered${v.pending ? ' (pending confirmation)' : ''}.` }),
         kv('Owner', v.owner), kv('Resolves to', v.resolver), v.listing && kv('For sale', listingText(v.listing)));
@@ -436,7 +454,7 @@
   // ── Signed actions ──
   const label = (action, p) => (action === 'ant_set_primary' && !p.name ? 'Clear primary name' : `${LABELS[action]} ${p.name}`);
 
-  function summary(action, p, fee) {
+  function summary(action, p, fee, walletFee) {
     const lines = [label(action, p), `Wallet: ${state.address}`];
     if (p.to) lines.push(`Recipient: ${p.to}`);
     if (p.address) lines.push(`Resolves to: ${p.address}`);
@@ -445,6 +463,7 @@
     const amount = p.amount_ants || p.price_ants;
     if (amount) lines.push(`${p.amount_ants ? 'Bid' : p.kind && p.kind !== 'fixed' ? 'Minimum bid' : 'Price'}: ${antsToAnet(amount)} ANET (${amount} ANTS)`);
     lines.push(`Network: A Network Layer 1 (${state.chainId})`, fee && fee.active ? `Network fee: ${feeText(fee.fixed_fee_ants)}` : 'Network fee: none');
+    if (walletFee) lines.push(`ANET Core Wallet fee: ${feeText(WALLET_FEE_ANTS)}, its own transfer (network fee ${feeText(NETWORK_FEE_ANTS)}) sent once the registration is accepted`);
     return lines.join('\n');
   }
 
@@ -469,15 +488,26 @@
     if (!state.address) return setStatus('Connect or unlock your ANET wallet first.', 'bad');
     // The fee shown in the confirmation is the one that gets signed.
     const fee = await networkFee();
-    if (!global.confirm(summary(action, payload, fee))) return;
+    let walletFee = false;
+    if (action === 'ant_register') {
+      try {
+        walletFee = walletFeeDue(global.AnetUI.balances(await api('/accounts/' + state.address)).spendable);
+      } catch (e) {
+        return setStatus(e.message, 'bad');
+      }
+    }
+    if (!global.confirm(summary(action, payload, fee, walletFee))) return;
     await busy(btn, async () => {
       const tip = payload.name ? 0 : (await api('/sync/head')).tip_height;
       const body = Object.assign({ auth: await sign(action, payload, fee) }, payload);
+      const feeTx = walletFee ? await signWalletFee(payload.name) : null;
       delete body.route;
       await api(ROUTES[action], body);
+      // The registration stands whatever happens to the fee.
+      const feeNote = feeTx ? await api('/transactions', feeTx).then(() => '', (e) => ` The ANET Core Wallet fee was not sent: ${e.message}`) : '';
       setStatus('Pending — waiting for the next block…', 'info');
       const sealed = await waitSealed(payload.name, tip);
-      setStatus(sealed ? `Confirmed in a block: ${label(action, payload)}.` : 'Still pending after 60 seconds. It will be sealed in a coming block; check again shortly.', sealed ? 'good' : 'info');
+      setStatus((sealed ? `Confirmed in a block: ${label(action, payload)}.` : 'Still pending after 60 seconds. It will be sealed in a coming block; check again shortly.') + feeNote, sealed ? 'good' : 'info');
       renderWallet();
       loadMine();
       loadMarket();

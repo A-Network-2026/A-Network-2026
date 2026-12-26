@@ -28,6 +28,10 @@
   const MAX_ROYALTY_BPS = 1000;
   const MIN_SESSIONS = 1000;
   const FEE_ANTS = 25000;
+  // The ANET Core Wallet fee on publishing (same address and amount as anet-extension/lib/wallet-fee.js): a second
+  // Layer 1 transfer, so it pays the network fee too.
+  const WALLET_FEE_ADDRESS = 'ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52';
+  const WALLET_FEE_ANTS = 25000;
   const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
   const UPLOAD_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
   const PAGE_SIZE = 24;
@@ -188,6 +192,10 @@
     return '';
   }
 
+  // Vesting ANET pays network fees but cannot be sent, so the ANET Core Wallet fee is due only when spendable ANET covers
+  // it with both network fees (the publication's and the fee transfer's); otherwise the NFT is published without it.
+  const walletFeeDue = (spendable) => Number(spendable) >= WALLET_FEE_ANTS + 2 * FEE_ANTS;
+
   // Only the app's own scheme is ever used as a link target.
   function appDeepLink(created) {
     const c = isObject(created) ? created : {};
@@ -235,8 +243,8 @@
   }
 
   global.AnetMarket = {
-    PAGE_SIZE, MIN_SESSIONS, anetToAnts, formatAnet, royaltyBps, royaltyText, tokenView, metadataView,
-    requestFields, signedPayload, summaryOf, buyBlock, feeBlock, appDeepLink, checkUpload, errorText,
+    PAGE_SIZE, MIN_SESSIONS, WALLET_FEE_ADDRESS, anetToAnts, formatAnet, royaltyBps, royaltyText, tokenView, metadataView,
+    requestFields, signedPayload, summaryOf, buyBlock, feeBlock, walletFeeDue, appDeepLink, checkUpload, errorText,
   };
 
   // ── Page ──
@@ -540,9 +548,26 @@
     const payload = signedPayload(op, fields, state.fee);
     const auth = await sign(op, payload, summaryOf(op, fields, name), prefix, runId);
     if (!auth) return null;
+    const feeTx = op === 'mint' && walletFeeDue(state.me.balance) ? await signWalletFee(prefix) : null;
+    if (runId !== state.runSeq) return null;
     setMsg(prefix + '-msg', 'Submitting to Layer 1…');
-    const view = await nodePost('/creator-nft/' + op, Object.assign({ auth }, fields));
-    return tokenView(view);
+    const view = tokenView(await nodePost('/creator-nft/' + op, Object.assign({ auth }, fields)));
+    // The NFT stands whatever happens to the fee.
+    if (feeTx) {
+      await nodePost('/transactions', feeTx).catch((e) => { if (view) view.feeNote = 'The ANET Core Wallet fee was not sent: ' + errorText(e); });
+    }
+    return view;
+  }
+
+  // The ANET Core Wallet fee of a publication: approved in the extension right after it, sent only once Layer 1
+  // accepts the NFT (minting is signed only in the extension).
+  async function signWalletFee(prefix) {
+    const ext = await extensionSigner(state.me.wallet);
+    if (!ext) return null;
+    setMsg(prefix + '-msg', 'Approve the ANET Core Wallet fee in the ANET Wallet extension…');
+    return ext.signTransfer({
+      to: WALLET_FEE_ADDRESS, amountAnts: WALLET_FEE_ANTS, feeAnts: FEE_ANTS, payload: { memo: 'ANET Core Wallet fee for publishing a Creator NFT' }, broadcast: false,
+    });
   }
 
   async function feeInfo() {
@@ -653,6 +678,7 @@
   function updatePublishButton() {
     const ready = active() && signedIn() && state.me && !feeBlock(state.me) && state.upload && $('mk-name').value.trim() && $('mk-rights').checked;
     $('mk-publish').disabled = !ready || state.busy;
+    $('mk-publish').textContent = state.me && walletFeeDue(state.me.balance) ? 'Publish · 0.00075 ANET in fees' : 'Publish · 0.00025 ANET fee';
   }
 
   function onFile(file) {
@@ -699,7 +725,7 @@
       const name = str(uploaded && uploaded.metadata && uploaded.metadata.name) || $('mk-name').value.trim();
       const view = await run('mint', { content_hash: p.content_hash, metadata_hash: p.metadata_hash, royalty_bps: p.royalty_bps }, name, 'mk-publish');
       if (!view) return;
-      setMsg('mk-publish-msg', 'Published. “' + name + '” is yours on Layer 1.', 'good');
+      setMsg('mk-publish-msg', 'Published. “' + name + '” is yours on Layer 1.' + (view.feeNote ? ' ' + view.feeNote : ''), 'good');
       toast('Published on Layer 1.', 'good');
       $('mk-publish-form').reset();
       state.upload = null;

@@ -259,7 +259,7 @@
     <ul>
       <li>Creator NFTs are one-of-a-kind artworks published by NFT Identity holders on A Network Layer 1.</li>
       <li>A purchase pays the exact listed price in ANET and moves the NFT in one Layer 1 step: the seller is paid, the creator receives the royalty and you become the owner. A Network never holds your ANET or your NFTs.</li>
-      <li>Buying needs 1,000 completed mining sessions, the same rule as .ant names. Every action pays the 0.00025 ANET network fee. There is no platform fee.</li>
+      <li>Buying needs 1,000 completed mining sessions, the same rule as .ant names. Every action pays the 0.00025 ANET network fee, and publishing also pays the ANET Core Wallet fee (see Publishing). There is no commission on sales.</li>
       <li>Your NFT Identity cannot be sold: it is your personal, non-transferable identity.</li>
     </ul>
     <p class="tip-links"><a href="../marketplace-terms.html">Marketplace Terms</a> · <a href="../whitepaper.html">Whitepaper</a></p>
@@ -279,6 +279,7 @@
       <li>Only NFT Identity holders can publish. Each artwork can be published once, as a 1/1.</li>
       <li>Your image is re-encoded to a square 1200 × 1200 WebP without hidden data. The title, description and royalty are fixed once published.</li>
       <li>Publishing pays the 0.00025 ANET network fee from your wallet. Up to 50 uploads per day.</li>
+      <li>It also pays the ANET Core Wallet fee: 0.00025 ANET (25,000 ANTS) to A Network's fee wallet ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52. You approve it in the extension right after the NFT; it is its own transfer, with its own network fee, sent only after Layer 1 accepts the NFT. It applies when your spendable ANET covers it; vesting ANET cannot be sent, so a wallet without enough spendable ANET publishes without it.</li>
     </ul>
   </div>
   <div id="tip-royalty" class="tip" role="dialog" aria-labelledby="tip-royalty-title" tabindex="-1" hidden>
@@ -302,6 +303,6 @@
   <script src="../assets/js/anet-ui.js?v=20261211-aip2"></script>
   <script src="../assets/js/anet-auth.js?v=20261202"></script>
   <script src="../assets/js/anet-viewer.js?v=20261203"></script>
-  <script src="../assets/js/marketplace.js?v=20261219"></script>
+  <script src="../assets/js/marketplace.js?v=20261226-fee"></script>
 </body>
 </html>

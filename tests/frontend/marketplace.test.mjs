@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { read } from './harness.mjs';
+import { read, fakeDom, settle } from './harness.mjs';
 
 const ctx = { console };
 ctx.window = ctx;
@@ -130,4 +130,86 @@ test('errorText maps service errors to plain sentences', () => {
   assert.match(M.errorText({ status: 401 }), /sign-in has expired/);
   assert.equal(M.errorText({ status: 400, node: true, message: 'the listing price of ACN-X is 5 ANTS' }), 'the listing price of ACN-X is 5 ANTS');
   assert.match(M.errorText(new Error('Failed to fetch')), /Could not reach A Network/);
+});
+
+// The Marketplace with a fake DOM, node, sign-in and ANET Core Wallet: what publishing signs and sends, in order.
+function publishPage({ spendable, refuse = () => false }) {
+  const { document, el } = fakeDom();
+  el('mk-grid'); // the page runs only where its grid exists
+  const log = { signed: [], feeSigned: [], posts: [] };
+  const reply = (status, body) => ({ ok: status < 400, status, json: async () => body });
+  const page = {
+    console, URL, URLSearchParams, setTimeout: () => 0, clearTimeout() {}, document,
+    location: { search: '', origin: 'https://a-network.net' },
+    FileReader: class { readAsDataURL() { this.result = 'data:image/png;base64,AA=='; setImmediate(() => this.onload()); } },
+    fetch: async (url, init = {}) => {
+      const path = url.replace('https://explorer.a-network.net', '');
+      if (init.method === 'POST') {
+        if (refuse(path)) return reply(400, { error: `${path} refused` });
+        log.posts.push([path, JSON.parse(init.body)]);
+        return reply(200, path === '/creator-nft/mint' ? token({ owner: CREATOR, listing: null }) : {});
+      }
+      if (path === '/creator-nft/config') return reply(200, { active: true });
+      if (path === `/accounts/${CREATOR}`) return reply(200, { sessions: 1200, spendable_ants: spendable });
+      return reply(404, {});
+    },
+    AnetAuth: {
+      configure() {}, handleRedirect: async () => false, session: () => ({ access_token: 'token' }),
+      networkFee: async () => ({ active: true, fixed_fee_ants: 25000 }),
+      api: async (path) => (path === '/oauth/userinfo'
+        ? { wallet_address: CREATOR }
+        : { mint_payload: { content_hash: CONTENT, metadata_hash: META, royalty_bps: 500 }, metadata: { name: 'Sunrise' } }),
+    },
+    AnetUI: { balances: (account) => ({ spendable: account.spendable_ants || 0, locked: 0, next: null }) },
+    anet: {
+      isAnet: true, getAddress: async () => CREATOR,
+      signAction: async (type, payload) => { log.signed.push(type); return { wallet: CREATOR, payload }; },
+      signTransfer: async (opts) => { log.feeSigned.push(JSON.parse(JSON.stringify(opts))); return { tx_hash: 'fe'.repeat(32) }; },
+    },
+  };
+  page.window = page;
+  vm.createContext(page);
+  vm.runInContext(read('assets/js/marketplace.js'), page, { filename: 'marketplace.js' });
+  const publish = async () => {
+    await settle();
+    el('mk-file').files = [{ name: 'art.png', type: 'image/png', size: 1000 }];
+    await el('mk-file').fire('change');
+    await settle();
+    el('mk-name').value = 'Sunrise';
+    el('mk-rights').checked = true;
+    await el('mk-rights').fire('change');
+    await el('mk-publish-form').fire('submit');
+    await settle();
+  };
+  return { log, el, publish };
+}
+
+test('page: publishing pays the ANET Core Wallet fee once Layer 1 accepts the NFT, from spendable ANET only', async () => {
+  const fee = { to: M.WALLET_FEE_ADDRESS, amountAnts: 25000, feeAnts: 25000, payload: { memo: 'ANET Core Wallet fee for publishing a Creator NFT' }, broadcast: false };
+  assert.equal(M.WALLET_FEE_ADDRESS, 'ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52');
+
+  const paid = publishPage({ spendable: 75_000 });
+  await paid.publish();
+  assert.equal(paid.el('mk-publish').textContent, 'Publish · 0.00075 ANET in fees');
+  assert.deepEqual(paid.log.signed, ['cnft_mint']);
+  assert.deepEqual(paid.log.feeSigned, [fee]);
+  assert.deepEqual(paid.log.posts.map(([path]) => path), ['/creator-nft/mint', '/transactions'], 'the fee is sent after the NFT');
+  assert.equal(paid.log.posts[1][1].tx_hash, 'fe'.repeat(32));
+  assert.equal(paid.el('mk-publish-msg').textContent, 'Published. “Sunrise” is yours on Layer 1.');
+
+  const refused = publishPage({ spendable: 75_000, refuse: (path) => path === '/creator-nft/mint' });
+  await refused.publish();
+  assert.equal(refused.log.feeSigned.length, 1);
+  assert.deepEqual(refused.log.posts, [], 'a refused NFT sends no fee');
+
+  const unsent = publishPage({ spendable: 75_000, refuse: (path) => path === '/transactions' });
+  await unsent.publish();
+  assert.deepEqual(unsent.log.posts.map(([path]) => path), ['/creator-nft/mint']);
+  assert.match(unsent.el('mk-publish-msg').textContent, /^Published\. .* The ANET Core Wallet fee was not sent: \/transactions refused$/);
+
+  const vesting = publishPage({ spendable: 74_999 });
+  await vesting.publish();
+  assert.equal(vesting.el('mk-publish').textContent, 'Publish · 0.00025 ANET fee');
+  assert.deepEqual(vesting.log.feeSigned, [], 'one ANTS short: published with the network fee only');
+  assert.deepEqual(vesting.log.posts.map(([path]) => path), ['/creator-nft/mint']);
 });
