@@ -1,63 +1,54 @@
 # ANET Core Wallet app — Google Play and App Store
 
 **Google Play:** "ANET Core Wallet" (`com.anetwork.wallet`), app id 4974678083663281287, in the "A Network Dev"
-developer account (a personal account). Internal testing: release 4 (1.2.0: ANRC-20 tokens, Swap on Layer 1, Trade, testnet), 26 December 2026, for the account's
-tester list (18 testers): https://play.google.com/apps/internaltest/4699841124475458367. Closed testing (Alpha): release
-2 (1.0.0) for the same list in all countries, sent to Google for review with the store listing and app content on 26
-December 2026 (financial features: cryptocurrency wallet, non-custodial, for every listed country). App content → Sign in
-details tells reviewers there is no account: they create a wallet on the device (steps and a sample password there).
-Testers join at
-https://play.google.com/apps/testing/com.anetwork.wallet once it is approved. Production requires that closed test to
-have at least 12 testers opted in for 14 days in a row (rule for personal accounts); then apply for production access.
-Upload key: `~/.secrets/android/anet-core-wallet-upload.jks`, outside the repository; Google Play holds the app
-signing key (Play App Signing).
+developer account, an organization account (A NETWORK LLC, verified; trader) since 26 December 2026. Internal testing: release 6 (1.4.0: accounts, token
+logos, safer signing), 26 December 2026, for the account's tester list:
+https://play.google.com/apps/internaltest/4699841124475458367. Closed testing (Alpha): release 3 (1.1.0), available to
+the selected testers in 178 countries / regions since 26 December 2026 (financial features: cryptocurrency wallet,
+non-custodial, for every listed country).
+App content → Sign in details tells reviewers there is no account: they create a wallet on the device (steps and a
+sample password there). In review since 26 December 2026: the app-level trader status (the account is a trader; no
+separate Terms of Service URL, as terms.html is not specific to the app) and the 1.4.0 store listing below. Production is
+open (organization accounts have no 12-tester, 14-day test rule) and has no release yet: the owner decides when.
+Testers join at https://play.google.com/apps/testing/com.anetwork.wallet. Upload key:
+`~/.secrets/android/anet-core-wallet-upload.jks`, outside the repository; Google Play holds the app signing key (Play
+App Signing).
 
 **App Store:** app id 6852229539 (`com.anetwork.wallet`, SKU anetcorewallet001) on team L792KSQ9VC (A Network LLC
-in App Store Connect; the team that signs the A Network app), profile "ANET Core Wallet App Store". Builds 1, 2 (1.0.0),
-3 (1.1.0) and 4 (1.2.0) are in TestFlight for the internal group "A Network Testers" (three team members). Upload: `flutter build ipa --release
---export-options-plist=ios/ExportOptions.plist`, then `xcrun altool --upload-app` with the App Store Connect API key.
-The App Store listing, screenshots and review submission come before production.
+in App Store Connect; the team that signs the A Network app), profile "ANET Core Wallet App Store". TestFlight: builds
+1 to 6 (6 = 1.4.0) for the internal group "A Network Testers" (three team members); builds 4 (1.2.0), 5 (1.3.0) and 6
+(1.4.0) for the external group "ANET Core Wallet Testers" (two testers and a public link), waiting for beta review.
+Upload: `flutter build ipa --release`, then `xcodebuild -exportArchive -archivePath build/ios/archive/Runner.xcarchive
+-exportOptionsPlist ios/ExportOptions.plist -exportPath build/ios/ipa` and `xcrun altool --upload-app` with the App
+Store Connect API key. The App Store listing, screenshots and review submission come before production; the TestFlight
+description is the first line of the full description below, shortened.
 
 ## Store listing
 
 **Name:** ANET Core Wallet · **Category:** Finance · **Contact:** info@a-network.net ·
 **Website:** https://a-network.net/wallet/ · **Privacy policy:** https://a-network.net/wallet-extension-privacy.html#app
 
-**Short description** (67 of 80 characters):
-Self-custody wallet for ANET Layer 1, BNB Smart Chain and Ethereum.
+The rule for every store text (Chrome Web Store 1.8.0 was rejected for it): say what the wallet does, and never list
+networks, tokens, explorers or other brands one after another.
 
-**Full description:**
+**Short description** (62 of 80 characters):
+Self-custody wallet for A Network Layer 1 and 11 EVM networks.
 
-ANET Core Wallet is A Network's own self-custody wallet for ANET Layer 1, BNB Smart Chain and Ethereum: the same
-wallet as the ANET Core Wallet browser extension, on your phone.
+**Full description** (1.4.0, pasted as is; bullets are "•"):
 
-- Your keys stay on your phone. Create a wallet (a 12-word recovery phrase) or import a recovery phrase or private
-  key. They are encrypted with your password (PBKDF2-SHA256 and AES-256-GCM) and kept in the phone's secure storage.
-  They never leave your phone, and A Network cannot see or recover them.
-- One phrase, standard addresses. Your ANET address is the one the A Network app shows for the same phrase; your
-  BNB Smart Chain and Ethereum address is the standard one (m/44'/60'/0'/0/0) that other wallets show for it.
-- Three networks in one place. Switch between ANET L1, BNB Smart Chain and Ethereum. See ANET (spendable and
-  locked), BNB, ETH, wANET, USDT and USDC; send and receive on each network; send ANET to a .ant name.
-- Swap on BNB Smart Chain. Swap BNB, wANET, USDT and USDC on PancakeSwap V2, with the price read from the chain, a
-  minimum you will receive and a confirm screen before anything is signed. Swaps go through A Network's fee router
-  and include a 0.875 % A Network fee, shown before you confirm. Token approvals are for the exact amount, never
-  unlimited.
-- Swap on A Network Layer 1. Swap ANET for ANRC-20 tokens through Layer 1's own pools, with the quote, the minimum
-  you receive, the pool fee and every fee shown first.
-- Tokens. Import and send ANRC-20 tokens on Layer 1 by their symbol, and add any ERC-20 / BEP-20 token on BNB Smart
-  Chain and Ethereum by its contract address: the wallet reads the token from the chain, then shows its balance.
-- Trade. Swap here, or open the A Network P2P market, where miners sell mined ANET for USDT, USDC or wANET in atomic
-  swaps, the DEX and the chart in your browser.
-- Activity with links. Every transaction opens on AnetScan, BscScan or Etherscan.
-- Test networks. Show the ANET testnet in Settings to try everything with free test ANET.
-- Fees shown before you send. Every send opens a confirm screen with the network, the recipient, the amount, the
-  network fee and the total. On ANET Layer 1, ANET Core Wallet charges a wallet fee of 0.00025 ANET (25,000 ANTS)
-  per send, paid to A Network as a second transfer right after yours, with its own Layer 1 network fee; it is sent
-  only after Layer 1 accepts your transfer. Sends in the A Network app have no wallet fee.
-- Private by design. Screenshots of the wallet are blocked, the app switcher shows no balances, and the wallet locks
-  itself after the time you choose.
-- Clear and familiar. A home screen with Trade, Swap, Send and Receive, your tokens with their official logos and your ANET
-  activity, and a guided setup that hides your recovery phrase until you reveal it and checks three of its words.
+ANET Core Wallet is A Network's own self-custody wallet for ANET Layer 1 and 11 EVM networks: the same wallet as the ANET Core Wallet browser extension, on your phone.
+
+• Your keys stay on your phone. Create a wallet (a 12-word recovery phrase) or import a recovery phrase or private key. They are encrypted with your password (PBKDF2-SHA256 and AES-256-GCM) and kept in the phone's secure storage. They never leave your phone, and A Network cannot see or recover them.
+• Accounts. Add accounts from your recovery phrase or import other wallets by phrase or private key, name them, and switch in one tap.
+• One phrase, standard addresses. Your ANET address is the one the A Network app shows for the same phrase; your EVM address is the standard one (m/44'/60'/0'/0/0) that other wallets show for it, the same on every EVM network.
+• Many networks in one place. Switch between ANET Layer 1 and the EVM networks, and show their test networks in Settings. See ANET (spendable and locked), each network's coin and its main tokens; send and receive on every network; send ANET to a .ant name; import any token by its contract address, or ANRC-20 tokens on Layer 1 by their symbol.
+• Swap in the wallet. On ANET Layer 1 through its native pools; on most EVM networks through the KyberSwap aggregator, and on BNB Smart Chain through A Network's fee router on PancakeSwap V2. On the EVM networks a 0.875 % A Network fee is taken inside the swap and shown before you confirm, with the minimum you will receive. Token approvals are for the exact amount, never unlimited.
+• Your full history. Activity shows your past transactions on each network, each linked to that network's block explorer. Only your public address is sent to read it.
+• Trade in one place. Swap here, or open the A Network DEX P2P market for ANET, the DEX and the wANET chart in your browser.
+• Test networks. On the ANET testnet, Get test ANET sends 1 test ANET (no value) to an address once a year.
+• Fees shown before you send. Every send opens a confirm screen with the network, the recipient, the amount, the network fee and the total. On ANET Layer 1, ANET Core Wallet charges a wallet fee of 0.00025 ANET (25,000 ANTS) per send, token send and swap, paid to A Network as a second transfer right after yours, with its own Layer 1 network fee; it is sent only after Layer 1 accepts your transaction. Sends in the A Network app have no wallet fee.
+• Private by design. Screenshots of the wallet are blocked, the app switcher shows no balances, and the wallet locks itself after the time you choose.
+• Clear and familiar. A home screen with Trade, Swap, Send and Receive, your tokens with their logos, a menu with Networks, Settings and support, and a guided setup that hides your recovery phrase until you reveal it and checks three of its words.
 
 No analytics, no tracking, no ads. Privacy policy: https://a-network.net/wallet-extension-privacy.html#app
 
