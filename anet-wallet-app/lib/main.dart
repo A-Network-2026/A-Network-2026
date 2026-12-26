@@ -23,7 +23,8 @@ const _posts = [
 const _stores = {'local', 'ls'}; // chrome.storage.local and localStorage of the wallet page
 
 // Device check, compiled in only with --dart-define=ANET_SELFTEST=true: WebCrypto in the WebView, a wallet saved in
-// secure storage, Layer 1 reads, a Layer 1 POST through the app, and BNB Smart Chain.
+// secure storage, Layer 1 reads, a Layer 1 POST through the app, BNB Smart Chain, and the RPC relay and the testnet faucet
+// through the app.
 const _selfTest = bool.fromEnvironment('ANET_SELFTEST');
 const _selfTestJs = '''
 (async () => {
@@ -36,6 +37,8 @@ const _selfTestJs = '''
   try { r.chain = (await (await fetch('https://explorer.a-network.net/sync/head')).json()).chain_id; } catch (e) { r.readError = String((e && e.message) || e); }
   try { r.post = (await fetch('https://explorer.a-network.net/transactions', { method: 'POST', body: '{}' })).status; } catch (e) { r.postError = String((e && e.message) || e); }
   try { r.bsc = await AnetEvmCore.rpc(56, 'eth_chainId', []); } catch (e) { r.bscError = String((e && e.message) || e); }
+  try { r.relay = (await (await fetch('https://rpc.a-network.net/rpc/8453', { method: 'POST', body: '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' })).json()).result; } catch (e) { r.relayError = String((e && e.message) || e); }
+  try { r.faucet = (await fetch('https://api.a-network.net/faucet/testnet', { method: 'POST', body: '{}' })).status; } catch (e) { r.faucetError = String((e && e.message) || e); }
   AnetNative.postMessage(JSON.stringify({ id: 0, op: 'selftest', args: r }));
 })();
 ''';
