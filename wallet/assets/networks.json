@@ -96,14 +96,14 @@
           },
           {
             "file": "anet-extension/background.js",
-            "line": 103,
+            "line": 102,
             "symbol": "case 'getBalance'"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1244,
+            "line": 1250,
             "symbol": "async function confirmSendAnet"
           },
           {
@@ -144,7 +144,7 @@
           },
           {
             "file": "anet-extension/background.js",
-            "line": 121,
+            "line": 116,
             "symbol": "case 'signAction'"
           }
         ]
@@ -225,12 +225,12 @@
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1308,
+            "line": 1314,
             "symbol": "async function confirmSendEvm"
           },
           {
             "file": "anet-extension/background.js",
-            "line": 174,
+            "line": 170,
             "symbol": "case 'eth_sendTransaction'"
           }
         ],
@@ -256,17 +256,17 @@
         "sign": [
           {
             "file": "anet-extension/lib/keyring.js",
-            "line": 463,
+            "line": 488,
             "symbol": "async signTransaction(request)"
           },
           {
             "file": "anet-extension/lib/keyring.js",
-            "line": 467,
+            "line": 492,
             "symbol": "async signMessage(message)"
           },
           {
             "file": "anet-extension/lib/keyring.js",
-            "line": 482,
+            "line": 507,
             "symbol": "async signTypedData(data)"
           }
         ]
@@ -351,12 +351,12 @@
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1308,
+            "line": 1314,
             "symbol": "async function confirmSendEvm"
           },
           {
             "file": "anet-extension/background.js",
-            "line": 174,
+            "line": 170,
             "symbol": "case 'eth_sendTransaction'"
           }
         ],
@@ -385,24 +385,24 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1523,
+            "line": 1532,
             "symbol": "async function confirmSwap"
           }
         ],
         "sign": [
           {
             "file": "anet-extension/lib/keyring.js",
-            "line": 463,
+            "line": 488,
             "symbol": "async signTransaction(request)"
           },
           {
             "file": "anet-extension/lib/keyring.js",
-            "line": 467,
+            "line": 492,
             "symbol": "async signMessage(message)"
           },
           {
             "file": "anet-extension/lib/keyring.js",
-            "line": 482,
+            "line": 507,
             "symbol": "async signTypedData(data)"
           }
         ]

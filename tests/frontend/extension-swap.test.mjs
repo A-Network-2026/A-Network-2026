@@ -286,6 +286,16 @@ test('popup: no swap when the router does not verify or BNB cannot pay the gas, 
   assert.deepEqual(sei.bsc.calls, [], 'nothing was asked of BNB Smart Chain');
 });
 
+test('popup: a swap reviewed by one account is never signed by another one opened since', async () => {
+  const p = await bootPopup({ net: '8453' });
+  p.order(0, 1, '0.5');
+  await p.ctx.reviewSwap();
+  p.ctx.AnetKeyring.evmAddress = () => '0x' + '22'.repeat(20); // another account is open now
+  await p.ctx.confirmSwap();
+  assert.equal(p.signed.length, 0, 'nothing signed');
+  assert.equal(p.el('swc-ok').disabled, false, 'the user can go back and review again');
+});
+
 test('popup: on Base a swap goes through KyberSwap; the confirm screen shows the fee to the treasury and the router, and Confirm signs the built transaction', async () => {
   const p = await bootPopup({ net: '8453' });
   assert.equal(p.el('nav-swap').hidden, false, 'Swap is offered on Base');

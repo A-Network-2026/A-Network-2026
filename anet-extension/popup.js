@@ -1054,9 +1054,15 @@ async function nextActionNonce(wallet) {
 // A confirm in progress: the network cannot change until it ends (switchNetwork, Show test networks).
 let signing = false;
 // The Layer 1 network a plan was reviewed on, kept with the plan and checked again right before every signature.
-const l1Here = () => ({ api: API_BASE, chainId: CHAIN_ID });
+const l1Here = () => ({ api: API_BASE, chainId: CHAIN_ID, sender: W().currentAddress() });
+const ACCOUNT_CHANGED = 'The account changed after you reviewed this. Nothing was signed: go back and review it again.';
 function sameL1(p) {
   if (p.api !== API_BASE || p.chainId !== CHAIN_ID) throw new Error('The network changed after you reviewed this. Nothing was signed: go back and review it again.');
+  if (p.sender && p.sender !== W().currentAddress()) throw new Error(ACCOUNT_CHANGED);
+}
+// EVM plans: the account that reviewed them signs them, checked right before the signature.
+function sameEvmSender(p) {
+  if (!p.sender || String(K().evmAddress()).toLowerCase() !== String(p.sender).toLowerCase()) throw new Error(ACCOUNT_CHANGED);
 }
 
 // Signs a Layer 1 action request (lib/anet-l1.js) on the plan's network and posts it; returns its hash.
@@ -1110,7 +1116,7 @@ async function reviewSendEvm() {
     const prep = await EVM().prepareTx(chain.id, tx);
     if (prep.request.gasLimit == null) throw new Error(`This transfer would fail: ${prep.estimateError}`);
     const sym = token ? token.symbol : chain.symbol;
-    sendPlan = { kind: 'evm', chain, to, sym, amountText: EVM().formatUnits(amount, token ? token.decimals : 18, 8), prep };
+    sendPlan = { kind: 'evm', chain, to, sym, amountText: EVM().formatUnits(amount, token ? token.decimals : 18, 8), prep, sender: from };
     showSendConfirm();
   } catch (e) {
     sendError(e.message || 'Send failed');
@@ -1306,12 +1312,15 @@ async function confirmSendToken() {
 }
 
 async function confirmSendEvm() {
-  const p = sendPlan, info = $('sc-info'), from = K().evmAddress();
+  const p = sendPlan, info = $('sc-info');
   let sent = false;
   $('sc-ok').disabled = true; $('sc-cancel').disabled = true;
   info.className = 'info'; info.textContent = 'Signing on this device…';
+  signing = true;
   try {
-    p.prep.request.nonce = Number(BigInt(await EVM().rpc(p.chain.id, 'eth_getTransactionCount', [from, 'pending'])));
+    sameEvmSender(p);
+    p.prep.request.nonce = Number(BigInt(await EVM().rpc(p.chain.id, 'eth_getTransactionCount', [p.sender, 'pending'])));
+    sameEvmSender(p);
     const hash = await K().broadcast(p.chain.id, await K().signTransaction(p.prep.request));
     sent = true;
     AnetEvmHistory.record(p.chain.id, { hash, from: K().evmAddress(), title: 'Sent', detail: `${p.amountText} ${p.sym} to ${shortAddr(p.to)}` });
@@ -1322,7 +1331,7 @@ async function confirmSendEvm() {
     $('send-to').value = ''; $('send-amount').value = '';
   } catch (e) {
     if (!sent) { info.className = 'info err'; info.textContent = e.message || 'Send failed'; $('sc-ok').disabled = false; $('sc-cancel').disabled = false; return; }
-  }
+  } finally { signing = false; }
   $('sc-done').hidden = false;
 }
 
@@ -1408,7 +1417,7 @@ async function planSwap(order, q) {
   const swapGas = !kyber ? S().SWAP_GAS : /^\d+$/.test(String(q.summary.gas)) ? BigInt(q.summary.gas) : KY().SWAP_GAS;
   const gasWei = prep.feeWei + (needsApproval ? swapGas * (prep.request.maxFeePerGas || prep.request.gasPrice) : 0n);
   if (prep.balanceWei < (from.address ? 0n : amountIn) + gasWei) throw new Error(`Not enough ${chain.symbol} for the network fee.`);
-  return { ...order, q, tx, needsApproval, until, prep, gasWei };
+  return { ...order, q, tx, needsApproval, until, prep, gasWei, sender: owner };
 }
 
 async function renderSwapQuote() {
@@ -1525,12 +1534,15 @@ async function confirmSwap() {
   const p = swapPlan, id = p.chainId, chain = EVM().CHAINS[id], kyber = p.kind === 'kyber', info = $('swc-info');
   let sent = false;
   $('swc-ok').disabled = true;
+  signing = true;
   try {
     if (Number(net) !== id) throw new Error('The network changed after you reviewed this. Nothing was signed: go back and review it again.');
+    sameEvmSender(p);
     if (!kyber) S().guard(id);
     const old = kyber ? Date.now() - p.tx.builtAt > KY().MAX_AGE_SEC * 1000 : Date.now() / 1000 > Number(p.until) - 300;
     if (!p.needsApproval && old) throw new Error('This quote is too old. Cancel and review the swap again.');
-    p.prep.request.nonce = Number(BigInt(await EVM().rpc(id, 'eth_getTransactionCount', [K().evmAddress(), 'pending'])));
+    p.prep.request.nonce = Number(BigInt(await EVM().rpc(id, 'eth_getTransactionCount', [p.sender, 'pending'])));
+    sameEvmSender(p);
     const hash = await K().broadcast(id, await K().signTransaction(p.prep.request));
     sent = true;
     AnetEvmHistory.record(id, p.needsApproval
@@ -1554,7 +1566,7 @@ async function confirmSwap() {
     toast(e.message || 'Swap failed', 'err');
     if (!sent) { $('swc-ok').disabled = false; return; }
     info.append(' ' + (e.message || 'Swap failed'));
-  }
+  } finally { signing = false; }
   $('swc-done').hidden = false;
 }
 

@@ -40,12 +40,15 @@ function storageArea(store, name, listeners) {
 }
 
 /* ── the keyring of an extension page, with the vendored libraries ─────────── */
-function keyringPage() {
+// `shared`: another page's storage (two extension pages of one extension share localStorage and chrome.storage).
+function keyringPage(shared) {
   const listeners = [];
-  const local = {}, session = {};
+  const { local, session, localStorage } = shared || { local: {}, session: {}, localStorage: memoryStorage() };
+  const onStorage = [];
   const ctx = {
-    console, crypto: globalThis.crypto, TextEncoder, TextDecoder, Uint8Array, localStorage: memoryStorage(),
+    console, crypto: globalThis.crypto, TextEncoder, TextDecoder, Uint8Array, localStorage,
     setTimeout: (fn, ms) => { const t = setTimeout(fn, ms); t.unref(); return t; }, clearTimeout,
+    addEventListener: (type, f) => { if (type === 'storage') onStorage.push(f); },
     chrome: { storage: { local: storageArea(local, 'local', listeners), session: storageArea(session, 'session', listeners) }, runtime: { sendMessage: async () => ({}) } },
   };
   ctx.window = ctx;
@@ -53,7 +56,9 @@ function keyringPage() {
   for (const f of ['vendor/anet-crypto.bundle.js', 'lib/anet-wallet.js', 'vendor/ethers-6.17.0.umd.min.js', 'lib/evm-core.js', 'lib/keyring.js']) {
     vm.runInContext(ext(f), ctx, { filename: f });
   }
-  return { ctx, K: ctx.AnetKeyring, W: ctx.AnetWallet, local, session };
+  // What another page's localStorage change fires here (the browser's storage event).
+  const storageEvent = (key) => onStorage.forEach((f) => f({ key }));
+  return { ctx, K: ctx.AnetKeyring, W: ctx.AnetWallet, local, session, storage: { local, session, localStorage }, storageEvent };
 }
 
 test('BIP-39 "abandon ×11 about" gives 0x9858…aEda94 (m/44\'/60\'/0\'/0/0); ANET stays the phrase\'s 1.2.x address', async () => {
@@ -145,6 +150,28 @@ test('accounts: Add account is the phrase\'s m/44\'/60\'/0\'/0/1, /2 (one key fo
   assert.equal(ctx.localStorage.getItem('anet:web:accounts:v1'), null);
 });
 
+test('accounts: two pages importing at once keep both; a removal elsewhere locks the account here; Add skips an imported key', async () => {
+  const one = keyringPage();
+  await one.K.importSecret(ABANDON, PASSWORD);
+  const two = keyringPage(one.storage);
+  assert.equal(await two.K.resume(), true, 'the second page opens the same session');
+  const keyA = 'a'.repeat(64), keyB = 'b'.repeat(64);
+  await Promise.all([one.K.importAccount(keyA, 'A'), two.K.importAccount(keyB, 'B')]);
+  assert.deepEqual(plain(one.K.accounts().map((a) => a.name)), ['Account 1', 'A', 'B'], 'neither import overwrote the other');
+
+  // Page one removes the account open in page two: page two's key goes too.
+  assert.equal(two.K.activeAccount().name, 'B');
+  await one.K.removeAccount(two.K.activeAccount().id);
+  two.storageEvent('anet:web:accounts:v1');
+  assert.equal(two.K.isUnlocked(), false, 'the removed account cannot sign in the other page');
+
+  // The key of the phrase's index 1, imported first, makes Add account go on to index 2.
+  const key1 = one.ctx.ethers.HDNodeWallet.fromPhrase(ABANDON, undefined, "m/44'/60'/0'/0/1").privateKey.slice(2);
+  await one.K.importAccount(key1, 'Index 1');
+  await one.K.addAccount();
+  assert.deepEqual([one.K.evmAddress(), one.K.activeAccount().index], ['0xb6716976A3ebe8D39aCEB04372f22Ff8e6802D7A', 2]);
+});
+
 test('accounts: a wallet without a phrase can only import; a damaged account record opens Account 1, never another key', async () => {
   const { ctx, K, W } = keyringPage();
   const main = await K.importSecret(KEY, PASSWORD);
@@ -155,7 +182,14 @@ test('accounts: a wallet without a phrase can only import; a damaged account rec
   assert.deepEqual(plain(await K.revealAccount(K.activeAccount().id, PASSWORD)), { kind: 'phrase', secret: ABANDON });
 
   const rec = JSON.parse(ctx.localStorage.getItem('anet:web:accounts:v1'));
-  rec.list[0].address = `ANET${'1'.repeat(36)}`; // the record no longer matches its key
+  rec.list[0].evm = `0x${'1'.repeat(40)}`; // the record's EVM address no longer matches its key
+  ctx.localStorage.setItem('anet:web:accounts:v1', JSON.stringify(rec));
+  await K.lock();
+  await K.unlock(PASSWORD);
+  assert.deepEqual([W.currentAddress(), K.activeAccount().id], [main, 'main'], 'a wrong EVM address: Account 1 opens');
+  rec.list[0].evm = '0x9858EfFD232B4033E47d90003D41EC34EcaEda94';
+  rec.list[0].address = `ANET${'1'.repeat(36)}`; // now the ANET address does not match
+  rec.active = rec.list[0].id;
   ctx.localStorage.setItem('anet:web:accounts:v1', JSON.stringify(rec));
   await K.lock();
   await K.unlock(PASSWORD);
@@ -317,6 +351,7 @@ test('accounts: a site sees only the accounts it was connected for; sites from b
   const w = bootWorker({ local: wallet({ walletMain: ANET1, evmMain: EVM_ADDR, evmSites: { 'https://old.example': { since: 1 } }, connectedSites: { 'https://old.example': true } }) });
   const dex = w.tab(DEX), old = w.tab('https://old.example', 9);
   assert.equal(await dex.request('eth_requestAccounts'), null);
+  assert.equal(w.session['pending_' + w.pendingIds()[0]].account, EVM_ADDR, 'each request names the account it was made for');
   await w.answer('APPROVE', w.pendingIds()[0]);
   assert.deepEqual(JSON.parse(JSON.stringify(w.local.evmSites[DEX].accounts)), [EVM_ADDR]);
   assert.deepEqual((await old.request('eth_accounts')).result, [EVM_ADDR], 'connected before 1.9.0: Account 1');
@@ -521,6 +556,17 @@ test('personal_sign shows readable text; a locked wallet asks for the password f
   await w.api.approve();
   assert.deepEqual(w.calls.signed, [hex]);
   assert.equal(w.calls.messages[0].result, '0xsig');
+});
+
+test('accounts: the approval window signs only with the account the request was made for', async () => {
+  const hex = '0x' + Buffer.from('Sign in to A Network DEX').toString('hex');
+  const w = await approvalWindow({ ns: 'evm', method: 'personal_sign', chainId: 1, origin: DEX, params: { message: hex }, account: OTHER });
+  await w.api.approve();
+  assert.deepEqual(w.calls.signed, [], 'another account is open now: nothing signed');
+  assert.equal(w.calls.messages.filter((m) => m.type === 'APPROVE').length, 0);
+  const same = await approvalWindow({ ns: 'evm', method: 'personal_sign', chainId: 1, origin: DEX, params: { message: hex }, account: EVM_ADDR });
+  await same.api.approve();
+  assert.deepEqual(same.calls.signed, [hex]);
 });
 
 /* ── inpage.js: the EIP-6963 announcement and window.ethereum ─────────────── */

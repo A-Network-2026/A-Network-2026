@@ -36,10 +36,6 @@ function withAccount(entry, address, main) {
   const list = Array.isArray(base.accounts) ? base.accounts : entry ? [main || address] : [];
   return Object.assign({}, base, { since: base.since || Date.now(), accounts: [...new Set([...list, address])] });
 }
-async function isConnected(origin) {
-  const s = await getLocal(['connectedSites', 'walletAddress', 'walletMain']);
-  return granted((s.connectedSites || {})[origin], s.walletAddress || '', s.walletMain || '');
-}
 async function addSite(origin, address) {
   const s = await getLocal(['connectedSites', 'walletMain']);
   const sites = s.connectedSites || {};
@@ -95,17 +91,17 @@ async function handlePageRequest(port, msg) {
   if (msg && msg.ns === 'evm') return handleEvmRequest(port, origin, id, method, msg.params);
   try {
     if (!origin) throw new Error('Unknown page origin.');
+    // One read of the open account and of the site's grant: the account checked is the one answered, read and
+    // bound to an approval (another account may be opened at any moment).
+    const s = await getLocal(['connectedSites', 'walletAddress', 'walletMain']);
+    const addr = s.walletAddress || '';
+    const connected = granted((s.connectedSites || {})[origin], addr, s.walletMain || '');
     switch (method) {
-      case 'getAddress': {
-        const addr = await walletAddress();
-        return reply((await isConnected(origin)) && addr ? addr : null);
-      }
+      case 'getAddress':
+        return reply(connected ? addr : null);
       case 'getBalance': {
-        if (!(await isConnected(origin))) throw new Error('Not connected. Call anet.connect() first.');
-        const addr = await walletAddress();
-        if (!addr) throw new Error('No wallet available.');
-        const bal = await fetchBalance(addr);
-        return reply(bal);
+        if (!connected) throw new Error('Not connected. Call anet.connect() first.');
+        return reply(await fetchBalance(addr));
       }
       case 'disconnect': {
         await removeSite(origin);
@@ -113,16 +109,15 @@ async function handlePageRequest(port, msg) {
         return reply({ ok: true });
       }
       case 'connect': {
-        const addr = await walletAddress();
         if (!addr) throw new Error('No ANET wallet set up. Open the ANET Core Wallet extension to create one.');
-        if (await isConnected(origin)) return reply({ address: addr });
-        return openApproval(port, id, 'connect', { origin }, origin);
+        if (connected) return reply({ address: addr });
+        return openApproval(port, id, 'connect', { origin }, origin, { account: addr });
       }
       case 'signAction':
       case 'signTransfer': {
-        if (!(await isConnected(origin))) throw new Error('Not connected. Call anet.connect() first.');
+        if (!connected) throw new Error('Not connected. Call anet.connect() first.');
         if (method === 'signAction' && !validActionType((params || {}).actionType)) throw new Error('Invalid action type.');
-        return openApproval(port, id, method, params || {}, origin);
+        return openApproval(port, id, method, params || {}, origin, { account: addr });
       }
       default:
         throw new Error('Unsupported method: ' + method);
@@ -141,8 +136,9 @@ async function handleEvmRequest(port, origin, id, method, rawParams) {
     if (!origin) throw EVM.rpcError(EVM.ERR.unauthorized, 'Unknown page origin.');
     const params = Array.isArray(rawParams) ? rawParams : [];
     const chainId = await evmChainId();
-    const account = await evmAddress();
-    const connected = granted((await evmSites())[origin], account, (await getLocal('evmMain')).evmMain || '');
+    const s = await getLocal(['evmAddress', 'evmSites', 'evmMain']); // one read: see the Layer 1 requests above
+    const account = s.evmAddress || '';
+    const connected = granted((s.evmSites || {})[origin], account, s.evmMain || '');
     const requireConnected = () => {
       if (!connected) throw EVM.rpcError(EVM.ERR.unauthorized, 'Not connected. Request accounts first (eth_requestAccounts).');
     };
@@ -156,7 +152,7 @@ async function handleEvmRequest(port, origin, id, method, rawParams) {
       case 'eth_requestAccounts':
         if (connected) return reply([account]);
         if (!(await walletAddress())) throw EVM.rpcError(EVM.ERR.unauthorized, 'No wallet set up. Open ANET Core Wallet to create one.');
-        return openApproval(port, id, method, {}, origin, { ns: 'evm', chainId });
+        return openApproval(port, id, method, {}, origin, { ns: 'evm', chainId, account });
       case 'wallet_switchEthereumChain':
       case 'wallet_addEthereumChain': {
         requireConnected();
@@ -174,7 +170,7 @@ async function handleEvmRequest(port, origin, id, method, rawParams) {
       case 'eth_sendTransaction': {
         requireConnected();
         const tx = EVM.checkTx(params[0], account, chainId);
-        return openApproval(port, id, method, { tx }, origin, { ns: 'evm', chainId });
+        return openApproval(port, id, method, { tx }, origin, { ns: 'evm', chainId, account });
       }
       case 'personal_sign': {
         requireConnected();
@@ -182,14 +178,14 @@ async function handleEvmRequest(port, origin, id, method, rawParams) {
         if (EVM.isAddress(message) && !EVM.isAddress(address)) [message, address] = [address, message]; // reversed by some sites
         requireAccount(address);
         if (typeof message !== 'string') throw EVM.rpcError(EVM.ERR.params, 'The message must be a string.');
-        return openApproval(port, id, method, { message }, origin, { ns: 'evm', chainId });
+        return openApproval(port, id, method, { message }, origin, { ns: 'evm', chainId, account });
       }
       case 'eth_signTypedData_v4': {
         requireConnected();
         requireAccount(params[0]);
         const view = EVM.describeTypedData(params[1], chainId);
         if (view.blocked) throw EVM.rpcError(view.wrongChain ? EVM.ERR.chain : EVM.ERR.params, view.blocked);
-        return openApproval(port, id, method, { data: JSON.stringify(view.data) }, origin, { ns: 'evm', chainId });
+        return openApproval(port, id, method, { data: JSON.stringify(view.data) }, origin, { ns: 'evm', chainId, account });
       }
       default:
         return reply(await EVM.rpc(chainId, method, EVM.checkRead(method, params), fetch));
@@ -255,6 +251,8 @@ async function buildAssetBalanceView(rawBalances) {
 async function openApproval(port, pageId, method, params, origin, extra) {
   const reqId = crypto.randomUUID();
   const route = { tabId: port.sender && port.sender.tab ? port.sender.tab.id : null, frameId: (port.sender && port.sender.frameId) || 0, pageId };
+  // `extra.account`: the account the request was made for (the one its permission check saw). The approval window
+  // signs or connects with it only, so a site never gets a signature from, or a grant of, another account.
   const request = { method, params, origin, route, ...(extra || {}) };
   pending.set(reqId, { port, pageId, ...request });
   // persist so the approval document and a restarted worker can still answer it
@@ -299,18 +297,19 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg.type === 'GET_PENDING') {
       const stored = (await chrome.storage.session.get('pending_' + msg.reqId))['pending_' + msg.reqId];
       const p = pending.get(msg.reqId);
-      return sendResponse(stored || (p ? { method: p.method, params: p.params, origin: p.origin, ns: p.ns, chainId: p.chainId } : null));
+      return sendResponse(stored || (p ? { method: p.method, params: p.params, origin: p.origin, ns: p.ns, chainId: p.chainId, account: p.account } : null));
     }
     if (msg.type === 'APPROVE') {
       const p = await pendingRequest(msg.reqId);
       if (p) {
+        // A connection grants the account the window showed, the one the request was made for, never one opened since.
         if (p.method === 'connect') {
-          const addr = await walletAddress();
+          const addr = p.account || await walletAddress();
           await addSite(p.origin, addr);
           replyTo(p, { result: { address: addr } });
           broadcast(p.origin, 'connect', { address: addr });
         } else if (p.ns === 'evm' && p.method === 'eth_requestAccounts') {
-          const addr = await evmAddress();
+          const addr = p.account || await evmAddress();
           if (!addr) {
             replyTo(p, { error: { code: EVM.ERR.unauthorized, message: 'Unlock ANET Core Wallet and try again.' } });
           } else {

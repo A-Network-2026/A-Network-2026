@@ -138,7 +138,7 @@ function needsUnlock() {
 function render() {
   const { method, params, origin } = pending;
   $('ap-origin').textContent = origin || '';
-  const addr = walletAddress();
+  const addr = pending.account || walletAddress(); // the account the request was made for
   let warning = '';
 
   if (method === 'connect') {
@@ -190,11 +190,17 @@ async function transferNonce(t, wallet) {
   return t.nonce;
 }
 
+// Signs only with the account the site's request was made for (lib/keyring.js may have opened another one since).
+function sameAccount() {
+  if (pending.account && W().currentAddress() !== pending.account) throw new Error('The wallet account changed. Reject and ask again from the site.');
+}
+
 async function approve() {
   const btn = $('ap-approve'); btn.disabled = true;
   try {
     const refused = blockedReason();
     if (refused) throw new Error(refused);
+    const { method, params } = pending;
     if (needsUnlock()) {
       const pw = $('ap-pw').value;
       if (!pw) { toast('Enter your password', 'err'); btn.disabled = false; return; }
@@ -203,19 +209,21 @@ async function approve() {
     }
 
     let result = null;
-    const { method, params } = pending;
 
     if (method === 'signAction') {
       // Signs the payload exactly as given (pages add network_fee_ants).
       const nonce = await nextActionNonce(W().currentAddress());
+      sameAccount();
       result = W().signAction(params.actionType, params.payload, CHAIN_ID, nonce);
     } else if (method === 'signTransfer') {
       const t = transferRequest(params);
+      const nonce = await transferNonce(t, W().currentAddress());
+      sameAccount();
       const signed = W().signTransfer({
         to: t.to,
         amountAnts: t.amountAnts,
         feeAnts: t.feeAnts,
-        nonce: await transferNonce(t, W().currentAddress()),
+        nonce,
         chainId: CHAIN_ID,
         payload: t.payload,
       });

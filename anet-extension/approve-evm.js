@@ -159,6 +159,8 @@
         $('ap-pw').value = '';
         $('ap-unlock').hidden = true;
       }
+      // The account the request was made for signs it, checked again right before each signature.
+      const sameAccount = () => { if (expected && String(K().evmAddress()).toLowerCase() !== expected.toLowerCase()) throw new Error('The wallet account changed. Reject and ask again from the site.'); };
       const me = K().isUnlocked() ? K().evmAddress() : expected;
       if (expected && me.toLowerCase() !== expected.toLowerCase()) throw new Error('The wallet account changed. Reject and ask again from the site.');
       let result;
@@ -170,13 +172,16 @@
         btn.textContent = 'Sending…';
         const nonce = Number(BigInt(await E().rpc(req.chainId, 'eth_getTransactionCount', [me, 'pending'])));
         const request = Object.assign({}, prep.request, { nonce });
+        sameAccount();
         result = await K().broadcast(req.chainId, await K().signTransaction(request));
         if (window.AnetEvmHistory) AnetEvmHistory.record(req.chainId, { hash: result, from: K().evmAddress(), title: 'Site transaction', detail: String(req.origin || '').replace(/^https?:\/\//, '') });
         showSent(result);
       } else if (req.method === 'personal_sign') {
+        sameAccount();
         result = await K().signMessage(req.params.message);
       } else if (req.method === 'eth_signTypedData_v4') {
         if (!typed || typed.blocked) throw new Error((typed && typed.blocked) || 'Nothing to sign.');
+        sameAccount();
         result = await K().signTypedData(typed.data);
       } else {
         throw new Error('Unsupported request.');
@@ -202,7 +207,7 @@
   async function start(pending, id) {
     req = pending;
     reqId = id;
-    expected = K().evmAddress() || (await root.chrome.storage.local.get('evmAddress')).evmAddress || '';
+    expected = pending.account || K().evmAddress() || (await root.chrome.storage.local.get('evmAddress')).evmAddress || '';
     $('ap-approve').addEventListener('click', approve);
     $('ap-reject').addEventListener('click', reject);
     $('ap-done').addEventListener('click', () => root.close());
