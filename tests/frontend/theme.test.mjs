@@ -7,12 +7,13 @@ import path from 'node:path';
 import { read, ROOT } from './harness.mjs';
 
 // wallet/ has its own copy (wallet/assets/js/theme-init.js); tools/deploy-*.html load nothing from the network;
-// anet-wallet-app/ only holds a generated copy of the extension's page.
+// anet-wallet-app/ only holds a generated copy of the extension's page. google<token>.html is Google Search
+// Console's ownership file, not a page.
 const SKIP = new Set(['wallet', 'tools', 'anet-extension', 'anet-wallet-app', 'contracts', 'node_modules', 'tests']);
 const pages = (dir = '') => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => {
   const rel = path.posix.join(dir, e.name);
   if (e.isDirectory()) return SKIP.has(e.name) || e.name.startsWith('.') ? [] : pages(rel);
-  return e.name.endsWith('.html') ? [rel] : [];
+  return e.name.endsWith('.html') && !/^google[0-9a-f]+\.html$/.test(e.name) ? [rel] : [];
 });
 // whitepaper.html and whitepaper-v<version>.html are sealed on Layer 1 byte for byte: anet-ui.js loads it there.
 const sealed = (p) => /^whitepaper(-v[\d.]+)?\.html$/.test(p);

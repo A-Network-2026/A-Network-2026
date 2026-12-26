@@ -9,11 +9,12 @@ import { read, ROOT } from './harness.mjs';
 // nft-marketplace.html is a redirect stub, and whitepaper-v<version>.html are the exact bytes of each sealed
 // version, so they keep the chrome of their date. whitepaper.html is included, but its bytes are sealed on
 // Layer 1: a footer link in this list may be on one side only until the next whitepaper version.
+// google<token>.html is Google Search Console's ownership file (Play Console website verification), not a page.
 const SKIP = new Set(['nft-marketplace.html', ...JSON.parse(read('whitepaper-seal.json')).versions.map((v) => `whitepaper-v${v.version}.html`)]);
 const AFTER_WHITEPAPER_SEAL = ['<a href="https://wallet.a-network.net/">Wallet</a>', '<a href="developers/">Developers</a>'];
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const pages = [
-  ...fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && !SKIP.has(f)),
+  ...fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && !SKIP.has(f) && !/^google[0-9a-f]+\.html$/.test(f)),
   'identity/index.html',
   'marketplace/index.html',
   'governance/index.html',
