@@ -30502,7 +30502,7 @@
           "colonyName": "ANET2I5R"
         },
         "ANETBX7": {
-          "mining": 1812,
+          "mining": 1813,
           "members": 3178,
           "rooms": 2967,
           "colonyName": "ANETBX7"
@@ -30514,7 +30514,7 @@
           "colonyName": "ANETWIH"
         },
         "ANET5WW": {
-          "mining": 631,
+          "mining": 632,
           "members": 1026,
           "rooms": 972,
           "colonyName": "ANET5WW"
@@ -31690,8 +31690,8 @@
           "colonyName": "ANETIK"
         }
       },
-      "sampleCount": 1,
-      "lastSampleAt": "2026-12-26T00:42:49.163Z"
+      "sampleCount": 2,
+      "lastSampleAt": "2026-12-26T06:38:58.105Z"
     }
   }
 }
