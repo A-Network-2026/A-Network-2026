@@ -20,7 +20,7 @@
   <link rel="manifest" href="../site.webmanifest">
   <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
   <script src="../assets/js/theme-init.js?v=20261221"></script>
-  <link rel="stylesheet" href="../assets/css/pqc.css?v=20261227">
+  <link rel="stylesheet" href="../assets/css/pqc.css?v=20261227b">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -78,7 +78,16 @@
         <h2 id="h-overview"><b>01</b>Executive overview</h2>
         <button type="button" class="tip-btn" aria-label="About these figures" aria-expanded="false" aria-controls="tip-overview"></button>
       </div>
-      <ul id="pqc-facts" class="pqc-facts" aria-live="polite"></ul>
+      <ul id="pqc-facts" class="pqc-facts">
+        <li><span class="row-label">Post-quantum signatures on mainnet</span><span class="row-value" id="pqc-f-live">…</span><span class="row-sub" id="pqc-f-live-sub"></span></li>
+        <li><span class="row-label">Latest verified ANET Core release</span><span class="row-value" id="pqc-f-release">…</span><span class="row-sub" id="pqc-f-release-sub"></span></li>
+        <li><span class="row-label">Mainnet chain ID</span><span class="row-value" id="pqc-live-mainnet">…</span><span class="row-sub">Tip: checking…</span></li>
+        <li><span class="row-label">Public testnet</span><span class="row-value" id="pqc-live-testnet">…</span><span class="row-sub">Tip: checking…</span></li>
+        <li><span class="row-label">Signatures in use today</span><span class="row-value" id="pqc-f-current">…</span></li>
+        <li><span class="row-label">Target post-quantum algorithms</span><span class="row-value" id="pqc-f-target">…</span></li>
+        <li><span class="row-label">Last verified update</span><span class="row-value" id="pqc-f-verified">…</span></li>
+        <li><span class="row-label">Independent audit</span><span class="row-value" id="pqc-f-audit">…</span></li>
+      </ul>
       <p id="pqc-load" class="notice bad" role="status" hidden></p>
       <noscript><p class="notice plain">This page reads its figures from <a href="../security/pqc-status.json">security/pqc-status.json</a>. Nothing post-quantum is live on A Network: every Layer 1 signature is secp256k1 ECDSA.</p></noscript>
     </section>
@@ -585,6 +594,6 @@
   </div>
 
   <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
-  <script src="../assets/js/pqc-roadmap.js?v=20261227"></script>
+  <script src="../assets/js/pqc-roadmap.js?v=20261227b"></script>
 </body>
 </html>

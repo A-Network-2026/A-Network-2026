@@ -104,20 +104,19 @@
     return el('a', { text, attrs: external ? { href: url, target: '_blank', rel: 'noopener noreferrer' } : { href: url } });
   }
 
+  // The fact cards are in the page already (so nothing shifts when the data arrives); only values are filled in.
   function renderFacts(m) {
-    const box = $('pqc-facts');
-    if (!box) return;
-    const fact = (label, value, sub, id) => el('li', {}, [el('span', { cls: 'row-label', text: label }), el('span', { cls: 'row-value', text: value, attrs: id ? { id } : {} }), sub ? el('span', { cls: 'row-sub', text: sub }) : null]);
-    box.replaceChildren(
-      fact('Post-quantum signatures on mainnet', m.summary.post_quantum_live ? 'Live' : 'Not live', m.summary.short),
-      fact('Latest verified ANET Core release', `v${m.release.version}`, `Commit ${m.release.commit.slice(0, 12)}`),
-      fact('Mainnet chain ID', m.networks.mainnet.chain_id, 'Tip: checking…', 'pqc-live-mainnet'),
-      fact('Public testnet', m.networks.testnet.chain_id, 'Tip: checking…', 'pqc-live-testnet'),
-      fact('Signatures in use today', m.summary.current_algorithms),
-      fact('Target post-quantum algorithms', m.summary.target_algorithms),
-      fact('Last verified update', fmtDate(m.verified_at)),
-      fact('Independent audit', m.audit.summary),
-    );
+    const set = (id, text) => { const n = $(id); if (n) n.textContent = text; };
+    set('pqc-f-live', m.summary.post_quantum_live ? 'Live' : 'Not live');
+    set('pqc-f-live-sub', m.summary.short);
+    set('pqc-f-release', `v${m.release.version}`);
+    set('pqc-f-release-sub', `Commit ${m.release.commit.slice(0, 12)}`);
+    set('pqc-live-mainnet', m.networks.mainnet.chain_id);
+    set('pqc-live-testnet', m.networks.testnet.chain_id);
+    set('pqc-f-current', m.summary.current_algorithms);
+    set('pqc-f-target', m.summary.target_algorithms);
+    set('pqc-f-verified', fmtDate(m.verified_at));
+    set('pqc-f-audit', m.audit.summary);
   }
 
   function showLive(net, result, m) {
@@ -247,6 +246,8 @@
     const problems = m ? validate(m) : ['not loaded'];
     if (problems.length) {
       if (note) { note.textContent = 'The verified status file could not be loaded or failed its checks, so no status is shown. Read it directly on GitHub.'; note.hidden = false; }
+      const box = $('pqc-facts');
+      if (box) box.hidden = true;
       return;
     }
     renderFacts(m);

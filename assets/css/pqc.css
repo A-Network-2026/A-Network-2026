@@ -42,6 +42,7 @@
 .pqc .data-table tbody th > span { display: block; }
 .pqc .data-table td small, .pqc .data-table th small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; margin-top: 2px; }
 .pqc .data-table a { overflow-wrap: break-word; }
+.pqc .data-table td a, .pqc .hint a { text-decoration: underline; text-underline-offset: 2px; }
 .pqc .data-table td[data-label="Evidence"] { min-width: 140px; }
 .pqc-pills + small { margin-top: 8px; }
 .pqc-pills { display: grid; gap: 6px; justify-items: start; }
