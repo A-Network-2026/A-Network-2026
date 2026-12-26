@@ -111,6 +111,14 @@ test('Layer 1 POSTs go through the app; reads and other chains stay in the WebVi
   assert.equal(app.native.at(-1).args.url, 'https://testnet.a-network.net/dex/swap/execute');
   await app.ctx.fetch('https://testnet.a-network.net.evil.example/transactions', { method: 'POST', body: '{}' });
   assert.equal(app.web.at(-1).url, 'https://testnet.a-network.net.evil.example/transactions');
+
+  // The RPC relay (other networks, history) and the testnet faucet answer only A Network origins: through the app.
+  await app.ctx.fetch('https://rpc.a-network.net/rpc/8453', { method: 'POST', body: '{}' });
+  assert.equal(app.native.at(-1).args.url, 'https://rpc.a-network.net/rpc/8453');
+  await app.ctx.fetch('https://api.a-network.net/faucet/testnet', { method: 'POST', body: '{"address":"ANET"}' });
+  assert.equal(app.native.at(-1).args.url, 'https://api.a-network.net/faucet/testnet');
+  await app.ctx.fetch('https://api.a-network.net/auth/login', { method: 'POST', body: '{}' });
+  assert.equal(app.web.at(-1).url, 'https://api.a-network.net/auth/login');
 });
 
 test('the page speaks of this device, not a browser, and links the app privacy policy', async () => {

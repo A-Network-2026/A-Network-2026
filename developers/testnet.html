@@ -75,11 +75,11 @@
         <h2 id="tn-faucet-title">Faucet</h2>
         <button type="button" class="tip-btn" aria-label="About the faucet" aria-expanded="false" aria-controls="tip-tn-faucet"></button>
       </div>
-      <p>10 test ANET to your address, once a day.</p>
+      <p>1 test ANET to your address, once a year.</p>
       <form class="tn-faucet" id="faucet-form" novalidate>
         <label for="faucet-address">Your address</label>
         <input id="faucet-address" name="address" type="text" placeholder="ANET…" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="faucet-msg">
-        <button class="btn btn-block" id="faucet-send" type="submit">Get 10 test ANET</button>
+        <button class="btn btn-block" id="faucet-send" type="submit">Get 1 test ANET</button>
         <p class="msg" id="faucet-msg" role="status" aria-live="polite"></p>
       </form>
     </section>
@@ -260,7 +260,7 @@ TESTNET_FAUCET_ADDRESS=ANET… PG_BIN=/path/to/postgresql/bin scripts/testnet/ru
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-tn-faucet-title">Faucet</h3>
     <ul>
-      <li>One claim per address every 24 hours, a few per network, and a daily total for everyone.</li>
+      <li>One claim per address every 365 days: 1 test ANET = 100,000,000 test ANTS. A few claims per network each day, and a daily total for everyone.</li>
       <li>The transfer is in a block within seconds; follow it with its <code>tx_hash</code>.</li>
       <li>Any ANET address works, even one with no history. Never use a mainnet key for testing.</li>
     </ul>

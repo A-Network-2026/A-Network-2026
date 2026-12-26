@@ -13,7 +13,7 @@
 
   const MESSAGES = {
     invalid_address: 'Enter an ANET address: ANET and 36 characters, 0-9 and A-F.',
-    address_limit: 'This address already got test ANET today.',
+    address_limit: 'This address already claimed its test ANET this year.',
     ip_limit: 'Your network already got test ANET a few times today.',
     daily_cap: 'Today\'s test ANET is all given out. Try again after 00:00 UTC.',
     faucet_empty: 'The faucet is empty right now. Try again later.',
@@ -30,6 +30,8 @@
 
   function later(seconds) {
     if (!(seconds > 0)) return '';
+    const days = Math.round(seconds / 86400);
+    if (days >= 2) return ` Try again in about ${days} days.`;
     const hours = Math.round(seconds / 3600);
     if (hours >= 1) return ` Try again in about ${hours} hour${hours === 1 ? '' : 's'}.`;
     const minutes = Math.max(1, Math.round(seconds / 60));
@@ -40,7 +42,7 @@
   function explain(status, body) {
     const answer = body && typeof body === 'object' ? body : {};
     if (status === 202 && HASH.test(answer.tx_hash || '')) {
-      return { ok: true, text: `${answer.amount_anet || '10'} test ANET sent.`, hash: answer.tx_hash };
+      return { ok: true, text: `${answer.amount_anet || '1'} test ANET sent.`, hash: answer.tx_hash };
     }
     if (status === 429 && !MESSAGES[answer.error]) return { ok: false, text: 'Too many requests. Try again in an hour.' };
     const text = MESSAGES[answer.error] || OTHER_ERROR;

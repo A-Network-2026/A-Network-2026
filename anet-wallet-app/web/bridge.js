@@ -8,7 +8,8 @@
  *    closes, so a cold start is always locked); chrome.storage.onChanged; chrome.runtime.getManifest;
  *  - localStorage (the password-encrypted keystore and settings), persisted by the app instead of the
  *    WebView's own storage.
- * Layer 1 POSTs go through the app, because the node allows cross-origin writes only from its websites;
+ * POSTs to Layer 1, the RPC relay and the testnet faucet go through the app, because those servers allow
+ * cross-origin calls only from A Network websites and the extension;
  * links open in the browser; the clipboard is the app's.
  */
 (function () {
@@ -123,7 +124,7 @@
     window.fetch = async (input, options) => {
       const url = String(typeof input === 'string' ? input : (input && input.url) || '');
       const method = String((options && options.method) || 'GET').toUpperCase();
-      if (method === 'POST' && /^https:\/\/(explorer|testnet)\.a-network\.net\//.test(url)) {
+      if (method === 'POST' && /^https:\/\/((explorer|testnet|rpc)\.a-network\.net\/|api\.a-network\.net\/faucet\/)/.test(url)) {
         const r = await call('post', { url, body: String((options && options.body) || '') });
         return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json' } });
       }

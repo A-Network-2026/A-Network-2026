@@ -12,8 +12,14 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-// The Layer 1 nodes the wallet posts to: mainnet, and the testnet once test networks are shown.
-const _layer1 = ['https://explorer.a-network.net/', 'https://testnet.a-network.net/'];
+// Where the wallet posts through the app: the Layer 1 nodes (mainnet, and the testnet once test networks are
+// shown), the RPC relay for the other networks, and the testnet faucet.
+const _posts = [
+  'https://explorer.a-network.net/',
+  'https://testnet.a-network.net/',
+  'https://rpc.a-network.net/rpc/',
+  'https://api.a-network.net/faucet/',
+];
 const _stores = {'local', 'ls'}; // chrome.storage.local and localStorage of the wallet page
 
 // Device check, compiled in only with --dart-define=ANET_SELFTEST=true: WebCrypto in the WebView, a wallet saved in
@@ -142,7 +148,7 @@ class _WalletPageState extends State<WalletPage> with WidgetsBindingObserver {
       case 'post':
         final a = args as Map<String, dynamic>;
         final url = a['url'] as String;
-        if (!_layer1.any(url.startsWith)) throw ArgumentError('only Layer 1 takes posts from the wallet');
+        if (!_posts.any(url.startsWith)) throw ArgumentError('the wallet does not post to $url');
         final res = await http.post(Uri.parse(url), headers: {'content-type': 'application/json'}, body: a['body'] as String);
         return {'status': res.statusCode, 'body': res.body};
     }

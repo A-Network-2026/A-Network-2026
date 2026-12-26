@@ -137,7 +137,7 @@ test('testnet page: no inline script, and connect-src allows exactly the faucet 
 });
 
 test('faucet form: a bad address is refused on the page, a good one is sent and its transaction linked', async () => {
-  const { input, button, msg, calls, submit } = loadTestnet({ fetchImpl: async () => reply(202, { status: 'queued', amount_anet: '10', tx_hash: HASH }) });
+  const { input, button, msg, calls, submit } = loadTestnet({ fetchImpl: async () => reply(202, { status: 'queued', amount_anet: '1', tx_hash: HASH }) });
   await submit('hello');
   assert.equal(calls.length, 0);
   assert.equal(input.attrs['aria-invalid'], 'true');
@@ -153,7 +153,7 @@ test('faucet form: a bad address is refused on the page, a good one is sent and 
   assert.equal(input.attrs['aria-invalid'], undefined);
   assert.equal(button.disabled, false);
   assert.equal(msg.className, 'msg good');
-  assert.equal(msg.textContent, '10 test ANET sent.');
+  assert.equal(msg.textContent, '1 test ANET sent.');
   const link = msg.children.find((c) => c.tag === 'a');
   assert.equal(link.href, `https://testnet.a-network.net/transactions/${HASH}`);
   assert.equal(link.rel, 'noopener noreferrer');
@@ -163,7 +163,8 @@ test('faucet answers: every refusal has a clear message, with the wait when ther
   const { T } = loadTestnet();
   const cases = [
     [400, { error: 'invalid_address' }, /ANET and 36 characters/],
-    [429, { error: 'address_limit', retry_after_seconds: 7200 }, /^This address already got test ANET today\. Try again in about 2 hours\.$/],
+    [429, { error: 'address_limit', retry_after_seconds: 7200 }, /^This address already claimed its test ANET this year\. Try again in about 2 hours\.$/],
+    [429, { error: 'address_limit', retry_after_seconds: 200 * 86400 }, /this year\. Try again in about 200 days\.$/],
     [429, { error: 'ip_limit', retry_after_seconds: 90 }, /a few times today\. Try again in about 2 minutes\.$/],
     [429, { error: 'daily_cap', retry_after_seconds: 3600 }, /^Today's test ANET is all given out\. Try again after 00:00 UTC\.$/],
     [429, { statusCode: 429, error: 'Too Many Requests', message: 'Rate limit exceeded' }, /^Too many requests/],
