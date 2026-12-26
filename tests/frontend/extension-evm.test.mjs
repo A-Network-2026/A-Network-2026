@@ -157,11 +157,14 @@ test('accounts: two pages importing at once keep both; a removal elsewhere locks
   assert.equal(await two.K.resume(), true, 'the second page opens the same session');
   const keyA = 'a'.repeat(64), keyB = 'b'.repeat(64);
   await Promise.all([one.K.importAccount(keyA, 'A'), two.K.importAccount(keyB, 'B')]);
-  assert.deepEqual(plain(one.K.accounts().map((a) => a.name)), ['Account 1', 'A', 'B'], 'neither import overwrote the other');
+  // Either import may finish first; neither may overwrite the other.
+  assert.deepEqual(plain(one.K.accounts().map((a) => a.name).sort()), ['A', 'Account 1', 'B'], 'neither import overwrote the other');
 
   // Page one removes the account open in page two: page two's key goes too.
+  const b = one.K.accounts().find((a) => a.name === 'B').id;
+  await two.K.switchTo(b);
   assert.equal(two.K.activeAccount().name, 'B');
-  await one.K.removeAccount(two.K.activeAccount().id);
+  await one.K.removeAccount(b);
   two.storageEvent('anet:web:accounts:v1');
   assert.equal(two.K.isUnlocked(), false, 'the removed account cannot sign in the other page');
 
