@@ -78,6 +78,7 @@
         </table>
       </div>
       <p>Each pays the 25,000 ANTS network fee (<code>"network_fee_ants": 25000</code> in the signed payload). There is no burn and no administrator override.</p>
+      <p>On a-network.net, a creation or a mint signed with ANET Core Wallet also pays the ANET Core Wallet fee: a separate transfer of 25,000 ANTS to <code>ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52</code> from spendable ANET, sent once Layer 1 accepts the action. It is a rule of the website, not of Layer 1; calls made with the SDK or the API pay only the network fee.</p>
       <div class="code"><div class="code-head">JavaScript</div><pre tabindex="0"><code>import { AnetClient } from "@a-network/anet-sdk";
 
 const client = new AnetClient();

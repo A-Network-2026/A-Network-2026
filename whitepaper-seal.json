@@ -3,6 +3,17 @@
   "how_to_verify": "SHA-256 of the exact bytes of the document must equal document_sha256, and the ProtocolUpdate event with that digest must be in block_height on A Network Layer 1 (https://explorer.a-network.net/blocks/height/<block_height>).",
   "versions": [
     {
+      "version": "6.3",
+      "title": "A Network White Paper v6.3: ANET Core Wallet, Company Fees and Infrastructure",
+      "document_sha256": "5f567a2d227e4e0a7c99702349499e7b60318f076a3906ef148f7411063c0100",
+      "block_height": 52288,
+      "block_hash": "0fb65ce11fa788d58f6666fb3d7511c1bd7a0b723214b0fa69273e1f3c066f02",
+      "sealed_at": "2026-12-26T09:19:45Z",
+      "event": "ProtocolUpdate",
+      "block_url": "https://explorer.a-network.net/blocks/height/52288",
+      "explorer_url": "https://explorer.a-network.net/explorer/blocks/52288"
+    },
+    {
       "version": "6.2",
       "title": "A Network White Paper v6.2: Retired Bootstrap Seats and Native Burns",
       "document_sha256": "26942a774aa15ccac7f88dd1e81dde88ceb5fd36dfb3f8d346673c03c84a539a",

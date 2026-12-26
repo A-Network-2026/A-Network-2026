@@ -332,6 +332,7 @@
               <span>Allow owner to mint more</span>
             </label>
             <p class="token-form-note">Fixed supply is permanent. Mintable tokens can be expanded only by the original owner.</p>
+            <p class="token-form-note">Fees: 0.00075 ANET <button type="button" class="tip-btn" aria-label="About the token fees" aria-expanded="false" aria-controls="tip-token-fees"></button></p>
             <div class="swap-status" id="token-create-status" role="status" aria-live="polite"></div>
             <button class="btn btn-primary btn-full" id="token-create-btn" type="submit">Create token</button>
           </form>
@@ -354,7 +355,7 @@
               <span class="form-label">Amount</span>
               <input class="form-input" id="token-mint-amount" type="text" inputmode="decimal" required placeholder="0">
             </label>
-            <p class="token-form-note">Only for mintable tokens you own.</p>
+            <p class="token-form-note">Only for mintable tokens you own. Fees: 0.00075 ANET <button type="button" class="tip-btn" aria-label="About the token fees" aria-expanded="false" aria-controls="tip-token-fees"></button></p>
             <div class="swap-status" id="token-mint-status" role="status" aria-live="polite"></div>
             <button class="btn btn-outline btn-full" id="token-mint-btn" type="submit">Mint to wallet</button>
           </form>
@@ -1048,6 +1049,17 @@
     <p>View your live ANET balance, every token asset you hold on L1 (wANET, USDT, USDC and more), and your full on-chain transaction history — all signed and verifiable on the explorer.</p>
   </div>
 
+  <div id="tip-token-fees" class="tip" role="dialog" aria-labelledby="tip-token-fees-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-token-fees-title">Token fees</h3>
+    <ul>
+      <li>Network fee: 0.00025 ANET (25,000 ANTS) for the creation or the mint, paid to the miners of its block.</li>
+      <li>ANET Core Wallet fee: 0.00025 ANET to A Network (ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52), its own transfer with its own 0.00025 ANET network fee. 0.00075 ANET in all.</li>
+      <li>Both come from spendable ANET. You approve the fee with the creation or the mint, and it is sent only once Layer 1 accepts it. A wallet whose ANET is still vesting creates or mints without it.</li>
+      <li>A rule of this page and the wallet, not of Layer 1: Layer 1 sees an ordinary transfer, with a memo naming the token.</li>
+    </ul>
+    <p class="tip-links"><a href="wallet/fees.html#wallet-fee">Fees</a></p>
+  </div>
   <div id="tip-tokens" class="tip" role="dialog" aria-labelledby="tip-tokens-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-tokens-title">ANRC-20 tokens</h3>

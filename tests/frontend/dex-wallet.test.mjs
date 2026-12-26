@@ -9,13 +9,16 @@ const WALLET = 'ANET' + 'AB12'.repeat(9);
 const FEE_ACTIVE = { active: true, fixed_fee_ants: 25000, legacy_min_fee_ants: 1000, payload_key: 'network_fee_ants', fee_routes: ['dex_swap'] };
 
 // dex.js + anet-auth.js + the legacy wallet module, headless, with a recording fetch stub.
-function bootDex(feeInfo) {
+// `answer(url, init)`: a response for some URLs ({ status, body }), else { ok: true }.
+function bootDex(feeInfo, answer = () => null) {
   const calls = [];
   const ctx = loadModules({
     solana: false, rpc: false, dex: false, wallet: true,
     fetch: async (url, init) => {
       calls.push({ url: String(url), init });
       if (String(url).endsWith('/network/fee')) return { ok: true, status: 200, json: async () => feeInfo };
+      const custom = answer(String(url), init || {});
+      if (custom) return { ok: custom.status < 400, status: custom.status, json: async () => custom.body };
       return { ok: true, status: 200, json: async () => ({ ok: true }) };
     },
   });
@@ -202,3 +205,44 @@ test('L1 Swap, Pool and L1 Markets render chain-accurate token and pair logos wi
   assert.match(pairHtml, /assets\/img\/tokens\/usdt\.png/);
 });
 
+
+test('ANRC-20 creation and mint pay the ANET Core Wallet fee from spendable ANET: signed with the action, sent only after Layer 1 accepts it', async () => {
+  const FEE_WALLET = 'ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52';
+  let spendable = 100_000_000, refuse = false;
+  const { ctx, calls, run } = bootDex(FEE_ACTIVE, (url, init) => {
+    if (url.includes(`/accounts/${WALLET}`)) return { status: 200, body: { spendable } };
+    if (refuse && url.endsWith('/tokens/anrc20/create')) return { status: 400, body: { error: 'symbol taken' } };
+    return null;
+  });
+  const signed = [], transfers = [];
+  ctx.AnetUI = { balances: (a) => ({ spendable: a.spendable }) };
+  ctx.anet = {
+    isAnet: true,
+    signAction: async (type, payload) => { signed.push(type); return { wallet: WALLET, payload, signature: 'sig' }; },
+    signTransfer: async (o) => { transfers.push(JSON.parse(JSON.stringify(o))); return { tx_hash: `fee-${transfers.length}` }; },
+  };
+  run(`state.anetWallet.address = '${WALLET}'; state.anetWallet.viaExtension = true;`);
+  const posts = () => calls.filter((c) => c.init && c.init.method === 'POST').map((c) => new URL(c.url).pathname);
+
+  const created = await ctx.createAnrc20Token({ symbol: 'test', name: 'Test', decimals: 8, initialSupplyUnits: '100', mintable: true });
+  assert.equal(created.feeNote, '');
+  assert.deepEqual(signed, ['anrc20_create']);
+  assert.deepEqual(transfers.map((t) => [t.to, t.amountAnts, t.feeAnts, t.broadcast, t.payload.memo]),
+    [[FEE_WALLET, 25000, 25000, false, 'ANET Core Wallet fee for creating ANRC-20 TEST']], 'signed, not sent, with the creation');
+  assert.deepEqual(posts(), ['/tokens/anrc20/create', '/transactions'], 'the fee is sent only after the creation');
+  assert.equal(postBody(calls, '/transactions').tx_hash, 'fee-1');
+
+  await ctx.mintAnrc20Token({ symbol: 'test', amountUnits: '5' });
+  assert.equal(transfers.at(-1).payload.memo, 'ANET Core Wallet fee for minting ANRC-20 TEST');
+  assert.deepEqual(posts().slice(2), ['/tokens/anrc20/mint', '/transactions']);
+
+  refuse = true;
+  await assert.rejects(ctx.createAnrc20Token({ symbol: 'test', name: 'Test', decimals: 8, initialSupplyUnits: '1', mintable: false }), /symbol taken/);
+  assert.equal(posts().at(-1), '/tokens/anrc20/create', 'a refused creation sends no fee');
+
+  refuse = false; spendable = 74_999; // below the fee and both network fees: vesting ANET cannot pay it
+  const before = transfers.length;
+  await ctx.createAnrc20Token({ symbol: 'next', name: 'Next', decimals: 0, initialSupplyUnits: '1', mintable: false });
+  assert.equal(transfers.length, before, 'no fee asked');
+  assert.equal(posts().at(-1), '/tokens/anrc20/create');
+});

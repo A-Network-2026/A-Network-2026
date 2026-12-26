@@ -132,7 +132,7 @@
   <div id="tip-swap-lead" class="tip" role="dialog" aria-labelledby="tip-swap-lead-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-swap-lead-title">How swapping works</h3>
-    <ul><li>Swaps happen on the DEX at a-network.net/dex.html. This page does not connect to a wallet or swap anything.</li><li>You sign each swap in your own wallet: ANET Core Wallet or ANET Core on Layer 1, ANET Core Wallet or another EVM wallet on BNB Smart Chain and Ethereum, Phantom on Solana.</li><li>A Network runs no order book, custody or withdrawal queue and cannot reverse a trade.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">whitepaper v6.2, Section 23</a></p>
+    <ul><li>Swaps happen on the DEX at a-network.net/dex.html. This page does not connect to a wallet or swap anything.</li><li>You sign each swap in your own wallet: ANET Core Wallet or ANET Core on Layer 1, ANET Core Wallet or another EVM wallet on BNB Smart Chain and Ethereum, Phantom on Solana.</li><li>A Network runs no order book, custody or withdrawal queue and cannot reverse a trade.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">whitepaper v6.3, Section 23</a></p>
   </div>
   <div id="tip-swap-live" class="tip" role="dialog" aria-labelledby="tip-swap-live-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -142,12 +142,12 @@
   <div id="tip-v-l1" class="tip" role="dialog" aria-labelledby="tip-v-l1-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-v-l1-title">Native Layer 1 DEX</h3>
-    <ul><li>Constant-product pools, pool creation, adding and removing liquidity, swaps, and wrapping ANET one for one into wANET (L1) and back.</li><li>Every action is signed by the wallet that pays and costs the 25,000 ANTS network fee. The ANET–wANET (L1) pool keeps a 0.30% liquidity-provider fee.</li><li>Until block 60,000 only wallets with 1,000 sessions, or historical bridge-funded wallets, can trade, with unlocked ANET only. From block 60,000 any wallet with unlocked ANET can (AIP-7, scheduled).</li><li>The ANET–wANET (L1) pool is the one funded pool; the ANET–USDC pool is a closed bootstrap state.</li></ul><p class="tip-links"><a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">Whitepaper v6.2, Section 23</a></p>
+    <ul><li>Constant-product pools, pool creation, adding and removing liquidity, swaps, and wrapping ANET one for one into wANET (L1) and back.</li><li>Every action is signed by the wallet that pays and costs the 25,000 ANTS network fee. The ANET–wANET (L1) pool keeps a 0.30% liquidity-provider fee.</li><li>Until block 60,000 only wallets with 1,000 sessions, or historical bridge-funded wallets, can trade, with unlocked ANET only. From block 60,000 any wallet with unlocked ANET can (AIP-7, scheduled).</li><li>The ANET–wANET (L1) pool is the one funded pool; the ANET–USDC pool is a closed bootstrap state.</li></ul><p class="tip-links"><a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">Whitepaper v6.3, Section 23</a></p>
   </div>
   <div id="tip-v-bsc" class="tip" role="dialog" aria-labelledby="tip-v-bsc-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-v-bsc-title">PancakeSwap V2</h3>
-    <ul><li>The swap settles on PancakeSwap V2 on BNB Smart Chain from your own wallet.</li><li>The 0.875% interface fee of the input is taken inside the swap by the AnetFeeRouter contract, so a failed swap is never charged. The pool fee goes to liquidity providers, not to A Network.</li><li>You also pay BNB Smart Chain gas to that network, not to A Network.</li></ul><p class="tip-links"><a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">Whitepaper v6.2, Section 23</a></p>
+    <ul><li>The swap settles on PancakeSwap V2 on BNB Smart Chain from your own wallet.</li><li>The 0.875% interface fee of the input is taken inside the swap by the AnetFeeRouter contract, so a failed swap is never charged. The pool fee goes to liquidity providers, not to A Network.</li><li>You also pay BNB Smart Chain gas to that network, not to A Network.</li></ul><p class="tip-links"><a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">Whitepaper v6.3, Section 23</a></p>
   </div>
   <div id="tip-v-wallet" class="tip" role="dialog" aria-labelledby="tip-v-wallet-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -157,12 +157,12 @@
   <div id="tip-v-eth" class="tip" role="dialog" aria-labelledby="tip-v-eth-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-v-eth-title">Uniswap V2</h3>
-    <ul><li>The swap settles on Uniswap V2 on Ethereum from your own wallet.</li><li>There is no fee router on Ethereum yet: the interface simulates the swap first, then you sign the 0.875% fee transfer, then the swap.</li><li>You also pay Ethereum gas to that network, not to A Network.</li></ul><p class="tip-links"><a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">Whitepaper v6.2, Section 23</a></p>
+    <ul><li>The swap settles on Uniswap V2 on Ethereum from your own wallet.</li><li>There is no fee router on Ethereum yet: the interface simulates the swap first, then you sign the 0.875% fee transfer, then the swap.</li><li>You also pay Ethereum gas to that network, not to A Network.</li></ul><p class="tip-links"><a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">Whitepaper v6.3, Section 23</a></p>
   </div>
   <div id="tip-v-sol" class="tip" role="dialog" aria-labelledby="tip-v-sol-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-v-sol-title">Jupiter</h3>
-    <ul><li>The swap is routed by Jupiter on Solana and signed in Phantom.</li><li>The interface fee is 0.87% of the output (Jupiter accepts whole basis points), settled inside the swap. It is paid to the Solana treasury, or waived with a notice when the treasury has no account for the output token.</li></ul><p class="tip-links"><a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">Whitepaper v6.2, Section 23</a></p>
+    <ul><li>The swap is routed by Jupiter on Solana and signed in Phantom.</li><li>The interface fee is 0.87% of the output (Jupiter accepts whole basis points), settled inside the swap. It is paid to the Solana treasury, or waived with a notice when the treasury has no account for the output token.</li></ul><p class="tip-links"><a href="https://a-network.net/whitepaper.html#dex" target="_blank" rel="noopener noreferrer">Whitepaper v6.3, Section 23</a></p>
   </div>
   <div id="tip-v-rango" class="tip" role="dialog" aria-labelledby="tip-v-rango-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -192,7 +192,7 @@
   <div id="tip-sw-fees" class="tip" role="dialog" aria-labelledby="tip-sw-fees-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-sw-fees-title">About these fees</h3>
-    <ul><li>These are the only fees A Network charges on swaps, each checked in the code and in whitepaper v6.2.</li><li>Blockchain gas on other networks is paid to those networks. The Fees page has the exact wording and sources.</li></ul><p class="tip-links"><a href="fees.html">Fees</a></p>
+    <ul><li>These are the only fees A Network charges on swaps, each checked in the code and in whitepaper v6.3.</li><li>Blockchain gas on other networks is paid to those networks. The Fees page has the exact wording and sources.</li></ul><p class="tip-links"><a href="fees.html">Fees</a></p>
   </div>
 
   <script src="assets/js/wallet-ui.js?v=20261220"></script>

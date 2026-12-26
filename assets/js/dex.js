@@ -1208,6 +1208,30 @@ function tokenActionAmount(units) {
   return amount.toString();
 }
 
+// The ANET Core Wallet fee of an ANRC-20 creation or mint (owner-approved, December 2026): 25,000 ANTS to A Network's
+// wallet-fee address, signed with the action and sent only once Layer 1 accepts it, from spendable ANET. A wallet whose
+// spendable ANET does not cover it and both network fees creates or mints without it (vesting ANET cannot reach the
+// fee address: AIP-2). A rule of this page, not of Layer 1, which sees an ordinary transfer.
+const TOKEN_FEE_ADDRESS = 'ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52';
+const TOKEN_FEE_ANTS = 25000;
+const TOKEN_NETWORK_FEE_ANTS = 25000;
+const tokenFeeDue = (spendable) => Number(spendable) >= TOKEN_FEE_ANTS + 2 * TOKEN_NETWORK_FEE_ANTS;
+
+async function signTokenFee(wallet, subject) {
+  if (!window.AnetUI || !tokenFeeDue(window.AnetUI.balances(await getAccount(wallet)).spendable)) return null;
+  return anetSignTransfer({
+    to: TOKEN_FEE_ADDRESS, amountAnts: TOKEN_FEE_ANTS, feeAnts: TOKEN_NETWORK_FEE_ANTS,
+    payload: { memo: `ANET Core Wallet fee for ${subject}`.slice(0, 160) },
+  });
+}
+
+// Sends the fee once the action it pays for was accepted; the action stands whatever happens to the fee.
+async function sendTokenFee(feeTx) {
+  if (!feeTx) return '';
+  return apiFetch('/transactions', { method: 'POST', body: JSON.stringify(feeTx) })
+    .then(() => '', (err) => ` The ANET Core Wallet fee was not sent: ${err.message}`);
+}
+
 async function createAnrc20Token({ symbol, name, decimals, initialSupplyUnits, mintable }) {
   requireAnetSigner();
   const tokenSymbol = normSym(symbol);
@@ -1222,7 +1246,8 @@ async function createAnrc20Token({ symbol, name, decimals, initialSupplyUnits, m
     mintable: Boolean(mintable),
   };
   const auth = await anetSignAction('anrc20_create', payload);
-  return apiFetch('/tokens/anrc20/create', {
+  const feeTx = await signTokenFee(auth.wallet || requireAnetSigner(), `creating ANRC-20 ${tokenSymbol}`);
+  const created = await apiFetch('/tokens/anrc20/create', {
     method: 'POST',
     body: stringifyJsonWithBigInts({
       symbol: tokenSymbol,
@@ -1233,6 +1258,7 @@ async function createAnrc20Token({ symbol, name, decimals, initialSupplyUnits, m
       auth,
     }),
   });
+  return { created, feeNote: await sendTokenFee(feeTx) };
 }
 
 async function mintAnrc20Token({ to, symbol, amountUnits }) {
@@ -1247,10 +1273,12 @@ async function mintAnrc20Token({ to, symbol, amountUnits }) {
     amount: amount.toString(),
   };
   const auth = await anetSignAction('anrc20_mint', payload);
-  return apiFetch('/tokens/anrc20/mint', {
+  const feeTx = await signTokenFee(caller, `minting ANRC-20 ${tokenSymbol}`);
+  const minted = await apiFetch('/tokens/anrc20/mint', {
     method: 'POST',
     body: stringifyJsonWithBigInts({ to: recipient, symbol: tokenSymbol, amount: amount.toString(), auth }),
   });
+  return { minted, feeNote: await sendTokenFee(feeTx) };
 }
 
 async function transferAnrc20Token({ to, symbol, amountUnits }) {
@@ -1392,8 +1420,8 @@ async function submitCreateToken(event) {
     const supply = tokenAmountToBaseUnits(document.getElementById('token-create-supply').value, decimals);
     if (button) { button.disabled = true; button.textContent = 'Waiting for signature…'; }
     setTokenFormStatus('token-create-status', 'Approve the token creation in your ANET wallet.');
-    await createAnrc20Token({ symbol, name, decimals, initialSupplyUnits: supply, mintable });
-    setTokenFormStatus('token-create-status', `${symbol} created on A Network L1.`, 'success');
+    const { feeNote } = await createAnrc20Token({ symbol, name, decimals, initialSupplyUnits: supply, mintable });
+    setTokenFormStatus('token-create-status', `${symbol} created on A Network L1.${feeNote}`, 'success');
     toast(`${symbol} created`, 'success');
     document.getElementById('token-create-form').reset();
     document.getElementById('token-create-decimals').value = '8';
@@ -1422,8 +1450,8 @@ async function submitMintToken(event) {
     const amount = tokenAmountToBaseUnits(document.getElementById('token-mint-amount').value, Number(token.decimals) || 0);
     if (button) { button.disabled = true; button.textContent = 'Waiting for signature…'; }
     setTokenFormStatus('token-mint-status', 'Approve the mint in your ANET wallet.');
-    await mintAnrc20Token({ to: recipient, symbol, amountUnits: amount });
-    setTokenFormStatus('token-mint-status', `${formatTokenUnits(amount, token.decimals)} ${symbol} minted.`, 'success');
+    const { feeNote } = await mintAnrc20Token({ to: recipient, symbol, amountUnits: amount });
+    setTokenFormStatus('token-mint-status', `${formatTokenUnits(amount, token.decimals)} ${symbol} minted.${feeNote}`, 'success');
     toast(`${symbol} minted`, 'success');
     document.getElementById('token-mint-form').reset();
     await Promise.all([refreshAnrc20Tokens(), refreshAnetBalance()]);
