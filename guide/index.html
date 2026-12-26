@@ -151,6 +151,7 @@
       <ul class="list">
         <li><span class="row-main"><span>Send ANET (L1)</span><span class="row-sub">Review · check the confirm screen · send</span></span><button type="button" class="tip-btn" aria-label="About sending" aria-expanded="false" aria-controls="tip-w-send"></button></li>
         <li><span class="row-main"><span>Fees on a send</span><span class="row-sub">0.00075 ANET in all · 0.00025 ANET to A Network</span></span><button type="button" class="tip-btn" aria-label="About the fees on a send" aria-expanded="false" aria-controls="tip-w-fees"></button></li>
+        <li><span class="row-main"><span>Accounts</span><span class="row-sub">Add, import, rename and switch · as in MetaMask</span></span><button type="button" class="tip-btn" aria-label="About accounts" aria-expanded="false" aria-controls="tip-w-accounts"></button></li>
         <li><span class="row-main"><span>Networks</span><span class="row-sub">BNB Smart Chain, Ethereum, Base and 8 more · one address</span></span><button type="button" class="tip-btn" aria-label="About networks" aria-expanded="false" aria-controls="tip-w-networks"></button></li>
         <li><span class="row-main"><span>Import tokens</span><span class="row-sub">ANRC-20 by symbol · EVM networks by contract</span></span><button type="button" class="tip-btn" aria-label="About importing tokens" aria-expanded="false" aria-controls="tip-w-import"></button></li>
         <li><span class="row-main"><span>Trade</span><span class="row-sub">Swap here at 0.875 % · P2P market, DEX and chart</span></span><button type="button" class="tip-btn" aria-label="About Trade" aria-expanded="false" aria-controls="tip-w-trade"></button></li>
@@ -696,6 +697,16 @@
     <ul>
       <li>ANET Core Wallet for Android (Google Play) and iOS (App Store) is the same wallet as the Chrome extension, with the same fees. It is in testing with A Network's testers; the public release follows Google's and Apple's reviews.</li>
       <li>Your keys stay encrypted on the phone, in the iOS Keychain or Android Keystore-protected storage. Screenshots of the wallet are blocked and it locks itself after the time you choose.</li>
+    </ul>
+  </div>
+  <div id="tip-w-accounts" class="tip" role="dialog" aria-labelledby="tip-w-accounts-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-w-accounts-title">Accounts</h3>
+    <ul>
+      <li>Tap the account name at the top. Your wallet is Account 1. Add account gives the next account of your recovery phrase (m/44'/60'/0'/0/1, /2 …), with one key for ANET Layer 1 and the EVM networks; your phrase restores it, so it needs no extra backup.</li>
+      <li>Import account adds another wallet by its recovery phrase or private key. It is encrypted with your password on this device only, and your phrase does not restore it: keep its own backup.</li>
+      <li>The pencil opens an account: rename it, copy its addresses, show its private key or phrase (your password), or remove it. Names stay on this device.</li>
+      <li>A connected website sees only the accounts you connected it with. Open another account and the site sees none until you connect it too.</li>
     </ul>
   </div>
   <div id="tip-w-networks" class="tip" role="dialog" aria-labelledby="tip-w-networks-title" tabindex="-1" hidden>

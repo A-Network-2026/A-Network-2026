@@ -193,7 +193,11 @@ button.asset-row { width: 100%; border: 0; background: none; font: inherit; text
 .sc-to { margin-top: 2px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 
 /* swap: the asset next to the amount, and the quote lines with their (i) tips */
-.inline .pick { flex: 0 0 104px; }
+.inline .pick { flex: 0 0 124px; }
+/* a token picker shows the chosen token's logo */
+.pick-wrap { position: relative; display: flex; align-items: center; min-width: 0; }
+.pick-logo { position: absolute; left: 11px; width: 20px; height: 20px; border-radius: 50%; pointer-events: none; }
+.pick-logo:not([hidden]) + select { padding-left: 39px; }
 .inline input { min-width: 0; }
 h3 .tip-btn { vertical-align: middle; margin-left: 4px; }
 .quote { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 16px; font-size: 14px; }
@@ -230,6 +234,21 @@ button.row:not(:disabled):hover, a.row:hover { background: var(--soft-2); }
 .net-check { color: var(--blue); font-weight: 700; }
 button.asset-row:disabled { cursor: default; opacity: 0.6; background: none; }
 .btn.small.faucet-btn { margin-top: 12px; color: var(--blue); background: var(--blue-soft); }
+
+/* accounts */
+.acct-btn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; margin-left: -6px; padding: 5px 8px; border: 0; border-radius: 999px; background: transparent; color: var(--text); font: 700 15.5px var(--font); cursor: pointer; }
+.acct-btn:hover { background: var(--soft); }
+.acct-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(11, 18, 32, 0.08); }
+.acct-row { gap: 6px; padding: 0 8px 0 0; }
+.acct-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.acct-row:hover { background: var(--soft-2); }
+.acct-pick .avatar { width: 36px; height: 36px; }
+.tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: 11.5px; font-weight: 600; vertical-align: 1px; }
+.name-edit { display: flex; gap: 8px; align-items: center; }
+.name-edit input { flex: 1; min-width: 0; }
+.row.static { cursor: default; }
+.row .addr-mini { margin-top: 2px; }
 
 /* approval window */
 .rows { display: grid; grid-template-columns: auto 1fr; gap: 0; margin: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }

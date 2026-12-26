@@ -212,6 +212,8 @@ async function bootPopup({ net = '56', bsc = fakeBsc(), base = fakeBase(), kyber
   ctx.AnetWallet = { hasVault: () => true, isUnlocked: () => true, vaultAddress: () => 'ANET', currentAddress: () => 'ANET' };
   ctx.AnetKeyring = {
     resume: async () => true, touch: () => {}, evmAddress: () => ME, evmSource: () => 'phrase',
+    activeAccount: () => ({ id: 'main', kind: 'main', index: 0, name: 'Account 1', address: 'ANET', evm: ME, phrase: true, active: true }),
+    activeAddress: () => 'ANET', accounts: () => [], canAddAccount: () => true,
     signTransaction: async (request) => { signed.push(request); return '0xraw'; },
     broadcast: async () => {
       const last = signed.at(-1);

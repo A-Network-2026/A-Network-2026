@@ -20,15 +20,21 @@
   const PAGE = 50;
   const PENDING_MS = 30 * 60000; // after that, an entry the network never listed shows its date
 
-  /** The chain's entries, newest first. */
-  function list(store, chainId) {
-    return (store && Array.isArray(store[chainId]) ? store[chainId] : []).filter((e) => e && isHash(e.hash));
+  /**
+   * The chain's entries, newest first; with `owner`, only that account's (an entry from before 1.9.0 has no `from`:
+   * Account 1, `main`, sent it).
+   */
+  function list(store, chainId, owner, main) {
+    const me = String(owner || '').toLowerCase(), first = String(main || '').toLowerCase();
+    return (store && Array.isArray(store[chainId]) ? store[chainId] : []).filter((e) => e && isHash(e.hash)
+      && (!me || (e.from ? e.from === me : !first || me === first)));
   }
 
-  /** A new store with `entry` ({ hash, title, detail, at }) first in the chain's list. */
+  /** A new store with `entry` ({ hash, title, detail, at, from }) first in the chain's list. */
   function add(store, chainId, entry) {
     if (!entry || !isHash(entry.hash)) return store || {};
     const e = { hash: entry.hash.toLowerCase(), title: String(entry.title || 'Transaction').slice(0, 40), detail: String(entry.detail || '').slice(0, 80), at: Number(entry.at) || Date.now() };
+    if (/^0x[0-9a-fA-F]{40}$/.test(String(entry.from || ''))) e.from = entry.from.toLowerCase();
     return Object.assign({}, store, { [chainId]: [e, ...list(store, chainId).filter((x) => x.hash !== e.hash)].slice(0, MAX) });
   }
 

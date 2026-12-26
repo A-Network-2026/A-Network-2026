@@ -23,9 +23,28 @@ function getLocal(keys) { return chrome.storage.local.get(keys); }
 function setLocal(obj) { return chrome.storage.local.set(obj); }
 
 async function connectedSites() { return (await getLocal('connectedSites')).connectedSites || {}; }
-async function isConnected(origin) { return !!(await connectedSites())[origin]; }
-async function addSite(origin) {
-  const sites = await connectedSites(); sites[origin] = true; await setLocal({ connectedSites: sites });
+// A site keeps the accounts the user connected it for (MetaMask-style) and sees the open account only if it is one of
+// them. Sites connected before 1.9.0 (`true`, or no list) stand for Account 1, the only account then (walletMain /
+// evmMain, mirrored by lib/keyring.js).
+function granted(entry, address, main) {
+  if (!entry || !address) return false;
+  const list = entry === true || !Array.isArray(entry.accounts) ? [main || address] : entry.accounts;
+  return list.some((a) => String(a || '').toLowerCase() === String(address).toLowerCase());
+}
+function withAccount(entry, address, main) {
+  const base = entry && entry !== true ? entry : {};
+  const list = Array.isArray(base.accounts) ? base.accounts : entry ? [main || address] : [];
+  return Object.assign({}, base, { since: base.since || Date.now(), accounts: [...new Set([...list, address])] });
+}
+async function isConnected(origin) {
+  const s = await getLocal(['connectedSites', 'walletAddress', 'walletMain']);
+  return granted((s.connectedSites || {})[origin], s.walletAddress || '', s.walletMain || '');
+}
+async function addSite(origin, address) {
+  const s = await getLocal(['connectedSites', 'walletMain']);
+  const sites = s.connectedSites || {};
+  sites[origin] = withAccount(sites[origin], address, s.walletMain || '');
+  await setLocal({ connectedSites: sites });
 }
 async function removeSite(origin) {
   const sites = await connectedSites(); delete sites[origin]; await setLocal({ connectedSites: sites });
@@ -41,8 +60,11 @@ async function evmChainId() {
   const id = Number((await getLocal('evmChainId')).evmChainId);
   return EVM.CHAINS[id] ? id : EVM.DEFAULT_CHAIN;
 }
-async function addEvmSite(origin) {
-  const sites = await evmSites(); sites[origin] = { since: Date.now() }; await setLocal({ evmSites: sites });
+async function addEvmSite(origin, address) {
+  const s = await getLocal(['evmSites', 'evmMain']);
+  const sites = s.evmSites || {};
+  sites[origin] = withAccount(sites[origin], address, s.evmMain || '');
+  await setLocal({ evmSites: sites });
 }
 async function removeEvmSite(origin) {
   const sites = await evmSites(); if (!sites[origin]) return; delete sites[origin]; await setLocal({ evmSites: sites });
@@ -120,7 +142,7 @@ async function handleEvmRequest(port, origin, id, method, rawParams) {
     const params = Array.isArray(rawParams) ? rawParams : [];
     const chainId = await evmChainId();
     const account = await evmAddress();
-    const connected = !!(await evmSites())[origin] && !!account;
+    const connected = granted((await evmSites())[origin], account, (await getLocal('evmMain')).evmMain || '');
     const requireConnected = () => {
       if (!connected) throw EVM.rpcError(EVM.ERR.unauthorized, 'Not connected. Request accounts first (eth_requestAccounts).');
     };
@@ -283,8 +305,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       const p = await pendingRequest(msg.reqId);
       if (p) {
         if (p.method === 'connect') {
-          await addSite(p.origin);
           const addr = await walletAddress();
+          await addSite(p.origin, addr);
           replyTo(p, { result: { address: addr } });
           broadcast(p.origin, 'connect', { address: addr });
         } else if (p.ns === 'evm' && p.method === 'eth_requestAccounts') {
@@ -292,7 +314,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           if (!addr) {
             replyTo(p, { error: { code: EVM.ERR.unauthorized, message: 'Unlock ANET Core Wallet and try again.' } });
           } else {
-            await addEvmSite(p.origin);
+            await addEvmSite(p.origin, addr);
             replyTo(p, { result: [addr] });
             broadcast(p.origin, 'connect', { chainId: EVM.toHex(await evmChainId()) }, 'evm');
             broadcast(p.origin, 'accountsChanged', [addr], 'evm');
@@ -313,14 +335,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       return sendResponse({ ok: true });
     }
     if (msg.type === 'WALLET_CHANGED') {
-      // popup unlocked/created/imported/forgot — tell the sites the user approved. A page that only made a
-      // request (and was never connected) learns nothing, not even the address.
-      const addr = await walletAddress();
-      const sites = await connectedSites();
-      ports.forEach((pt) => { if (pt._origin && sites[pt._origin]) broadcastPort(pt, 'accountsChanged', addr ? [addr] : []); });
-      const evmAddr = await evmAddress();
-      const evm = await evmSites();
-      ports.forEach((pt) => { if (pt._origin && evm[pt._origin]) broadcastPort(pt, 'accountsChanged', evmAddr ? [evmAddr] : [], 'evm'); });
+      // popup unlocked/created/imported/forgot/switched accounts — tell the sites the user approved: the open account
+      // where they were connected for it, else no account. A page that only made a request (and was never connected)
+      // learns nothing, not even the address.
+      const s = await getLocal(['walletAddress', 'walletMain', 'connectedSites', 'evmAddress', 'evmMain', 'evmSites']);
+      const addr = s.walletAddress || '', sites = s.connectedSites || {};
+      ports.forEach((pt) => { if (pt._origin && sites[pt._origin]) broadcastPort(pt, 'accountsChanged', granted(sites[pt._origin], addr, s.walletMain) ? [addr] : []); });
+      const evmAddr = s.evmAddress || '', evm = s.evmSites || {};
+      ports.forEach((pt) => { if (pt._origin && evm[pt._origin]) broadcastPort(pt, 'accountsChanged', granted(evm[pt._origin], evmAddr, s.evmMain) ? [evmAddr] : [], 'evm'); });
       return sendResponse({ ok: true });
     }
   })();

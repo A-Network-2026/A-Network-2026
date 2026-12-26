@@ -195,6 +195,23 @@ const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000
 window.anet.on('accountsChanged', (accts) => { /* … */ });
 ```
 
+## Changes in 1.9.0
+
+- **Accounts** (MetaMask-style, `lib/keyring.js`): the wallet is Account 1, unchanged. **Add account** derives the next
+  key of its recovery phrase (`m/44'/60'/0'/0/1`, `/2`, …; the same key signs on ANET Layer 1 and the EVM networks), so
+  the phrase restores it; **Import account** keeps another wallet's recovery phrase or private key, encrypted with the
+  wallet's password (`anet:web:accounts:v1`, AES-256-GCM under the keystore's password-derived key). Rename, switch,
+  show an account's private key or phrase (password) and remove accounts; the header shows the open account. An account
+  record that does not open as recorded is never used: Account 1 opens instead.
+- **Sites per account**: a site keeps the accounts it was connected for and sees the open account only if it is one
+  of them (`accountsChanged` with no account otherwise, until the user connects it too). Sites connected before 1.9.0
+  stand for Account 1. Activity's list of what this wallet sent is per account.
+- **Token logos** on every token: POL, AVAX, SEI and MON added (web3icons, MIT), tokens without a logo get their
+  letters on a color of their own, and the Swap and Send pickers show the chosen token's logo.
+- Checked on the A Network testnet from the popup in Chrome: Get test ANET sealed 1 test ANET (100,000,000 ANTS); a
+  Send of 0.1 test ANET cost 0.10075 (two network fees of 25,000 ANTS and the 25,000 ANTS ANET Core Wallet fee, which
+  the fee wallet received).
+
 ## Changes in 1.8.0
 
 - **Networks**: Base, Arbitrum One, OP Mainnet, Polygon, Linea, Avalanche C-Chain, zkSync Era, Monad and Sei, and eight

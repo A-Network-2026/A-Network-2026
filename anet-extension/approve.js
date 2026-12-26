@@ -60,7 +60,8 @@ async function nextTransferNonce(wallet) {
   return data.next_nonce;
 }
 
-const walletAddress = () => (W() && (W().isUnlocked() ? W().currentAddress() : W().vaultAddress())) || '';
+// The open account, or while locked the account that unlocking opens (lib/keyring.js: one of several accounts).
+const walletAddress = () => (W() && (W().isUnlocked() ? W().currentAddress() : (window.AnetKeyring ? window.AnetKeyring.activeAddress() : W().vaultAddress()))) || '';
 
 async function loadNextNonce() {
   try { nextNonce = await nextTransferNonce(walletAddress()); } catch (_) { nextNonce = null; }

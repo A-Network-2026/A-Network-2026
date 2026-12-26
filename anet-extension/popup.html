@@ -11,7 +11,8 @@
   <div class="wrap">
     <header class="hdr">
       <img src="icons/icon-48.png" alt="" class="logo">
-      <div class="hdr-title">ANET Core Wallet</div>
+      <div class="hdr-title" id="hdr-title">ANET Core Wallet</div>
+      <button type="button" class="acct-btn" id="acct-btn" aria-label="Accounts" hidden><span class="avatar" id="acct-avatar" aria-hidden="true"></span><span class="acct-name" id="acct-name"></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
       <button class="icon-btn" id="lock-btn" title="Lock" aria-label="Lock" hidden>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
       </button>
@@ -177,7 +178,7 @@
       <button class="btn link back" id="send-back">← Back</button>
       <h3 id="send-title">Send ANET</h3>
       <label for="send-asset" id="send-asset-lbl" hidden>Asset</label>
-      <select id="send-asset" hidden></select>
+      <span class="pick-wrap"><img class="pick-logo" id="send-asset-logo" alt="" hidden><select id="send-asset" hidden></select></span>
       <label for="send-to" id="send-to-lbl">Recipient address or .ant name</label>
       <input type="text" id="send-to" placeholder="ANET… or name.ant" autocomplete="off" spellcheck="false">
       <label for="send-amount" id="send-amount-lbl">Amount (ANET)</label>
@@ -240,7 +241,7 @@
       </div>
       <label for="swap-amount">From</label>
       <div class="inline">
-        <select id="swap-from" class="pick" aria-label="From asset"></select>
+        <span class="pick-wrap pick"><img class="pick-logo" id="swap-from-logo" alt="" hidden><select id="swap-from" aria-label="From asset"></select></span>
         <input type="number" id="swap-amount" placeholder="0.00" min="0" step="any">
       </div>
       <div class="send-meta">
@@ -248,7 +249,7 @@
         <span class="link" id="swap-max">MAX</span>
       </div>
       <label for="swap-to">To</label>
-      <select id="swap-to"></select>
+      <span class="pick-wrap"><img class="pick-logo" id="swap-to-logo" alt="" hidden><select id="swap-to"></select></span>
       <div class="quote" id="swap-quote" hidden>
         <div class="q-row"><span>You receive</span><b id="sq-out"></b></div>
         <div class="q-row"><span>Minimum received <button type="button" class="tip-btn" id="sq-min-tip-btn" data-tip="tip-sq-min" aria-label="About the minimum" aria-expanded="false"></button></span><b id="sq-min"></b></div>
@@ -337,11 +338,54 @@
       <div id="sites-list" class="sites-list"></div>
     </section>
 
+    <!-- ACCOUNTS: switch, add, import; each opens its details (lib/keyring.js) -->
+    <section id="view-accounts" class="view" hidden>
+      <button class="btn link back" id="accounts-back">← Back</button>
+      <h3>Accounts <button type="button" class="tip-btn" data-tip="tip-accounts" aria-label="About accounts" aria-expanded="false"></button></h3>
+      <div class="tip" id="tip-accounts" hidden>
+        <p>Add account: the next account of your recovery phrase (m/44'/60'/0'/0/1, /2 …). One key signs on ANET Layer 1 and on the EVM networks. Your recovery phrase restores these accounts: import it, then add accounts again.</p>
+        <p>Import account: another wallet's recovery phrase or private key, encrypted with your password on this device only. Your recovery phrase does not restore it, so keep its own backup.</p>
+        <p>Names stay on this device. A connected site sees only the accounts you connected it with.</p>
+      </div>
+      <div class="asset-list" id="accounts-list"></div>
+      <button class="btn primary" id="account-add">+ Add account</button>
+      <button class="btn ghost" id="account-import-open">Import account</button>
+    </section>
+
+    <!-- IMPORT ACCOUNT: another wallet's recovery phrase or private key -->
+    <section id="view-account-import" class="view" hidden>
+      <button class="btn link back" id="account-import-back">← Back</button>
+      <h3>Import account</h3>
+      <label for="account-import-secret">Recovery phrase or private key</label>
+      <textarea id="account-import-secret" rows="3" placeholder="word word word…  or  0x… hex key" autocomplete="off" spellcheck="false"></textarea>
+      <label for="account-import-name">Name</label>
+      <input type="text" id="account-import-name" maxlength="24" placeholder="Optional" autocomplete="off" spellcheck="false">
+      <p class="fine">Encrypted with your password on this device only. Keep this account's own backup: your recovery phrase does not restore it.</p>
+      <div class="info" id="account-import-info"></div>
+      <button class="btn primary" id="account-import-btn">Import</button>
+    </section>
+
+    <!-- ACCOUNT: name, addresses, backup, remove -->
+    <section id="view-account" class="view" hidden>
+      <button class="btn link back" id="account-back">← Back</button>
+      <h3>Account details</h3>
+      <label for="account-name">Name</label>
+      <div class="name-edit"><input type="text" id="account-name" maxlength="24" autocomplete="off" spellcheck="false"><button class="btn small" id="account-name-save">Save</button></div>
+      <div class="list">
+        <button class="row" id="account-copy-anet" title="Copy"><span>ANET L1<small class="addr-mini" id="account-anet"></small></span><span aria-hidden="true">⧉</span></button>
+        <button class="row" id="account-copy-evm" title="Copy"><span>EVM networks<small class="addr-mini" id="account-evm"></small></span><span aria-hidden="true">⧉</span></button>
+        <div class="row static"><span>Type</span><span class="muted" id="account-kind"></span></div>
+      </div>
+      <button class="btn ghost" id="account-reveal">Show private key</button>
+      <button class="btn link danger" id="account-remove">Remove account</button>
+    </section>
+
     <!-- MENU -->
     <section id="view-menu" class="view" hidden>
       <button class="btn link back" id="menu-back">← Back</button>
       <h3>Menu</h3>
       <div class="list">
+        <button class="row" id="menu-accounts"><span>Accounts</span><span class="muted" id="menu-acct"></span></button>
         <button class="row" id="menu-activity"><span>Activity</span></button>
         <button class="row" id="menu-networks"><span>Networks</span><span class="muted" id="menu-net"></span></button>
         <button class="row" id="menu-sites"><span>Connected sites</span></button>

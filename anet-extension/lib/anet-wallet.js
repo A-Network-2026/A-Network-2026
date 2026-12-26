@@ -429,6 +429,8 @@
     // expose pure helpers for callers that build payloads/amounts
     canonicalJson: canonicalJson,
     addressFromSecret: function (secret) { return api.previewAddress(secret); },
+    /** The 32-byte key of a secret, by the rule above (the caller wipes it). For the keyring's imported accounts. */
+    keyFromSecret: function (secret) { return secretToPrivateKey(secret); },
 
     /**
      * Action types are lowercase snake_case names (the L1 lowercases and trims them before it checks a

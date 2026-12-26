@@ -25,6 +25,12 @@ Chain":
 - Activity. Every transaction opens on AnetScan, BscScan or Etherscan.
 - Test networks. Show the ANET testnet in Settings to build and test with free test ANET.
 
+**Then: 1.9.0** (in this repository): accounts (add, import, rename, switch, remove; sites see only the accounts
+they were connected for) and token logos everywhere. Add to the full description:
+
+- Accounts. Add accounts from your recovery phrase or import other wallets by phrase or private key, name them, and
+  switch in one tap. A site sees only the accounts you connected it with.
+
 **Then: 1.8.0** (in this repository): more EVM networks, full history, Swap on them, the testnet faucet and the menu.
 Short description (manifest, 129 of 132 characters): "Self-custody wallet for A Network: ANET Layer 1, BNB Smart
 Chain, Ethereum, Base and more EVM networks. Keys stay on your device." Add to the full description:

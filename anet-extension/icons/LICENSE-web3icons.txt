@@ -1,4 +1,5 @@
-Network logos icons/chain-<id>.svg for 8453, 42161, 10, 137, 59144, 43114, 324, 143 and 1329: web3icons
+Network logos icons/chain-<id>.svg for 8453, 42161, 10, 137, 59144, 43114, 324, 143 and 1329, and coin logos
+icons/tokens/pol.svg, avax.svg and sei.svg (tokens/background): web3icons
 (@web3icons/core 4.1.1, networks/background, clipped to a circle), https://github.com/0xa3k5/web3icons
 
 MIT License

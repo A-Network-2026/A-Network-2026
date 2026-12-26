@@ -171,7 +171,7 @@
         const nonce = Number(BigInt(await E().rpc(req.chainId, 'eth_getTransactionCount', [me, 'pending'])));
         const request = Object.assign({}, prep.request, { nonce });
         result = await K().broadcast(req.chainId, await K().signTransaction(request));
-        if (window.AnetEvmHistory) AnetEvmHistory.record(req.chainId, { hash: result, title: 'Site transaction', detail: String(req.origin || '').replace(/^https?:\/\//, '') });
+        if (window.AnetEvmHistory) AnetEvmHistory.record(req.chainId, { hash: result, from: K().evmAddress(), title: 'Site transaction', detail: String(req.origin || '').replace(/^https?:\/\//, '') });
         showSent(result);
       } else if (req.method === 'personal_sign') {
         result = await K().signMessage(req.params.message);

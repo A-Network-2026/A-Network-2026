@@ -11,15 +11,22 @@
  *    ANET address (a wallet imported from a private key, or made by 1.2.x);
  *  - an unlocked session until auto-lock: the password-derived key in chrome.storage.session (memory only,
  *    extension pages only). The worker removes it when the time is up.
+ * Added in 1.9.0, also next to it: 'anet:web:accounts:v1', more accounts (MetaMask-style). The wallet above is
+ * Account 1. "Add account" derives the next key of its phrase (m/44'/60'/0'/0/1, /2, …), which signs on ANET and the
+ * EVM networks alike, so the phrase restores it; "Import account" keeps another phrase or key, sealed like the phrase
+ * above. Names are not secret. One account is active: the session opens it, sites see it.
  */
 (function (root) {
   'use strict';
 
   const KEYSTORE_KEY = 'anet:web:keystore:v1';
   const PHRASE_KEY = 'anet:web:phrase:v1';
+  const ACCOUNTS_KEY = 'anet:web:accounts:v1';
   const SESSION_KEY = 'acw:session';
   const EVM_PATH = "m/44'/60'/0'/0/0";
   const DEFAULT_AUTOLOCK_MIN = 15;
+  const MAX_ACCOUNTS = 20;
+  const MAX_NAME = 24;
 
   const N = () => root.AnetNoble;
   const W = () => root.AnetWallet;
@@ -27,7 +34,8 @@
   const storage = () => (root.chrome && root.chrome.storage) || null;
 
   let evm = null;       // ethers Wallet / HDNodeWallet while unlocked
-  let source = '';      // 'phrase' | 'key'
+  let source = '';      // 'phrase' | 'key' | 'derived'
+  let current = '';     // the open account's id ('main' for Account 1)
   let lastTouch = 0;
 
   function loadJson(key) {
@@ -36,6 +44,23 @@
   const wipe = (b) => { try { if (b && b.fill) b.fill(0); } catch (_) {} };
   const isHexKey = (s) => /^(0x)?[0-9a-fA-F]{64}$/.test(String(s || '').trim());
   const standardPhrase = (p) => String(p || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const sameAddr = (a, b) => String(a || '').toUpperCase() === String(b || '').toUpperCase();
+  const derive = (phrase, index) => E().HDNodeWallet.fromPhrase(standardPhrase(phrase), undefined, `m/44'/60'/0'/0/${index}`);
+  const cleanName = (name) => String(name == null ? '' : name).replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAX_NAME);
+
+  // { v, active, mainName, mainEvm, list: [{ id, kind: 'derived', index | kind: 'imported', key, phrase?, name, address, evm }] }
+  function loadAccounts() {
+    const rec = loadJson(ACCOUNTS_KEY);
+    return rec && rec.v === 1 && Array.isArray(rec.list) ? rec : { v: 1, active: 'main', mainName: '', mainEvm: '', list: [] };
+  }
+  const saveAccounts = (rec) => root.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(rec));
+  function nextName(rec) {
+    const taken = new Set([rec.mainName || 'Account 1', ...rec.list.map((a) => a.name)]);
+    let n = rec.list.length + 2;
+    while (taken.has(`Account ${n}`)) n++;
+    return `Account ${n}`;
+  }
+  const mainPhraseRecord = (ks) => { const ph = loadJson(PHRASE_KEY); return ph && ks && sameAddr(ph.address, ks.address) ? ph : null; };
 
   function isMnemonic(text) {
     try { return !isHexKey(text) && E().Mnemonic.isValidMnemonic(standardPhrase(text)); } catch (_) { return false; }
@@ -73,7 +98,9 @@
     return new (E().Wallet)('0x' + N().bytesToHex(priv));
   }
 
-  // Decrypts with the password-derived key and loads both accounts into this page's memory.
+  // Decrypts with the password-derived key and loads the active account into this page's memory: Account 1 (the
+  // keystore), a key derived from its phrase, or an imported one. An account that does not open as recorded (wrong
+  // address, damaged record) is never used: Account 1 opens instead.
   async function openVault(bits) {
     const ks = loadJson(KEYSTORE_KEY);
     if (!ks) throw new Error('No wallet on this device.');
@@ -81,26 +108,68 @@
     let phrase = '';
     try {
       if (priv.length !== 32) throw new Error('Decrypted key has an invalid length.');
-      const ph = loadJson(PHRASE_KEY);
-      if (ph && String(ph.address).toUpperCase() === String(ks.address).toUpperCase()) {
+      const ph = mainPhraseRecord(ks);
+      if (ph) {
         const bytes = await open(bits, ph.iv, ph.ciphertext);
         phrase = new TextDecoder().decode(bytes);
         wipe(bytes);
       }
-      // ANET: the 1.2.x import of a 64-hex key, so address and signatures are unchanged.
-      await W().importSecret({ secret: N().bytesToHex(priv), persist: false });
-      evm = evmAccount(phrase, priv);
-      source = phrase ? 'phrase' : 'key';
+      const rec = loadAccounts();
+      const acct = rec.list.find((a) => a.id === rec.active);
+      let opened = false;
+      if (acct) {
+        try { opened = await openAccount(bits, acct, phrase); } catch (_) { opened = false; }
+      }
+      if (!opened) {
+        // ANET: the 1.2.x import of a 64-hex key, so address and signatures are unchanged.
+        await W().importSecret({ secret: N().bytesToHex(priv), persist: false });
+        evm = evmAccount(phrase, priv);
+        source = phrase ? 'phrase' : 'key';
+        current = 'main';
+        if (rec.active !== 'main' || rec.mainEvm !== evm.address) { rec.active = 'main'; rec.mainEvm = evm.address; saveAccounts(rec); }
+      }
     } finally { wipe(priv); }
     W().setAutoLockMs((await autoLockMin()) * 60000);
     await mirror();
+  }
+
+  // An added account: true once its ANET key and EVM account are loaded and match the record.
+  async function openAccount(bits, acct, mainPhrase) {
+    if (acct.kind === 'derived') {
+      if (!mainPhrase) return false;
+      const hd = derive(mainPhrase, acct.index);
+      if (!sameAddr(await W().importSecret({ secret: hd.privateKey.slice(2), persist: false }), acct.address)) return false;
+      evm = hd; source = 'derived'; current = acct.id;
+      return true;
+    }
+    if (acct.kind !== 'imported' || !acct.key) return false;
+    const key = await open(bits, acct.key.iv, acct.key.ciphertext);
+    try {
+      let own = '';
+      if (acct.phrase) { const b = await open(bits, acct.phrase.iv, acct.phrase.ciphertext); own = new TextDecoder().decode(b); wipe(b); }
+      if (key.length !== 32 || !sameAddr(await W().importSecret({ secret: N().bytesToHex(key), persist: false }), acct.address)) return false;
+      evm = evmAccount(own, key); source = own ? 'phrase' : 'key'; current = acct.id;
+      return true;
+    } finally { wipe(key); }
+  }
+
+  // The session's password-derived key: adding, importing and switching accounts happen in an unlocked wallet.
+  async function sessionBits() {
+    const s = storage();
+    const rec = s && s.session ? (await s.session.get(SESSION_KEY))[SESSION_KEY] : null;
+    if (!api.isUnlocked() || !rec || !(rec.until > Date.now())) throw new Error('Wallet is locked. Unlock it and try again.');
+    return N().hexToBytes(rec.key);
   }
 
   /** Public addresses for the worker (which answers sites with them) and the popup's locked screens. */
   async function mirror() {
     const s = storage();
     if (!s || !evm || !W().isUnlocked()) return;
-    const next = { walletAddress: W().currentAddress(), evmAddress: evm.address, evmSource: source };
+    const ks = loadJson(KEYSTORE_KEY) || {}, rec = loadAccounts();
+    const next = {
+      walletAddress: W().currentAddress(), evmAddress: evm.address, evmSource: source,
+      walletMain: String(ks.address || '').toUpperCase(), evmMain: rec.mainEvm || '', // Account 1: what sites connected before 1.9.0 saw
+    };
     const now = await s.local.get(Object.keys(next));
     if (Object.keys(next).every((k) => now[k] === next[k])) return;
     await s.local.set(next);
@@ -118,17 +187,172 @@
   function lockHere() {
     evm = null;
     source = '';
+    current = '';
     if (W() && W().isUnlocked()) W().lock();
   }
 
   const api = {
     EVM_PATH,
+    MAX_ACCOUNTS,
+    MAX_NAME,
     isMnemonic,
     standardPhrase,
     isUnlocked: () => !!(evm && W() && W().isUnlocked()),
     evmAddress: () => (evm ? evm.address : ''),
     evmSource: () => source,
     autoLockMin,
+
+    /**
+     * The accounts on this device, Account 1 first: { id, kind: 'main' | 'derived' | 'imported', index, name, address,
+     * evm, active }. No unlock needed (no secret in it); evm is '' for Account 1 until it was opened once.
+     */
+    accounts() {
+      const ks = loadJson(KEYSTORE_KEY);
+      if (!ks) return [];
+      const rec = loadAccounts();
+      const active = api.isUnlocked() && current ? current : rec.list.some((a) => a.id === rec.active) ? rec.active : 'main';
+      return [{ id: 'main', kind: 'main', index: 0, name: rec.mainName || 'Account 1', address: String(ks.address).toUpperCase(), evm: rec.mainEvm || '', phrase: !!mainPhraseRecord(ks) },
+        ...rec.list.map((a) => ({ id: a.id, kind: a.kind, index: a.kind === 'derived' ? a.index : null, name: a.name, address: a.address, evm: a.evm, phrase: !!a.phrase }))]
+        .map((a) => Object.assign(a, { active: a.id === active }));
+    },
+    activeAccount: () => api.accounts().find((a) => a.active) || null,
+    /** The active account's ANET address, also while locked ('' without a wallet). */
+    activeAddress: () => { const a = api.activeAccount(); return a ? a.address : ''; },
+    /** Add account needs Account 1's recovery phrase (a wallet imported from a key has none). */
+    canAddAccount: () => !!mainPhraseRecord(loadJson(KEYSTORE_KEY)),
+
+    /** Opens another account in this unlocked wallet; sites hear the change (mirror). */
+    async switchTo(id) {
+      const rec = loadAccounts();
+      if (id !== 'main' && !rec.list.some((a) => a.id === id)) throw new Error('No such account.');
+      if (api.isUnlocked() && current === id) return;
+      const bits = await sessionBits();
+      try {
+        rec.active = id;
+        saveAccounts(rec);
+        await openVault(bits);
+      } finally { wipe(bits); }
+      if (current !== id) throw new Error('That account could not be opened, so Account 1 is open.');
+    },
+
+    /** The next account of Account 1's recovery phrase (the lowest free index from 1), opened. Returns its ANET address. */
+    async addAccount(name) {
+      const ks = loadJson(KEYSTORE_KEY), ph = mainPhraseRecord(ks);
+      if (!ph) throw new Error('This wallet has no recovery phrase to add accounts from. Import an account instead.');
+      const rec = loadAccounts();
+      if (rec.list.length + 1 >= MAX_ACCOUNTS) throw new Error(`A wallet holds up to ${MAX_ACCOUNTS} accounts.`);
+      const bits = await sessionBits();
+      try {
+        const bytes = await open(bits, ph.iv, ph.ciphertext);
+        const phrase = new TextDecoder().decode(bytes);
+        wipe(bytes);
+        const used = new Set(rec.list.filter((a) => a.kind === 'derived').map((a) => a.index));
+        let index = 1;
+        while (used.has(index)) index++;
+        const hd = derive(phrase, index);
+        const address = W().addressFromSecret(hd.privateKey.slice(2));
+        if (rec.list.some((a) => sameAddr(a.address, address))) throw new Error('This account is already in the wallet.');
+        rec.list.push({ id: `d${index}`, kind: 'derived', index, name: cleanName(name) || nextName(rec), address, evm: hd.address, createdAt: Date.now() });
+        rec.active = `d${index}`;
+        saveAccounts(rec);
+        await openVault(bits);
+        return address;
+      } finally { wipe(bits); }
+    },
+
+    /**
+     * Imports another wallet's recovery phrase or private key as an account (ANET and EVM by the same rules as Account
+     * 1), sealed with the session's password-derived key, and opens it. Returns its ANET address.
+     */
+    async importAccount(secret, name) {
+      const trimmed = String(secret == null ? '' : secret).trim();
+      if (!trimmed) throw new Error('Enter a recovery phrase or a private key.');
+      const ks = loadJson(KEYSTORE_KEY);
+      if (!ks) throw new Error('No wallet on this device.');
+      const rec = loadAccounts();
+      if (rec.list.length + 1 >= MAX_ACCOUNTS) throw new Error(`A wallet holds up to ${MAX_ACCOUNTS} accounts.`);
+      const key = W().keyFromSecret(trimmed);
+      try {
+        const address = W().addressFromSecret(N().bytesToHex(key));
+        if (sameAddr(address, ks.address) || rec.list.some((a) => sameAddr(a.address, address))) throw new Error('This account is already in the wallet.');
+        const bits = await sessionBits();
+        try {
+          const own = isMnemonic(trimmed) ? trimmed : '';
+          const entry = {
+            id: `i${N().bytesToHex(root.crypto.getRandomValues(new Uint8Array(6)))}`, kind: 'imported', name: cleanName(name) || nextName(rec),
+            address, evm: evmAccount(own, key).address, key: await seal(bits, key), createdAt: Date.now(),
+          };
+          if (own) entry.phrase = await seal(bits, N().utf8ToBytes(own));
+          rec.list.push(entry);
+          rec.active = entry.id;
+          saveAccounts(rec);
+          await openVault(bits);
+          return address;
+        } finally { wipe(bits); }
+      } finally { wipe(key); }
+    },
+
+    /** Names stay on this device: 1 to 24 characters. Returns the name kept. */
+    renameAccount(id, name) {
+      const n = cleanName(name);
+      if (!n) throw new Error('Enter a name.');
+      const rec = loadAccounts();
+      if (id === 'main') rec.mainName = n;
+      else {
+        const a = rec.list.find((x) => x.id === id);
+        if (!a) throw new Error('No such account.');
+        a.name = n;
+      }
+      saveAccounts(rec);
+      return n;
+    },
+
+    /** Removes an added account from this device (Account 1 is the wallet: Remove wallet removes it). */
+    async removeAccount(id) {
+      if (id === 'main') throw new Error('Account 1 is the wallet itself. Remove the wallet in Settings instead.');
+      const rec = loadAccounts();
+      const at = rec.list.findIndex((a) => a.id === id);
+      if (at < 0) throw new Error('No such account.');
+      const wasOpen = current === id || rec.active === id;
+      rec.list.splice(at, 1);
+      if (wasOpen) rec.active = 'main';
+      saveAccounts(rec);
+      if (wasOpen && api.isUnlocked()) {
+        const bits = await sessionBits();
+        try { await openVault(bits); } finally { wipe(bits); }
+      }
+    },
+
+    /** An account's backup: its recovery phrase when it has one, else its private key. Needs the password. */
+    async revealAccount(id, password) {
+      if (!id || id === 'main') return api.reveal(password);
+      const ks = loadJson(KEYSTORE_KEY);
+      if (!ks) throw new Error('No saved wallet on this device.');
+      const acct = loadAccounts().list.find((a) => a.id === id);
+      if (!acct) throw new Error('No such account.');
+      const bits = await vaultBits(password, ks);
+      try {
+        wipe(await open(bits, ks.cipherparams.iv, ks.ciphertext)); // throws on a wrong password
+        if (acct.kind === 'derived') {
+          const ph = mainPhraseRecord(ks);
+          if (!ph) throw new Error('This wallet has no recovery phrase.');
+          const bytes = await open(bits, ph.iv, ph.ciphertext);
+          const phrase = new TextDecoder().decode(bytes);
+          wipe(bytes);
+          return { kind: 'key', secret: derive(phrase, acct.index).privateKey.slice(2) };
+        }
+        if (acct.phrase) {
+          const bytes = await open(bits, acct.phrase.iv, acct.phrase.ciphertext);
+          const phrase = new TextDecoder().decode(bytes);
+          wipe(bytes);
+          return { kind: 'phrase', secret: phrase };
+        }
+        const key = await open(bits, acct.key.iv, acct.key.ciphertext);
+        const hex = N().bytesToHex(key);
+        wipe(key);
+        return { kind: 'key', secret: hex };
+      } finally { wipe(bits); }
+    },
 
     /** Re-opens the session of another extension page (until auto-lock). False when there is none. */
     async resume() {
@@ -182,6 +406,7 @@
       const bits = await vaultBits(password, ks);
       try {
         root.localStorage.removeItem(PHRASE_KEY);
+        root.localStorage.removeItem(ACCOUNTS_KEY); // accounts were sealed for the keystore just replaced
         if (isMnemonic(trimmed)) {
           const sealed = await seal(bits, N().utf8ToBytes(trimmed));
           root.localStorage.setItem(PHRASE_KEY, JSON.stringify({ v: 1, type: 'anet-web-phrase', address: ks.address, cipher: 'AES-GCM', ...sealed, createdAt: Date.now() }));
@@ -221,11 +446,11 @@
     },
 
     async forget() {
-      try { root.localStorage.removeItem(PHRASE_KEY); } catch (_) {}
+      try { root.localStorage.removeItem(PHRASE_KEY); root.localStorage.removeItem(ACCOUNTS_KEY); } catch (_) {}
       W().forget();
       await api.lock();
       const s = storage();
-      if (s) await s.local.set({ walletAddress: '', evmAddress: '', evmSource: '' });
+      if (s) await s.local.set({ walletAddress: '', evmAddress: '', evmSource: '', walletMain: '', evmMain: '' });
       try { await root.chrome.runtime.sendMessage({ type: 'WALLET_CHANGED' }); } catch (_) {}
     },
 
@@ -261,6 +486,6 @@
     },
   };
 
-  if (W() && W().onLock) W().onLock(() => { evm = null; source = ''; });
+  if (W() && W().onLock) W().onLock(() => { evm = null; source = ''; current = ''; });
   root.AnetKeyring = api;
 })(typeof window !== 'undefined' ? window : globalThis);

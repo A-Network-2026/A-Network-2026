@@ -43,6 +43,7 @@ const evmChain = () => EVM().CHAINS[Number(net)];
 const chainTokens = (chain) => [...chain.tokens, ...AnetUserTokens.list(userTokens, chain.id)];
 const TIP_PHRASE = "From your recovery phrase, path m/44'/60'/0'/0/0: the same phrase shows this address in other wallets. One address for every EVM network.";
 const TIP_KEY = 'This wallet has no recovery phrase, so this address uses the same private key as your ANET address: importing that key in another wallet shows it. One address for every EVM network.';
+const TIP_DERIVED = (i) => `From your recovery phrase, path m/44'/60'/0'/0/${i}: other wallets show this address for the same path, and the same key signs on ANET Layer 1. One address for every EVM network.`;
 
 /* ── helpers ─────────────────────────────────────────────────────── */
 function toast(msg, type = '') {
@@ -56,6 +57,9 @@ function show(viewId) {
   document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== viewId; });
   $('lock-btn').hidden = !(W() && W().isUnlocked()) || viewId === 'view-backup';
   $('menu-btn').hidden = $('lock-btn').hidden;
+  $('acct-btn').hidden = $('lock-btn').hidden; // the open account replaces the title while unlocked
+  $('hdr-title').hidden = !$('acct-btn').hidden;
+  if (!$('acct-btn').hidden) renderAccountBadge();
 }
 function shortAddr(a) { return a ? a.slice(0, 8) + '…' + a.slice(-6) : ''; }
 const tiny = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
@@ -87,11 +91,23 @@ async function route() {
   if (!w.isUnlocked() && K()) { try { await K().resume(); } catch (_) {} } // unlocked elsewhere, before auto-lock
   if (w.isUnlocked()) { openDashboard(); return; }
   if (w.hasVault()) {
-    $('unlock-addr').textContent = w.vaultAddress();
+    $('unlock-addr').textContent = K() ? K().activeAddress() : w.vaultAddress();
     show('view-unlock');
     return;
   }
   show('view-onboarding');
+}
+
+// A phrase with capital letters or extra spaces opens a different wallet than its standard form: the user picks one.
+function choosePhraseForm(secret) {
+  const standard = W().standardPhrase(secret);
+  if (!standard) return secret;
+  const useStandard = window.confirm(
+    'Your phrase has capital letters or extra spaces, and each version opens a different wallet.\n\n' +
+    `OK: standard form (lowercase, single spaces)\n${W().previewAddress(standard)}\n\n` +
+    `Cancel: exactly as typed\n${W().previewAddress(secret)}\n\n` +
+    'Phrases the A Network app creates today use the standard form.');
+  return useStandard ? standard : secret;
 }
 
 /* ── onboarding: welcome → password → recovery phrase → confirm 3 words → ready (or import) ── */
@@ -135,17 +151,7 @@ function initOnboarding() {
     if (!secret) return toast('Enter your recovery phrase or key', 'err');
     if (pw.length < 8 || pw !== $('import-pw2').value) return toast('The passwords do not match', 'err');
     try {
-      const standard = W().standardPhrase(secret);
-      if (standard) {
-        const asTyped = W().previewAddress(secret);
-        const standardAddr = W().previewAddress(standard);
-        const useStandard = window.confirm(
-          'Your phrase has capital letters or extra spaces, and each version opens a different wallet.\n\n' +
-          `OK: standard form (lowercase, single spaces)\n${standardAddr}\n\n` +
-          `Cancel: exactly as typed\n${asTyped}\n\n` +
-          'Phrases the A Network app creates today use the standard form.');
-        if (useStandard) secret = standard;
-      }
+      secret = choosePhraseForm(secret);
       await K().importSecret(secret, pw);
       ['import-secret', 'import-pw', 'import-pw2'].forEach((id) => { $(id).value = ''; });
       $('import-ack').checked = false;
@@ -182,13 +188,14 @@ function endBackup() {
 }
 
 // The backup screen: a phrase as numbered words, a key as text, hidden until Reveal. A new wallet goes on to the check.
-function showBackup(kind, secret, fresh) {
+function showBackup(kind, secret, fresh, account) {
   backupKeyHex = secret;
   backupFresh = !!fresh && kind === 'phrase';
   $('backup-title').textContent = kind === 'phrase' ? 'Save your recovery phrase' : 'Your private key';
   $('backup-text').textContent = kind === 'phrase'
     ? 'Write the 12 words down in order and keep them offline. Anyone with them controls your funds.'
-    : 'This wallet has no recovery phrase. Keep this key offline: anyone with it controls your funds.';
+    : account ? "This account's private key. Keep it offline: anyone with it controls this account's funds."
+      : 'This wallet has no recovery phrase. Keep this key offline: anyone with it controls your funds.';
   const box = $('backup-key');
   box.textContent = '';
   box.className = kind === 'phrase' ? 'key-box words blurred' : 'key-box blurred';
@@ -316,7 +323,8 @@ function renderAccount() {
   $('activity-list').textContent = '';
   showTab(dashTab);
   $('evm-tip-btn').hidden = !isEvm();
-  $('evm-tip-text').textContent = K() && K().evmSource() === 'phrase' ? TIP_PHRASE : TIP_KEY;
+  const src = K() ? K().evmSource() : '', acct = K() ? K().activeAccount() : null;
+  $('evm-tip-text').textContent = src === 'phrase' ? TIP_PHRASE : src === 'derived' && acct ? TIP_DERIVED(acct.index) : TIP_KEY;
   toggleTip('evm-tip', false);
   $('test-pill').hidden = !testNetwork();
   $('names-link').hidden = isEvm() || isTestnet();
@@ -357,15 +365,37 @@ async function loadEvmBalance() {
 }
 
 // The official logos (A Network's own; the others as the DEX shows them, assets/img/tokens).
-const TOKEN_LOGOS = { ANET: 'icons/icon-128.png', WANET: 'icons/icon-128.png', BNB: 'icons/tokens/bnb.png', ETH: 'icons/tokens/eth.png', USDT: 'icons/tokens/usdt.png', USDC: 'icons/tokens/usdc.png' };
+const TOKEN_LOGOS = {
+  ANET: 'icons/icon-128.png', WANET: 'icons/icon-128.png', BNB: 'icons/tokens/bnb.png', TBNB: 'icons/tokens/bnb.png', ETH: 'icons/tokens/eth.png',
+  USDT: 'icons/tokens/usdt.png', USDC: 'icons/tokens/usdc.png', POL: 'icons/tokens/pol.svg', AVAX: 'icons/tokens/avax.svg', SEI: 'icons/tokens/sei.svg', MON: 'icons/chain-143.svg',
+};
+const tokenLogo = (symbol) => TOKEN_LOGOS[String(symbol || '').replace(/^test\s+/i, '').toUpperCase()] || '';
+// A token without a logo: its first letters on a color of its own.
+function initials(el, symbol) {
+  const s = String(symbol || '?');
+  const hue = [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+  el.classList.add('initials');
+  el.textContent = s.slice(0, 2).toUpperCase();
+  el.style.background = `hsl(${hue} 75% 55% / 0.16)`;
+  el.style.color = `hsl(${hue} 70% 50%)`;
+}
+// The token pickers (Swap, Send) show the chosen token's logo.
+function pickLogos() {
+  ['swap-from', 'swap-to', 'send-asset'].forEach((id) => {
+    const sel = $(id), img = $(`${id}-logo`), opt = sel.selectedOptions && sel.selectedOptions[0];
+    const src = opt ? tokenLogo(opt.textContent) : '';
+    img.hidden = !src || sel.hidden;
+    if (src) img.src = src;
+  });
+}
 
 // One row of a token list (the Tokens tab unless `list`): logo (a token carries the badge of its network, `badge`
 // its chain id), name, network and amount. Returns the amount.
 function tokenRow({ symbol, name, sub, amount, badge }, list = $('asset-list')) {
   const row = document.createElement('div'); row.className = 'asset-row';
   const icon = document.createElement('span'); icon.className = 'tok';
-  const logo = TOKEN_LOGOS[String(symbol).toUpperCase()];
-  if (logo) { const img = document.createElement('img'); img.src = logo; img.alt = ''; icon.appendChild(img); } else { icon.classList.add('initials'); icon.textContent = String(symbol).slice(0, 2).toUpperCase(); }
+  const logo = tokenLogo(symbol);
+  if (logo) { const img = document.createElement('img'); img.src = logo; img.alt = ''; icon.appendChild(img); } else initials(icon, symbol);
   if (badge) { const b = document.createElement('img'); b.className = 'badge'; b.alt = ''; chainIcon(b, badge); icon.appendChild(b); }
   const text = document.createElement('span'); text.className = 'tok-text';
   const nm = document.createElement('b'); nm.textContent = name;
@@ -504,7 +534,7 @@ async function loadEvmActivity() {
   }
   if (!isEvm() || evmChain() !== chain || dashTab !== 'activity') return;
   list.textContent = '';
-  const all = AnetEvmHistory.merge(AnetEvmHistory.list(store, chain.id), rows);
+  const all = AnetEvmHistory.merge(AnetEvmHistory.list(store, chain.id, addr, (K().accounts()[0] || {}).evm), rows);
   all.forEach((e) => list.appendChild(evmActivityRow(chain, e)));
   const explorer = EVM().explorerAddress(chain.id, addr);
   if (!indexed) {
@@ -694,7 +724,7 @@ function initDashboard() {
   $('it-back').addEventListener('click', openDashboard);
   $('it-address').addEventListener('input', checkImport);
   $('it-add').addEventListener('click', addImport);
-  $('send-asset').addEventListener('change', () => (isEvm() ? showEvmAvailable() : showL1SendAsset()));
+  $('send-asset').addEventListener('change', () => { pickLogos(); return isEvm() ? showEvmAvailable() : showL1SendAsset(); });
   $('send-back').addEventListener('click', openDashboard);
   $('send-max').addEventListener('click', async () => {
     if (isEvm()) { $('send-amount').value = await evmMax(); return; }
@@ -718,7 +748,7 @@ function initDashboard() {
   $('swc-ok').addEventListener('click', confirmSwap);
   $('swc-cancel').addEventListener('click', () => { show('view-swap'); renderSwapQuote(); });
   $('swc-done').addEventListener('click', openDashboard);
-  $('reveal-btn').addEventListener('click', doReveal);
+  $('reveal-btn').addEventListener('click', () => doReveal());
   $('sites-btn').addEventListener('click', openSites);
   $('sites-back').addEventListener('click', openDashboard);
   $('nav-faucet').addEventListener('click', openFaucet);
@@ -895,6 +925,7 @@ async function openSend() {
     });
     sel.value = 'ANET';
     sel.hidden = !tokens.length; $('send-asset-lbl').hidden = !tokens.length;
+    pickLogos();
     $('send-title').textContent = isTestnet() ? 'Send on Testnet' : 'Send on Layer 1';
     show('view-send');
     loadBalance(W().currentAddress());
@@ -912,6 +943,7 @@ async function openSend() {
     const o = document.createElement('option'); o.value = t.address; o.textContent = t.symbol; sel.appendChild(o);
   });
   show('view-send');
+  pickLogos();
   showEvmAvailable();
 }
 
@@ -1282,7 +1314,7 @@ async function confirmSendEvm() {
     p.prep.request.nonce = Number(BigInt(await EVM().rpc(p.chain.id, 'eth_getTransactionCount', [from, 'pending'])));
     const hash = await K().broadcast(p.chain.id, await K().signTransaction(p.prep.request));
     sent = true;
-    AnetEvmHistory.record(p.chain.id, { hash, title: 'Sent', detail: `${p.amountText} ${p.sym} to ${shortAddr(p.to)}` });
+    AnetEvmHistory.record(p.chain.id, { hash, from: K().evmAddress(), title: 'Sent', detail: `${p.amountText} ${p.sym} to ${shortAddr(p.to)}` });
     $('sc-buttons').hidden = true;
     info.className = 'info ok'; info.textContent = `Sent ${p.amountText} ${p.sym}. `;
     info.appendChild(txLink(p.chain.id, hash));
@@ -1345,11 +1377,13 @@ function openSwap() {
   $('swap-amount').value = '';
   $('swap-info').textContent = '';
   show('view-swap');
+  pickLogos();
   renderSwapQuote();
 }
 
 function refreshSwap(e) {
   if (!isEvm() && e && e.target && e.target.id !== 'swap-amount') l1SwapPair(e.target.id);
+  pickLogos();
   clearTimeout(swapTimer); swapTimer = setTimeout(renderSwapQuote, 400);
 }
 
@@ -1500,8 +1534,8 @@ async function confirmSwap() {
     const hash = await K().broadcast(id, await K().signTransaction(p.prep.request));
     sent = true;
     AnetEvmHistory.record(id, p.needsApproval
-      ? { hash, title: 'Approve', detail: `${units(p.amountIn, p.from)} for ${kyber ? "KyberSwap's router" : 'the A Network fee router'}` }
-      : { hash, title: 'Swap', detail: `${units(p.amountIn, p.from)} → ${p.to.symbol}` });
+      ? { hash, from: K().evmAddress(), title: 'Approve', detail: `${units(p.amountIn, p.from)} for ${kyber ? "KyberSwap's router" : 'the A Network fee router'}` }
+      : { hash, from: K().evmAddress(), title: 'Swap', detail: `${units(p.amountIn, p.from)} → ${p.to.symbol}` });
     $('swc-buttons').hidden = true;
     const say = (text) => { info.textContent = text; info.appendChild(txLink(id, hash)); };
     say(`Sent, waiting for ${chain.name}… `);
@@ -1561,6 +1595,7 @@ function swapLabels(kind) {
 async function openL1Swap() {
   swapLabels('l1');
   ['swap-from', 'swap-to'].forEach((id) => { $(id).textContent = ''; });
+  pickLogos();
   $('swap-amount').value = '';
   $('swap-quote').hidden = true;
   $('swap-btn').disabled = true;
@@ -1577,6 +1612,7 @@ async function openL1Swap() {
     sel.value = String(i && l1SwapSyms.length > 1 ? 1 : 0); // ANET → the first pool's token
   });
   $('swap-info').textContent = pools.length ? '' : `${l1Name()} has no pools yet.`;
+  pickLogos();
   renderSwapQuote();
 }
 
@@ -1718,13 +1754,13 @@ async function confirmL1Swap() {
   $('swc-done').hidden = false;
 }
 
-// Backup: the recovery phrase when the wallet has one, else the private key. Needs the password.
-async function doReveal() {
+// Backup: the recovery phrase when the wallet (or the account `id`) has one, else the private key. Needs the password.
+async function doReveal(id) {
   const pw = prompt('Enter your password to show your recovery phrase or key:');
   if (!pw) return;
   try {
-    const { kind, secret } = await K().reveal(pw);
-    showBackup(kind, secret, false);
+    const { kind, secret } = await (id ? K().revealAccount(id, pw) : K().reveal(pw));
+    showBackup(kind, secret, false, !!id && id !== 'main');
   } catch (e) { toast('Wrong password', 'err'); }
 }
 
@@ -1734,6 +1770,8 @@ async function openSites() {
   const list = $('sites-list');
   const stored = await chrome.storage.local.get(['connectedSites', 'evmSites']);
   const groups = [['connectedSites', 'ANET L1'], ['evmSites', 'EVM networks']];
+  const names = new Map((K() ? K().accounts() : []).flatMap((a) => [[a.address.toLowerCase(), a.name], [String(a.evm).toLowerCase(), a.name]]));
+  const seenBy = (entry) => (entry && Array.isArray(entry.accounts) ? ` · ${entry.accounts.map((x) => names.get(String(x).toLowerCase()) || tiny(String(x))).join(', ')}` : '');
   list.textContent = '';
   let count = 0;
   groups.forEach(([key, label]) => {
@@ -1743,7 +1781,7 @@ async function openSites() {
       const row = document.createElement('div');
       row.className = 'site-item';
       const span = document.createElement('span'); span.textContent = origin;
-      const small = document.createElement('small'); small.textContent = label; span.appendChild(small);
+      const small = document.createElement('small'); small.textContent = label + seenBy(sites[origin]); span.appendChild(small);
       const btn = document.createElement('button'); btn.textContent = 'Disconnect';
       btn.addEventListener('click', async () => {
         delete sites[origin]; await chrome.storage.local.set({ [key]: sites }); openSites();
@@ -1755,6 +1793,151 @@ async function openSites() {
     const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'No connected sites yet.';
     list.appendChild(p);
   }
+}
+
+/* ── accounts: switch, add, import, rename, back up, remove (lib/keyring.js) ── */
+let accountId = ''; // the account on the details screen
+
+// A color mark per address, the same everywhere the account shows.
+function paintAvatar(el, address) {
+  const hex = String(address || '').replace(/^(ANET|0x)/i, '');
+  const hue = (i) => parseInt(hex.slice(i, i + 4) || '0', 16) % 360;
+  el.style.background = `linear-gradient(135deg, hsl(${hue(0)} 72% 58%), hsl(${hue(4)} 68% 42%))`;
+}
+
+function renderAccountBadge() {
+  const a = K() && K().activeAccount();
+  if (!a) return;
+  $('acct-name').textContent = a.name;
+  $('acct-btn').title = `${a.name}: ${a.address}`;
+  paintAvatar($('acct-avatar'), a.address);
+}
+
+function initAccounts() {
+  $('acct-btn').addEventListener('click', openAccounts);
+  $('menu-accounts').addEventListener('click', openAccounts);
+  $('accounts-back').addEventListener('click', openDashboard);
+  $('account-add').addEventListener('click', doAddAccount);
+  $('account-import-open').addEventListener('click', openImportAccount);
+  $('account-import-back').addEventListener('click', openAccounts);
+  $('account-import-btn').addEventListener('click', doImportAccount);
+  $('account-back').addEventListener('click', openAccounts);
+  $('account-name-save').addEventListener('click', saveAccountName);
+  $('account-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveAccountName(); });
+  [['account-copy-anet', 'account-anet'], ['account-copy-evm', 'account-evm']].forEach(([btn, id]) => $(btn).addEventListener('click', () => {
+    if (!$(id).title) return;
+    navigator.clipboard.writeText($(id).title);
+    toast('Address copied', 'ok');
+  }));
+  $('account-reveal').addEventListener('click', () => doReveal(accountId));
+  $('account-remove').addEventListener('click', doRemoveAccount);
+}
+
+// Every account: tap to open it, the pencil for its details. The open one is checked.
+function openAccounts() {
+  if (signing) return toast('Wait until the transaction is sent.', 'err');
+  const list = $('accounts-list');
+  list.textContent = '';
+  K().accounts().forEach((a) => {
+    const row = document.createElement('div'); row.className = 'asset-row acct-row';
+    const pick = document.createElement('button'); pick.type = 'button'; pick.className = 'acct-pick';
+    const av = document.createElement('span'); av.className = 'avatar'; paintAvatar(av, a.address);
+    const text = document.createElement('span'); text.className = 'tok-text';
+    const name = document.createElement('b'); name.textContent = a.name;
+    if (a.kind === 'imported') { const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = 'Imported'; name.appendChild(tag); }
+    const sub = document.createElement('small'); sub.textContent = a.evm ? `${tiny(a.address)} · ${tiny(a.evm)}` : tiny(a.address);
+    text.append(name, sub);
+    pick.append(av, text);
+    pick.addEventListener('click', () => switchAccount(a.id));
+    row.appendChild(pick);
+    if (a.active) { const mark = document.createElement('span'); mark.className = 'net-check'; mark.textContent = '✓'; mark.setAttribute('aria-label', 'Open account'); row.appendChild(mark); }
+    const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'icon-btn'; edit.setAttribute('aria-label', `Details of ${a.name}`);
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    [['viewBox', '0 0 24 24'], ['width', '17'], ['height', '17'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '1.8'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round'], ['aria-hidden', 'true']].forEach(([k, v]) => svg.setAttribute(k, v));
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', 'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4');
+    svg.appendChild(path); edit.appendChild(svg);
+    edit.addEventListener('click', () => openAccountDetails(a.id));
+    row.appendChild(edit);
+    list.appendChild(row);
+  });
+  $('account-add').hidden = !K().canAddAccount();
+  toggleTip('tip-accounts', false);
+  show('view-accounts');
+}
+
+// Opens another account: balances, history and sites follow it. Nothing reviewed for the last one can be signed.
+async function switchAccount(id) {
+  if (signing) return toast('Wait until the transaction is sent.', 'err');
+  sendPlan = null; swapPlan = null;
+  try { await K().switchTo(id); } catch (e) { toast(e.message || 'That account could not be opened', 'err'); }
+  openDashboard();
+}
+
+async function doAddAccount() {
+  const btn = $('account-add');
+  btn.disabled = true;
+  try {
+    sendPlan = null; swapPlan = null;
+    await K().addAccount();
+    toast(`${K().activeAccount().name} added`, 'ok');
+    openDashboard();
+  } catch (e) { toast(e.message || 'Could not add an account', 'err'); } finally { btn.disabled = false; }
+}
+
+function openImportAccount() {
+  ['account-import-secret', 'account-import-name'].forEach((id) => { $(id).value = ''; });
+  $('account-import-info').className = 'info'; $('account-import-info').textContent = '';
+  show('view-account-import');
+}
+
+async function doImportAccount() {
+  const info = $('account-import-info'), btn = $('account-import-btn');
+  let secret = $('account-import-secret').value.trim();
+  if (!secret) { info.className = 'info err'; info.textContent = 'Enter a recovery phrase or a private key.'; return; }
+  secret = choosePhraseForm(secret);
+  btn.disabled = true;
+  try {
+    sendPlan = null; swapPlan = null;
+    await K().importAccount(secret, $('account-import-name').value);
+    ['account-import-secret', 'account-import-name'].forEach((id) => { $(id).value = ''; });
+    toast(`${K().activeAccount().name} imported`, 'ok');
+    openDashboard();
+  } catch (e) { info.className = 'info err'; info.textContent = e.message || 'Import failed'; } finally { btn.disabled = false; }
+}
+
+function openAccountDetails(id) {
+  const a = K().accounts().find((x) => x.id === id);
+  if (!a) return openAccounts();
+  accountId = id;
+  $('account-name').value = a.name;
+  $('account-anet').textContent = shortAddr(a.address); $('account-anet').title = a.address;
+  $('account-evm').textContent = a.evm ? shortAddr(a.evm) : 'Shown once this account is open'; $('account-evm').title = a.evm || '';
+  $('account-kind').textContent = a.kind === 'imported' ? (a.phrase ? 'Imported recovery phrase' : 'Imported private key')
+    : a.kind === 'derived' ? `Recovery phrase · m/44'/60'/0'/0/${a.index}` : a.phrase ? 'Recovery phrase' : 'Private key';
+  $('account-reveal').textContent = a.phrase ? 'Show recovery phrase' : 'Show private key';
+  $('account-remove').hidden = a.kind === 'main';
+  show('view-account');
+}
+
+function saveAccountName() {
+  try {
+    $('account-name').value = K().renameAccount(accountId, $('account-name').value);
+    renderAccountBadge();
+    toast('Name saved', 'ok');
+  } catch (e) { toast(e.message || 'Could not save the name', 'err'); }
+}
+
+async function doRemoveAccount() {
+  const a = K().accounts().find((x) => x.id === accountId);
+  if (!a || a.kind === 'main') return;
+  const keep = a.kind === 'imported' ? 'Keep its recovery phrase or private key: your recovery phrase does not restore it.' : 'Add account gives it back from your recovery phrase.';
+  if (!confirm(`Remove ${a.name} from this device? ${keep}`)) return;
+  try {
+    sendPlan = null; swapPlan = null;
+    await K().removeAccount(a.id);
+    toast(`${a.name} removed`, 'ok');
+    openAccounts();
+  } catch (e) { toast(e.message || 'Could not remove the account', 'err'); }
 }
 
 /* ── menu: the wallet's places and links, Lock, and what is coming ── */
@@ -1773,6 +1956,7 @@ function initMenu() {
 const version = () => { try { return chrome.runtime.getManifest().version; } catch (_) { return ''; } };
 
 function openMenu() {
+  $('menu-acct').textContent = ((K() && K().activeAccount()) || {}).name || '';
   $('menu-net').textContent = (networkList().find((n) => n.value === net) || {}).name || '';
   $('menu-version').textContent = version();
   toggleTip('tip-soon', false);
@@ -1944,8 +2128,9 @@ function exportAddresses() {
     evm: {
       networks: EVM().CHAIN_LIST.filter((c) => !c.testnet).map((c) => `${c.name} (${c.id})`),
       address: K().evmAddress(),
-      derivation: K().evmSource() === 'phrase' ? "BIP-44 m/44'/60'/0'/0/0 of the recovery phrase" : 'the same private key as the ANET address',
+      derivation: K().evmSource() === 'phrase' ? "BIP-44 m/44'/60'/0'/0/0 of the recovery phrase" : K().evmSource() === 'derived' ? `BIP-44 m/44'/60'/0'/0/${K().activeAccount().index} of the recovery phrase` : 'the same private key as the ANET address',
     },
+    accounts: K().accounts().map((a) => ({ name: a.name, type: a.kind === 'main' ? 'Account 1' : a.kind, anet: a.address, evm: a.evm || null })),
   };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
@@ -1985,9 +2170,9 @@ function watchSession() {
 
 /* ── boot ────────────────────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', async () => {
-  initOnboarding(); initUnlock(); initDashboard(); initMenu(); initSettings();
+  initOnboarding(); initUnlock(); initDashboard(); initMenu(); initAccounts(); initSettings();
   // keep the mirrored address in sync if a vault already exists
-  if (W() && W().hasVault()) chrome.storage.local.set({ walletAddress: W().vaultAddress() });
+  if (W() && W().hasVault()) chrome.storage.local.set({ walletAddress: K() ? K().activeAddress() : W().vaultAddress() });
   await loadNetwork();
   AnetNetworkFee.load(API_BASE).then((info) => { FEE_INFO = info; });
   await loadUserTokens();

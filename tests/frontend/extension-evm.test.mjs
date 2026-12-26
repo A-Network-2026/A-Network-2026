@@ -94,6 +94,76 @@ test('a wallet saved by 1.2.x unlocks unchanged, and its EVM address is the same
   await assert.rejects(K.unlock('wrong password'), /Incorrect password/);
 });
 
+const ABANDON = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
+const plain = (v) => JSON.parse(JSON.stringify(v));
+
+test('accounts: Add account is the phrase\'s m/44\'/60\'/0\'/0/1, /2 (one key for ANET and EVM); imports are sealed; names, switching, removal and backup', async () => {
+  const { ctx, K, W, local } = keyringPage();
+  const main = await K.importSecret(ABANDON, PASSWORD);
+  assert.deepEqual(plain(K.accounts()), [{ id: 'main', kind: 'main', index: 0, name: 'Account 1', address: main, evm: '0x9858EfFD232B4033E47d90003D41EC34EcaEda94', phrase: true, active: true }]);
+  assert.equal(K.canAddAccount(), true);
+
+  const second = await K.addAccount();
+  assert.equal(K.evmAddress(), '0x6Fac4D18c912343BF86fa7049364Dd4E424Ab9C0', "MetaMask's second account of this phrase");
+  assert.equal(K.evmSource(), 'derived');
+  const key1 = ctx.ethers.HDNodeWallet.fromPhrase(ABANDON, undefined, "m/44'/60'/0'/0/1").privateKey.slice(2);
+  assert.equal(second, W.previewAddress(key1), 'ANET: the very same key');
+  assert.deepEqual([W.currentAddress(), local.walletAddress, local.evmAddress], [second, second, '0x6Fac4D18c912343BF86fa7049364Dd4E424Ab9C0'], 'sites get the open account');
+  assert.equal(K.activeAccount().name, 'Account 2');
+
+  const third = await K.importAccount(`0x${KEY}`, '  Savings\n  wallet ');
+  assert.deepEqual([third, K.evmAddress(), K.activeAccount().name, K.activeAccount().kind], [W.previewAddress(KEY), ACCOUNT, 'Savings wallet', 'imported']);
+  assert.ok(!ctx.localStorage.getItem('anet:web:accounts:v1').includes(KEY), 'the imported key is stored encrypted only');
+  await assert.rejects(K.importAccount(KEY), /already in the wallet/);
+  await assert.rejects(K.importAccount(ABANDON), /already in the wallet/, "Account 1's own phrase");
+  const savings = K.activeAccount().id;
+
+  K.renameAccount('main', 'Main');
+  await K.switchTo('main');
+  assert.deepEqual([W.currentAddress(), K.evmAddress(), local.walletAddress], [main, '0x9858EfFD232B4033E47d90003D41EC34EcaEda94', main]);
+  assert.deepEqual(plain(K.accounts().map((a) => [a.name, a.kind, a.index, a.active])),
+    [['Main', 'main', 0, true], ['Account 2', 'derived', 1, false], ['Savings wallet', 'imported', null, false]]);
+
+  await K.switchTo(savings);
+  K.lockHere();
+  assert.equal(await K.resume(), true, 'another extension page opens the active account');
+  assert.deepEqual([W.currentAddress(), K.evmAddress()], [third, ACCOUNT]);
+
+  assert.deepEqual(plain(await K.revealAccount(savings, PASSWORD)), { kind: 'key', secret: KEY });
+  assert.deepEqual(plain(await K.revealAccount('d1', PASSWORD)), { kind: 'key', secret: key1 });
+  await assert.rejects(K.revealAccount(savings, 'wrong password'), /Incorrect password/);
+
+  await K.removeAccount(savings);
+  assert.deepEqual([W.currentAddress(), K.activeAccount().id], [main, 'main'], 'removing the open account opens Account 1');
+  await K.removeAccount('d1');
+  assert.equal(await K.addAccount('Again'), second, 'the phrase gives the same account back');
+  await assert.rejects(K.removeAccount('main'), /Remove the wallet/);
+  assert.throws(() => K.renameAccount('d1', '   '), /Enter a name/);
+  assert.equal(K.renameAccount('d1', 'x'.repeat(40)).length, 24);
+
+  await K.forget();
+  assert.equal(ctx.localStorage.getItem('anet:web:accounts:v1'), null);
+});
+
+test('accounts: a wallet without a phrase can only import; a damaged account record opens Account 1, never another key', async () => {
+  const { ctx, K, W } = keyringPage();
+  const main = await K.importSecret(KEY, PASSWORD);
+  assert.equal(K.canAddAccount(), false);
+  await assert.rejects(K.addAccount(), /no recovery phrase/);
+  const other = await K.importAccount(ABANDON, 'Phrase');
+  assert.deepEqual([other, K.evmAddress()], [W.previewAddress(ABANDON), '0x9858EfFD232B4033E47d90003D41EC34EcaEda94'], "an imported phrase: ANET as typed, EVM its m/44'/60'/0'/0/0");
+  assert.deepEqual(plain(await K.revealAccount(K.activeAccount().id, PASSWORD)), { kind: 'phrase', secret: ABANDON });
+
+  const rec = JSON.parse(ctx.localStorage.getItem('anet:web:accounts:v1'));
+  rec.list[0].address = `ANET${'1'.repeat(36)}`; // the record no longer matches its key
+  ctx.localStorage.setItem('anet:web:accounts:v1', JSON.stringify(rec));
+  await K.lock();
+  await K.unlock(PASSWORD);
+  assert.deepEqual([W.currentAddress(), K.activeAccount().id], [main, 'main']);
+  await K.lock();
+  await assert.rejects(K.switchTo(rec.list[0].id), /locked/, 'switching needs an unlocked wallet');
+});
+
 test('EIP-155: the specification\'s example transaction signs byte for byte', async () => {
   const { K } = keyringPage();
   await K.importSecret('46'.repeat(32), PASSWORD);
@@ -160,9 +230,9 @@ function bootWorker({ local = {}, fetch } = {}) {
       postMessage: (m) => got.push(JSON.parse(JSON.stringify(m))),
     });
     let n = 0;
-    const request = async (method, params) => {
+    const request = async (method, params, ns = 'evm') => {
       const id = 'q' + (++n);
-      send({ id, ns: 'evm', method, params });
+      send({ id, ns, method, params });
       for (let i = 0; i < 60; i++) {
         const m = got.find((x) => x.type === 'response' && x.id === id);
         if (m) return m;
@@ -170,7 +240,10 @@ function bootWorker({ local = {}, fetch } = {}) {
       }
       return null;
     };
-    return { got, request, events: (name) => got.filter((m) => m.type === 'event' && m.ns === 'evm' && (!name || m.event === name)) };
+    return {
+      got, request, events: (name) => got.filter((m) => m.type === 'event' && m.ns === 'evm' && (!name || m.event === name)),
+      l1Events: (name) => got.filter((m) => m.type === 'event' && !m.ns && (!name || m.event === name)),
+    };
   }
   const pendingIds = () => Object.keys(session).filter((k) => k.startsWith('pending_')).map((k) => k.slice(8));
   const answer = (type, reqId, result) => new Promise((resolve) => on.message[0]({ type, reqId, result }, { url: `chrome-extension://anet/approve.html?req=${reqId}` }, resolve));
@@ -237,6 +310,40 @@ test('an approved site gets the account; chains switch to the wallet\'s networks
   assert.deepEqual(dex.events('accountsChanged').map((m) => m.payload).at(-1), [], 'the site hears the account is gone');
   assert.deepEqual((await dex.request('eth_accounts')).result, []);
   assert.equal(code(await dex.request('eth_sendTransaction', [{ from: EVM_ADDR, to: OTHER }])), 4100);
+});
+
+test('accounts: a site sees only the accounts it was connected for; sites from before 1.9.0 stand for Account 1', async () => {
+  const SECOND = '0x6Fac4D18c912343BF86fa7049364Dd4E424Ab9C0', ANET1 = 'ANET' + 'AB12'.repeat(9), ANET2 = 'ANET' + 'CD34'.repeat(9);
+  const w = bootWorker({ local: wallet({ walletMain: ANET1, evmMain: EVM_ADDR, evmSites: { 'https://old.example': { since: 1 } }, connectedSites: { 'https://old.example': true } }) });
+  const dex = w.tab(DEX), old = w.tab('https://old.example', 9);
+  assert.equal(await dex.request('eth_requestAccounts'), null);
+  await w.answer('APPROVE', w.pendingIds()[0]);
+  assert.deepEqual(JSON.parse(JSON.stringify(w.local.evmSites[DEX].accounts)), [EVM_ADDR]);
+  assert.deepEqual((await old.request('eth_accounts')).result, [EVM_ADDR], 'connected before 1.9.0: Account 1');
+  assert.equal((await old.request('getAddress', undefined, null)).result, ANET1);
+
+  // The user opens Account 2: no site was connected for it.
+  await w.chrome.storage.local.set({ walletAddress: ANET2, evmAddress: SECOND });
+  await w.answer('WALLET_CHANGED');
+  assert.deepEqual(dex.events('accountsChanged').at(-1).payload, []);
+  assert.deepEqual(old.events('accountsChanged').at(-1).payload, []);
+  assert.deepEqual(old.l1Events('accountsChanged').at(-1).payload, []);
+  assert.deepEqual((await dex.request('eth_accounts')).result, []);
+  assert.equal(code(await dex.request('personal_sign', ['0x68656c6c6f', SECOND])), 4100, 'no signature for an account the site was not given');
+  assert.equal((await old.request('getAddress', undefined, null)).result, null);
+
+  // The site asks again and the user approves: it keeps both accounts.
+  assert.equal(await dex.request('eth_requestAccounts'), null);
+  await w.answer('APPROVE', w.pendingIds()[0]);
+  assert.deepEqual(JSON.parse(JSON.stringify(w.local.evmSites[DEX].accounts)), [EVM_ADDR, SECOND]);
+  assert.deepEqual((await dex.request('eth_accounts')).result, [SECOND]);
+
+  // Back to Account 1: both sites see it again.
+  await w.chrome.storage.local.set({ walletAddress: ANET1, evmAddress: EVM_ADDR });
+  await w.answer('WALLET_CHANGED');
+  assert.deepEqual(dex.events('accountsChanged').at(-1).payload, [EVM_ADDR]);
+  assert.deepEqual(old.events('accountsChanged').at(-1).payload, [EVM_ADDR]);
+  assert.deepEqual(old.l1Events('accountsChanged').at(-1).payload, [ANET1]);
 });
 
 test('requests for another chain or another account are refused before any window opens', async () => {
@@ -521,6 +628,14 @@ test('an ANRC-20 import must exist on the node; amounts stay exact; the EVM hist
   assert.equal(H.add(h, 56, { hash: 'nope' }), h, 'not a transaction hash: nothing stored');
   for (let i = 0; i < 60; i++) h = H.add(h, 1, { hash: '0x' + String(i).padStart(64, '0') });
   assert.equal(H.list(h, 1).length, H.MAX);
+
+  // 1.9.0: entries name their sender, so each account lists its own; older ones (no sender) are Account 1's.
+  const one = '0x' + '1'.repeat(40), two = '0x' + '2'.repeat(40);
+  let k = H.add({}, 8453, { hash: a, title: 'Old', at: 1 });
+  k = H.add(k, 8453, { hash: b, title: 'Mine', at: 2, from: two.toUpperCase().replace('0X', '0x') });
+  assert.deepEqual(JSON.parse(JSON.stringify(H.list(k, 8453, two, one).map((e) => e.title))), ['Mine']);
+  assert.deepEqual(JSON.parse(JSON.stringify(H.list(k, 8453, one, one).map((e) => e.title))), ['Old']);
+  assert.equal(H.list(k, 8453).length, 2, 'without an account: every entry');
 });
 
 // 1.8.0: every EVM network goes through A Network's RPC relay first, then its public endpoint; a network that ignores
