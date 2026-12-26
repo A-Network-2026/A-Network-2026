@@ -12,11 +12,11 @@
     <header class="hdr">
       <img src="icons/icon-48.png" alt="" class="logo">
       <div class="hdr-title">ANET Core Wallet</div>
-      <button class="icon-btn" id="settings-btn" title="Settings" aria-label="Settings" hidden>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-      </button>
       <button class="icon-btn" id="lock-btn" title="Lock" aria-label="Lock" hidden>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </button>
+      <button class="icon-btn" id="menu-btn" title="Menu" aria-label="Menu" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </header>
 
@@ -29,8 +29,8 @@
         <h2>ANET Core Wallet</h2>
         <p class="muted">Your keys. Your assets. Your freedom.</p>
         <div class="net-strip" aria-label="Networks">
-          <img src="icons/icon-32.png" alt="ANET Layer 1" width="22" height="22"><img src="icons/chain-56.svg" alt="BNB Smart Chain" width="22" height="22"><img src="icons/chain-1.svg" alt="Ethereum" width="22" height="22">
-          <span>ANET L1 · BNB Smart Chain · Ethereum</span>
+          <img src="icons/icon-32.png" alt="ANET Layer 1" width="22" height="22"><img src="icons/chain-56.svg" alt="BNB Smart Chain" width="22" height="22"><img src="icons/chain-1.svg" alt="Ethereum" width="22" height="22"><img src="icons/chain-8453.svg" alt="Base" width="22" height="22">
+          <span>ANET L1 · BNB Smart Chain · Ethereum · Base and 8 more</span>
         </div>
       </div>
       <button class="btn primary" id="start-create">Create a new wallet</button>
@@ -43,7 +43,7 @@
       <h3>Create a password <button type="button" class="tip-btn" data-tip="tip-create" aria-label="About new wallets" aria-expanded="false"></button></h3>
       <p class="muted">It unlocks ANET Core Wallet on this computer only.</p>
       <div class="tip" id="tip-create" hidden>
-        <p>You get a 12-word recovery phrase. It restores your ANET wallet in the A Network app and your BNB Smart Chain / Ethereum address in other wallets (path m/44'/60'/0'/0/0).</p>
+        <p>You get a 12-word recovery phrase. It restores your ANET wallet in the A Network app and your EVM address (BNB Smart Chain, Ethereum and the other EVM networks) in other wallets (path m/44'/60'/0'/0/0).</p>
         <p>Your keys are encrypted with this password and never leave this computer. Nobody, including A Network, can recover them for you.</p>
       </div>
       <label for="create-pw">New password</label>
@@ -60,7 +60,7 @@
       <h3>Import a wallet <button type="button" class="tip-btn" data-tip="tip-import" aria-label="About importing" aria-expanded="false"></button></h3>
       <div class="tip" id="tip-import" hidden>
         <p>ANET: the same address as the A Network app and earlier versions of this wallet.</p>
-        <p>BNB Smart Chain / Ethereum: a BIP-39 phrase gives the standard address (m/44'/60'/0'/0/0), as in other wallets. A private key gives the address of that same key.</p>
+        <p>EVM networks (BNB Smart Chain, Ethereum and the others): a BIP-39 phrase gives the standard address (m/44'/60'/0'/0/0), as in other wallets. A private key gives the address of that same key.</p>
         <p>Your phrase never leaves this computer.</p>
       </div>
       <label for="import-secret">Recovery phrase or private key</label>
@@ -123,13 +123,7 @@
       <div class="acct">
         <label class="net">
           <img id="net-icon" src="icons/icon-32.png" alt="" width="18" height="18">
-          <select id="net-select" aria-label="Network">
-            <option value="anet">ANET L1</option>
-            <option value="anet-test" id="opt-testnet" hidden>ANET Testnet</option>
-            <option value="56">BNB Smart Chain</option>
-            <option value="1">Ethereum</option>
-            <option value="sol" disabled>Solana · coming soon</option>
-          </select>
+          <select id="net-select" aria-label="Network"></select>
         </label>
         <button class="addr-chip" id="copy-addr-btn" title="Copy address"><span class="addr" id="dash-addr"></span><span aria-hidden="true">⧉</span></button>
         <button type="button" class="tip-btn" id="evm-tip-btn" data-tip="evm-tip" aria-label="About this address" aria-expanded="false" hidden></button>
@@ -149,6 +143,7 @@
           <p>Other payments use unlocked ANET only: bridge, wrap, swaps, liquidity, tokens, .ant names, Creator NFTs and bids. The balance above is your spendable ANET: unlocked and not already committed to your pending transfers.</p>
           <p id="locked-next" hidden></p>
         </div>
+        <button class="btn small faucet-btn" id="nav-faucet" hidden>Get test ANET</button>
       </div>
       <div class="tiles">
         <button class="tile" id="nav-trade"><span class="tile-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17l6-6 4 4 7-7"/><path d="M14.5 8h6v6"/></svg></span><span>Trade</span></button>
@@ -168,6 +163,7 @@
       </div>
       <div class="asset-list" id="asset-list"></div>
       <div class="asset-list" id="activity-list" hidden></div>
+      <div class="tip" id="tip-history" hidden><p>The history comes from A Network's RPC (rpc.a-network.net). Nothing is sent but your public address. A transaction this wallet just sent shows as Pending until the network lists it.</p></div>
       <button class="btn link import-btn" id="import-token-btn" hidden>+ Import tokens</button>
       <div class="foot-links">
         <button class="btn link" id="sites-btn">Connected sites</button>
@@ -225,13 +221,18 @@
       <button class="btn primary" id="sc-done" hidden>Done</button>
     </section>
 
-    <!-- SWAP: BNB Smart Chain through the A Network fee router (lib/swap.js), or Layer 1 through the native DEX pools (lib/anet-l1.js) -->
+    <!-- SWAP: BNB Smart Chain through the A Network fee router (lib/swap.js), the other EVM networks through KyberSwap (lib/kyber.js),
+         or Layer 1 through the native DEX pools (lib/anet-l1.js) -->
     <section id="view-swap" class="view" hidden>
       <button class="btn link back" id="swap-back">← Back</button>
       <h3><span id="swap-title">Swap</span> <button type="button" class="tip-btn" id="swap-tip-btn" data-tip="tip-swap" aria-label="About Swap" aria-expanded="false"></button></h3>
       <div class="tip" id="tip-swap" hidden>
         <p>On BNB Smart Chain, through A Network's fee router on PancakeSwap V2. In one transaction, 0.875 % of what you swap goes to the A Network treasury and the rest is swapped. If the swap fails, no fee is taken.</p>
         <p>Prices are read from the chain. Nothing is sent until you confirm.</p>
+      </div>
+      <div class="tip" id="tip-swap-kyber" hidden>
+        <p>Through KyberSwap, which finds the best route across this network's exchanges. In the same transaction 0.875 % of what you swap goes to the A Network treasury, the same fee as MetaMask's swaps. If the swap fails, no fee is taken.</p>
+        <p>Quotes come from KyberSwap and are read again before you confirm. Nothing is sent until you confirm.</p>
       </div>
       <div class="tip" id="tip-swap-l1" hidden>
         <p>On A Network Layer 1, through its native DEX pools: ANET for an ANRC-20 token or back. The pool's fee goes to its liquidity providers.</p>
@@ -252,14 +253,18 @@
         <div class="q-row"><span>You receive</span><b id="sq-out"></b></div>
         <div class="q-row"><span>Minimum received <button type="button" class="tip-btn" id="sq-min-tip-btn" data-tip="tip-sq-min" aria-label="About the minimum" aria-expanded="false"></button></span><b id="sq-min"></b></div>
         <div class="tip" id="tip-sq-min" hidden><p>The estimate less 2 % slippage. If the price moves further before the swap is included, the swap fails: only the network fee is spent and no A Network fee is taken.</p></div>
+        <div class="tip" id="tip-kyber-min" hidden><p>The estimate less 1 % slippage. If the price moves further before the swap is included, the swap fails: only the network fee is spent and no A Network fee is taken.</p></div>
         <div class="tip" id="tip-l1-min" hidden><p>The estimate less 1 % slippage. If the pool moves further before the next block, Layer 1 refuses the swap: nothing is spent and no wallet fee is sent.</p></div>
-        <div class="q-row"><span>Price impact <button type="button" class="tip-btn" data-tip="tip-sq-impact" aria-label="About price impact" aria-expanded="false"></button></span><b id="sq-impact"></b></div>
+        <div class="q-row"><span>Price impact <button type="button" class="tip-btn" id="sq-impact-tip-btn" data-tip="tip-sq-impact" aria-label="About price impact" aria-expanded="false"></button></span><b id="sq-impact"></b></div>
+        <div class="tip" id="tip-kyber-impact" hidden><p>What you receive against what you pay less the A Network fee, at KyberSwap's prices: the cost of the pools' fees and of this swap's size.</p></div>
         <div class="tip" id="tip-sq-impact" hidden><p>How much the size of this swap moves the pool price against you. The pool's own fee goes to its liquidity providers and is already in the estimate.</p></div>
         <div class="q-row"><span><span id="sq-fee-lbl">A Network fee 0.875 %</span> <button type="button" class="tip-btn" id="sq-fee-tip-btn" data-tip="tip-sq-fee" aria-label="About this fee" aria-expanded="false"></button></span><b id="sq-fee"></b></div>
         <div class="tip" id="tip-sq-fee" hidden><p>Taken from the amount you swap by A Network's fee router (AnetFeeRouter 0x3eb8…9774, a contract with no owner) and sent to the A Network treasury in the same transaction.</p></div>
+        <div class="tip" id="tip-kyber-fee" hidden><p>Taken from the amount you swap by KyberSwap's router (0x6131…37b5) and sent to the A Network treasury (0x9C7C…1417) in the same transaction.</p></div>
         <div class="tip" id="tip-l1-fee" hidden><p>The pool's fee, taken from what you swap and left in the pool for its liquidity providers. It is already in the estimate.</p></div>
         <div class="q-row"><span><span id="sq-gas-lbl">Network fee (gas)</span> <button type="button" class="tip-btn" id="sq-gas-tip-btn" data-tip="tip-sq-gas" aria-label="About the network fee" aria-expanded="false"></button></span><b id="sq-gas"></b></div>
         <div class="tip" id="tip-sq-gas" hidden><p>Paid in BNB to BNB Smart Chain, not to A Network. Swapping a token may first need an exact approval (step 1 of 2); the estimate then includes it.</p></div>
+        <div class="tip" id="tip-kyber-gas" hidden><p>Paid in this network's coin to the network, not to A Network. Swapping a token may first need an exact approval (step 1 of 2), with its own network fee.</p></div>
         <div class="tip" id="tip-l1-fees" hidden><p>Paid in spendable ANET: the swap's network fee, 0.00025 ANET (25,000 ANTS), to the miners of its block, and the ANET Core Wallet fee, 0.00025 ANET to A Network (ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52), sent as a transfer right after the swap with its own network fee. 0.00075 ANET in all.</p></div>
       </div>
       <div class="info" id="swap-info"></div>
@@ -332,6 +337,59 @@
       <div id="sites-list" class="sites-list"></div>
     </section>
 
+    <!-- MENU -->
+    <section id="view-menu" class="view" hidden>
+      <button class="btn link back" id="menu-back">← Back</button>
+      <h3>Menu</h3>
+      <div class="list">
+        <button class="row" id="menu-activity"><span>Activity</span></button>
+        <button class="row" id="menu-networks"><span>Networks</span><span class="muted" id="menu-net"></span></button>
+        <button class="row" id="menu-sites"><span>Connected sites</span></button>
+        <button class="row" id="menu-settings"><span>Settings</span></button>
+        <a class="row" href="https://a-network.net/wallet/" target="_blank" rel="noopener"><span>About ANET Core Wallet</span><span class="muted" id="menu-version"></span></a>
+        <a class="row" href="mailto:info@a-network.net?subject=ANET%20Core%20Wallet%20feature%20request"><span>Request a feature</span></a>
+        <a class="row" href="https://a-network.net/wallet/support.html" target="_blank" rel="noopener"><span>Contact support</span></a>
+        <button class="row" id="menu-lock"><span>Lock</span></button>
+      </div>
+      <h4 class="section">Coming soon <button type="button" class="tip-btn" data-tip="tip-soon" aria-label="About what is coming" aria-expanded="false"></button></h4>
+      <div class="tip" id="tip-soon" hidden>
+        <p>These need licensed partners (a card issuer, banking and on-ramp providers) and identity checks. A Network will add them when they are available.</p>
+        <p>Swap fees are the same as MetaMask's: 0.875&nbsp;%.</p>
+      </div>
+      <div class="list">
+        <button class="row" disabled><span>Card<small>Virtual card</small></span><span class="pill soon">Coming soon</span></button>
+        <button class="row" disabled><span>Bank account</span><span class="pill soon">Coming soon</span></button>
+        <button class="row" disabled><span>Buy &amp; sell with fiat</span><span class="pill soon">Coming soon</span></button>
+        <button class="row" disabled><span>Earn<small>Stablecoin yield</small></span><span class="pill soon">Coming soon</span></button>
+        <button class="row" disabled><span>Social trading</span><span class="pill soon">Coming soon</span></button>
+      </div>
+    </section>
+
+    <!-- NETWORKS: the switcher's list, with Show test networks -->
+    <section id="view-networks" class="view" hidden>
+      <button class="btn link back" id="networks-back">← Back</button>
+      <h3>Networks</h3>
+      <div class="asset-list" id="networks-list"></div>
+      <div class="list">
+        <label class="row" for="networks-testnets"><span>Show test networks</span><input type="checkbox" id="networks-testnets"></label>
+      </div>
+    </section>
+
+    <!-- FAUCET: test ANET for an address (api.a-network.net/faucet/testnet) -->
+    <section id="view-faucet" class="view" hidden>
+      <button class="btn link back" id="faucet-back">← Back</button>
+      <h3>Get test ANET <button type="button" class="tip-btn" data-tip="tip-faucet" aria-label="About the faucet" aria-expanded="false"></button></h3>
+      <div class="tip" id="tip-faucet" hidden>
+        <p>The faucet sends 1 test ANET to an address once a year. Test ANET works only on the A Network testnet and has no value.</p>
+        <p>Developers can also run their own testnet: <a href="https://a-network.net/developers/testnet.html" target="_blank" rel="noopener">a-network.net/developers/testnet.html</a>.</p>
+      </div>
+      <p class="muted" id="faucet-note">1 test ANET per address, once a year.</p>
+      <label for="faucet-addr">Testnet address</label>
+      <input type="text" id="faucet-addr" placeholder="ANET…" autocomplete="off" spellcheck="false">
+      <div class="info" id="faucet-info"></div>
+      <button class="btn primary" id="faucet-claim">Claim</button>
+    </section>
+
     <!-- SETTINGS -->
     <section id="view-settings" class="view" hidden>
       <button class="btn link back" id="settings-back">← Back</button>
@@ -354,8 +412,10 @@
           </select>
         </label>
         <label class="row" for="testnets-toggle"><span>Show test networks</span><input type="checkbox" id="testnets-toggle"></label>
+        <label class="row" for="hidezero-toggle"><span>Hide tokens without balance</span><input type="checkbox" id="hidezero-toggle"></label>
         <button class="row" id="export-btn"><span>Export addresses</span><span class="muted">public only</span></button>
         <button class="row" id="reveal-btn"><span>Back up</span><span class="muted">password</span></button>
+        <button class="row" id="reset-activity-btn"><span>Reset activity</span><span class="muted">this device</span></button>
         <button class="row" id="settings-lock"><span>Lock now</span></button>
       </div>
       <p class="fine center"><span id="version"></span> · <a href="https://a-network.net/privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="https://a-network.net/wallet/support.html" target="_blank" rel="noopener">Support</a></p>
@@ -373,6 +433,7 @@
   <script src="lib/anet-l1.js"></script>
   <script src="lib/evm-history.js"></script>
   <script src="lib/swap.js"></script>
+  <script src="lib/kyber.js"></script>
   <script src="lib/keyring.js"></script>
   <script src="popup.js"></script>
 </body>

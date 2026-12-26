@@ -4,7 +4,7 @@
  * (this extension document owns the encrypted vault). The signed result is sent
  * back to the service worker, which relays it to the requesting page. The
  * private key never leaves this context. ANET L1 requests are handled here;
- * BNB Smart Chain / Ethereum requests (ns 'evm') by approve-evm.js.
+ * EVM requests (ns 'evm') by approve-evm.js.
  */
 'use strict';
 

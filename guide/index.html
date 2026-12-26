@@ -151,10 +151,11 @@
       <ul class="list">
         <li><span class="row-main"><span>Send ANET (L1)</span><span class="row-sub">Review · check the confirm screen · send</span></span><button type="button" class="tip-btn" aria-label="About sending" aria-expanded="false" aria-controls="tip-w-send"></button></li>
         <li><span class="row-main"><span>Fees on a send</span><span class="row-sub">0.00075 ANET in all · 0.00025 ANET to A Network</span></span><button type="button" class="tip-btn" aria-label="About the fees on a send" aria-expanded="false" aria-controls="tip-w-fees"></button></li>
-        <li><span class="row-main"><span>Import tokens</span><span class="row-sub">ANRC-20 by symbol · BNB Smart Chain and Ethereum by contract</span></span><button type="button" class="tip-btn" aria-label="About importing tokens" aria-expanded="false" aria-controls="tip-w-import"></button></li>
-        <li><span class="row-main"><span>Trade</span><span class="row-sub">Swap here · P2P market, DEX and chart</span></span><button type="button" class="tip-btn" aria-label="About Trade" aria-expanded="false" aria-controls="tip-w-trade"></button></li>
-        <li><span class="row-main"><span>Activity</span><span class="row-sub">Each transaction opens on its explorer</span></span><button type="button" class="tip-btn" aria-label="About Activity" aria-expanded="false" aria-controls="tip-w-activity"></button></li>
-        <li><span class="row-main"><span>Coming soon</span><span class="row-sub">Solana</span></span><button type="button" class="tip-btn" aria-label="About what is coming" aria-expanded="false" aria-controls="tip-w-soon"></button></li>
+        <li><span class="row-main"><span>Networks</span><span class="row-sub">BNB Smart Chain, Ethereum, Base and 8 more · one address</span></span><button type="button" class="tip-btn" aria-label="About networks" aria-expanded="false" aria-controls="tip-w-networks"></button></li>
+        <li><span class="row-main"><span>Import tokens</span><span class="row-sub">ANRC-20 by symbol · EVM networks by contract</span></span><button type="button" class="tip-btn" aria-label="About importing tokens" aria-expanded="false" aria-controls="tip-w-import"></button></li>
+        <li><span class="row-main"><span>Trade</span><span class="row-sub">Swap here at 0.875 % · P2P market, DEX and chart</span></span><button type="button" class="tip-btn" aria-label="About Trade" aria-expanded="false" aria-controls="tip-w-trade"></button></li>
+        <li><span class="row-main"><span>Activity</span><span class="row-sub">Full history · each transaction opens on its explorer</span></span><button type="button" class="tip-btn" aria-label="About Activity" aria-expanded="false" aria-controls="tip-w-activity"></button></li>
+        <li><span class="row-main"><span>Coming soon</span><span class="row-sub">Card · bank · fiat · Earn · social · Solana</span></span><button type="button" class="tip-btn" aria-label="About what is coming" aria-expanded="false" aria-controls="tip-w-soon"></button></li>
       </ul>
 
       <h3 class="guide-level" id="wallet-expert">Expert</h3>
@@ -167,7 +168,7 @@
 
       <h3 class="guide-level" id="wallet-pro">Pro</h3>
       <ul class="list">
-        <li><span class="row-main"><span>Test networks</span><span class="row-sub">Settings → Show test networks · ANET Testnet</span></span><button type="button" class="tip-btn" aria-label="About test networks" aria-expanded="false" aria-controls="tip-w-testnet"></button></li>
+        <li><span class="row-main"><span>Test networks</span><span class="row-sub">Show test networks · ANET Testnet and 8 EVM · test ANET once a year</span></span><button type="button" class="tip-btn" aria-label="About test networks" aria-expanded="false" aria-controls="tip-w-testnet"></button></li>
         <li><span class="row-main"><span>Check it on Layer 1</span><span class="row-sub">Two transfers · the memo links them</span></span><button type="button" class="tip-btn" aria-label="About checking the fee" aria-expanded="false" aria-controls="tip-w-check"></button></li>
         <li><span class="row-main"><span>Why two transfers</span><span class="row-sub">One fixed network fee per transfer · consensus</span></span><button type="button" class="tip-btn" aria-label="About the two transfers" aria-expanded="false" aria-controls="tip-w-why"></button></li>
       </ul>
@@ -674,7 +675,7 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-w-what-title">ANET Core Wallet</h3>
     <ul>
-      <li>A Network’s own browser wallet for ANET Layer 1, BNB Smart Chain and Ethereum. Your keys are encrypted on your computer and never sent to A Network; nobody, A Network included, can recover them for you.</li>
+      <li>A Network’s own browser wallet for ANET Layer 1, BNB Smart Chain, Ethereum and other EVM networks such as Base, Arbitrum and Polygon. Your keys are encrypted on your computer and never sent to A Network; nobody, A Network included, can recover them for you.</li>
       <li>It is separate from the A Network app: the app is for mining and your Mainnet Wallet; the browser wallet is for sending, swapping and signing on websites such as the DEX and its P2P market.</li>
     </ul>
   </div>
@@ -697,11 +698,20 @@
       <li>Your keys stay encrypted on the phone, in the iOS Keychain or Android Keystore-protected storage. Screenshots of the wallet are blocked and it locks itself after the time you choose.</li>
     </ul>
   </div>
+  <div id="tip-w-networks" class="tip" role="dialog" aria-labelledby="tip-w-networks-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-w-networks-title">Networks</h3>
+    <ul>
+      <li>Next to ANET Layer 1: BNB Smart Chain, Ethereum, Base, Arbitrum One, OP Mainnet, Polygon, Linea, Avalanche C-Chain, zkSync Era, Monad and Sei. Choose one in the network list at the top, or under Menu → Networks.</li>
+      <li>Your EVM address is the same on all of them, so send each network's assets only on that network. USDC and USDT show where their official contracts exist; import any other token by its contract address.</li>
+      <li>The wallet reads and sends through A Network's RPC first, then through a public endpoint of the network. Network fees are paid in each network's coin (ETH, BNB, POL, AVAX, MON, SEI) to that network, not to A Network.</li>
+    </ul>
+  </div>
   <div id="tip-w-import" class="tip" role="dialog" aria-labelledby="tip-w-import-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-w-import-title">Import tokens</h3>
     <ul>
-      <li>Tap Import tokens under your tokens. On ANET Layer 1, type the ANRC-20 token's symbol; on BNB Smart Chain or Ethereum, paste the token's contract address. The wallet reads the token from the chain, then shows its balance, even at zero, and can send it.</li>
+      <li>Tap Import tokens under your tokens. On ANET Layer 1, type the ANRC-20 token's symbol; on an EVM network (BNB Smart Chain, Ethereum, Base and the others), paste the token's contract address. The wallet reads the token from the chain, then shows its balance, even at zero, and can send it.</li>
       <li>Sending an ANRC-20 token costs the same fees as an ANET send, paid in ANET: the network fee, the 0.00025 ANET wallet fee and its network fee, 0.00075 ANET in all.</li>
       <li>Anyone can create a token, including copies of real ones with the same name. Check it on AnetScan or the network's explorer first. Tokens you hold on Layer 1 appear by themselves; CJ, CJC and DG are archived test tokens of 2026.</li>
     </ul>
@@ -710,7 +720,8 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-w-trade-title">Trade</h3>
     <ul>
-      <li>Trade gathers where you can trade: Swap inside the wallet (Layer 1 pools, or BNB Smart Chain through A Network's fee router), the P2P market for ANET (L1), the DEX for pools and liquidity, and the wANET chart.</li>
+      <li>Trade gathers where you can trade: Swap inside the wallet, the P2P market for ANET (L1), the DEX for pools and liquidity, and the wANET chart.</li>
+      <li>Swap works on Layer 1 through its pools; on BNB Smart Chain through A Network's fee router; and on Ethereum, Base, Arbitrum One, OP Mainnet, Polygon, Linea, Avalanche and Monad through KyberSwap, which finds the best route. On the EVM networks, 0.875 % of what you swap goes to the A Network treasury in the same transaction, the same fee as MetaMask's swaps; a failed swap pays no fee.</li>
       <li>The P2P market and the DEX open on a-network.net with your wallet connected; every step comes back to the wallet for your approval before anything is signed.</li>
       <li>Prices are set by the markets and by sellers. Not investment advice.</li>
     </ul>
@@ -720,7 +731,8 @@
     <h3 id="tip-w-activity-title">Activity</h3>
     <ul>
       <li>On ANET Layer 1: your transfers, token transfers and swaps, each opening on AnetScan.</li>
-      <li>On BNB Smart Chain and Ethereum: what you sent from the wallet (sends, swaps, approvals and site requests), each opening on BscScan or Etherscan. That list stays on your device; received transfers are on the explorer, one tap away.</li>
+      <li>On the EVM networks: what you sent and received, read from A Network's RPC with only your public address, each opening on the network's explorer (BscScan, Etherscan, BaseScan…). A transaction you just sent shows as Pending until the network lists it.</li>
+      <li>On zkSync Era, Monad, Sei and some test networks the full history is not indexed yet: Activity lists what you sent from the wallet, and the explorer, one tap away, has the rest.</li>
     </ul>
   </div>
   <div id="tip-w-l1swap" class="tip" role="dialog" aria-labelledby="tip-w-l1swap-title" tabindex="-1" hidden>
@@ -736,7 +748,8 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-w-testnet-title">Test networks</h3>
     <ul>
-      <li>Settings → Show test networks adds ANET Testnet to the network list, with a Testnet label on screen. Get free test ANET from the faucet on the developers' Testnet page.</li>
+      <li>Settings → Show test networks adds ANET Testnet and eight EVM test networks (Sepolia, Base Sepolia, BNB Smart Chain Testnet and more) to the network list, with a Testnet label on screen.</li>
+      <li>On ANET Testnet, Get test ANET on the home screen claims 1 test ANET (100,000,000 test ANTS) for an address, once a year per address. The developers' Testnet page has the same faucet.</li>
       <li>Test ANET has no value. The same account works on both networks: every signature names its chain, so nothing signed on one can be replayed on the other.</li>
       <li>Developers can also run a testnet of their own and explore it on AnetScan (Your node).</li>
     </ul>
@@ -746,7 +759,9 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-w-soon-title">Coming soon</h3>
     <ul>
-      <li>Solana as a network next to ANET Layer 1, BNB Smart Chain and Ethereum. It does not work yet; the wallet marks it "coming soon".</li>
+      <li>A virtual card, a bank account, buying and selling with fiat money, and Earn (stablecoin yield) need licensed partners (a card issuer, banking and on-ramp providers) and identity checks. A Network will add them when those partners are in place; the menu marks them Coming soon.</li>
+      <li>Social trading: seeing and following other traders' swaps, at the same 0.875 % swap fee.</li>
+      <li>Solana as a network next to ANET Layer 1 and the EVM networks. It does not work yet; the wallet marks it "coming soon".</li>
     </ul>
   </div>
   <div id="tip-w-send" class="tip" role="dialog" aria-labelledby="tip-w-send-title" tabindex="-1" hidden>

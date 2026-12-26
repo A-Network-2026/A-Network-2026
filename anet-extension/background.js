@@ -2,7 +2,7 @@
  * ANET Core Wallet — background service worker
  *
  * Coordinates dapp requests coming from content-script ports (window.anet for the ANET L1, and the EIP-1193
- * provider for BNB Smart Chain and Ethereum) and opens approval windows for anything sensitive (connect /
+ * provider for the EVM networks of lib/evm-core.js) and opens approval windows for anything sensitive (connect /
  * sign / send). The private keys NEVER touch this worker: signing happens inside the approval window (an
  * extension document that owns the encrypted vault). Only the public addresses are mirrored into
  * chrome.storage.local so the worker can answer reads. It also ends the unlocked session on auto-lock.
@@ -32,7 +32,8 @@ async function removeSite(origin) {
 }
 async function walletAddress() { return (await getLocal('walletAddress')).walletAddress || ''; }
 
-// EVM: one connection list and one active chain (56 or 1) for all sites, as the popup's network switcher shows.
+// EVM: one connection list and one active chain (any network of lib/evm-core.js) for all sites, as the popup's
+// network switcher shows.
 const EVM = AnetEvmCore;
 async function evmSites() { return (await getLocal('evmSites')).evmSites || {}; }
 async function evmAddress() { return (await getLocal('evmAddress')).evmAddress || ''; }
@@ -110,7 +111,7 @@ async function handlePageRequest(port, msg) {
 }
 
 /* ── EVM (EIP-1193) requests ─────────────────────────────────────── */
-// Reads go to the fixed RPCs of the active chain; accounts and signatures need a connected site, and every
+// Reads go to the fixed RPCs of the active chain (A Network's relay first); accounts and signatures need a connected site, and every
 // signature or transaction opens the approval window. Errors carry EIP-1193 codes.
 async function handleEvmRequest(port, origin, id, method, rawParams) {
   const reply = (result, error) => { try { port.postMessage({ type: 'response', id, result, error }); } catch (_) {} };
@@ -140,7 +141,7 @@ async function handleEvmRequest(port, origin, id, method, rawParams) {
         const target = EVM.parseChainId(params[0] && params[0].chainId);
         if (!EVM.CHAINS[target]) {
           throw EVM.rpcError(method === 'wallet_switchEthereumChain' ? EVM.ERR.unknownChain : EVM.ERR.unsupported,
-            'ANET Core Wallet supports BNB Smart Chain (0x38) and Ethereum (0x1) only.');
+            `ANET Core Wallet does not support chain ${String(params[0] && params[0].chainId).slice(0, 20)}.`);
         }
         if (target !== chainId) await setLocal({ evmChainId: target }); // onChanged tells the connected sites
         return reply(null);

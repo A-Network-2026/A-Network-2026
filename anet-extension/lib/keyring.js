@@ -229,7 +229,7 @@
       try { await root.chrome.runtime.sendMessage({ type: 'WALLET_CHANGED' }); } catch (_) {}
     },
 
-    /* EVM signing: only while unlocked, only for BNB Smart Chain and Ethereum. */
+    /* EVM signing: only while unlocked, only for the networks of lib/evm-core.js. */
     signer() {
       if (!api.isUnlocked()) throw new Error('Wallet is locked. Unlock it to sign.');
       W().touch();
@@ -243,7 +243,7 @@
       const msg = root.AnetEvmCore.isData(message) && message !== '0x' ? E().getBytes(message) : String(message);
       return api.signer().signMessage(msg);
     },
-    /** Sends a signed transaction through the fixed RPCs; returns its hash. */
+    /** Sends a signed transaction through the network's fixed RPCs (A Network's relay first); returns its hash. */
     async broadcast(chainId, raw) {
       const hash = E().Transaction.from(raw).hash;
       try {

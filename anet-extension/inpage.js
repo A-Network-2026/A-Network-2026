@@ -11,7 +11,7 @@
  *   await window.anet.request({ method, params })
  *   window.anet.on('accountsChanged'|'connect'|'disconnect', cb)
  *
- * EIP-1193 provider for BNB Smart Chain (0x38) and Ethereum (0x1), announced with EIP-6963
+ * EIP-1193 provider for the EVM networks of lib/evm-core.js (0x38, 0x1, 0x2105, …), announced with EIP-6963
  * (rdns net.a-network.wallet). It becomes window.ethereum only when no other wallet set that.
  *
  * All signing happens inside the extension (the private keys never reach the page). Requests are

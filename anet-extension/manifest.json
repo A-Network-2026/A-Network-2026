@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "ANET Core Wallet",
-  "version": "1.7.0",
-  "description": "Self-custody wallet for A Network: ANET Layer 1, BNB Smart Chain and Ethereum. Keys stay encrypted on your device.",
+  "version": "1.8.0",
+  "description": "Self-custody wallet for A Network: ANET Layer 1, BNB Smart Chain, Ethereum, Base and more EVM networks. Keys stay on your device.",
   "minimum_chrome_version": "111",
   "icons": {
     "16": "icons/icon-16.png",
@@ -30,6 +30,9 @@
   "host_permissions": [
     "https://explorer.a-network.net/*",
     "https://testnet.a-network.net/*",
+    "https://rpc.a-network.net/*",
+    "https://api.a-network.net/faucet/*",
+    "https://aggregator-api.kyberswap.com/*",
     "https://bsc-dataseed.binance.org/*",
     "https://bsc-rpc.publicnode.com/*",
     "https://bsc-dataseed1.defibit.io/*",

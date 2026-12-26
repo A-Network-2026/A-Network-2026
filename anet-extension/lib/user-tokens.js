@@ -1,6 +1,6 @@
 /**
  * ANET Core Wallet: tokens the user imports, kept per chain in chrome.storage.local under KEY: any ERC-20 / BEP-20
- * contract on BNB Smart Chain and Ethereum (by address, under the chain id 56 / 1) and any ANRC-20 token of A Network
+ * contract on an EVM network (by address, under its chain id: 56, 1, 8453, …) and any ANRC-20 token of A Network
  * Layer 1 (by symbol, under its chain id). Symbol, name and decimals come from the chain, never from the user.
  */
 (function (root) {

@@ -91,31 +91,31 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 517,
+            "line": 575,
             "symbol": "async function loadBalance"
           },
           {
             "file": "anet-extension/background.js",
-            "line": 80,
+            "line": 81,
             "symbol": "case 'getBalance'"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1150,
+            "line": 1212,
             "symbol": "async function confirmSendAnet"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 942,
+            "line": 1004,
             "symbol": "/transactions"
           }
         ],
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 631,
+            "line": 689,
             "symbol": "$('nav-receive')"
           }
         ],
@@ -144,7 +144,7 @@
           },
           {
             "file": "anet-extension/background.js",
-            "line": 98,
+            "line": 99,
             "symbol": "case 'signAction'"
           }
         ]
@@ -213,36 +213,36 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 294,
+            "line": 329,
             "symbol": "async function loadEvmBalance"
           },
           {
             "file": "anet-extension/lib/evm-core.js",
-            "line": 22,
-            "symbol": "name: 'Ethereum'"
+            "line": 24,
+            "symbol": "chain(1, 'Ethereum'"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1214,
+            "line": 1276,
             "symbol": "async function confirmSendEvm"
           },
           {
             "file": "anet-extension/background.js",
-            "line": 151,
+            "line": 152,
             "symbol": "case 'eth_sendTransaction'"
           }
         ],
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 273,
+            "line": 280,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 803,
+            "line": 865,
             "symbol": "function openReceive"
           }
         ],
@@ -339,36 +339,36 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 294,
+            "line": 329,
             "symbol": "async function loadEvmBalance"
           },
           {
             "file": "anet-extension/lib/evm-core.js",
-            "line": 13,
-            "symbol": "name: 'BNB Smart Chain'"
+            "line": 20,
+            "symbol": "chain(56, 'BNB Smart Chain'"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1214,
+            "line": 1276,
             "symbol": "async function confirmSendEvm"
           },
           {
             "file": "anet-extension/background.js",
-            "line": 151,
+            "line": 152,
             "symbol": "case 'eth_sendTransaction'"
           }
         ],
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 273,
+            "line": 280,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 803,
+            "line": 865,
             "symbol": "function openReceive"
           }
         ],
@@ -385,7 +385,7 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1393,
+            "line": 1489,
             "symbol": "async function confirmSwap"
           }
         ],

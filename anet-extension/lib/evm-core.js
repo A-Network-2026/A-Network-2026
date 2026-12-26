@@ -1,29 +1,64 @@
 /**
  * ANET Core Wallet: the EVM rules shared by the service worker, the approval window and the popup.
- * No keys here. Two chains with fixed RPC lists, the methods a site may use, request checks and the
+ * No keys here. The EVM networks with fixed RPC lists, the methods a site may use, request checks and the
  * decoding shown before anything is signed. Runs in the worker (importScripts), in extension pages and in
  * node:test; it needs only fetch and BigInt.
  */
 (function (root) {
   'use strict';
 
-  // The public endpoints the DEX page already allows (dex.html connect-src), tried in this order.
-  const CHAINS = {
-    56: {
-      id: 56, hex: '0x38', name: 'BNB Smart Chain', symbol: 'BNB', explorer: 'https://bscscan.com', explorerName: 'BscScan', eip1559: false,
-      rpcs: ['https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com', 'https://bsc-dataseed1.defibit.io', 'https://bsc-dataseed1.ninicoin.io', 'https://1rpc.io/bnb'],
-      tokens: [
-        { symbol: 'wANET', address: '0x791055A7d52AA392eaE8De04250497f33807E46A', decimals: 18 },
-        { symbol: 'USDT', address: '0x55d398326f99059fF775485246999027B3197955', decimals: 18 },
-        { symbol: 'USDC', address: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', decimals: 18 },
-      ],
-    },
-    1: {
-      id: 1, hex: '0x1', name: 'Ethereum', symbol: 'ETH', explorer: 'https://etherscan.io', explorerName: 'Etherscan', eip1559: true,
-      rpcs: ['https://ethereum-rpc.publicnode.com', 'https://eth.drpc.org', 'https://1rpc.io/eth', 'https://eth-mainnet.public.blastapi.io', 'https://eth.meowrpc.com'],
-      tokens: [],
-    },
-  };
+  // Every network reads and sends through A Network's RPC relay first (it holds the RPC provider's key), then
+  // through public endpoints, in this order. Tokens: the official USDC (Circle) and USDT (Tether) contracts.
+  const RELAY = 'https://rpc.a-network.net/rpc/';
+  const USDC = (address, decimals = 6) => ({ symbol: 'USDC', address, decimals });
+  const USDT = (address, decimals = 6) => ({ symbol: 'USDT', address, decimals });
+  const chain = (id, name, symbol, explorer, explorerName, eip1559, rpcs, tokens = [], testnet = false) =>
+    ({ id, hex: '0x' + id.toString(16), name, symbol, explorer, explorerName, eip1559, rpcs: [RELAY + id, ...rpcs], tokens, testnet });
+
+  // In the network switcher's order: the networks, then the test networks.
+  const CHAIN_LIST = [
+    chain(56, 'BNB Smart Chain', 'BNB', 'https://bscscan.com', 'BscScan', false,
+      ['https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com', 'https://bsc-dataseed1.defibit.io', 'https://bsc-dataseed1.ninicoin.io', 'https://1rpc.io/bnb'],
+      [{ symbol: 'wANET', address: '0x791055A7d52AA392eaE8De04250497f33807E46A', decimals: 18 },
+        USDT('0x55d398326f99059fF775485246999027B3197955', 18), USDC('0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d', 18)]),
+    chain(1, 'Ethereum', 'ETH', 'https://etherscan.io', 'Etherscan', true,
+      ['https://ethereum-rpc.publicnode.com', 'https://eth.drpc.org', 'https://1rpc.io/eth', 'https://eth-mainnet.public.blastapi.io', 'https://eth.meowrpc.com'],
+      [USDC('0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48'), USDT('0xdAC17F958D2ee523a2206206994597C13D831ec7')]),
+    chain(8453, 'Base', 'ETH', 'https://basescan.org', 'BaseScan', true, ['https://mainnet.base.org'],
+      [USDC('0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913')]),
+    chain(42161, 'Arbitrum One', 'ETH', 'https://arbiscan.io', 'Arbiscan', true, ['https://arb1.arbitrum.io/rpc'],
+      [USDC('0xaf88d065e77c8cC2239327C5EDb3A432268e5831'), USDT('0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9')]),
+    chain(10, 'OP Mainnet', 'ETH', 'https://optimistic.etherscan.io', 'OP Etherscan', true, ['https://mainnet.optimism.io'],
+      [USDC('0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85')]),
+    chain(137, 'Polygon', 'POL', 'https://polygonscan.com', 'PolygonScan', true, ['https://polygon-bor-rpc.publicnode.com'],
+      [USDC('0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359'), USDT('0xc2132D05D31c914a87C6611C10748AEb04B58e8F')]),
+    chain(59144, 'Linea', 'ETH', 'https://lineascan.build', 'LineaScan', true, ['https://rpc.linea.build'],
+      [USDC('0x176211869cA2b568f2A7D4EE941E073a821EE1ff')]),
+    chain(43114, 'Avalanche C-Chain', 'AVAX', 'https://snowtrace.io', 'Snowtrace', true, ['https://api.avax.network/ext/bc/C/rpc'],
+      [USDC('0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E'), USDT('0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7')]),
+    chain(324, 'zkSync Era', 'ETH', 'https://era.zksync.network', 'zkSync Era Explorer', true, ['https://mainnet.era.zksync.io'],
+      [USDC('0x1d17CBcF0D6D143135aE902365D2E5e2A16538D4')]),
+    chain(143, 'Monad', 'MON', 'https://monadscan.com', 'MonadScan', true, ['https://rpc.monad.xyz'],
+      [USDC('0x754704Bc059F8C67012fEd69BC8A327a5aafb603')]),
+    chain(1329, 'Sei', 'SEI', 'https://seitrace.com', 'Seitrace', true, ['https://evm-rpc.sei-apis.com'],
+      [USDC('0xe15fC38F6D8c56aF07bbCBe3BAf5708A2Bf42392')]),
+    chain(11155111, 'Sepolia', 'ETH', 'https://sepolia.etherscan.io', 'Sepolia Etherscan', true, ['https://ethereum-sepolia-rpc.publicnode.com'],
+      [USDC('0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238')], true),
+    chain(84532, 'Base Sepolia', 'ETH', 'https://sepolia.basescan.org', 'BaseScan Sepolia', true, ['https://sepolia.base.org'],
+      [USDC('0x036CbD53842c5426634e7929541eC2318f3dCF7e')], true),
+    chain(97, 'BNB Smart Chain Testnet', 'tBNB', 'https://testnet.bscscan.com', 'BscScan Testnet', false, ['https://bsc-testnet-rpc.publicnode.com'], [], true),
+    chain(421614, 'Arbitrum Sepolia', 'ETH', 'https://sepolia.arbiscan.io', 'Arbiscan Sepolia', true, ['https://sepolia-rollup.arbitrum.io/rpc'],
+      [USDC('0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d')], true),
+    chain(11155420, 'OP Sepolia', 'ETH', 'https://sepolia-optimism.etherscan.io', 'OP Sepolia Etherscan', true, ['https://sepolia.optimism.io'],
+      [USDC('0x5fd84259d66Cd46123540766Be93DFE6D43130D7')], true),
+    chain(80002, 'Polygon Amoy', 'POL', 'https://amoy.polygonscan.com', 'PolygonScan Amoy', true, ['https://polygon-amoy-bor-rpc.publicnode.com'],
+      [USDC('0x41E94Eb019C0762f9Bfcf9Fb1E58725BfB0e7582')], true),
+    chain(10143, 'Monad Testnet', 'MON', 'https://testnet.monadscan.com', 'MonadScan Testnet', true, ['https://testnet-rpc.monad.xyz'],
+      [USDC('0x534b2f3A21130d7a60830c2Df862319e593943A3')], true),
+    chain(43113, 'Avalanche Fuji', 'AVAX', 'https://testnet.snowtrace.io', 'Snowtrace Testnet', true, ['https://api.avax-test.network/ext/bc/C/rpc'],
+      [USDC('0x5425890298aed601595a70AB815c96711a31Bc65')], true),
+  ];
+  const CHAINS = Object.fromEntries(CHAIN_LIST.map((c) => [c.id, c]));
   const DEFAULT_CHAIN = 56;
 
   // Read-only methods a site may send through the wallet's RPCs. Everything else is refused (4200).
@@ -167,7 +202,7 @@
   /** An approval request as rows, warnings and (when it must not be signed) a reason. `addr` formats addresses (checksum). */
   function describeTx({ tx, chainId, from, token, feeWei, balanceWei, estimateError, addr = (a) => a }) {
     const chain = CHAINS[chainId];
-    if (!chain) return { title: 'Unsupported network', rows: [], warnings: [], blocked: 'ANET Core Wallet signs only for BNB Smart Chain and Ethereum.' };
+    if (!chain) return { title: 'Unsupported network', rows: [], warnings: [], blocked: 'ANET Core Wallet does not support this network.' };
     const call = decodeCall(tx);
     const value = BigInt(tx.value || '0x0');
     const sym = (token && token.symbol) || '';
@@ -220,7 +255,7 @@
     }
     const warnings = [];
     let blocked = '';
-    if (!chain) blocked = 'ANET Core Wallet signs only for BNB Smart Chain and Ethereum.';
+    if (!chain) blocked = 'ANET Core Wallet does not support this network.';
     else if (d.domain.chainId != null) {
       const want = parseChainId(d.domain.chainId);
       if (want !== chainId) blocked = `This signature is for chain ${String(d.domain.chainId)}, but the wallet is on ${chain.name} (${chainId}). Nothing will be signed.`;
@@ -289,7 +324,8 @@
 
   /**
    * The transaction the wallet will sign: the site's fields plus nonce, gas limit and fees read from the chain.
-   * Ethereum uses EIP-1559 fees, BNB Smart Chain a legacy (EIP-155) gas price, unless the site set either.
+   * EIP-1559 fees (the median tip of the last 5 blocks, else the node's suggestion: 0 where tips are ignored),
+   * or on BNB Smart Chain a legacy (EIP-155) gas price, unless the site set either.
    */
   async function prepareTx(chainId, tx, fetchImpl) {
     const chain = CHAINS[chainId];
@@ -314,7 +350,7 @@
         const hist = await call('eth_feeHistory', ['0x5', 'latest', [50]]);
         const baseFee = BigInt(hist.baseFeePerGas[hist.baseFeePerGas.length - 1]);
         const tips = (hist.reward || []).map((r) => BigInt(r[0])).filter((x) => x > 0n).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-        if (tip == null) tip = tips.length ? tips[tips.length >> 1] : 1000000000n;
+        if (tip == null) tip = tips.length ? tips[tips.length >> 1] : await call('eth_maxPriorityFeePerGas', []).then((v) => BigInt(v)).catch(() => 1000000000n);
         if (maxFee == null) maxFee = baseFee * 2n + tip;
         if (maxFee < tip) maxFee = tip;
       }
@@ -331,7 +367,7 @@
   const explorerAddress = (chainId, address) => `${CHAINS[chainId].explorer}/address/${address}`;
 
   root.AnetEvmCore = {
-    CHAINS, DEFAULT_CHAIN, READ_METHODS, MAX_LOG_BLOCKS, ERR, UNLIMITED,
+    RELAY, CHAIN_LIST, CHAINS, DEFAULT_CHAIN, READ_METHODS, MAX_LOG_BLOCKS, ERR, UNLIMITED,
     rpcError, parseChainId, toHex, isAddress, isQuantity, isData, formatUnits, parseUnits,
     checkTx, checkRead, decodeCall, isUnlimited, encodeApprove, encodeTransfer, decodeString,
     describeTx, describeTypedData, describePersonalMessage,

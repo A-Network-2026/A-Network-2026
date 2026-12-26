@@ -1,6 +1,7 @@
 // anet-extension 1.4.0 (ANET Core Wallet): Swap on BNB Smart Chain through A Network's AnetFeeRouter.
 // lib/swap.js against the compiled contract ABI and the DEX page's own builders (assets/js/dex-onchain.js), and
 // the popup's Swap screen against a fake BNB Smart Chain: router check, exact approval (step 1 of 2), chain guard.
+// 1.8.0: Swap on the KyberSwap networks (lib/kyber.js) against a fake KyberSwap API and a fake Base.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -14,6 +15,11 @@ const TREASURY = '0x9C7C1058fdc9b710f688ECb7562924D9AE771417';
 const PANCAKE = '0x10ED43C718714eb63d5aA57B78B54704E256024E';
 const WBNB = '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c';
 const ME = '0x9858EfFD232B4033E47d90003D41EC34EcaEda94';
+const OTHER = '0x' + '11'.repeat(20);
+const KYBER_ROUTER = '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5';
+const NATIVE = '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE';
+const BASE_USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
+const pad = (a) => a.replace(/^0x/, '').toLowerCase().padStart(64, '0');
 const word = (v) => BigInt(v).toString(16).padStart(64, '0');
 const plain = (v) => JSON.parse(JSON.stringify(v, (_, x) => (typeof x === 'bigint' ? x.toString() : x)));
 
@@ -104,8 +110,80 @@ test('the fee router is refused unless it reports fee 875 and the pinned treasur
   await assert.rejects(swapLib(silent).S.verifyFeeRouter(), /fee null and treasury unknown/, 'no contract there');
 });
 
+// KyberSwap's aggregator API as far as a swap needs it: 1 ETH = 1,500 USDC for what is left after the fee. The
+// options change what it answers: the fee, the router, the value and the recipient of the built transaction.
+function fakeKyber({ feeReceiver = TREASURY, feeAmount, chargeFeeBy = 'currency_in', router = KYBER_ROUTER, value, to } = {}) {
+  const state = { requests: [] };
+  const json = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
+  state.fetch = async (url, init = {}) => {
+    state.requests.push({ url, init });
+    if (url.includes('/api/v1/routes?')) {
+      const q = new URL(url).searchParams, amountIn = BigInt(q.get('amountIn')), swapped = amountIn - BigInt(q.get('feeAmount'));
+      const ethIn = q.get('tokenIn').toLowerCase() === NATIVE.toLowerCase();
+      const amountOut = ethIn ? (swapped * 1500n) / 10n ** 12n : (swapped * 10n ** 12n) / 1500n;
+      const usd = (v, decimals, price) => String((Number(v) / 10 ** decimals) * price);
+      return json({ code: 0, message: 'successfully', data: { routerAddress: router, routeSummary: {
+        tokenIn: q.get('tokenIn').toLowerCase(), amountIn: amountIn.toString(), amountInUsd: ethIn ? usd(amountIn, 18, 1500) : usd(amountIn, 6, 1),
+        tokenOut: q.get('tokenOut').toLowerCase(), amountOut: amountOut.toString(), amountOutUsd: ethIn ? usd(amountOut, 6, 1) : usd(amountOut, 18, 1500),
+        gas: '250000', gasPrice: '6000000', gasUsd: '0.004', route: [[]], routeID: 'r-1', checksum: '1', timestamp: '1798250000',
+        extraFee: { feeAmount: String(feeAmount ?? q.get('feeAmount')), chargeFeeBy, isInBps: false, feeReceiver: feeReceiver.toLowerCase() },
+      } } });
+    }
+    if (url.endsWith('/api/v1/route/build')) {
+      const { routeSummary: s, recipient } = JSON.parse(init.body);
+      const min = ((BigInt(s.amountOut) * 99n) / 100n).toString(16).padStart(64, '0');
+      return json({ code: 0, message: 'successfully', data: { amountIn: s.amountIn, amountOut: s.amountOut, gas: '250000', routerAddress: router,
+        data: '0xe21fd0e9' + pad(to || recipient) + pad(TREASURY) + min, transactionValue: value ?? (s.tokenIn === NATIVE.toLowerCase() ? s.amountIn : '0') } });
+    }
+    return json({ code: 4008, message: 'route not found' }, 400);
+  };
+  return state;
+}
+
+// Base as far as a KyberSwap swap needs it: 10 ETH and 1,000 USDC, the router's USDC allowance, EIP-1559 fees.
+function fakeBase({ allowance = 0n } = {}) {
+  const state = { allowance };
+  const results = {
+    eth_call: ([{ data }]) => '0x' + word(data.startsWith('0xdd62ed3e') ? state.allowance : 1000n * 10n ** 6n),
+    eth_getBalance: () => '0x' + (10n ** 19n).toString(16), eth_getTransactionCount: () => '0x3', eth_estimateGas: () => '0x30d40',
+    eth_feeHistory: () => ({ baseFeePerGas: ['0x4c4b40', '0x4c4b40'], reward: [['0xf4240']] }), eth_gasPrice: () => '0x5b8d80',
+    eth_getTransactionReceipt: () => ({ status: '0x1', blockNumber: '0x1' }),
+  };
+  state.fetch = async (_url, init) => {
+    const { method, params } = JSON.parse(init.body);
+    return { ok: true, json: async () => ({ jsonrpc: '2.0', id: 1, result: results[method](params) }) };
+  };
+  return state;
+}
+
+test('KyberSwap is used only with A Network\'s fee to its treasury, through the pinned router, with exact approvals', async () => {
+  const lib = (kyber) => {
+    const ctx = vm.createContext({ fetch: kyber.fetch });
+    for (const f of ['lib/evm-core.js', 'lib/kyber.js']) vm.runInContext(ext(f), ctx, { filename: f });
+    return { KY: ctx.AnetKyber, E: ctx.AnetEvmCore };
+  };
+  const ETH = { symbol: 'ETH', address: null, decimals: 18 }, USDC = { symbol: 'USDC', address: BASE_USDC, decimals: 6 };
+  const order = { from: ETH, to: USDC, amountIn: 10n ** 15n };
+  const { KY, E } = lib(fakeKyber());
+  const q = await KY.quote(8453, order);
+  assert.equal(q.fee, 8750000000000n, '0.001 ETH pays 0.875 %: 8,750,000,000,000 wei');
+  assert.equal(q.minOut, (q.out * 99n) / 100n, '1 % slippage');
+  for (const wrong of [{ feeReceiver: OTHER }, { feeAmount: '8749999999999' }, { chargeFeeBy: 'currency_out' }]) {
+    await assert.rejects(lib(fakeKyber(wrong)).KY.quote(8453, order), /without A Network's fee to its treasury/, Object.keys(wrong)[0]);
+  }
+  const tx = await KY.build(8453, q, ME);
+  assert.deepEqual([tx.to, tx.value], [KYBER_ROUTER, 10n ** 15n]);
+  await assert.rejects(lib(fakeKyber({ router: OTHER })).KY.build(8453, q, ME), /another router/);
+  await assert.rejects(lib(fakeKyber({ value: '2000000000000000' })).KY.build(8453, q, ME), /does not match this swap/, 'more ETH than quoted');
+  await assert.rejects(lib(fakeKyber({ to: OTHER })).KY.build(8453, q, ME), /does not match this swap/, 'output to someone else');
+  assert.deepEqual(JSON.parse(JSON.stringify(E.decodeCall(KY.approveTx(USDC, 5n)), (_, v) => (typeof v === 'bigint' ? v.toString() : v))),
+    { kind: 'approve', spender: KYBER_ROUTER.toLowerCase(), amount: '5' }, 'exactly the amount, to the router');
+  assert.deepEqual([8453, 1, 42161, 10, 137, 59144, 43114, 143, 324, 56, 1329].map((id) => KY.supports(id)),
+    [true, true, true, true, true, true, true, true, false, false, false], 'not zkSync Era (KyberSwap answers 404), not BNB Smart Chain (fee router), not Sei');
+});
+
 /* ── the popup's Swap screen ─────────────────────────────────────────────── */
-async function bootPopup({ net = '56', bsc = fakeBsc() } = {}) {
+async function bootPopup({ net = '56', bsc = fakeBsc(), base = fakeBase(), kyber = fakeKyber() } = {}) {
   const els = {};
   const element = (id) => (els[id] ||= {
     id, hidden: false, disabled: false, value: '', className: '', style: {}, dataset: {}, listeners: {}, children: [], text: '',
@@ -114,15 +192,21 @@ async function bootPopup({ net = '56', bsc = fakeBsc() } = {}) {
     addEventListener(type, fn) { this.listeners[type] = fn; }, setAttribute() {}, classList: { toggle() {}, add() {}, remove() {} },
     appendChild(n) { this.children.push(n); }, append(...n) { this.children.push(...n.map((x) => (typeof x === 'string' ? { textContent: x } : x))); },
   });
-  const signed = [];
+  const signed = [], saved = [];
   let ready = null;
   const json = (result) => ({ ok: true, json: async () => ({ jsonrpc: '2.0', id: 1, result }) });
   const ctx = vm.createContext({
     console, Promise, TextDecoder, setTimeout, clearTimeout, navigator: {}, URL,
     document: { getElementById: element, querySelectorAll: () => [], createElement: (tag) => element(tag + Math.random()), addEventListener: (t, fn) => { if (t === 'DOMContentLoaded') ready = fn; } },
-    // BNB Smart Chain's first fixed RPC is the fake node; Ethereum and the ANET explorer answer zeros.
-    fetch: async (url, init) => (String(url) === 'https://bsc-dataseed.binance.org' ? bsc.fetch(url, init) : json('0x0')),
-    chrome: { runtime: { sendMessage: async () => ({}), getManifest: () => ({ version: '1.4.0' }) }, storage: { local: { get: async () => ({ popupNet: net, evmChainId: Number(net) }), set: async () => {} } } },
+    // The first RPC (A Network's relay) of BNB Smart Chain and Base are the fake nodes, KyberSwap the fake API; the
+    // other networks and the ANET explorer answer zeros.
+    fetch: async (url, init) => {
+      const u = String(url);
+      if (u === 'https://rpc.a-network.net/rpc/56') return bsc.fetch(u, init);
+      if (u === 'https://rpc.a-network.net/rpc/8453') return base.fetch(u, init);
+      return u.startsWith('https://aggregator-api.kyberswap.com/') ? kyber.fetch(u, init) : json('0x0');
+    },
+    chrome: { runtime: { sendMessage: async () => ({}), getManifest: () => ({ version: '1.4.0' }) }, storage: { local: { get: async () => ({ popupNet: net, evmChainId: Number(net) }), set: async (o) => { saved.push(o); } } } },
   });
   ctx.window = ctx;
   ctx.AnetWallet = { hasVault: () => true, isUnlocked: () => true, vaultAddress: () => 'ANET', currentAddress: () => 'ANET' };
@@ -131,11 +215,11 @@ async function bootPopup({ net = '56', bsc = fakeBsc() } = {}) {
     signTransaction: async (request) => { signed.push(request); return '0xraw'; },
     broadcast: async () => {
       const last = signed.at(-1);
-      if (last.data.startsWith('0x095ea7b3')) bsc.allowance = BigInt('0x' + last.data.slice(74)); // the approval is mined
+      if (last.data.startsWith('0x095ea7b3')) (last.chainId === 56 ? bsc : base).allowance = BigInt('0x' + last.data.slice(74)); // the approval is mined
       return '0x' + String(signed.length).repeat(64);
     },
   };
-  for (const f of ['lib/network-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'lib/swap.js', 'popup.js']) vm.runInContext(ext(f), ctx, { filename: f });
+  for (const f of ['lib/network-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'lib/swap.js', 'lib/kyber.js', 'popup.js']) vm.runInContext(ext(f), ctx, { filename: f });
   await ready();
   const rows = () => {
     const kids = element('swc-rows').children, o = {};
@@ -144,7 +228,7 @@ async function bootPopup({ net = '56', bsc = fakeBsc() } = {}) {
   };
   // From / To are indexes into AnetSwap.assets(): BNB, wANET, USDT, USDC.
   const order = (from, to, amount) => { ctx.openSwap(); element('swap-from').value = String(from); element('swap-to').value = String(to); element('swap-amount').value = amount; };
-  return { ctx, el: element, signed, rows, order, bsc, E: ctx.AnetEvmCore, S: ctx.AnetSwap };
+  return { ctx, el: element, signed, saved, rows, order, bsc, kyber, E: ctx.AnetEvmCore, S: ctx.AnetSwap };
 }
 
 test('popup: a token swap first approves exactly the amount to the fee router (step 1 of 2), then signs the swap on chain 56', async () => {
@@ -179,7 +263,7 @@ test('popup: a token swap first approves exactly the amount to the fee router (s
   assert.match(p.el('swc-info').children.at(-1).href, /^https:\/\/bscscan\.com\/tx\/0x2{64}$/);
 });
 
-test('popup: no swap when the router does not verify or BNB cannot pay the gas, and none off BNB Smart Chain', async () => {
+test('popup: no swap when the router does not verify or BNB cannot pay the gas, and none where no swap is offered', async () => {
   const wrong = await bootPopup({ bsc: fakeBsc({ fee: 900n }) });
   wrong.order(0, 1, '1'); // BNB → wANET
   await wrong.ctx.reviewSwap();
@@ -192,10 +276,68 @@ test('popup: no swap when the router does not verify or BNB cannot pay the gas, 
   assert.equal(poor.el('swap-info').textContent, 'Not enough BNB for the network fee.');
   assert.deepEqual([wrong.signed.length, poor.signed.length], [0, 0]);
 
-  const eth = await bootPopup({ net: '1' });
-  assert.equal(eth.el('nav-swap').hidden, true, 'no Swap on Ethereum');
-  eth.ctx.openSwap();
-  assert.equal(eth.el('toast').textContent, 'Swap works only on BNB Smart Chain.');
-  assert.throws(() => eth.S.guard(1), /only on BNB Smart Chain/);
-  assert.deepEqual(eth.bsc.calls, [], 'nothing was asked of BNB Smart Chain');
+  const sei = await bootPopup({ net: '1329' });
+  assert.equal(sei.el('nav-swap').hidden, true, 'no Swap on Sei: neither the fee router nor KyberSwap serves it');
+  sei.ctx.openSwap();
+  assert.equal(sei.el('toast').textContent, 'Swap is not available on this network.');
+  assert.throws(() => sei.S.guard(1), /only on BNB Smart Chain/);
+  assert.deepEqual(sei.bsc.calls, [], 'nothing was asked of BNB Smart Chain');
+});
+
+test('popup: on Base a swap goes through KyberSwap; the confirm screen shows the fee to the treasury and the router, and Confirm signs the built transaction', async () => {
+  const p = await bootPopup({ net: '8453' });
+  assert.equal(p.el('nav-swap').hidden, false, 'Swap is offered on Base');
+  p.order(0, 1, '0.5'); // ETH → USDC
+  await p.ctx.reviewSwap();
+  const [quote, build] = p.kyber.requests;
+  const url = new URL(quote.url);
+  assert.equal(url.origin + url.pathname, 'https://aggregator-api.kyberswap.com/base/api/v1/routes');
+  assert.deepEqual(Object.fromEntries(url.searchParams), {
+    tokenIn: NATIVE, tokenOut: BASE_USDC, amountIn: '500000000000000000', feeAmount: '4375000000000000', chargeFeeBy: 'currency_in', isInBps: 'false', feeReceiver: TREASURY,
+  });
+  assert.equal(quote.init.headers['x-client-id'], 'anet-core-wallet');
+  const body = JSON.parse(build.init.body);
+  assert.deepEqual({ ...body, routeSummary: body.routeSummary.routeID, deadline: Math.abs(body.deadline - (Date.now() / 1000 + 1200)) < 30 },
+    { routeSummary: 'r-1', sender: ME, recipient: ME, slippageTolerance: 100, deadline: true, source: 'anet-core-wallet' });
+  assert.deepEqual(p.rows(), {
+    Network: 'Base',
+    'You pay': '0.5 ETH',
+    'You receive': '≈ 743.4375 USDC',
+    'Minimum received': '736.003125 USDC\n1 % slippage',
+    'Price impact': '<0.01 %',
+    'A Network fee 0.875 %': '0.004375 ETH\n→ treasury 0x9C7C…1417',
+    Route: 'KyberSwap',
+    Router: '0x6131…37b5',
+    'Network fee': '≈ 0.00000264 ETH (max)',
+    Total: '≈ 0.50000264 ETH (max)',
+  });
+  assert.equal(p.signed.length, 0, 'nothing is signed before Confirm');
+
+  await p.ctx.confirmSwap();
+  const [tx] = p.signed;
+  assert.deepEqual([tx.chainId, tx.to, tx.value, tx.type], [8453, KYBER_ROUTER, 5n * 10n ** 17n, 2], 'Base, the router, the ETH shown, EIP-1559');
+  assert.equal(tx.data, '0xe21fd0e9' + pad(ME) + pad(TREASURY) + (736003125n).toString(16).padStart(64, '0'), 'exactly what KyberSwap built');
+  assert.match(p.el('swc-info').textContent, /^✓ Swapped/);
+  assert.equal(p.el('swc-info').children.at(-1).href, 'https://basescan.org/tx/0x' + '1'.repeat(64));
+  const history = p.saved.find((o) => o['acw:evm-history'])['acw:evm-history'][8453][0];
+  assert.deepEqual([history.title, history.detail], ['Swap', '0.5 ETH → USDC']);
+});
+
+test('popup: a token on a KyberSwap network is first approved for exactly the amount to KyberSwap\'s router; Swap shows only where a swap is offered', async () => {
+  const p = await bootPopup({ net: '8453' });
+  p.order(1, 0, '100'); // USDC → ETH
+  await p.ctx.reviewSwap();
+  assert.equal(p.el('swc-title').textContent, 'Approve USDC');
+  assert.equal(p.rows().Spender, 'KyberSwap router 0x6131B5…6337b5');
+  assert.equal(p.kyber.requests.filter((r) => r.url.endsWith('/route/build')).length, 0, 'nothing is built before the approval');
+  await p.ctx.confirmSwap();
+  assert.deepEqual(plain({ ...p.E.decodeCall(p.signed[0]), to: p.signed[0].to }), plain({ kind: 'approve', spender: KYBER_ROUTER.toLowerCase(), amount: 100n * 10n ** 6n, to: BASE_USDC }));
+  assert.match(p.el('swc-step').textContent, /^Step 2 of 2/);
+  await p.ctx.confirmSwap();
+  assert.deepEqual([p.signed[1].to, p.signed[1].value], [KYBER_ROUTER, 0n], 'the swap itself sends no ETH');
+  assert.match(p.el('swc-info').textContent, /^✓ Swapped/);
+
+  for (const [chain, offered] of [['143', true], ['324', false], ['84532', false]]) {
+    assert.equal((await bootPopup({ net: chain })).el('nav-swap').hidden, !offered, `chain ${chain}`);
+  }
 });

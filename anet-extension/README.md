@@ -1,8 +1,9 @@
 # ANET Core Wallet — browser extension
 
-A Network's own self-custody browser wallet for the **A Network Layer 1** (ANET / ANTS), **BNB Smart
-Chain** and **Ethereum**. Until 1.2.4 it was "ANET Wallet" (ANET L1 only); 1.3.0 adds the EVM account
-and an EIP-1193 provider, so the A Network DEX no longer needs MetaMask.
+A Network's own self-custody browser wallet for the **A Network Layer 1** (ANET / ANTS) and the EVM networks
+**BNB Smart Chain**, **Ethereum**, Base, Arbitrum One, OP Mainnet, Polygon, Linea, Avalanche C-Chain, zkSync Era,
+Monad and Sei (1.8.0), with their test networks. Until 1.2.4 it was "ANET Wallet" (ANET L1 only); 1.3.0 adds the
+EVM account and an EIP-1193 provider, so the A Network DEX no longer needs MetaMask.
 For ANET it reuses the exact key derivation and signing scheme the L1 verifies
 (`assets/js/anet-wallet.js` + the vendored `@noble` crypto), so a wallet created
 in the A Network app or this extension (or saved in the website by earlier DEX
@@ -19,12 +20,29 @@ phrase or private key.
   has only a private key (every wallet made or imported from a key by 1.2.x), the EVM address of
   that same secp256k1 key; an (i) tip says which. Balances (BNB / ETH, and wANET, USDT and USDC on BNB Smart
   Chain), Send (fee shown first, then the hash with a BscScan / Etherscan link) and Receive.
+- **EVM networks** (1.8.0) — BNB Smart Chain, Ethereum, Base, Arbitrum One, OP Mainnet, Polygon, Linea, Avalanche
+  C-Chain, zkSync Era, Monad and Sei; behind Show test networks also Sepolia, Base Sepolia, BNB Smart Chain Testnet,
+  Arbitrum Sepolia, OP Sepolia, Polygon Amoy, Monad Testnet and Avalanche Fuji (`lib/evm-core.js` `CHAIN_LIST`, one
+  EVM address for all). Every network reads and sends through A Network's RPC relay first
+  (`https://rpc.a-network.net/rpc/<chainId>`, which holds the RPC provider's key), then its public endpoint(s).
+  Tokens: wANET on BNB Smart Chain, and USDC (Circle) and USDT (Tether) only from their official contracts; any
+  other token by Import tokens. A network without its own logo (`icons/chain-<id>.svg`) shows `icons/chain.svg`.
 - **Swap on BNB Smart Chain** (1.4.0) — BNB, wANET, USDT and USDC through A Network's AnetFeeRouter
   (`0x3eb86b47c570773f55476432ac8fdf9ec9cc9774`, no owner) on PancakeSwap V2, the DEX page's rules: the
   router is used only when `treasury()` and `feeNumerator()` read back as pinned, 0.875 % of the input goes
   to the A Network treasury inside the swap, 2 % slippage, a 20-minute deadline. Quotes are on-chain reads
   through the fixed RPCs. A token is first approved for exactly the amount (step 1 of 2, never unlimited);
   a confirm screen shows what will be signed.
+- **Swap on the KyberSwap networks** (1.8.0) — Ethereum, Arbitrum One, OP Mainnet, Polygon, Base, Linea,
+  Avalanche C-Chain and Monad through the KyberSwap aggregator (`lib/kyber.js`, `aggregator-api.kyberswap.com`,
+  `x-client-id: anet-core-wallet`), with the same fee as MetaMask: 0.875 % of the input to the A Network treasury
+  `0x9C7C1058fdc9b710f688ECb7562924D9AE771417` inside the swap (`feeAmount` = amountIn × 875 / 100,000,
+  `chargeFeeBy=currency_in`). A quote is used only when its `extraFee` names exactly that fee and treasury; a built
+  transaction only when it goes to KyberSwap's MetaAggregationRouterV2 `0x6131B5fae19EA4f9D964eAc0408E4408b66337b5`
+  with the quoted value and names the wallet (recipient) and the treasury. 1 % slippage, a 20-minute deadline; a token
+  is first approved for exactly the amount (step 1 of 2, never unlimited). The confirm screen shows pay, receive,
+  minimum, the fee and where it goes, the route and router, the network fee and the total. KyberSwap does not serve
+  zkSync Era any more (its API answers 404), so zkSync Era, Sei and the test networks have no Swap.
 - **Import tokens** (1.6.0) — on BNB Smart Chain and Ethereum, any ERC-20 / BEP-20 token by its contract
   address (`lib/user-tokens.js`): the wallet checks there is a contract, reads its symbol and decimals from the
   chain, then lists its balance and offers it under Send. Up to 50 per network, kept in `chrome.storage.local`
@@ -41,16 +59,28 @@ phrase or private key.
 - **Trade** (1.7.0, replaces Buy) — Swap in the wallet, the DEX P2P market (`a-network.net/dex.html#p2p`), the
   DEX and the wANET chart (GeckoTerminal), as links: nothing is read from them.
 - **Activity** — Layer 1 transfers, token transfers and swaps from `/accounts/:address/activity`, each linked
-  to AnetScan (its testnet pages on the testnet); on BNB Smart Chain and Ethereum (1.7.0) the transactions
-  this wallet sent (Send, Swap, approvals, site requests: `lib/evm-history.js`, `acw:evm-history`, 50 per
-  network, on this device), each linked to BscScan / Etherscan.
+  to AnetScan (its testnet pages on the testnet). On the EVM networks (1.8.0) the account's history from A Network's
+  RPC (`POST https://rpc.a-network.net/rpc/multichain`: the Ankr Advanced API's `ankr_getTransactionsByAddress` and
+  `ankr_getTokenTransfers`, 50 each, newest first; only the public address is sent) merged with the transactions this
+  wallet sent (Send, Swap, approvals, site requests: `lib/evm-history.js`, `acw:evm-history`, 50 per network, on this
+  device), one row per hash, what the network does not list yet first as Pending; each row opens the network's
+  explorer. Only transfers of the wallet's tokens (its list and imported ones) and of non-zero amounts are shown, so
+  look-alike tokens and address-poisoning dust stay out. Networks Ankr does not index (zkSync Era, Monad, Sei, BNB
+  Smart Chain Testnet, Arbitrum Sepolia, Monad Testnet) show this device's list only.
+- **Testnet faucet** (1.8.0) — on ANET Testnet, Get test ANET: 1 test ANET per address once a year
+  (`https://api.a-network.net/faucet/testnet`), for the wallet's address or any ANET address pasted in; the result
+  links the transfer on AnetScan (testnet), and a refusal says why (next claim date, daily cap, not available).
+- **Menu** (1.8.0) — the menu button in the header: Activity, Networks (the list, with Show test networks), Connected
+  sites, Settings, About ANET Core Wallet, Request a feature, Contact support and Lock; Coming soon: Card, Bank
+  account, Buy & sell with fiat, Earn and Social trading (they need licensed partners and identity checks).
 - **Test networks** (1.7.0) — Settings → Show test networks (`acw:testnets`) adds ANET Testnet
-  (`anet-testnet-1`, `https://testnet.a-network.net`) with a Testnet label. Each Layer 1 network is pinned to
-  its own chain id; the same account signs on both (every signature names its chain). Approvals for websites
-  stay on mainnet.
+  (`anet-testnet-1`, `https://testnet.a-network.net`) with a Testnet label, and (1.8.0) the EVM test networks. Each
+  Layer 1 network is pinned to its own chain id; the same account signs on both (every signature names its chain).
+  Layer 1 requests from websites (`window.anet`) stay on mainnet.
 - **Coming soon** — Solana, a disabled choice in the network switcher.
-- **Network switcher** — ANET L1 / (ANET Testnet) / BNB Smart Chain / Ethereum in the account header. The EVM
-  network is also the one connected sites use (they get `chainChanged`).
+- **Network switcher** — in the account header, built from `lib/evm-core.js`: ANET L1 (and ANET Testnet), the EVM
+  networks, then the test networks when shown. The EVM network is also the one connected sites use (they get
+  `chainChanged`).
 - **View balance** — live ANET / ANTS balance from the L1 explorer API (no US dollar value: native
   ANET has no price of its own, and the wallet does not borrow wANET's). Once AIP-2 is active (block
   48,000) the balance shown is the spendable part, with a `Locked: X ANET` line and an (i) note when
@@ -74,8 +104,10 @@ phrase or private key.
 - **Connect to dapps** — `window.anet` for the L1, and an EIP-1193 provider for BNB Smart Chain /
   Ethereum announced with EIP-6963. Every connection, signature and transaction needs approval in
   the wallet's own window. **Connected sites** lists both kinds, each revocable.
-- **Settings** — auto-lock time, light / dark theme, export of the public addresses (never a key),
-  Back up (the phrase, else the key, after the password), Lock.
+- **Settings** — auto-lock time, light / dark theme, Show test networks, Hide tokens without balance
+  (`acw:hide-zero`: the Tokens tab keeps the network's coin and ANET), export of the public addresses (never a key),
+  Back up (the phrase, else the key, after the password), Reset activity (clears `acw:evm-history` on this device,
+  after a confirm), Lock.
 
 ## Install (developer / unpacked)
 
@@ -110,11 +142,11 @@ const [account] = await core.request({ method: 'eth_requestAccounts' }); // appr
 |---|---|
 | `eth_requestAccounts` | Approval window; afterwards the site is connected (revocable in the popup) |
 | `eth_accounts` | `[address]` for a connected site, else `[]` |
-| `eth_chainId`, `net_version` | `0x38` / `56` or `0x1` / `1` |
-| `wallet_switchEthereumChain` | Connected sites; `0x38` and `0x1` only, else 4902 |
-| `wallet_addEthereumChain` | Switches for `0x38` / `0x1`; any other chain is refused (4200) |
+| `eth_chainId`, `net_version` | The active network: `0x38` / `56`, `0x1` / `1`, `0x2105` / `8453`, … |
+| `wallet_switchEthereumChain` | Connected sites; any network of the wallet (`lib/evm-core.js`, test networks too), else 4902 |
+| `wallet_addEthereumChain` | Switches for a network of the wallet; any other chain is refused (4200) |
 | `wallet_revokePermissions` | Disconnects the site |
-| `eth_sendTransaction` | Connected site, its account; a `chainId` other than the active chain is refused (4901). The window shows chain, from, to, value, a decoded ERC-20 `transfer` / `approve` (symbol and decimals read on chain), the fee estimate, and flags an unlimited approval with an exact-amount field. EIP-1559 on Ethereum, EIP-155 legacy on BNB Smart Chain (unless the site set its fee fields); sent through the fixed RPCs; returns the hash |
+| `eth_sendTransaction` | Connected site, its account; a `chainId` other than the active chain is refused (4901). The window shows chain, from, to, value, a decoded ERC-20 `transfer` / `approve` (symbol and decimals read on chain), the fee estimate, and flags an unlimited approval with an exact-amount field. EIP-1559 everywhere but BNB Smart Chain and its testnet, which use EIP-155 legacy (unless the site set its fee fields); sent through the fixed RPCs; returns the hash |
 | `personal_sign` | Connected site, its account; the message shown as text (or hex) |
 | `eth_signTypedData_v4` | Connected site, its account; domain and message shown; a domain `chainId` other than the active chain is refused (4901) |
 | Reads | `eth_call`, `eth_getBalance`, `eth_estimateGas`, `eth_blockNumber`, `eth_getTransactionReceipt`, `eth_getTransactionByHash`, `eth_gasPrice`, `eth_feeHistory`, `eth_getCode`, `eth_getLogs` (explicit block range of at most 5,000 blocks, or a block hash) through the fixed RPCs |
@@ -123,10 +155,14 @@ const [account] = await core.request({ method: 'eth_requestAccounts' }); // appr
 Events: `accountsChanged`, `chainChanged`, `connect` — only to connected sites. Errors carry EIP-1193
 codes (4001 rejected, 4100 not connected / other account, 4200, 4901, 4902, -32602).
 
-Fixed RPCs (in order, the public hosts the DEX page already allows): BNB Smart Chain
-`bsc-dataseed.binance.org`, `bsc-rpc.publicnode.com`, `bsc-dataseed1.defibit.io`,
-`bsc-dataseed1.ninicoin.io`, `1rpc.io/bnb`; Ethereum `ethereum-rpc.publicnode.com`, `eth.drpc.org`,
-`1rpc.io/eth`, `eth-mainnet.public.blastapi.io`, `eth.meowrpc.com`.
+Fixed RPCs, in order: A Network's relay `rpc.a-network.net/rpc/<chainId>` on every network, then BNB Smart Chain
+`bsc-dataseed.binance.org`, `bsc-rpc.publicnode.com`, `bsc-dataseed1.defibit.io`, `bsc-dataseed1.ninicoin.io`,
+`1rpc.io/bnb`; Ethereum `ethereum-rpc.publicnode.com`, `eth.drpc.org`, `1rpc.io/eth`,
+`eth-mainnet.public.blastapi.io`, `eth.meowrpc.com`; one official public endpoint on each other network
+(`mainnet.base.org`, `arb1.arbitrum.io/rpc`, `mainnet.optimism.io`, `polygon-bor-rpc.publicnode.com`,
+`rpc.linea.build`, `api.avax.network`, `mainnet.era.zksync.io`, `rpc.monad.xyz`, `evm-rpc.sei-apis.com`, and the test
+networks' own). EIP-1559 tips: the median of the last five blocks, else the node's `eth_maxPriorityFeePerGas`
+(0 where tips are ignored, as on Arbitrum and zkSync Era), else 1 gwei.
 
 ### ANET Layer 1 (`window.anet`)
 
@@ -158,6 +194,23 @@ const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000
 
 window.anet.on('accountsChanged', (accts) => { /* … */ });
 ```
+
+## Changes in 1.8.0
+
+- **Networks**: Base, Arbitrum One, OP Mainnet, Polygon, Linea, Avalanche C-Chain, zkSync Era, Monad and Sei, and eight
+  EVM test networks behind Show test networks, all through A Network's RPC relay first; the network switcher and the
+  new Networks list are built from `lib/evm-core.js`. Sites may switch to any of them (`wallet_switchEthereumChain`).
+- **Full history** in Activity on the EVM networks (above), with an (i) tip on where it comes from.
+- **Swap** on the KyberSwap networks with the 0.875 % A Network fee (above); the Swap tile and Trade → Swap show
+  wherever a swap is offered (Layer 1 pools, BNB Smart Chain, the KyberSwap networks) and nowhere else.
+- **Get test ANET** on ANET Testnet (the faucet, above).
+- **Network logos** for every added network (`icons/chain-<id>.svg`, from web3icons, MIT: `icons/LICENSE-web3icons.txt`); a test
+  network shows its network's logo.
+- **Menu** with Networks, About, Request a feature, Contact support and the Coming soon rows; the menu button
+  replaces the settings button in the header. Settings: Hide tokens without balance, Reset activity.
+- New host permissions: `https://rpc.a-network.net/*` (the RPC relay and the history), `https://api.a-network.net/faucet/*`
+  (the testnet faucet) and `https://aggregator-api.kyberswap.com/*` (KyberSwap quotes and swap transactions). The
+  content scripts' https match already covers them, so Chrome asks for nothing new.
 
 ## Changes in 1.7.0
 
@@ -324,6 +377,9 @@ Security fixes from the December 2026 audit.
 | `lib/keyring.js` | The EVM account, the encrypted phrase and the unlocked session |
 | `lib/evm-core.js` | Chains, fixed RPCs, method allowlist, request checks, decoding |
 | `lib/swap.js` | Swap on BNB Smart Chain: the pinned fee router, quotes, paths, calldata, exact approvals |
+| `lib/kyber.js` | Swap on the KyberSwap networks: quotes with the A Network fee, built transactions checked against the pinned router, exact approvals |
+| `lib/evm-history.js` | The EVM transactions this wallet sent (on this device) and the network's history from A Network's RPC, merged for Activity |
+| `icons/chain-<id>.svg`, `icons/chain.svg` | Network logos (BNB Smart Chain, Ethereum), and the generic one for the others |
 | `vendor/ethers-6.17.0.umd.min.js` | Vendored ethers (MIT, `vendor/LICENSE-ethers.md`) |
 | `store/`, `STORE_LISTING.md` | Chrome Web Store images and listing text (not in the package) |
 | `lib/network-fee.js` | Reads `GET /network/fee` and formats the fixed network fee |

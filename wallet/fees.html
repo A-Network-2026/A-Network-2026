@@ -187,7 +187,7 @@
   <div id="tip-fee-iface" class="tip" role="dialog" aria-labelledby="tip-fee-iface-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-fee-iface-title">DEX interface fee</h3>
-    <ul><li>On BNB Chain the AnetFeeRouter contract takes the fee inside the swap, so a failed swap is never charged. On Ethereum the interface simulates the swap first and you sign the fee before the swap.</li><li>The router’s feeNumerator() reads 875 of 100,000 on BNB Chain (checked 20 December 2026).</li></ul>
+    <ul><li>On BNB Chain the AnetFeeRouter contract takes the fee inside the swap, so a failed swap is never charged. On Ethereum the interface simulates the swap first and you sign the fee before the swap.</li><li>The router’s feeNumerator() reads 875 of 100,000 on BNB Chain (checked 20 December 2026).</li><li>ANET Core Wallet (from version 1.8.0) swaps on Ethereum, Base, Arbitrum One, OP Mainnet, Polygon, Linea, Avalanche C-Chain and Monad through KyberSwap at the same 0.875% of the input, the same rate as MetaMask’s swaps. KyberSwap’s router (0x6131B5fae19EA4f9D964eAc0408E4408b66337b5) pays it to the EVM Reserve Treasury inside the swap, so a failed swap is never charged; the wallet refuses any quote that does not carry exactly this fee to the treasury. On BNB Smart Chain the wallet uses AnetFeeRouter.</li></ul>
   </div>
   <div id="tip-fee-nft" class="tip" role="dialog" aria-labelledby="tip-fee-nft-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>

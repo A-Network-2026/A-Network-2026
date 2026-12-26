@@ -123,7 +123,7 @@ test('EIP-1559: the signed transaction equals an independent RLP + secp256k1 (li
     type: 2, chainId: 1, nonce: 7, maxPriorityFeePerGas: tx.tip, maxFeePerGas: tx.maxFee, gasLimit: tx.gas, to: '0x' + tx.to, value: tx.value, data: '0x',
   });
   assert.equal(raw, expected);
-  await assert.rejects(K.signTransaction({ type: 2, chainId: 137, nonce: 0, gasLimit: 21000n, to: '0x' + tx.to }), /Unsupported chain/);
+  await assert.rejects(K.signTransaction({ type: 2, chainId: 250, nonce: 0, gasLimit: 21000n, to: '0x' + tx.to }), /Unsupported chain/);
 });
 
 /* ── the service worker: EIP-1193 routing and permissions ──────────────────── */
@@ -205,7 +205,7 @@ test('an unconnected site sees no account, cannot sign, send or switch chains, a
   assert.deepEqual(w.local.evmSites, undefined, 'still not connected');
 });
 
-test('an approved site gets the account; chains switch between 56 and 1 only, and only connected sites hear it', async () => {
+test('an approved site gets the account; chains switch to the wallet\'s networks only, and only connected sites hear it', async () => {
   const w = bootWorker({ local: wallet() });
   const dex = w.tab(DEX), stranger = w.tab('https://stranger.example', 9);
   assert.equal(await dex.request('eth_requestAccounts'), null);
@@ -221,8 +221,12 @@ test('an approved site gets the account; chains switch between 56 and 1 only, an
   await tick();
   assert.deepEqual(dex.events('chainChanged').map((m) => m.payload), ['0x1']);
   assert.deepEqual(stranger.events(), [], 'an unconnected page hears nothing');
-  assert.equal(code(await dex.request('wallet_switchEthereumChain', [{ chainId: '0x89' }])), 4902);
-  assert.equal(code(await dex.request('wallet_addEthereumChain', [{ chainId: '0x89', rpcUrls: ['https://polygon-rpc.com'] }])), 4200);
+  assert.equal((await dex.request('wallet_switchEthereumChain', [{ chainId: '0x2105' }])).result, null, 'Base');
+  assert.equal((await dex.request('eth_chainId')).result, '0x2105');
+  await tick();
+  assert.deepEqual(dex.events('chainChanged').map((m) => m.payload), ['0x1', '0x2105']);
+  assert.equal(code(await dex.request('wallet_switchEthereumChain', [{ chainId: '0xfa' }])), 4902, 'a chain the wallet does not have');
+  assert.equal(code(await dex.request('wallet_addEthereumChain', [{ chainId: '0xfa', rpcUrls: ['https://rpc.ftm.tools'] }])), 4200);
   assert.equal((await dex.request('wallet_addEthereumChain', [{ chainId: '0x38' }])).result, null, 'a supported chain: switches');
   assert.equal((await dex.request('eth_chainId')).result, '0x38');
 
@@ -268,7 +272,7 @@ test('only allowlisted read methods reach the fixed RPCs; anything else is refus
   const w = bootWorker({ local: wallet(), fetch });
   const site = w.tab('https://any.example');
   assert.equal((await site.request('eth_blockNumber')).result, '0x2a', 'reads need no connection');
-  assert.equal(w.fetched[0].url, 'https://bsc-dataseed.binance.org');
+  assert.equal(w.fetched[0].url, 'https://rpc.a-network.net/rpc/56', 'A Network\'s RPC relay first');
   assert.equal(w.fetched[0].body.method, 'eth_blockNumber');
   for (const method of ['eth_sign', 'eth_sendRawTransaction', 'eth_getTransactionCount', 'debug_traceTransaction', 'wallet_watchAsset', 'eth_subscribe']) {
     assert.equal(code(await site.request(method, [])), 4200, method);
@@ -517,4 +521,82 @@ test('an ANRC-20 import must exist on the node; amounts stay exact; the EVM hist
   assert.equal(H.add(h, 56, { hash: 'nope' }), h, 'not a transaction hash: nothing stored');
   for (let i = 0; i < 60; i++) h = H.add(h, 1, { hash: '0x' + String(i).padStart(64, '0') });
   assert.equal(H.list(h, 1).length, H.MAX);
+});
+
+// 1.8.0: every EVM network goes through A Network's RPC relay first, then its public endpoint; a network that ignores
+// tips gets none; Activity reads the network's history through the relay, with the public address only.
+const evmLib = (fetch, files = ['lib/evm-core.js']) => {
+  const ctx = vm.createContext({ fetch });
+  for (const f of files) vm.runInContext(ext(f), ctx, { filename: f });
+  return ctx;
+};
+const rpcAnswer = (result) => ({ ok: true, json: async () => ({ jsonrpc: '2.0', id: 1, result }) });
+
+test('every EVM network reads through A Network\'s RPC relay first, then its public endpoint; tips follow the node', async () => {
+  const urls = [];
+  const E = evmLib(async (url) => { urls.push(url); return url.startsWith('https://rpc.a-network.net/') ? { ok: false, status: 503 } : rpcAnswer('0x2105'); }).AnetEvmCore;
+  assert.equal(await E.rpc(8453, 'eth_chainId', []), '0x2105');
+  assert.deepEqual(urls, ['https://rpc.a-network.net/rpc/8453', 'https://mainnet.base.org'], 'Base: the relay, then its public RPC');
+  assert.ok(E.CHAIN_LIST.every((c) => c.rpcs[0] === `https://rpc.a-network.net/rpc/${c.id}` && E.CHAINS[c.id] === c));
+  assert.deepEqual([...E.CHAIN_LIST.filter((c) => !c.eip1559).map((c) => c.id)], [56, 97], 'legacy gas price on BNB Smart Chain and its testnet only');
+
+  // Arbitrum ignores tips: blocks show none, the node suggests 0, so the fee cap is twice the base fee.
+  const node = (suggest) => evmLib(async (_url, init) => {
+    const { method } = JSON.parse(init.body);
+    const results = {
+      eth_getTransactionCount: '0x1', eth_getBalance: '0x0', eth_estimateGas: '0x5208',
+      eth_feeHistory: { baseFeePerGas: ['0x1312d00', '0x1312d00'], reward: [['0x0'], ['0x0']] }, eth_maxPriorityFeePerGas: suggest,
+    };
+    return method in results && results[method] !== undefined ? rpcAnswer(results[method]) : { ok: true, json: async () => ({ jsonrpc: '2.0', id: 1, error: { code: -32601, message: 'method not found' } }) };
+  }).AnetEvmCore;
+  const tx = { from: ACCOUNT, to: OTHER, value: '0x1' };
+  const arb = (await node('0x0').prepareTx(42161, tx)).request;
+  assert.deepEqual([arb.type, arb.maxPriorityFeePerGas, arb.maxFeePerGas], [2, 0n, 40000000n], '0.02 gwei base fee: 0.04 gwei cap, no tip');
+  const silent = (await node(undefined).prepareTx(42161, tx)).request;
+  assert.equal(silent.maxPriorityFeePerGas, 1000000000n, 'no suggestion: 1 gwei, as before');
+});
+
+test('Activity reads the network\'s history with the public address only: known tokens, no dust, one row per transaction', async () => {
+  const ME = EVM_ADDR.toLowerCase(), USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', FAKE = '0x394a2d0a05ce0401c1420ece2b5ab5ec26a6eb7d';
+  const h = (c) => '0x' + c.repeat(64), sent = [];
+  const answers = {
+    ankr_getTransactionsByAddress: { transactions: [
+      { hash: h('1'), from: ME, to: OTHER, value: '0x2386f26fc10000', input: '0x', status: '0x1', timestamp: '0x6b000300' },
+      { hash: h('2'), from: OTHER, to: ME, value: '0xde0b6b3a7640000', input: '0x', status: '0x1', timestamp: '0x6b000200' },
+      { hash: h('3'), from: OTHER, to: ME, value: '0x0', input: '0x', status: '0x1', timestamp: '0x6b000100' },
+      { hash: h('4'), from: ME, to: '0x6131b5fae19ea4f9d964eac0408e4408b66337b5', value: '0x38d7ea4c68000', input: '0xe21fd0e9', status: '0x1', timestamp: '0x6b000400' },
+      { hash: h('5'), from: ME, to: OTHER, value: '0x1', input: '0x', status: '0x0', timestamp: '0x6b000050' },
+      { hash: h('9'), from: OTHER, to: ME, value: '0x1', input: '0x', status: '0x0', timestamp: '0x6b000040' },
+    ] },
+    ankr_getTokenTransfers: { transfers: [
+      { transactionHash: h('4'), fromAddress: '0x6131b5fae19ea4f9d964eac0408e4408b66337b5', toAddress: EVM_ADDR, contractAddress: USDC, value: '1.5753', valueRawInteger: '1575300', tokenSymbol: 'USDC', timestamp: 0x6b000400 },
+      { transactionHash: h('6'), fromAddress: OTHER, toAddress: EVM_ADDR, contractAddress: FAKE, value: '0.001', valueRawInteger: '1000', tokenSymbol: 'ᑌЅDᏟ', timestamp: 0x6b000090 },
+      { transactionHash: h('7'), fromAddress: OTHER, toAddress: EVM_ADDR, contractAddress: USDC, value: '0', valueRawInteger: '0', tokenSymbol: 'USDC', timestamp: 0x6b000080 },
+    ] },
+  };
+  const ctx = evmLib(async (url, init) => {
+    const body = JSON.parse(init.body);
+    sent.push({ url, method: body.method, params: body.params });
+    return rpcAnswer(answers[body.method]);
+  }, ['lib/evm-core.js', 'lib/evm-history.js']);
+  const H = ctx.AnetEvmHistory, base = ctx.AnetEvmCore.CHAINS[8453];
+  const rows = await H.remote(base, EVM_ADDR, base.tokens);
+  assert.deepEqual(sent.map((r) => [r.url, r.method]), [['https://rpc.a-network.net/rpc/multichain', 'ankr_getTransactionsByAddress'], ['https://rpc.a-network.net/rpc/multichain', 'ankr_getTokenTransfers']]);
+  assert.deepEqual(JSON.parse(JSON.stringify(sent[0].params)), { blockchain: 'base', address: EVM_ADDR, pageSize: 50, descOrder: true });
+  const view = (list) => JSON.parse(JSON.stringify(list.map((r) => [r.hash.slice(2, 3), r.title, r.amount, !!r.pending, !!r.failed])));
+  assert.deepEqual(view(rows), [
+    ['1', 'Sent', '−0.01 ETH', false, false],
+    ['2', 'Received', '+1 ETH', false, false],
+    ['4', 'Swap', '+1.5753 USDC', false, false],
+    ['5', 'Sent', '', false, true],
+  ], 'no zero-value or look-alike token rows; a swap shows what it brought');
+  assert.equal(rows[2].detail, '0.001 ETH → USDC');
+
+  const now = 0x6b000400 * 1000 + 60000;
+  const local = [{ hash: h('8'), title: 'Sent', detail: '1 ETH to 0x1111…1111', at: now - 30000 }, { hash: h('4'), title: 'Swap', detail: '0.001 ETH → USDC', at: now - 120000 }];
+  const merged = H.merge(local, rows, now);
+  assert.deepEqual(view(merged).slice(0, 2), [['8', 'Sent', '', true, false], ['4', 'Swap', '+1.5753 USDC', false, false]], 'pending first; a known hash keeps this wallet\'s title');
+  assert.equal(merged.length, 5);
+  assert.equal(await H.remote(ctx.AnetEvmCore.CHAINS[1329], EVM_ADDR, []), null, 'Sei is not indexed: this device\'s list only');
+  assert.equal(sent.length, 2);
 });

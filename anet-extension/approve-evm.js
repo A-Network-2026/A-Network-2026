@@ -1,5 +1,5 @@
 /**
- * ANET Core Wallet — approval window for BNB Smart Chain / Ethereum requests: connect, eth_sendTransaction,
+ * ANET Core Wallet — approval window for EVM requests (the networks of lib/evm-core.js): connect, eth_sendTransaction,
  * personal_sign and eth_signTypedData_v4. It shows what will be signed (ERC-20 transfer / approve decoded
  * with the token's symbol and decimals read on chain, the network fee), signs here with the keyring and
  * sends transactions through the wallet's fixed RPCs. The chain is the one the site was on when it asked.
@@ -60,11 +60,11 @@
     if (!chain) {
       $('ap-title').textContent = 'Unsupported network';
       setRows([]);
-      return setNote('ANET Core Wallet signs only for BNB Smart Chain and Ethereum.');
+      return setNote('ANET Core Wallet does not support this network.');
     }
     if (req.method === 'eth_requestAccounts') {
       $('ap-title').textContent = 'Connect to ANET Core Wallet';
-      $('ap-desc').textContent = `${req.origin} wants to see your BNB Smart Chain / Ethereum address. It cannot move funds without your approval.`;
+      $('ap-desc').textContent = `${req.origin} wants to see your EVM address (the same on every EVM network). It cannot move funds without your approval.`;
       setRows([['Account', expected || 'Shown after unlock'], ['Network', chain.name]]);
       $('ap-approve').textContent = 'Connect';
       return setNote('');

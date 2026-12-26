@@ -79,7 +79,7 @@ textarea { resize: vertical; font-family: var(--mono); font-size: 14px; }
 .acct { display: flex; align-items: center; gap: 6px; }
 .net { position: relative; display: flex; align-items: center; margin: 0; flex: 0 0 auto; }
 .net img { position: absolute; left: 9px; pointer-events: none; }
-.net select { width: auto; padding: 8px 18px 8px 30px; border-radius: 999px; font-weight: 600; font-size: 13px; color: var(--text); background: var(--soft); border-color: transparent; cursor: pointer; }
+.net select { width: auto; field-sizing: content; max-width: 210px; padding: 8px 18px 8px 30px; border-radius: 999px; font-weight: 600; font-size: 13px; color: var(--text); background: var(--soft); border-color: transparent; cursor: pointer; }
 .addr-chip { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: 7px 4px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; font: 13px var(--mono); }
 .addr-chip:hover { background: var(--soft); color: var(--text); }
 .addr { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -216,8 +216,20 @@ h3 .tip-btn { vertical-align: middle; margin-left: 4px; }
 .site-item small { display: block; color: var(--muted); font-size: 13px; }
 .site-item button { background: transparent; border: 0; color: var(--red); cursor: pointer; font: 600 13.5px var(--font); }
 .row select { width: auto; padding: 6px 8px; border-radius: 9px; }
+.row input[type="checkbox"] { width: auto; flex: 0 0 auto; margin: 0; }
 .list .muted { font-size: 13.5px; }
 .empty { padding: 16px; text-align: center; color: var(--muted); font-size: 14px; }
+
+/* menu, networks and the faucet */
+a.row { text-decoration: none; }
+button.row:not(:disabled):hover, a.row:hover { background: var(--soft-2); }
+.row:disabled { cursor: default; color: var(--muted); }
+.row small { display: block; font-size: 13px; color: var(--muted); }
+.pill.soon { color: var(--muted); background: var(--soft); }
+.section { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.net-check { color: var(--blue); font-weight: 700; }
+button.asset-row:disabled { cursor: default; opacity: 0.6; background: none; }
+.btn.small.faucet-btn { margin-top: 12px; color: var(--blue); background: var(--blue-soft); }
 
 /* approval window */
 .rows { display: grid; grid-template-columns: auto 1fr; gap: 0; margin: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }

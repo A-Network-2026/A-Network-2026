@@ -162,7 +162,7 @@ class _WalletPageState extends State<WalletPage> with WidgetsBindingObserver {
 
   Future<void> _open(String url) async {
     final uri = Uri.tryParse(url);
-    if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http')) {
+    if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http' || uri.scheme == 'mailto')) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
   }

@@ -25,6 +25,30 @@ Chain":
 - Activity. Every transaction opens on AnetScan, BscScan or Etherscan.
 - Test networks. Show the ANET testnet in Settings to build and test with free test ANET.
 
+**Then: 1.8.0** (in this repository): more EVM networks, full history, Swap on them, the testnet faucet and the menu.
+Short description (manifest, 129 of 132 characters): "Self-custody wallet for A Network: ANET Layer 1, BNB Smart
+Chain, Ethereum, Base and more EVM networks. Keys stay on your device." Add to the full description:
+
+- More networks. Base, Arbitrum, OP Mainnet, Polygon, Linea, Avalanche, zkSync Era, Monad and Sei next to BNB Smart
+  Chain and Ethereum, with one address for all, and their test networks when you show them.
+- Your full history. Activity shows your past transactions on each network, each linked to its explorer. Only your
+  public address is sent to read it.
+- Swap on more networks. Ethereum, Arbitrum, OP Mainnet, Polygon, Base, Linea, Avalanche and Monad through KyberSwap,
+  with a 0.875 % A Network fee (the same as MetaMask's), shown before you confirm. Token approvals stay exact.
+- Test ANET in the wallet. On the ANET testnet, Get test ANET sends 1 test ANET to an address once a year.
+
+New host permissions to justify (the dashboard's host-permission field):
+
+| Host | Why it is needed |
+|---|---|
+| `https://rpc.a-network.net/*` | A Network's RPC relay, first for every EVM network: balances, token details, fees, nonces, sending the transactions the user approves, and the account's transaction history (only the public address is sent). |
+| `https://api.a-network.net/faucet/*` | The A Network testnet faucet: Get test ANET sends 1 test ANET (no value) to the address the user enters, once a year. |
+| `https://aggregator-api.kyberswap.com/*` | Swap quotes and the swap transaction from KyberSwap on the networks it serves; the token addresses, the amount and the wallet's public address are sent. |
+
+Data usage for 1.8.0: the public EVM address also goes to A Network's RPC relay (history) and, when the user swaps,
+to KyberSwap (as the swap's sender and recipient); the faucet receives the address the user claims for. The privacy
+policy (wallet-extension-privacy.html) should say so before 1.8.0 is submitted.
+
 ## Store listing
 
 **Name** (from the manifest): ANET Core Wallet

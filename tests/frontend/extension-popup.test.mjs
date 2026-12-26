@@ -19,16 +19,20 @@ const FEE_WALLET = 'ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52';
 
 // popup.js booted against a fake page, wallet and node. `head` overrides the answer to GET /sync/head, `account` is
 // GET /accounts/:address and `refuse(n)` makes the n-th POST /transactions (from 1) fail. `storage` is
-// chrome.storage.local; `tokens`, `pools` and `quote` answer the ANRC-20 and native DEX routes.
+// chrome.storage.local; `tokens`, `pools` and `quote` answer the ANRC-20 and native DEX routes; `faucet(init)` answers
+// api.a-network.net's faucet as [status, body].
 async function boot({ chainId = PINNED, head, account = { ants_balance: 900000000, spendable_ants: 500000000 }, refuse = () => false, wallet = WALLET,
-  storage = {}, tokens = [], tokensStatus = 200, tokenInfo = null, pools = [], quote = {} } = {}) {
+  storage = {}, tokens = [], tokensStatus = 200, tokenInfo = null, pools = [], quote = {}, faucet = () => [404, { error: 'not_available' }] } = {}) {
   const els = {};
   const element = (id) => (els[id] ||= {
-    id, textContent: '', innerHTML: '', hidden: false, disabled: false, checked: false, value: '', className: '', style: {}, dataset: {}, listeners: {}, children: [],
-    addEventListener(type, fn) { this.listeners[type] = fn; }, appendChild(c) { this.children.push(c); }, append(...c) { this.children.push(...c); }, classList: { toggle() {}, add() {}, remove() {} },
+    id, text: '', innerHTML: '', hidden: false, disabled: false, checked: false, value: '', className: '', style: {}, dataset: {}, listeners: {}, children: [],
+    get textContent() { return this.text + this.children.map((c) => (typeof c === 'string' ? c : c.textContent)).join(''); },
+    set textContent(v) { this.text = String(v); this.children = []; },
+    addEventListener(type, fn) { this.listeners[type] = fn; }, classList: { toggle() {}, add() {}, remove() {} },
+    appendChild(c) { c.parentNode = this; this.children.push(c); }, append(...c) { c.forEach((x) => { if (typeof x === 'object') x.parentNode = this; }); this.children.push(...c); },
     setAttribute() {}, getAttribute() { return null; },
   });
-  const calls = { fetch: [], signed: [], posted: [], actions: [], actionPosts: [], quotes: [] };
+  const calls = { fetch: [], signed: [], posted: [], actions: [], actionPosts: [], quotes: [], faucet: [] };
   let ready = null;
   const json = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
   const node = async (url, init) => {
@@ -52,6 +56,10 @@ async function boot({ chainId = PINNED, head, account = { ants_balance: 90000000
     }
     if (u.endsWith('/dex/pools')) return json(pools);
     if (u.endsWith('/dex/swap/quote')) { calls.quotes.push(JSON.parse(init.body)); return json(quote); }
+    if (u === 'https://api.a-network.net/faucet/testnet') {
+      if (init && init.method === 'POST') { calls.faucet.push(JSON.parse(init.body)); return json(...[...faucet(init)].reverse()); }
+      return json({ enabled: true, amount_anet: '1', per_address_days: 365 });
+    }
     return json({});
   };
   const signer = {
@@ -72,12 +80,12 @@ async function boot({ chainId = PINNED, head, account = { ants_balance: 90000000
       getElementById: element, querySelectorAll: () => [], createElement: () => element(`new-${Object.keys(els).length}`),
       addEventListener: (type, fn) => { if (type === 'DOMContentLoaded') ready = fn; },
     },
-    fetch: node, console, Promise, setTimeout: () => 0, clearTimeout: () => {}, navigator: {}, URL,
+    fetch: node, console, Promise, setTimeout: () => 0, clearTimeout: () => {}, navigator: {}, URL, confirm: () => true,
     chrome: { runtime: { sendMessage: async () => ({}) }, storage: { local: { get: async (keys) => pick(keys), set: async (o) => { Object.assign(storage, o); } } } },
   });
   ctx.window = ctx;
   ctx.AnetWallet = signer;
-  for (const file of ['lib/network-fee.js', 'lib/wallet-fee.js', 'lib/vesting.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'popup.js']) vm.runInContext(read(`anet-extension/${file}`), ctx, { filename: file });
+  for (const file of ['lib/network-fee.js', 'lib/wallet-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'popup.js']) vm.runInContext(read(`anet-extension/${file}`), ctx, { filename: file });
   ready(); // DOMContentLoaded: what the popup does when it opens
   await new Promise((resolve) => setImmediate(resolve));
   // Review (the confirm screen), then Confirm & Send.
@@ -95,7 +103,7 @@ async function boot({ chainId = PINNED, head, account = { ants_balance: 90000000
     return Object.fromEntries(c.filter((_, i) => i % 2 === 0).map((dt, i) => [dt.textContent, c[2 * i + 1].textContent]));
   };
   const results = () => (els['sc-info'] || { children: [] }).children.map((line) => line.textContent);
-  return { ctx, els, calls, review, confirm: () => ctx.confirmSend(), send, rows, results, error: () => els['send-info'].textContent };
+  return { ctx, els, el: element, storage, calls, review, confirm: () => ctx.confirmSend(), send, rows, results, error: () => els['send-info'].textContent };
 }
 
 test('Send shows the transfer, both network fees, the wallet fee and the total, then signs for the pinned chain id', async () => {
@@ -260,4 +268,78 @@ test('before block 60,000 a wallet without 1,000 sessions cannot swap on Layer 1
   await p.ctx.reviewSwap();
   assert.match(p.els['swap-info'].textContent, /opens to every wallet at block 60,000.*Layer 1 is at block 55,000/);
   assert.deepEqual([p.calls.actions, p.calls.signed], [[], []]);
+});
+
+const TESTNET = { chainId: 'anet-testnet-1', storage: { popupNet: 'anet-test', 'acw:testnets': true } };
+const HASH = 'ab'.repeat(32);
+
+test('on ANET Testnet, Get test ANET claims for any valid address and links the transfer on the testnet AnetScan', async () => {
+  const p = await boot({ ...TESTNET, faucet: () => [202, { tx_hash: HASH, amount_anet: '1' }] });
+  p.ctx.openDashboard();
+  assert.equal(p.el('nav-faucet').hidden, false);
+  await p.ctx.openFaucet();
+  assert.equal(p.el('faucet-addr').value, WALLET, 'prefilled with the wallet\'s address');
+  assert.equal(p.el('faucet-note').textContent, '1 test ANET per address, once a year.');
+  p.el('faucet-addr').value = 'not an address';
+  await p.ctx.claimFaucet();
+  assert.equal(p.el('faucet-info').textContent, 'Enter a valid ANET address.');
+  assert.deepEqual(p.calls.faucet, [], 'nothing is asked of the faucet');
+  p.el('faucet-addr').value = ` ${PAYEE.toLowerCase()} `;
+  await p.ctx.claimFaucet();
+  assert.deepEqual(p.calls.faucet, [{ address: PAYEE }]);
+  assert.match(p.el('faucet-info').textContent, /^1 test ANET sent\./);
+  assert.equal(p.el('faucet-info').children.at(-1).href, `https://a-network.net/scan.html?net=testnet#/tx/${HASH}`);
+  const main = await boot();
+  main.ctx.openDashboard();
+  assert.equal(main.el('nav-faucet').hidden, true, 'not on mainnet');
+});
+
+test('the faucet says when an address may claim again, and why it cannot give now', async () => {
+  const day = 86400;
+  const answers = [[429, { error: 'address_limit', retry_after_seconds: 40 * day }], [429, { error: 'daily_cap', retry_after_seconds: 3600 }],
+    [404, { error: 'not_available' }], [429, { error: 'rate_limited', retry_after_seconds: 600 }]];
+  const p = await boot({ ...TESTNET, faucet: () => answers.shift() });
+  await p.ctx.openFaucet();
+  const next = new Date(Date.now() + 40 * day * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const said = [];
+  for (let i = 0; i < 4; i++) { await p.ctx.claimFaucet(); said.push(p.el('faucet-info').textContent); }
+  assert.deepEqual(said, [
+    `This address already got its test ANET this year. Next claim: ${next}.`,
+    "Today's test ANET is all given out. Try again tomorrow (00:00 UTC).",
+    'The faucet is not available right now.',
+    'Too many requests. Try again in 10 min.',
+  ]);
+});
+
+test('the network list shows test networks only when they are shown; tokens without balance can be hidden', async () => {
+  const p = await boot({ account: withTokens('0'), tokens: [TUSD], storage: { 'acw:tokens': { [PINNED]: [{ symbol: 'TUSD', decimals: 6 }] } } });
+  const options = () => p.el('net-select').children.map((o) => o.value);
+  p.ctx.renderNetworks();
+  assert.deepEqual(options().slice(0, 4), ['anet', '56', '1', '8453']);
+  assert.ok(!options().includes('anet-test') && !options().includes('11155111'));
+  assert.equal(options().at(-1), 'sol');
+  await p.ctx.setShowTestnets(true, p.el('testnets-toggle'));
+  assert.deepEqual(options().slice(0, 2), ['anet', 'anet-test']);
+  assert.ok(options().indexOf('11155111') > options().indexOf('1329'), 'test networks after the networks');
+  assert.equal(p.storage['acw:testnets'], true);
+
+  const names = () => p.el('asset-list').children.map((row) => row.children[1].children[0].textContent);
+  await p.ctx.renderAssets({}, 0);
+  assert.deepEqual(names(), ['ANET', 'TUSD'], 'an imported token at 0 is listed');
+  p.el('hidezero-toggle').checked = true;
+  await p.el('hidezero-toggle').listeners.change({ target: p.el('hidezero-toggle') });
+  await p.ctx.renderAssets({}, 0);
+  assert.deepEqual(names(), ['ANET'], 'hidden once Hide tokens without balance is on; ANET stays');
+  assert.equal(p.storage['acw:hide-zero'], true);
+});
+
+test('Reset activity clears this wallet\'s EVM history on this device, only once confirmed', async () => {
+  const history = { 56: [{ hash: '0x' + 'a'.repeat(64), title: 'Sent', at: 1 }] };
+  const p = await boot({ storage: { 'acw:evm-history': history } });
+  p.ctx.confirm = () => false;
+  await p.ctx.resetActivity();
+  assert.equal(p.storage['acw:evm-history'], history);
+  p.ctx.confirm = () => true;
+  await p.ctx.resetActivity();
+  assert.deepEqual(plain(p.storage['acw:evm-history']), {});
 });
