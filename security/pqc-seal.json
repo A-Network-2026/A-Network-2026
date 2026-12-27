@@ -5,6 +5,19 @@
   "note": "A document seal only: it records the manifest's digest and changes no protocol rule, balance or activation height.",
   "versions": [
     {
+      "version": "PQ-roadmap-1.1.0",
+      "manifest_version": "1.1.0",
+      "title": "A Network Post-Quantum Status 1.1.0: document seal, no protocol change",
+      "archive": "https://a-network.net/security/pqc-status-v1.1.0.json",
+      "document_sha256": "6b72c3c3f13d8b4f65d1f28583898f20c77671ba9c5b6b2146ca24be877f20ab",
+      "block_height": 52563,
+      "block_hash": "7562d8b6f1a4d195b9e4b3bcbaf29865bf2dfc7715a139d5072d6ac377891e07",
+      "sealed_at": "2026-12-27T04:33:09Z",
+      "event": "ProtocolUpdate",
+      "block_url": "https://explorer.a-network.net/blocks/height/52563",
+      "explorer_url": "https://explorer.a-network.net/explorer/blocks/52563"
+    },
+    {
       "version": "PQ-roadmap-1.0.0",
       "manifest_version": "1.0.0",
       "title": "A Network Post-Quantum Status 1.0.0: document seal, no protocol change",

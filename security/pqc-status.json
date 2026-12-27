@@ -1,6 +1,6 @@
 {
   "schema": "anet-pqc-status/1",
-  "manifest_version": "1.0.0",
+  "manifest_version": "1.1.0",
   "project": "A Network",
   "network_type": "Layer 1 blockchain",
   "native_asset": "ANET",
@@ -8,35 +8,45 @@
   "roadmap_url": "https://a-network.net/post-quantum-roadmap/",
   "repository": "https://github.com/A-Network-2026/anet-chain",
   "contact": "info@a-network.net",
-  "verified_at": "2026-12-26T19:25:53Z",
-  "verification_note": "Chain heads, genesis hashes and the latest release were re-read from the public nodes and GitHub at 19:25 UTC on 26 Dec 2026; every evidence URL resolved; tests and benchmarks ran 18:22-18:33 UTC the same day.",
+  "verified_at": "2026-12-27T04:32:50Z",
+  "verification_note": "Chain heads, genesis hashes, the testnet's post-quantum rule and the latest release were re-read from the public nodes and GitHub at 04:32 UTC on 27 Dec 2026; every evidence URL resolved; hybrid TLS was checked with OpenSSL 3.6.2. Node-level post-quantum tests ran on 27 Dec 2026; library benchmarks ran 18:22-18:33 UTC on 26 Dec 2026.",
   "networks": {
     "mainnet": {
       "chain_id": "anet-private-mainnet-1",
       "genesis_hash": "24f8723fe1ea0b186d28b5574979fdd91236328e6c1c733ae93989389bb9d49b",
       "api": "https://explorer.a-network.net",
-      "tip_height_at_verification": 52445
+      "tip_height_at_verification": 52562
     },
     "testnet": {
       "chain_id": "anet-testnet-1",
       "genesis_hash": "d00efea44273574996294642655a527d76a6bb03ab2f4aa62812b5131dc690b2",
       "api": "https://testnet.a-network.net",
-      "tip_height_at_verification": 69
+      "tip_height_at_verification": 114,
+      "pq_block_authentication": {
+        "required_from_position": 110,
+        "scheme": "secp256k1 ECDSA + SLH-DSA-SHA2-128s (FIPS 205)",
+        "scheme_id": "0x0302",
+        "slh_dsa_public_key": "9960a87f9f761515b0c23017bdd4fcd36f0cfec567cccc9af9cd7bed29df0337",
+        "active_since": "2026-12-27",
+        "rule_url": "https://testnet.a-network.net/network/consensus"
+      }
     }
   },
   "release": {
     "name": "ANET Core",
-    "version": "0.11.1",
-    "tag": "v0.11.1",
-    "commit": "0dd27bf2bce51b15bab1c1044af23a271f922bec",
-    "url": "https://github.com/A-Network-2026/anet-chain/releases/tag/v0.11.1",
-    "source_head": "c95d67382f89421665444fa7f96823a984ba489c",
-    "source_head_note": "Node source at this commit is identical to v0.11.1 (later commits change documentation and testnet scripts only)."
+    "version": "0.12.0",
+    "tag": "v0.12.0",
+    "commit": "d5b6d440a6b9df5001ab818757c81a885987c095",
+    "url": "https://github.com/A-Network-2026/anet-chain/releases/tag/v0.12.0",
+    "source_head": "d5b6d440a6b9df5001ab818757c81a885987c095",
+    "source_head_note": "Release v0.12.0 adds AIP-9, hybrid post-quantum block authentication, on the public testnet only; mainnet rules are unchanged."
   },
   "summary": {
     "post_quantum_live": false,
-    "short": "Every Layer 1 signature is secp256k1 ECDSA",
+    "post_quantum_testnet": true,
+    "short": "Every mainnet signature is secp256k1 ECDSA; the public testnet also requires SLH-DSA block signatures from position 110",
     "current_algorithms": "secp256k1 ECDSA, SHA-256",
+    "testnet_algorithms": "secp256k1 ECDSA + SLH-DSA-SHA2-128s block signatures (FIPS 205)",
     "target_algorithms": "ML-DSA-65 (FIPS 204), SLH-DSA-SHA2-128s (FIPS 205)"
   },
   "consensus": {
@@ -83,30 +93,30 @@
       "public_key_bytes": 1952,
       "signature_or_ciphertext_bytes": 3309,
       "verify_median_us": 79.9,
-      "status": "draft",
-      "status_note": "Benchmarked; not in ANET Core"
+      "status": "spec",
+      "status_note": "Benchmarked; specification approved; not in ANET Core yet (Phase 2)"
     },
     {
       "id": "slh-dsa-sha2-128s",
       "name": "SLH-DSA-SHA2-128s",
       "standard": "FIPS 205",
-      "use": "Target for the second block signature in hybrid block authentication (Phase 1)",
+      "use": "Second block signature in hybrid block authentication (Phase 1)",
       "public_key_bytes": 32,
       "signature_or_ciphertext_bytes": 7856,
       "verify_median_us": 94.9,
-      "status": "draft",
-      "status_note": "Benchmarked; not in ANET Core"
+      "status": "testnet",
+      "status_note": "In ANET Core 0.12.0; required on the public testnet from position 110"
     },
     {
       "id": "ml-kem-768",
       "name": "ML-KEM-768",
       "standard": "FIPS 203",
-      "use": "Evaluated only: the protocol has no key establishment; hosting edges offer hybrid X25519MLKEM768 TLS to capable clients",
+      "use": "Not used by the protocol, which has no key establishment. In transit, A Network's sites and APIs negotiate hybrid X25519MLKEM768 TLS at their hosting edges",
       "public_key_bytes": 1184,
       "signature_or_ciphertext_bytes": 1088,
       "verify_median_us": null,
       "status": "research",
-      "status_note": "Not implemented in ANET Core"
+      "status_note": "Not in ANET Core; hybrid TLS verified at the hosting edges on 27 Dec 2026"
     }
   ],
   "layers": [
@@ -117,11 +127,11 @@
       "current": "secp256k1 ECDSA, recoverable, low-s; address = ANET + RIPEMD-160 of the public key (144 bits)",
       "current_status_note": "Mainnet active since genesis",
       "target": "Hybrid ECDSA + ML-DSA-65 as the first post-quantum account type (256-bit SHA-256 address), pure ML-DSA-65 later",
-      "pq_status": "draft",
+      "pq_status": "spec",
       "audit_status": "not_audited",
       "default_or_opt_in": "Not available",
       "activation_height": null,
-      "verified_at": "2026-12-26",
+      "verified_at": "2026-12-27",
       "evidence": [
         {
           "title": "Signature check",
@@ -140,11 +150,11 @@
       "current": "ECDSA over SHA-256 of v1|… (transfers) and action-v1|… (signed actions); chain id signed; nonces",
       "current_status_note": "Mainnet active",
       "target": "v2|… and action-v2|… preimages carrying an algorithm id, FIPS 204 context bound to the chain id",
-      "pq_status": "draft",
+      "pq_status": "spec",
       "audit_status": "not_audited",
       "default_or_opt_in": "Not available",
       "activation_height": null,
-      "verified_at": "2026-12-26",
+      "verified_at": "2026-12-27",
       "evidence": [
         {
           "title": "Transfer preimage",
@@ -161,46 +171,60 @@
       "name": "Block authentication",
       "category": "protocol",
       "current": "Producer ECDSA signature over anet-block-v1|chain_id|height|hash, required from position 44,684 (Amendment 5.3)",
-      "current_status_note": "Mainnet active since position 44,684",
+      "current_status_note": "Mainnet active since position 44,684. Public testnet: ECDSA and SLH-DSA-SHA2-128s both required from position 110 (27 Dec 2026)",
       "target": "Hybrid: ECDSA and SLH-DSA-SHA2-128s, both required from an approved height",
-      "pq_status": "draft",
+      "pq_status": "testnet",
       "audit_status": "not_audited",
-      "default_or_opt_in": "Not available",
+      "default_or_opt_in": "Required on the public testnet; not on mainnet",
       "activation_height": null,
-      "verified_at": "2026-12-26",
+      "verified_at": "2026-12-27",
       "evidence": [
+        {
+          "title": "Hybrid block check",
+          "url": "https://github.com/A-Network-2026/anet-chain/blob/d5b6d440a6b9df5001ab818757c81a885987c095/src/pq.rs#L169-L240"
+        },
+        {
+          "title": "AIP-9",
+          "url": "https://github.com/A-Network-2026/anet-chain/blob/d5b6d440a6b9df5001ab818757c81a885987c095/docs/aips/aip-9.md"
+        },
+        {
+          "title": "Testnet rule (live)",
+          "url": "https://testnet.a-network.net/network/consensus"
+        },
         {
           "title": "Producer signature",
           "url": "https://github.com/A-Network-2026/anet-chain/blob/c95d67382f89421665444fa7f96823a984ba489c/src/block.rs#L327-L355"
-        },
-        {
-          "title": "Quantum plan",
-          "url": "https://github.com/A-Network-2026/anet-chain/blob/main/docs/QUANTUM_PLAN.md"
         }
-      ]
+      ],
+      "testnet_activation_position": 110
     },
     {
       "id": "consensus-verification",
       "name": "Consensus verification (followers)",
       "category": "protocol",
       "current": "Followers recompute every block hash and check the producer signature and every signed transaction",
-      "current_status_note": "Mainnet active; 50,327 v4 hashes and 7,511 producer signatures re-verified on 26 Dec 2026",
+      "current_status_note": "Mainnet active; ANET Core 0.12.0 re-verified all 52,564 mainnet blocks on 27 Dec 2026. Public testnet: a block without both valid signatures is refused from position 110",
       "target": "From the activation height, refuse any block that lacks either signature (no fallback)",
-      "pq_status": "draft",
+      "pq_status": "testnet",
       "audit_status": "not_audited",
       "default_or_opt_in": "Not available",
       "activation_height": null,
-      "verified_at": "2026-12-26",
+      "verified_at": "2026-12-27",
       "evidence": [
+        {
+          "title": "Follower check",
+          "url": "https://github.com/A-Network-2026/anet-chain/blob/d5b6d440a6b9df5001ab818757c81a885987c095/src/authority.rs#L57-L65"
+        },
+        {
+          "title": "Test report",
+          "url": "https://github.com/A-Network-2026/anet-chain/blob/d5b6d440a6b9df5001ab818757c81a885987c095/docs/PQC_TEST_REPORT.md"
+        },
         {
           "title": "Follower checks",
           "url": "https://github.com/A-Network-2026/anet-chain/blob/c95d67382f89421665444fa7f96823a984ba489c/src/follower.rs#L285-L372"
-        },
-        {
-          "title": "Architecture",
-          "url": "https://github.com/A-Network-2026/anet-chain/blob/main/docs/PQC_ARCHITECTURE.md"
         }
-      ]
+      ],
+      "testnet_activation_position": 110
     },
     {
       "id": "wallet-keygen",
@@ -209,11 +233,11 @@
       "current": "BIP-39 phrase (12 words); ANET key = SHA-256 of the phrase; EVM key BIP-44 m/44'/60'/0'/0/0",
       "current_status_note": "Live in ANET Core Wallet, the app and the CLI",
       "target": "Post-quantum key from the BIP-39 seed through HKDF-SHA-256 with a domain-separated label; fresh entropy for any phrase that has left the device",
-      "pq_status": "draft",
+      "pq_status": "spec",
       "audit_status": "not_audited",
       "default_or_opt_in": "Not available",
       "activation_height": null,
-      "verified_at": "2026-12-26",
+      "verified_at": "2026-12-27",
       "evidence": [
         {
           "title": "CLI derivation",
@@ -232,11 +256,11 @@
       "current": "The phrase restores Account 1 in every A Network wallet",
       "current_status_note": "Live",
       "target": "One KeyMigration signed by the old ECDSA key and the new post-quantum key moves the account; no administrator path",
-      "pq_status": "draft",
+      "pq_status": "spec",
       "audit_status": "not_audited",
       "default_or_opt_in": "Not available",
       "activation_height": null,
-      "verified_at": "2026-12-26",
+      "verified_at": "2026-12-27",
       "evidence": [
         {
           "title": "Migration spec",
@@ -251,11 +275,11 @@
       "current": "Signed-action envelope (ECDSA); producer-checked, follower-verified from block 58,000 (AIP-4)",
       "current_status_note": "Mainnet active",
       "target": "action-v2 envelope; pool rules unchanged",
-      "pq_status": "draft",
+      "pq_status": "spec",
       "audit_status": "not_audited",
       "default_or_opt_in": "Not available",
       "activation_height": null,
-      "verified_at": "2026-12-26",
+      "verified_at": "2026-12-27",
       "evidence": [
         {
           "title": "Swap authorization",
@@ -270,11 +294,11 @@
       "current": "Fixed-function token registry (not smart contracts); create, mint and transfer signed with the action envelope",
       "current_status_note": "Mainnet active",
       "target": "action-v2 envelope; registry rules unchanged",
-      "pq_status": "draft",
+      "pq_status": "spec",
       "audit_status": "not_audited",
       "default_or_opt_in": "Not available",
       "activation_height": null,
-      "verified_at": "2026-12-26",
+      "verified_at": "2026-12-27",
       "evidence": [
         {
           "title": "ANRC-20 checks",
@@ -289,11 +313,11 @@
       "current": "Claim signed with the action envelope; id derived with SHA-256",
       "current_status_note": "Mainnet active (1,638 records)",
       "target": "action-v2 envelope; ids unchanged",
-      "pq_status": "draft",
+      "pq_status": "spec",
       "audit_status": "not_audited",
       "default_or_opt_in": "Not available",
       "activation_height": null,
-      "verified_at": "2026-12-26",
+      "verified_at": "2026-12-27",
       "evidence": [
         {
           "title": "NFT Identity",
@@ -308,11 +332,11 @@
       "current": "Mint, transfer and trade signed with the action envelope; ids and content hashes SHA-256",
       "current_status_note": "Mainnet active from block 45,000",
       "target": "action-v2 envelope; ids unchanged",
-      "pq_status": "draft",
+      "pq_status": "spec",
       "audit_status": "not_audited",
       "default_or_opt_in": "Not available",
       "activation_height": null,
-      "verified_at": "2026-12-26",
+      "verified_at": "2026-12-27",
       "evidence": [
         {
           "title": "Creator NFT ids",
@@ -327,11 +351,11 @@
       "current": "Lock signed with the action envelope; SHA-256 hashlock (hash-based, not broken by Shor)",
       "current_status_note": "Activates at block 60,000 (AIP-5)",
       "target": "Lock authorization moves to action-v2; the SHA-256 hashlock stays",
-      "pq_status": "draft",
+      "pq_status": "spec",
       "audit_status": "not_audited",
       "default_or_opt_in": "Not available",
       "activation_height": null,
-      "verified_at": "2026-12-26",
+      "verified_at": "2026-12-27",
       "evidence": [
         {
           "title": "HTLC rules",
@@ -350,7 +374,7 @@
       "audit_status": "not_audited",
       "default_or_opt_in": "Not available",
       "activation_height": null,
-      "verified_at": "2026-12-26",
+      "verified_at": "2026-12-27",
       "evidence": [
         {
           "title": "Vault rules mirror",
@@ -369,7 +393,7 @@
       "audit_status": "not_audited",
       "default_or_opt_in": "Not available",
       "activation_height": null,
-      "verified_at": "2026-12-26",
+      "verified_at": "2026-12-27",
       "evidence": [
         {
           "title": "Contract sources",
@@ -388,7 +412,7 @@
       "audit_status": "not_audited",
       "default_or_opt_in": "Not available",
       "activation_height": null,
-      "verified_at": "2026-12-26",
+      "verified_at": "2026-12-27",
       "evidence": [
         {
           "title": "TypeScript SDK",
@@ -401,17 +425,21 @@
       "name": "Phone nodes and followers",
       "category": "tooling",
       "current": "Rust follower in the app verifies every block, read-only, in the foreground",
-      "current_status_note": "Live",
+      "current_status_note": "Live; the phone node runs ANET Core's follower, which checks SLH-DSA block signatures from 0.12.0. It reaches phones with the next app build",
       "target": "Verify the SLH-DSA block signature (about 95 µs per block on an Apple A18 Pro)",
-      "pq_status": "research",
+      "pq_status": "implemented",
       "audit_status": "not_audited",
       "default_or_opt_in": "Not available",
       "activation_height": null,
-      "verified_at": "2026-12-26",
+      "verified_at": "2026-12-27",
       "evidence": [
         {
           "title": "Phone node",
           "url": "https://github.com/A-Network-2026/anet-chain/blob/c95d67382f89421665444fa7f96823a984ba489c/mobile/src/lib.rs#L1-L46"
+        },
+        {
+          "title": "Hybrid block check",
+          "url": "https://github.com/A-Network-2026/anet-chain/blob/d5b6d440a6b9df5001ab818757c81a885987c095/src/pq.rs#L169-L240"
         },
         {
           "title": "Mobile benchmarks",
@@ -426,46 +454,96 @@
       "phase": 0,
       "title": "Research and specification",
       "target": "2026",
-      "status": "draft",
+      "status": "spec",
       "items": [
-        "Cryptographic inventory",
-        "Threat model",
-        "Standards selection: ML-DSA-65 and SLH-DSA-SHA2-128s",
-        "Migration design",
-        "Benchmarks with known-answer tests"
+        {
+          "text": "Cryptographic inventory",
+          "state": "done"
+        },
+        {
+          "text": "Threat model",
+          "state": "done"
+        },
+        {
+          "text": "Standards selection: ML-DSA-65 and SLH-DSA-SHA2-128s",
+          "state": "done"
+        },
+        {
+          "text": "Migration design",
+          "state": "done"
+        },
+        {
+          "text": "Benchmarks with known-answer tests",
+          "state": "done"
+        }
       ],
-      "note": "Draft specification published 26 December 2026; not yet an approved amendment."
+      "note": "Specification approved by the owner on 26 December 2026 (item B8)."
     },
     {
       "id": "p1",
       "phase": 1,
       "title": "Hybrid block authentication",
       "target": "Q1 2027 target (sealed white paper)",
-      "status": "research",
+      "status": "testnet",
       "items": [
-        "ECDSA and SLH-DSA dual block signatures",
-        "Producer and follower compatibility",
-        "Public testnet validation",
-        "Performance benchmarking",
-        "Independent review",
-        "Approved activation amendment (AIP-9)"
+        {
+          "text": "ECDSA and SLH-DSA dual block signatures",
+          "state": "done"
+        },
+        {
+          "text": "Producer and follower compatibility",
+          "state": "done"
+        },
+        {
+          "text": "Public testnet validation",
+          "state": "done"
+        },
+        {
+          "text": "Performance benchmarking",
+          "state": "active"
+        },
+        {
+          "text": "Independent review",
+          "state": "next"
+        },
+        {
+          "text": "Approved activation amendment (AIP-9)",
+          "state": "active"
+        }
       ],
-      "note": "At risk: implementation has not started. It activates only after AIP-9, public testnet validation and an independent review, at a height announced in advance.",
-      "at_risk": true
+      "note": "Implemented in ANET Core 0.12.0 (AIP-9) and required on the public testnet since 27 December 2026, from position 110. Mainnet activation still needs an independent review and a height announced in advance in a release."
     },
     {
       "id": "p2",
       "phase": 2,
       "title": "Post-quantum accounts",
       "target": "2027 target",
-      "status": "research",
+      "status": "spec",
       "items": [
-        "ML-DSA-65 account authorization",
-        "Versioned account and address formats",
-        "Wallet and SDK integration",
-        "Mobile performance testing",
-        "Secure key generation and recovery",
-        "Migration tooling"
+        {
+          "text": "ML-DSA-65 account authorization",
+          "state": "next"
+        },
+        {
+          "text": "Versioned account and address formats",
+          "state": "next"
+        },
+        {
+          "text": "Wallet and SDK integration",
+          "state": "next"
+        },
+        {
+          "text": "Mobile performance testing",
+          "state": "next"
+        },
+        {
+          "text": "Secure key generation and recovery",
+          "state": "next"
+        },
+        {
+          "text": "Migration tooling",
+          "state": "next"
+        }
       ],
       "note": null
     },
@@ -476,12 +554,30 @@
       "target": "2028–2029 target",
       "status": "research",
       "items": [
-        "Legacy account migration",
-        "Exchange and developer integration",
-        "Node upgrade coordination",
-        "Wallet compatibility",
-        "External contract dependency assessment",
-        "Independent security reviews"
+        {
+          "text": "Legacy account migration",
+          "state": "next"
+        },
+        {
+          "text": "Exchange and developer integration",
+          "state": "next"
+        },
+        {
+          "text": "Node upgrade coordination",
+          "state": "next"
+        },
+        {
+          "text": "Wallet compatibility",
+          "state": "next"
+        },
+        {
+          "text": "External contract dependency assessment",
+          "state": "next"
+        },
+        {
+          "text": "Independent security reviews",
+          "state": "next"
+        }
       ],
       "note": null
     },
@@ -492,12 +588,30 @@
       "target": "Before 2030 target",
       "status": "research",
       "items": [
-        "Approved cut-off height for new ECDSA signatures",
-        "At least 24 months' notice",
-        "Published migration instructions",
-        "Historical blocks stay valid",
-        "Explicit, sealed handling of inactive and inaccessible wallets",
-        "Final independent security review"
+        {
+          "text": "Approved cut-off height for new ECDSA signatures",
+          "state": "next"
+        },
+        {
+          "text": "At least 24 months' notice",
+          "state": "next"
+        },
+        {
+          "text": "Published migration instructions",
+          "state": "next"
+        },
+        {
+          "text": "Historical blocks stay valid",
+          "state": "next"
+        },
+        {
+          "text": "Explicit, sealed handling of inactive and inaccessible wallets",
+          "state": "next"
+        },
+        {
+          "text": "Final independent security review",
+          "state": "next"
+        }
       ],
       "note": "All dates are engineering targets, not guaranteed delivery commitments."
     }
@@ -527,18 +641,40 @@
       "failures": 0,
       "source": "public chain archive, checksum verified, 26 Dec 2026"
     },
-    "node_level_pq_tests": "Not yet performed: no post-quantum code exists in ANET Core"
+    "node_level_pq_tests": {
+      "run_at": "2026-12-27T04:24:02Z",
+      "anet_core_version": "0.12.0",
+      "anet_core_tests": {
+        "passed": 270,
+        "failed": 0,
+        "ignored": 5
+      },
+      "pq_unit_tests": 6,
+      "testnet": {
+        "activation_position": 110,
+        "blocks_verified": 115,
+        "transactions_verified": 92,
+        "independent_fips205_blocks_verified": 5,
+        "downgrade_and_tamper_refused": true
+      },
+      "mainnet_replay": {
+        "blocks_verified": 52564,
+        "tip_height": 52556,
+        "result": "passed"
+      }
+    }
   },
   "known_limitations": [
-    "Nothing post-quantum is live, and ANET Core contains no post-quantum code.",
-    "One operator-run producer signs every block with an ECDSA key held on its hosting service.",
+    "Nothing post-quantum is active on mainnet. On the public testnet, blocks carry ECDSA and SLH-DSA signatures from position 110; account signatures are ECDSA everywhere.",
+    "One operator-run producer signs every block with an ECDSA key held on its hosting service; on the testnet its SLH-DSA key is held the same way.",
     "Every address that has signed has its public key on record; addresses that never signed are protected by a 144-bit RIPEMD-160 hash.",
     "Legacy (pre-secp256k1) addresses can move only by revealing their private key, and that path closes at block 58,000 (AIP-4).",
     "Hosted mining-app wallets (created before app 1.0.137, or that kept a server copy) are recoverable by the server, and their phrases have crossed the network; their post-quantum keys must come from a fresh phrase created on the device.",
     "wANET, the bridge vault and the BNB Chain contracts depend on BNB Chain and Ethereum cryptography.",
     "The candidate libraries (RustCrypto ml-dsa, slh-dsa, ml-kem) state that they have not been independently audited.",
-    "No independent security audit of ANET Core or of the post-quantum work has been completed.",
-    "The Q1 2027 target for Phase 1 is at risk."
+    "No independent security audit of ANET Core or of the post-quantum work has been completed, and no review of AIP-9 is scheduled yet.",
+    "Mainnet activation of Phase 1 (Q1 2027 target) depends on that independent review.",
+    "Hybrid TLS is the hosting providers' feature: it protects traffic in transit, not on-chain keys or signatures."
   ],
   "evidence": [
     {
@@ -557,18 +693,38 @@
       "url": "https://github.com/A-Network-2026/anet-chain/blob/main/docs/PQC_ARCHITECTURE.md"
     },
     {
+      "title": "AIP-9: hybrid block authentication",
+      "detail": "docs/aips/aip-9.md",
+      "url": "https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-9.md"
+    },
+    {
+      "title": "Post-quantum block code",
+      "detail": "src/pq.rs in release v0.12.0",
+      "url": "https://github.com/A-Network-2026/anet-chain/blob/d5b6d440a6b9df5001ab818757c81a885987c095/src/pq.rs"
+    },
+    {
+      "title": "Testnet post-quantum rule (live)",
+      "detail": "GET /network/consensus on anet-testnet-1",
+      "url": "https://testnet.a-network.net/network/consensus"
+    },
+    {
+      "title": "Independent verifier",
+      "detail": "research/pq-verify (fips205 crate, not part of the node)",
+      "url": "https://github.com/A-Network-2026/anet-chain/tree/main/research/pq-verify"
+    },
+    {
       "title": "Threat model",
       "detail": "docs/PQC_THREAT_MODEL.md",
       "url": "https://github.com/A-Network-2026/anet-chain/blob/main/docs/PQC_THREAT_MODEL.md"
     },
     {
-      "title": "Migration specification (draft)",
+      "title": "Migration specification",
       "detail": "docs/PQC_MIGRATION_SPEC.md",
       "url": "https://github.com/A-Network-2026/anet-chain/blob/main/docs/PQC_MIGRATION_SPEC.md"
     },
     {
       "title": "Test report",
-      "detail": "30/30 self-checks, 417 upstream tests passed, 0 failed",
+      "detail": "Node level: testnet and all mainnet blocks re-verified, tampering refused; library level: 417 upstream tests",
       "url": "https://github.com/A-Network-2026/anet-chain/blob/main/docs/PQC_TEST_REPORT.md"
     },
     {
@@ -582,9 +738,9 @@
       "url": "https://github.com/A-Network-2026/anet-chain/tree/main/research/pq-bench"
     },
     {
-      "title": "Latest release v0.11.1",
+      "title": "Latest release v0.12.0",
       "detail": "Binaries, SHA256SUMS and CycloneDX SBOM",
-      "url": "https://github.com/A-Network-2026/anet-chain/releases/tag/v0.11.1"
+      "url": "https://github.com/A-Network-2026/anet-chain/releases/tag/v0.12.0"
     },
     {
       "title": "Release verification",
@@ -603,7 +759,7 @@
     },
     {
       "title": "Mainnet activation block",
-      "detail": "No post-quantum rule is scheduled",
+      "detail": "No post-quantum rule is scheduled on mainnet",
       "url": null
     },
     {
@@ -621,5 +777,49 @@
       "detail": "Version 6.3, sealed at block 52,288",
       "url": "https://a-network.net/whitepaper.html"
     }
-  ]
+  ],
+  "transport": {
+    "summary": "Hybrid post-quantum key exchange (X25519MLKEM768) in TLS 1.3 for clients that offer it",
+    "provided_by": "The hosting edges (GitHub Pages; Cloudflare in front of Render), not ANET Core",
+    "protects": "Traffic between a browser or app and these hosts against later decryption; not on-chain keys or signatures",
+    "verified_at": "2026-12-27T04:32:50Z",
+    "method": "openssl s_client -tls1_3 -groups X25519MLKEM768 (OpenSSL 3.6.2)",
+    "endpoints": [
+      {
+        "host": "a-network.net",
+        "edge": "GitHub Pages",
+        "group": "X25519MLKEM768"
+      },
+      {
+        "host": "www.a-network.net",
+        "edge": "GitHub Pages",
+        "group": "X25519MLKEM768"
+      },
+      {
+        "host": "wallet.a-network.net",
+        "edge": "Cloudflare",
+        "group": "X25519MLKEM768"
+      },
+      {
+        "host": "api.a-network.net",
+        "edge": "Cloudflare",
+        "group": "X25519MLKEM768"
+      },
+      {
+        "host": "explorer.a-network.net",
+        "edge": "Cloudflare, Render",
+        "group": "X25519MLKEM768"
+      },
+      {
+        "host": "testnet.a-network.net",
+        "edge": "Cloudflare, Render",
+        "group": "X25519MLKEM768"
+      },
+      {
+        "host": "rmp-site.onrender.com",
+        "edge": "Cloudflare, Render (app API)",
+        "group": "X25519MLKEM768"
+      }
+    ]
+  }
 }

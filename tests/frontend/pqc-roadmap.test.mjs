@@ -42,6 +42,27 @@ test('validate: unknown labels, unapproved heights, unreported audits and bad li
   assert.deepEqual(plain(P.validate(null)), ['manifest is not an object']);
 });
 
+test('validate: a bad testnet position or roadmap item state is refused', () => {
+  const broken = (edit) => { const m = manifest(); edit(m); return plain(P.validate(m)).join(); };
+  assert.match(broken((m) => { m.layers[0].testnet_activation_position = '110'; }), /testnet_activation_position/);
+  assert.match(broken((m) => { m.milestones[0].items[0] = { text: 'x', state: 'finished' }; }), /bad item/);
+});
+
+test('pqLive: the live testnet rule shows only with the pinned key and position', () => {
+  const net = manifest().networks.testnet;
+  const want = net.pq_block_authentication;
+  const consensus = { chain_id: net.chain_id, post_quantum: { block_authentication: { required_from_position: want.required_from_position, slh_dsa_public_key: want.slh_dsa_public_key } } };
+  const block = { block_height: 120, producer_pq_signature: 'A'.repeat(10475) };
+  assert.deepEqual(plain(P.pqLive(consensus, block, net)), { state: 'ok', from: want.required_from_position, height: 120 });
+  assert.equal(P.pqLive(consensus, { block_height: 120 }, net).state, 'unsigned');
+  assert.equal(P.pqLive(consensus, { ...block, producer_pq_signature: 'A'.repeat(10474) }, net).state, 'unsigned');
+  const otherKey = JSON.parse(JSON.stringify(consensus));
+  otherKey.post_quantum.block_authentication.slh_dsa_public_key = '00'.repeat(32);
+  assert.equal(P.pqLive(otherKey, block, net).state, 'mismatch');
+  assert.equal(P.pqLive({ ...consensus, chain_id: 'anet-private-mainnet-1' }, block, net).state, 'mismatch');
+  assert.equal(P.pqLive(null, block, net).state, 'unavailable');
+});
+
 test('filterLayers: status and area filters combine', () => {
   const layers = [{ pq_status: 'draft', category: 'protocol' }, { pq_status: 'research', category: 'protocol' }, { pq_status: 'draft', category: 'wallet' }];
   assert.equal(P.filterLayers(layers).length, 3);
