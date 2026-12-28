@@ -31,6 +31,17 @@ and trading opens at Layer 1 block 60,000 (AIP-5).
 from the EVM Reserve Treasury `0x9C7C1058fdc9b710f688ECb7562924D9AE771417` with the deploy page, and
 verified on BscScan. It was never used and is superseded by version 2: do not use it.
 
+**Public testnet rehearsal (28 December 2026).** The same source, deployed on BNB Smart Chain Testnet (97) at
+[`0x0313fD9A10Eb3ACCF835dBE2c432e131E4a8251C`](https://testnet.bscscan.com/address/0x0313fD9A10Eb3ACCF835dBE2c432e131E4a8251C)
+with mock tokens (tUSDT `0xd87C0838a0bC87290FA1568687c3c657327d5575`, tUSDC
+`0x322A1eb1daD1c1f41859941794F12C5253Df2037`, tANET `0xad5779b97BAEA8D8998aAc4d1d633d9d64020485`),
+treasury `0x9C7C…1417`, fee 25, traded against AIP-5 locks on Layer 1 testnet `anet-testnet-1`. Runner and
+evidence: rmp-site `backend/scripts/p2p-testnet-e2e.js` and `engineering/testnet-e2e/`. Passed: a complete
+trade (exact amounts, 0.25 % accrued); a wrong secret, a replayed signed lock, second claims and a refund
+after a claim refused on both chains; the production keeper through a crash, both chains down, BNB Chain's
+configured node down (it now sends through the fallback nodes) and two instances at once; a Layer 1 lock of
+the wrong amount ignored; vesting ANET (AIP-2) refused for a wallet with fewer than 1,000 sessions.
+
 Reviewed internally only (19 December 2026); **not yet audited by an independent auditor**, and not part
 of the `AUDIT_PACKAGE.md` scope (frozen at `15a1920`). The package prepared for an external audit of
 this contract, AnetFeeRouter and the off-chain P2P code is [`AUDIT_PACKAGE_v6.1.md`](AUDIT_PACKAGE_v6.1.md);
@@ -137,7 +148,8 @@ A keeper is any process that settles locks; it needs no permission and no trust.
 - **Its key** pays BNB gas only: `P2P_KEEPER_KEY`, or derived from the server secret (HKDF-SHA256,
   keeper-only label), so no key is copied anywhere. Its address is published in `GET /p2p/offers`
   (`trading.keeper`) and funded with a little BNB from the treasury. Lease columns stop two server
-  instances from sending the same transaction.
+  instances from sending the same transaction. Reads and sends go to the configured BNB Chain node, then
+  to the fallback nodes, so one node's outage does not hold a claim back.
 - Anyone else can run a keeper: watch Layer 1 for AIP-5 claims, compute `sha256(S)`, find the open locks
   here with that hashlock (`Locked` events, then `getLock(id)`: Open and `now < T`) and call
   `claim(id, S)`. A front-runner only settles a lock sooner. The contract pays no reward.
