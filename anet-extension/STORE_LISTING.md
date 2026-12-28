@@ -12,7 +12,7 @@ values and charts from A Network's market API, swap amounts in dollars and quote
 allowance and revoke, portfolio across accounts and networks, privacy mode, ANET in open swaps). **Permission change:**
 one new host, `https://api.a-network.net/market/*` (prices and history; ANET (L1) is never priced); the host
 justification names it ("USD prices and charts (asset symbol only)", 997 of 1,000 characters). Package:
-`anet-core-wallet-1.10.0.zip` (sha256 `5c1624e0…`), built like 1.9.0. Store description unchanged from 1.9.0.
+`anet-core-wallet-1.10.0.zip` (sha256 `5c1624e0…`), built like 1.9.0. Store description unchanged from 1.9.0. Since that package the source has only app-only text (biometric unlock tip and errors, 29 December), hidden in the extension.
 
 **Published: 1.9.0**, submitted on 26 December 2026 with "publish automatically after review". It carries 1.4.0 to
 1.8.0, which were never published: Swap and Buy ANET, the ANET Core Wallet fee, tokens and ANRC-20, Swap on Layer 1

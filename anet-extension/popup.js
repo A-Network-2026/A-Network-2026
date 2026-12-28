@@ -2501,6 +2501,15 @@ async function claimFaucet() {
 }
 
 /* ── settings ────────────────────────────────────────────────────── */
+// Why the phone refused to turn on biometric unlock, from the storage plugin's and Android's own messages; anything
+// else (a cancel, too many tries) keeps the plain message.
+function bioEnableError(err) {
+  const m = String((err && err.message) || err);
+  if (/no PIN, pattern, password/i.test(m)) return 'Set a screen lock (PIN, pattern or password) on this phone first';
+  if (/requires Android 9/i.test(m)) return 'Not available on this Android version: unlock with your password';
+  if (/must be enrolled|fingerprint or face enrolled/i.test(m)) return 'On this Android version, add a fingerprint or face first';
+  return 'Biometric unlock was not turned on';
+}
 function initSettings() {
   $('settings-back').addEventListener('click', openMenu);
   $('settings-lock').addEventListener('click', doLock);
@@ -2512,9 +2521,11 @@ function initSettings() {
     try {
       if (!pw) throw new Error('cancelled');
       await K().unlock(pw); // only a password that opens this wallet is kept
+    } catch (_) { box.checked = false; toast('Biometric unlock was not turned on', 'err'); return; }
+    try {
       await APP().bio('enable', pw);
       toast('Biometric unlock is on', 'ok');
-    } catch (_) { box.checked = false; toast('Biometric unlock was not turned on', 'err'); }
+    } catch (err) { box.checked = false; toast(bioEnableError(err), 'err'); }
   });
   $('bio-sign-toggle').addEventListener('change', (e) => chrome.storage.local.set({ bioSign: e.target.checked }));
   $('autolock-select').addEventListener('change', async (e) => {

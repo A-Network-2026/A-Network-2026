@@ -526,8 +526,9 @@
         </label>
         <div class="row" id="bio-row" hidden><span>Biometric unlock <button type="button" class="tip-btn" data-tip="tip-bio" aria-label="About biometric unlock" aria-expanded="false"></button></span><input type="checkbox" id="bio-toggle" aria-label="Biometric unlock"></div>
         <div class="tip" id="tip-bio" hidden>
-          <p>Your fingerprint, face or device PIN unlocks the wallet instead of typing the password. The phone checks it; the app never sees or keeps biometric data.</p>
-          <p>Your password is kept in the phone's secure hardware storage and opens only after that check. Your password and recovery phrase still work, and adding a new fingerprint or face turns this off.</p>
+          <p>Your fingerprint or face, or the phone's screen lock (PIN, pattern or password; on iPhone, the passcode), unlocks the wallet instead of typing the wallet password. The phone checks it; the app never sees or keeps biometric data.</p>
+          <p>The phone needs a screen lock. On iPhone and on Android 11 and newer, the screen lock works even without a fingerprint or face. On Android 9 and 10 only a fingerprint or face works, and Android 8 and older cannot use this: unlock with your password.</p>
+          <p>Your password is kept in the phone's secure hardware storage and opens only after that check. Your password and recovery phrase still work. On Android, adding a new fingerprint or face turns this off.</p>
         </div>
         <label class="row" for="bio-sign-toggle" id="bio-sign-row" hidden><span>Confirm sends with biometrics</span><input type="checkbox" id="bio-sign-toggle"></label>
         <label class="row" for="testnets-toggle"><span>Show test networks</span><input type="checkbox" id="testnets-toggle"></label>

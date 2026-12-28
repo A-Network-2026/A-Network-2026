@@ -422,6 +422,29 @@ test('app: with "Confirm sends with biometrics" on, nothing is signed until the 
   assert.equal(p.calls.signed.length, 2, 'confirmed: the transfer and the wallet fee are signed');
 });
 
+test('app: turning on biometric unlock says what the phone needs when it refuses (screen lock, Android version)', async () => {
+  const refusals = {
+    'PlatformException(Exception encountered, BIOMETRIC_UNAVAILABLE: Device has no PIN, pattern, password, or biometric enrolled. Please secure your device in Settings., null)': 'Set a screen lock (PIN, pattern or password) on this phone first',
+    'PlatformException(Exception encountered, BIOMETRIC_UNAVAILABLE: Biometric authentication requires Android 9 (API 28) or higher, null)': 'Not available on this Android version: unlock with your password',
+    'PlatformException(Exception encountered, java.lang.IllegalStateException: At least one biometric must be enrolled to create keys requiring user authentication for every use, null)': 'On this Android version, add a fingerprint or face first',
+    'PlatformException(Exception encountered, Authentication canceled by user., null)': 'Biometric unlock was not turned on',
+  };
+  const turnOn = async (refusal, typed = 'correct horse 1') => {
+    const enabled = [];
+    const app = { bio: async (action, pw) => { if (action === 'enable') { if (refusal) throw new Error(refusal); enabled.push(pw); } return action === 'status' ? { enabled: false } : null; } };
+    const p = await boot({ app, keyring: fakeKeyring('correct horse 1') });
+    await settle();
+    p.ctx.prompt = () => typed;
+    const box = p.els['bio-toggle'];
+    box.checked = true;
+    await box.listeners.change({ target: box });
+    return { toast: p.els.toast.textContent, checked: box.checked, enabled };
+  };
+  for (const [refusal, advice] of Object.entries(refusals)) assert.deepEqual(await turnOn(refusal), { toast: advice, checked: false, enabled: [] });
+  assert.deepEqual(await turnOn(null, 'wrong password 9'), { toast: 'Biometric unlock was not turned on', checked: false, enabled: [] }, 'a wrong wallet password never reaches the phone');
+  assert.deepEqual(await turnOn(null), { toast: 'Biometric unlock is on', checked: true, enabled: ['correct horse 1'] });
+});
+
 test('prices: ANET (Layer 1) shows "No verified market price available", never a number', async () => {
   const p = await boot({ keyring: fakeKeyring('correct horse 1'), app: bioApp({ status: { enabled: true }, unlock: 'correct horse 1' }) });
   await settle();
