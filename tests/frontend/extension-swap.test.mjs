@@ -226,6 +226,7 @@ async function bootPopup({ net = '56', bsc = fakeBsc(), base = fakeBase(), kyber
       const u = String(url);
       if (u === 'https://rpc.a-network.net/rpc/56') return bsc.fetch(u, init);
       if (u === 'https://rpc.a-network.net/rpc/8453') return base.fetch(u, init);
+      if (u === 'https://api.a-network.net/market/prices') return { ok: true, json: async () => ({ assets: { BNB: { usd: 460.16, at: new Date().toISOString(), source: 'coingecko' }, USDT: { usd: 0.9994, at: new Date().toISOString(), source: 'coingecko' } } }) };
       return u.startsWith('https://aggregator-api.kyberswap.com/') ? kyber.fetch(u, init) : json('0x0');
     },
     chrome: { runtime: { sendMessage: async () => ({}), getManifest: () => ({ version: '1.4.0' }) }, storage: { local: { get: async () => ({ popupNet: net, evmChainId: Number(net) }), set: async (o) => { saved.push(o); } } } },
@@ -244,7 +245,7 @@ async function bootPopup({ net = '56', bsc = fakeBsc(), base = fakeBase(), kyber
     },
   };
   ctx.ethers = ethers;
-  for (const f of ['lib/network-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'lib/swap.js', 'lib/kyber.js', 'popup.js']) vm.runInContext(ext(f), ctx, { filename: f });
+  for (const f of ['lib/network-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'lib/swap.js', 'lib/kyber.js', 'lib/prices.js', 'popup.js']) vm.runInContext(ext(f), ctx, { filename: f });
   await ready();
   const rows = () => {
     const kids = element('swc-rows').children, o = {};
@@ -334,7 +335,10 @@ test('popup: on Base a swap goes through KyberSwap; the confirm screen shows the
   const body = JSON.parse(build.init.body);
   assert.deepEqual({ ...body, routeSummary: body.routeSummary.routeID, deadline: Math.abs(body.deadline - (Date.now() / 1000 + 1200)) < 30 },
     { routeSummary: 'r-1', sender: ME, recipient: ME, slippageTolerance: 100, deadline: true, source: 'anet-core-wallet' });
-  assert.deepEqual(p.rows(), {
+  const shown = p.rows();
+  assert.match(shown['Quote expires'], /^\d{1,2}:\d{2}:\d{2}.*\nbuilt again if older$/, 'when the quote runs out');
+  delete shown['Quote expires'];
+  assert.deepEqual(shown, {
     Network: 'Base',
     'You pay': '0.5 ETH',
     'You receive': '≈ 743.4375 USDC',
@@ -376,4 +380,24 @@ test('popup: a token on a KyberSwap network is first approved for exactly the am
   for (const [chain, offered] of [['143', true], ['324', false], ['84532', false]]) {
     assert.equal((await bootPopup({ net: chain })).el('nav-swap').hidden, !offered, `chain ${chain}`);
   }
+});
+
+test('popup: a swap can be entered in US dollars where the asset paid has a price; the token amount follows it exactly', async () => {
+  const p = await bootPopup();
+  p.ctx.openSwap();
+  for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r));
+  p.el('swap-from').value = '0'; // BNB
+  p.el('swap-amount').value = '';
+  await p.ctx.loadPrices();
+  p.ctx.updateSwapUsd();
+  assert.equal(p.el('swap-usd-toggle').hidden, false, 'BNB has a price');
+  p.el('swap-usd-toggle').listeners.click();
+  assert.deepEqual([p.el('swap-usd').hidden, p.el('swap-amount').hidden], [false, true]);
+  p.el('swap-usd').value = '100';
+  p.el('swap-usd').listeners.input({ target: p.el('swap-usd') });
+  assert.equal(p.el('swap-amount').value, '0.21731571', '$100 at $460.16, 8 decimals, rounded down');
+  assert.equal(p.el('swap-usd-note').textContent, '= 0.21731571 BNB at $460.16');
+  p.el('swap-from').value = '1'; // wANET: no price in this answer
+  p.ctx.updateSwapUsd();
+  assert.deepEqual([p.el('swap-usd-toggle').hidden, p.el('swap-usd').hidden, p.el('swap-amount').hidden], [true, true, false], 'no price: back to the token amount');
 });

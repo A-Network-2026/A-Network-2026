@@ -258,11 +258,14 @@
       <div class="inline">
         <span class="pick-wrap pick"><img class="pick-logo" id="swap-from-logo" alt="" hidden><select id="swap-from" aria-label="From asset"></select></span>
         <input type="number" id="swap-amount" placeholder="0.00" min="0" step="any">
+        <input type="number" id="swap-usd" placeholder="$0.00" min="0" step="any" aria-label="Amount in US dollars" hidden>
       </div>
       <div class="send-meta">
         <span id="swap-avail" class="muted"></span>
+        <span class="link" id="swap-usd-toggle" role="button" tabindex="0" hidden>USD</span>
         <span class="link" id="swap-max">MAX</span>
       </div>
+      <p class="fine" id="swap-usd-note" hidden></p>
       <label for="swap-to">To</label>
       <span class="pick-wrap"><img class="pick-logo" id="swap-to-logo" alt="" hidden><select id="swap-to"></select></span>
       <div class="quote" id="swap-quote" hidden>

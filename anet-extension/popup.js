@@ -931,6 +931,9 @@ function initDashboard() {
   $('swap-back').addEventListener('click', openDashboard);
   ['swap-from', 'swap-to', 'swap-amount'].forEach((id) => $(id).addEventListener('input', refreshSwap));
   $('swap-max').addEventListener('click', swapMax);
+  $('swap-usd-toggle').addEventListener('click', () => setSwapUsd(!swapInUsd));
+  $('swap-usd-toggle').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') setSwapUsd(!swapInUsd); });
+  $('swap-usd').addEventListener('input', (e) => { updateSwapUsd(e); refreshSwap({ target: $('swap-amount') }); });
   $('swap-btn').addEventListener('click', reviewSwap);
   $('swc-ok').addEventListener('click', confirmSwap);
   $('swc-cancel').addEventListener('click', () => { show('view-swap'); renderSwapQuote(); });
@@ -1607,11 +1610,51 @@ function openSwap() {
   $('swap-info').textContent = '';
   show('view-swap');
   pickLogos();
+  setSwapUsd(false);
+  loadPrices().then(() => updateSwapUsd());
   renderSwapQuote();
+}
+
+/* Swap in US dollars: on an EVM network with a price for the asset paid, the token amount follows the dollar amount at
+   the current price. The quote, minimum and fees on Review stay in token units, exactly as signed. */
+let swapInUsd = false;
+function swapPrice() {
+  if (!isEvm() || onTestNetwork() || !PX()) return null;
+  const p = PX().priceOf(PRICES, swapAsset('swap-from').symbol);
+  return p && p.usd != null ? p : null;
+}
+function updateSwapUsd(e) {
+  const p = swapPrice();
+  if (!p && swapInUsd) { setSwapUsd(false); return; }
+  $('swap-usd-toggle').hidden = !p;
+  if (!p) { $('swap-usd-note').hidden = true; return; }
+  const from = swapAsset('swap-from');
+  if (swapInUsd && e && e.target && e.target.id === 'swap-usd') {
+    const usd = Number($('swap-usd').value);
+    const d = Math.min(from.decimals, 8); // rounded down: never more than the dollars typed
+    $('swap-amount').value = usd > 0 ? (Math.floor((usd / p.usd) * 10 ** d) / 10 ** d).toFixed(d).replace(/\.?0+$/, '') : '';
+  }
+  const amount = Number($('swap-amount').value), note = $('swap-usd-note');
+  note.textContent = !(amount > 0) ? '' : swapInUsd
+    ? `= ${$('swap-amount').value} ${from.symbol} at ${PX().fmtPrice(p.usd)}${p.stale ? ' (price may be out of date)' : ''}`
+    : `≈ ${PX().fmtUsd(amount * p.usd)}`;
+  note.hidden = !note.textContent;
+}
+function setSwapUsd(on) {
+  const p = on ? swapPrice() : null;
+  swapInUsd = !!(on && p);
+  const amount = Number($('swap-amount').value);
+  if (swapInUsd) $('swap-usd').value = amount > 0 ? (amount * p.usd).toFixed(2) : '';
+  $('swap-usd').hidden = !swapInUsd; $('swap-amount').hidden = swapInUsd;
+  $('swap-usd-toggle').textContent = swapInUsd ? 'Token' : 'USD';
+  $('swap-usd-toggle').setAttribute('aria-label', swapInUsd ? 'Enter the amount in tokens' : 'Enter the amount in US dollars');
+  updateSwapUsd();
 }
 
 function refreshSwap(e) {
   if (!isEvm() && e && e.target && e.target.id !== 'swap-amount') l1SwapPair(e.target.id);
+  if (swapInUsd && e && e.target && e.target.id === 'swap-from') setSwapUsd(true); // the dollars stay, the token amount follows
+  else updateSwapUsd(e);
   pickLogos();
   clearTimeout(swapTimer); swapTimer = setTimeout(renderSwapQuote, 400);
 }
@@ -1687,6 +1730,7 @@ async function swapMax() {
     if (!from.address) v -= 2n * gas * BigInt(await EVM().rpc(chain.id, 'eth_gasPrice', []));
     $('swap-amount').value = v > 0n ? EVM().formatUnits(v, from.decimals, 18).replace(/,/g, '') : '0';
   } catch (_) {}
+  if (swapInUsd) setSwapUsd(true); else updateSwapUsd();
   renderSwapQuote();
 }
 
@@ -1718,6 +1762,7 @@ function kyberSwapRows(p, chain) {
   return [['Network', chain.name], ['You pay', units(p.amountIn, p.from)], ['You receive', '≈ ' + units(p.tx.out, p.to)],
     ['Minimum received', `${units(p.tx.minOut, p.to)}\n1 % slippage`], ['Price impact', impactText(p.q.impact)],
     ['A Network fee 0.875 %', `${units(p.q.fee, p.from)}\n→ treasury ${tiny(KY().TREASURY)}`], ['Route', 'KyberSwap'],
+    ['Quote expires', `${new Date(p.tx.builtAt + KY().MAX_AGE_SEC * 1000).toLocaleTimeString()}\nbuilt again if older`],
     ['Router', tiny(KY().ROUTER)], ['Network fee', `≈ ${coin(p.prep.feeWei, chain)} (max)`], ['Total', total, 'total']];
 }
 
@@ -1732,7 +1777,8 @@ function showSwapConfirm(step2) {
     ? [['Network', chain.name], ['Allowance', units(p.amountIn, p.from)], ['Spender', router()], ['Network fee', `≈ ${coin(p.prep.feeWei, chain)} (max)`]]
     : kyber ? kyberSwapRows(p, chain)
       : [['Network', chain.name], ['You pay', units(p.amountIn, p.from)], ['You receive', '≈ ' + units(p.q.out, p.to)], ['Minimum received', units(p.q.minOut, p.to)],
-        ['Price impact', impactText(p.q.impact)], ['A Network fee 0.875 %', units(p.q.fee, p.from)], ['Contract', router()], ['Network fee', `≈ ${coin(p.prep.feeWei, chain)} (max)`]];
+        ['Price impact', impactText(p.q.impact)], ['A Network fee 0.875 %', units(p.q.fee, p.from)], ['Contract', router()],
+        ['Quote expires', new Date(Number(p.until) * 1000).toLocaleTimeString()], ['Network fee', `≈ ${coin(p.prep.feeWei, chain)} (max)`]];
   const dl = $('swc-rows');
   dl.textContent = '';
   rows.forEach(([k, v, cls]) => {
