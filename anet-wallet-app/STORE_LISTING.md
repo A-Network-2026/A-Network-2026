@@ -1,8 +1,8 @@
 # ANET Core Wallet app — Google Play and App Store
 
 **Google Play:** "ANET Core Wallet" (`com.anetwork.wallet`), app id 4974678083663281287, in the "A Network Dev"
-developer account, an organization account (A NETWORK LLC, verified; trader) since 26 December 2026. Internal testing: release 6 (1.4.0: accounts, token
-logos, safer signing), 26 December 2026, for the account's tester list:
+developer account, an organization account (A NETWORK LLC, verified; trader) since 26 December 2026. Internal testing: 1.5.0 (7)
+(USD prices and charts, approvals, portfolio and privacy mode, biometric unlock), 29 December 2026, for the account's tester list:
 https://play.google.com/apps/internaltest/4699841124475458367. Closed testing (Alpha): release 3 (1.1.0), available to
 the selected testers in 178 countries / regions since 26 December 2026 (financial features: cryptocurrency wallet,
 non-custodial, for every listed country).
@@ -16,14 +16,18 @@ Testers join at https://play.google.com/apps/testing/com.anetwork.wallet. Upload
 `~/.secrets/android/anet-core-wallet-upload.jks`, outside the repository; Google Play holds the app signing key (Play
 App Signing).
 
-**App Store:** app id 6852229539 (`com.anetwork.wallet`, SKU anetcorewallet001) on team L792KSQ9VC (A Network LLC
-in App Store Connect; the team that signs the A Network app), profile "ANET Core Wallet App Store". TestFlight: builds
-1 to 6 (6 = 1.4.0) for the internal group "A Network Testers" (three team members); builds 4 (1.2.0), 5 (1.3.0) and 6
-(1.4.0) for the external group "ANET Core Wallet Testers" (two testers and a public link), waiting for beta review.
-Upload: `flutter build ipa --release`, then `xcodebuild -exportArchive -archivePath build/ios/archive/Runner.xcarchive
--exportOptionsPlist ios/ExportOptions.plist -exportPath build/ios/ipa` and `xcrun altool --upload-app` with the App
-Store Connect API key. The App Store listing, screenshots and review submission come before production; the TestFlight
-description is the first line of the full description below, shortened.
+**App Store:** app id 6852229539 (`com.anetwork.wallet`, SKU anetcorewallet001) on team L792KSQ9VC (an organization
+account: the live "A Network" app's App Store seller is A Network LLC, which App Review guideline 3.1.5(b)(i) requires
+for wallets; the distribution certificate still shows the name it was issued under), profile "ANET Core Wallet App
+Store". iPhone only. TestFlight: builds 1 to 7 (7 = 1.5.0) for the internal group "A Network Testers" (three team
+members); builds 4 (1.2.0), 5 (1.3.0) and 6 (1.4.0) approved in beta review for the external group "ANET Core Wallet
+Testers" (two testers and the public link https://testflight.apple.com/join/jekcMAaX); 7 waiting for beta review (29 Dec).
+Upload: `flutter build ipa --release --export-options-plist=ios/ExportOptions.plist`, then `xcrun altool --upload-app`
+with the App Store Connect API key. **App Store listing (draft, 29 Dec 2026):** version 1.5.0, Finance, age rating
+answered, and the description, keywords, promotional text, subtitle and URLs set through the API: the full description
+below with "iPhone" for "phone", the Keychain for secure storage, the 1.5.0 features, and no screenshot-blocking claim
+(only Android blocks screenshots; iOS hides balances in the app switcher). Still to do before production, after the
+owner's device feedback: 6.9-inch iPhone screenshots, App Privacy, the content-rights declaration, then submission.
 
 ## Store listing
 

@@ -1,19 +1,20 @@
 # ANET Core Wallet — Chrome Web Store listing
 
-**Live:** 1.3.0, item `iphcabiclimmobjehlknfoommoiokbon`, publisher "A Network LLC" (contact info@a-network.net
-verified), approved and published on 22 December 2026:
+**Live:** 1.9.0, item `iphcabiclimmobjehlknfoommoiokbon`, publisher "A Network LLC" (contact info@a-network.net
+verified), published – public (verified 29 December 2026; 1.3.0 was the first, 22 December 2026):
 https://chromewebstore.google.com/detail/anet-core-wallet/iphcabiclimmobjehlknfoommoiokbon
 
-**Release candidate: 1.10.0** (prepared 28 December 2026, not submitted: owner approval and the physical-device
-tests come first). Since 1.9.0: Phase 2 Stage A security fixes (recovery phrase checked against BIP-39 with an explicit
+**In review: 1.10.0**, submitted on 29 December 2026 with "publish automatically after review" (owner-approved
+release directive); 1.9.0 stays live until then. Since 1.9.0: Phase 2 Stage A security fixes (recovery phrase checked against BIP-39 with an explicit
 legacy option; readable action approvals with the exact fee; KyberSwap calldata decoded and checked; warnings for
 look-alike sites and recipients, unlimited approvals and approvals to plain wallets) and Stage B features (US dollar
 values and charts from A Network's market API, swap amounts in dollars and quote expiry, token approvals with live
 allowance and revoke, portfolio across accounts and networks, privacy mode, ANET in open swaps). **Permission change:**
-one new host, `https://api.a-network.net/market/*` (prices and history; ANET (L1) is never priced). Package:
-`anet-core-wallet-1.10.0.zip`, built like 1.9.0.
+one new host, `https://api.a-network.net/market/*` (prices and history; ANET (L1) is never priced); the host
+justification names it ("USD prices and charts (asset symbol only)", 997 of 1,000 characters). Package:
+`anet-core-wallet-1.10.0.zip` (sha256 `5c1624e0…`), built like 1.9.0. Store description unchanged from 1.9.0.
 
-**In review: 1.9.0**, submitted on 26 December 2026 with "publish automatically after review". It carries 1.4.0 to
+**Published: 1.9.0**, submitted on 26 December 2026 with "publish automatically after review". It carries 1.4.0 to
 1.8.0, which were never published: Swap and Buy ANET, the ANET Core Wallet fee, tokens and ANRC-20, Swap on Layer 1
 and on 9 EVM networks, 11 EVM networks with their history, the ANET testnet faucet, the menu, accounts and token
 logos. Package: `anet-core-wallet-1.9.0.zip` (the contents of `anet-extension/` without `store/`, `README.md` and
