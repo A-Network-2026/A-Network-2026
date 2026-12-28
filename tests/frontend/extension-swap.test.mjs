@@ -112,8 +112,15 @@ test('the fee router is refused unless it reports fee 875 and the pinned treasur
 
 // KyberSwap's aggregator API as far as a swap needs it: 1 ETH = 1,500 USDC for what is left after the fee. The
 // options change what it answers: the fee, the router, the value and the recipient of the built transaction.
-function fakeKyber({ feeReceiver = TREASURY, feeAmount, chargeFeeBy = 'currency_in', router = KYBER_ROUTER, value, to } = {}) {
-  const state = { requests: [] };
+// KyberSwap's MetaAggregationRouterV2 swap(...) call, encoded as its API builds it (checked against a real build).
+const KYBER_DESC = '(address srcToken,address dstToken,address[] srcReceivers,uint256[] srcAmounts,address[] feeReceivers,uint256[] feeAmounts,address dstReceiver,uint256 amount,uint256 minReturnAmount,uint256 flags,bytes permit)';
+const kyberRouter = new ethers.Interface([`function swap((address callTarget,address approveTarget,bytes targetData,${KYBER_DESC} desc,bytes clientData) execution)`]);
+const kyberCall = (d) => kyberRouter.encodeFunctionData('swap', [{ callTarget: OTHER, approveTarget: OTHER, targetData: '0x', clientData: '0x',
+  desc: { srcReceivers: [], srcAmounts: [], flags: 0n, permit: '0x', ...d } }]).toLowerCase();
+
+// `built` changes one field of the built order: { to, min, feeTo, cut, amount, dstToken }.
+function fakeKyber({ feeReceiver = TREASURY, feeAmount, chargeFeeBy = 'currency_in', router = KYBER_ROUTER, value, to, built = {} } = {}) {
+  const state = { requests: [], built: [] };
   const json = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
   state.fetch = async (url, init = {}) => {
     state.requests.push({ url, init });
@@ -131,9 +138,12 @@ function fakeKyber({ feeReceiver = TREASURY, feeAmount, chargeFeeBy = 'currency_
     }
     if (url.endsWith('/api/v1/route/build')) {
       const { routeSummary: s, recipient } = JSON.parse(init.body);
-      const min = ((BigInt(s.amountOut) * 99n) / 100n).toString(16).padStart(64, '0');
+      const data = kyberCall({ srcToken: s.tokenIn, dstToken: built.dstToken || s.tokenOut, feeReceivers: [built.feeTo || TREASURY],
+        feeAmounts: [built.cut ?? BigInt(s.extraFee.feeAmount)], dstReceiver: to || recipient, amount: built.amount ?? BigInt(s.amountIn),
+        minReturnAmount: built.min ?? (BigInt(s.amountOut) * 99n) / 100n });
+      state.built.push(data);
       return json({ code: 0, message: 'successfully', data: { amountIn: s.amountIn, amountOut: s.amountOut, gas: '250000', routerAddress: router,
-        data: '0xe21fd0e9' + pad(to || recipient) + pad(TREASURY) + min, transactionValue: value ?? (s.tokenIn === NATIVE.toLowerCase() ? s.amountIn : '0') } });
+        data, transactionValue: value ?? (s.tokenIn === NATIVE.toLowerCase() ? s.amountIn : '0') } });
     }
     return json({ code: 4008, message: 'route not found' }, 400);
   };
@@ -158,7 +168,7 @@ function fakeBase({ allowance = 0n } = {}) {
 
 test('KyberSwap is used only with A Network\'s fee to its treasury, through the pinned router, with exact approvals', async () => {
   const lib = (kyber) => {
-    const ctx = vm.createContext({ fetch: kyber.fetch });
+    const ctx = vm.createContext({ fetch: kyber.fetch, ethers });
     for (const f of ['lib/evm-core.js', 'lib/kyber.js']) vm.runInContext(ext(f), ctx, { filename: f });
     return { KY: ctx.AnetKyber, E: ctx.AnetEvmCore };
   };
@@ -175,7 +185,19 @@ test('KyberSwap is used only with A Network\'s fee to its treasury, through the 
   assert.deepEqual([tx.to, tx.value], [KYBER_ROUTER, 10n ** 15n]);
   await assert.rejects(lib(fakeKyber({ router: OTHER })).KY.build(8453, q, ME), /another router/);
   await assert.rejects(lib(fakeKyber({ value: '2000000000000000' })).KY.build(8453, q, ME), /does not match this swap/, 'more ETH than quoted');
-  await assert.rejects(lib(fakeKyber({ to: OTHER })).KY.build(8453, q, ME), /does not match this swap/, 'output to someone else');
+  await assert.rejects(lib(fakeKyber({ to: OTHER })).KY.build(8453, q, ME), /does not match the swap shown/, 'output to someone else');
+  // S9: the order inside the built call must be the swap shown, field by field.
+  const shown = tx.minOut;
+  assert.equal(shown, (tx.out * 99n) / 100n, 'the minimum shown is the one signed');
+  for (const built of [{ min: shown - 1n }, { min: 0n }, { feeTo: OTHER }, { cut: q.fee + 1n }, { amount: 2n * 10n ** 15n }, { dstToken: OTHER }]) {
+    await assert.rejects(lib(fakeKyber({ built })).KY.build(8453, q, ME), /does not match the swap shown/, JSON.stringify(plain(built)));
+  }
+  const better = await lib(fakeKyber({ built: { min: shown + 5n } })).KY.build(8453, q, ME);
+  assert.equal(better.minOut, shown + 5n, 'a higher signed minimum is fine and is what the wallet shows');
+  const garbage = fakeKyber();
+  const real = garbage.fetch;
+  garbage.fetch = async (url, init) => { const r = await real(url, init); if (!url.endsWith('/route/build')) return r; const b = await r.json(); b.data.data = '0xe21fd0e9' + pad(ME) + pad(TREASURY); return { ok: true, json: async () => b }; };
+  await assert.rejects(lib(garbage).KY.build(8453, q, ME), /does not match the swap shown/, 'the old check passed calldata that merely contains both addresses');
   assert.deepEqual(JSON.parse(JSON.stringify(E.decodeCall(KY.approveTx(USDC, 5n)), (_, v) => (typeof v === 'bigint' ? v.toString() : v))),
     { kind: 'approve', spender: KYBER_ROUTER.toLowerCase(), amount: '5' }, 'exactly the amount, to the router');
   assert.deepEqual([8453, 1, 42161, 10, 137, 59144, 43114, 143, 324, 56, 1329].map((id) => KY.supports(id)),
@@ -221,6 +243,7 @@ async function bootPopup({ net = '56', bsc = fakeBsc(), base = fakeBase(), kyber
       return '0x' + String(signed.length).repeat(64);
     },
   };
+  ctx.ethers = ethers;
   for (const f of ['lib/network-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'lib/swap.js', 'lib/kyber.js', 'popup.js']) vm.runInContext(ext(f), ctx, { filename: f });
   await ready();
   const rows = () => {
@@ -328,7 +351,8 @@ test('popup: on Base a swap goes through KyberSwap; the confirm screen shows the
   await p.ctx.confirmSwap();
   const [tx] = p.signed;
   assert.deepEqual([tx.chainId, tx.to, tx.value, tx.type], [8453, KYBER_ROUTER, 5n * 10n ** 17n, 2], 'Base, the router, the ETH shown, EIP-1559');
-  assert.equal(tx.data, '0xe21fd0e9' + pad(ME) + pad(TREASURY) + (736003125n).toString(16).padStart(64, '0'), 'exactly what KyberSwap built');
+  assert.equal(tx.data, p.kyber.built[0], 'exactly what KyberSwap built');
+  assert.equal(String(kyberRouter.parseTransaction({ data: tx.data }).args.execution.desc.minReturnAmount), '736003125', 'with the minimum shown');
   assert.match(p.el('swc-info').textContent, /^✓ Swapped/);
   assert.equal(p.el('swc-info').children.at(-1).href, 'https://basescan.org/tx/0x' + '1'.repeat(64));
   const history = p.saved.find((o) => o['acw:evm-history'])['acw:evm-history'][8453][0];

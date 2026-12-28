@@ -66,6 +66,15 @@
       </div>
       <label for="import-secret">Recovery phrase or private key</label>
       <textarea id="import-secret" rows="3" placeholder="word word word…  or  0x… hex key" autocomplete="off" spellcheck="false"></textarea>
+      <p class="fine" id="import-check" aria-live="polite"></p>
+      <div class="legacy-row" id="import-legacy-row" hidden>
+        <label class="check"><input type="checkbox" id="import-legacy"> Older A Network app phrase</label>
+        <button type="button" class="tip-btn" data-tip="tip-legacy" aria-label="About older phrases" aria-expanded="false"></button>
+      </div>
+      <div class="tip" id="tip-legacy" hidden>
+        <p>Phrases the A Network app made before it used standard (BIP-39) words fail this check. Tick this only for such a phrase.</p>
+        <p>A typo opens a different, empty wallet: compare the address shown with the one in your A Network app.</p>
+      </div>
       <label for="import-pw">New password</label>
       <div class="pw"><input type="password" id="import-pw" placeholder="At least 8 characters" autocomplete="new-password"><button type="button" class="eye" data-eye="import-pw" aria-label="Show password"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <label for="import-pw2">Confirm password</label>
@@ -208,6 +217,10 @@
         <div class="sc-to" id="sc-to"></div>
       </div>
       <dl class="rows" id="sc-rows"></dl>
+      <div class="info err" id="sc-poison" hidden>
+        <p id="sc-poison-text"></p>
+        <label class="check"><input type="checkbox" id="sc-poison-ack"> I checked every character</label>
+      </div>
       <p class="fine" id="sc-fee-note" hidden>Includes the ANET Core Wallet fee <button type="button" class="tip-btn" data-tip="tip-sc-fee" aria-label="About the ANET Core Wallet fee" aria-expanded="false"></button></p>
       <div class="tip" id="tip-sc-fee" hidden>
         <p>Every Layer 1 transfer pays a fixed network fee of 0.00025 ANET (25,000 ANTS) to the miners of its block.</p>
@@ -358,6 +371,15 @@
       <h3>Import account</h3>
       <label for="account-import-secret">Recovery phrase or private key</label>
       <textarea id="account-import-secret" rows="3" placeholder="word word word…  or  0x… hex key" autocomplete="off" spellcheck="false"></textarea>
+      <p class="fine" id="account-import-check" aria-live="polite"></p>
+      <div class="legacy-row" id="account-import-legacy-row" hidden>
+        <label class="check"><input type="checkbox" id="account-import-legacy"> Older A Network app phrase</label>
+        <button type="button" class="tip-btn" data-tip="tip-legacy-account" aria-label="About older phrases" aria-expanded="false"></button>
+      </div>
+      <div class="tip" id="tip-legacy-account" hidden>
+        <p>Phrases the A Network app made before it used standard (BIP-39) words fail this check. Tick this only for such a phrase.</p>
+        <p>A typo opens a different, empty wallet: compare the address shown with the one in your A Network app.</p>
+      </div>
       <label for="account-import-name">Name</label>
       <input type="text" id="account-import-name" maxlength="24" placeholder="Optional" autocomplete="off" spellcheck="false">
       <p class="fine">Encrypted with your password on this device only. Keep this account's own backup: your recovery phrase does not restore it.</p>

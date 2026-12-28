@@ -75,7 +75,7 @@
     return e;
   }
 
-  const SEL = { transfer: '0xa9059cbb', approve: '0x095ea7b3', symbol: '0x95d89b41', decimals: '0x313ce567', balanceOf: '0x70a08231' };
+  const SEL = { transfer: '0xa9059cbb', approve: '0x095ea7b3', increaseAllowance: '0x39509351', setApprovalForAll: '0xa22cb465', symbol: '0x95d89b41', decimals: '0x313ce567', balanceOf: '0x70a08231' };
   // An allowance this large is "unlimited" in practice (MaxUint256, MaxInt256, MaxUint128 ...).
   const UNLIMITED = (1n << 128n) - 1n;
 
@@ -171,10 +171,12 @@
     if (!tx || tx.to == null) return { kind: 'deploy' };
     if (data === '0x') return { kind: 'send' };
     const sel = data.slice(0, 10);
-    if ((sel === SEL.transfer || sel === SEL.approve) && data.length === 138 && /^0{24}$/.test(data.slice(10, 34))) {
+    if ([SEL.transfer, SEL.approve, SEL.increaseAllowance, SEL.setApprovalForAll].includes(sel) && data.length === 138 && /^0{24}$/.test(data.slice(10, 34))) {
       const who = '0x' + data.slice(34, 74);
       const amount = BigInt('0x' + data.slice(74, 138));
-      return sel === SEL.transfer ? { kind: 'transfer', to: who, amount } : { kind: 'approve', spender: who, amount };
+      if (sel === SEL.transfer) return { kind: 'transfer', to: who, amount };
+      if (sel === SEL.setApprovalForAll) return { kind: 'approveAll', operator: who, approved: amount !== 0n };
+      return sel === SEL.increaseAllowance ? { kind: 'approve', spender: who, amount, increase: true } : { kind: 'approve', spender: who, amount };
     }
     return { kind: 'call', selector: sel };
   }
@@ -200,7 +202,8 @@
   }
 
   /** An approval request as rows, warnings and (when it must not be signed) a reason. `addr` formats addresses (checksum). */
-  function describeTx({ tx, chainId, from, token, feeWei, balanceWei, estimateError, addr = (a) => a }) {
+  // `spenderCode`: eth_getCode of an approval's spender or operator ('0x': a personal address), when it could be read.
+  function describeTx({ tx, chainId, from, token, feeWei, balanceWei, estimateError, spenderCode, addr = (a) => a }) {
     const chain = CHAINS[chainId];
     if (!chain) return { title: 'Unsupported network', rows: [], warnings: [], blocked: 'ANET Core Wallet does not support this network.' };
     const call = decodeCall(tx);
@@ -219,8 +222,14 @@
     } else if (call.kind === 'approve') {
       title = `Approve ${sym || 'token'} spending`;
       const unlimited = isUnlimited(call.amount);
-      rows.push(['Token', `${sym || 'Unknown token'} · ${addr(tx.to)}`], ['Spender', addr(call.spender)], ['Allowance', unlimited ? 'Unlimited' : amount(call.amount)]);
+      rows.push(['Token', `${sym || 'Unknown token'} · ${addr(tx.to)}`], ['Spender', addr(call.spender)], [call.increase ? 'Allowance increase' : 'Allowance', unlimited ? 'Unlimited' : amount(call.amount)]);
       if (unlimited) warnings.push(`Unlimited approval: the spender could move all your ${sym || 'tokens'}, now and later. Set an exact amount below.`);
+      if (spenderCode === '0x') warnings.push('The spender is a personal address, not a contract. Approving a personal address is a common scam.');
+    } else if (call.kind === 'approveAll') {
+      title = call.approved ? 'Allow access to all your items' : 'Remove access to your items';
+      rows.push(['Collection', addr(tx.to)], ['Operator', addr(call.operator)], ['Access', call.approved ? 'All items, now and later' : 'Removed']);
+      if (call.approved) warnings.push('The operator could take every item of this collection you own, now and later. Scam sites ask for this. Approve only a marketplace you trust.');
+      if (call.approved && spenderCode === '0x') warnings.push('The operator is a personal address, not a contract. This is almost always a scam.');
     } else if (call.kind === 'call') {
       title = 'Contract interaction';
       rows.push(['Contract', addr(tx.to)], ['Function', call.selector]);

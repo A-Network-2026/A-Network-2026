@@ -343,3 +343,20 @@ test('Reset activity clears this wallet\'s EVM history on this device, only once
   await p.ctx.resetActivity();
   assert.deepEqual(plain(p.storage['acw:evm-history']), {});
 });
+
+test('S10: a recipient that starts and ends like an address used before, but is different, needs an explicit check', async () => {
+  const lookalike = 'ANETCD34' + 'AB12'.repeat(7) + 'CD34'; // a scammer's vanity address shaped like PAYEE
+  const p = await boot({ storage: { 'acw:recipients': [lookalike] } });
+  await p.review('1');
+  assert.equal(p.els['sc-poison'].hidden, false);
+  assert.match(p.els['sc-poison-text'].textContent, new RegExp(`starts and ends like ${lookalike}`));
+  assert.equal(p.els['sc-ok'].disabled, true, 'Confirm waits for the check');
+  p.els['sc-poison-ack'].checked = true;
+  p.els['sc-poison-ack'].listeners.change();
+  assert.equal(p.els['sc-ok'].disabled, false);
+
+  const same = await boot({ storage: { 'acw:recipients': [PAYEE] } });
+  await same.review('1');
+  assert.equal(same.els['sc-poison'].hidden, true, 'the very address used before is fine');
+  assert.equal(same.els['sc-ok'].disabled, false);
+});

@@ -201,6 +201,35 @@ test('accounts: a wallet without a phrase can only import; a damaged account rec
   await assert.rejects(K.switchTo(rec.list[0].id), /locked/, 'switching needs an unlocked wallet');
 });
 
+test('S7: imports take a key or a BIP-39 phrase; other text only as an older A Network phrase, at its unchanged address', async () => {
+  const { ctx, K, W } = keyringPage();
+  const typo = ABANDON.replace(/about$/, 'abuot');
+  const badChecksum = Array(12).fill('abandon').join(' ');
+  const legacy = 'river stone 7 lantern quiet maple'; // a phrase from before the app used BIP-39
+  assert.deepEqual(plain(K.inspectSecret(ABANDON)), { kind: 'phrase', words: 12, problem: '' });
+  assert.equal(K.inspectSecret(`  ${ABANDON.toUpperCase()} `).kind, 'phrase', 'letter case and spacing are checked in standard form');
+  assert.equal(K.inspectSecret(`0x${KEY}`).kind, 'key');
+  assert.match(K.inspectSecret(typo).problem, /^Word 12 is not a recovery phrase word/);
+  assert.ok(!K.inspectSecret(typo).problem.includes('abuot'), 'the words are never echoed');
+  assert.match(K.inspectSecret(badChecksum).problem, /do not form a valid recovery phrase/);
+  assert.match(K.inspectSecret(ABANDON.split(' ').slice(0, 11).join(' ')).problem, /12, 15, 18, 21 or 24 words, not 11/);
+
+  for (const text of [typo, badChecksum, legacy, `${KEY} `.repeat(2)]) {
+    await assert.rejects(K.importSecret(text, PASSWORD), /recovery phrase/);
+    await assert.rejects(K.importSecret(text, PASSWORD, { legacy: 'yes' }), /recovery phrase/, 'only an explicit true');
+  }
+  assert.equal(ctx.localStorage.getItem('anet:web:keystore:v1'), null, 'nothing was saved');
+
+  const main = await K.importSecret(legacy, PASSWORD, { legacy: true });
+  assert.equal(main, W.previewAddress(legacy), 'ANET: SHA-256 of the text exactly as before');
+  assert.equal(ctx.localStorage.getItem('anet:web:phrase:v1'), null, 'not kept as a BIP-39 phrase');
+  await assert.rejects(K.importAccount(typo, 'Typo'), /Word 12/);
+  assert.equal(K.accounts().length, 1);
+  const added = await K.importAccount(`${legacy} two`, 'Old', { legacy: true });
+  assert.equal(added, W.previewAddress(`${legacy} two`));
+  assert.equal(await K.importAccount(ABANDON, 'Standard'), W.previewAddress(ABANDON), 'a valid phrase needs no flag');
+});
+
 test('EIP-155: the specification\'s example transaction signs byte for byte', async () => {
   const { K } = keyringPage();
   await K.importSecret('46'.repeat(32), PASSWORD);
@@ -520,6 +549,26 @@ test('an unlimited ERC-20 approval is decoded, flagged, and can be replaced by a
   assert.deepEqual(w.calls.messages, [{ type: 'APPROVE', reqId: 'req-1', result: '0x' + 'ab'.repeat(32) }]);
   assert.equal(w.els['ap-result'].hidden, false);
   assert.equal(w.els['ap-result-link'].href, 'https://bscscan.com/tx/0x' + 'ab'.repeat(32));
+});
+
+test('S10: setApprovalForAll and approvals to a personal address are spelled out and flagged', () => {
+  const { ctx } = keyringPage();
+  const E = ctx.AnetEvmCore;
+  const all = { to: WANET, value: '0x0', data: '0xa22cb465' + SPENDER.slice(2).toLowerCase().padStart(64, '0') + '1'.padStart(64, '0') };
+  const view = E.describeTx({ tx: all, chainId: 56, from: ACCOUNT, spenderCode: '0x6080' });
+  assert.equal(view.title, 'Allow access to all your items');
+  assert.deepEqual(plain(view.rows.slice(2, 5)), [['Collection', WANET], ['Operator', SPENDER.toLowerCase()], ['Access', 'All items, now and later']]);
+  assert.match(view.warnings.join(' '), /could take every item of this collection/);
+  assert.match(E.describeTx({ tx: all, chainId: 56, from: ACCOUNT, spenderCode: '0x' }).warnings.join(' '), /operator is a personal address/);
+  const off = { ...all, data: all.data.slice(0, -1) + '0' };
+  assert.equal(E.describeTx({ tx: off, chainId: 56, from: ACCOUNT }).title, 'Remove access to your items');
+
+  const exact = { to: WANET, value: '0x0', data: E.encodeApprove(SPENDER, 5n) };
+  const token = { symbol: 'wANET', decimals: 18 };
+  assert.match(E.describeTx({ tx: exact, chainId: 56, from: ACCOUNT, token, spenderCode: '0x' }).warnings.join(' '), /spender is a personal address, not a contract/);
+  assert.deepEqual(plain(E.describeTx({ tx: exact, chainId: 56, from: ACCOUNT, token, spenderCode: '0x6080' }).warnings), []);
+  const increase = { ...exact, data: '0x39509351' + E.encodeApprove(SPENDER, 5n * 10n ** 18n).slice(10) };
+  assert.deepEqual(plain(E.describeTx({ tx: increase, chainId: 56, from: ACCOUNT, token }).rows.at(-2)), ['Allowance increase', '5 wANET']);
 });
 
 test('typed data whose domain names another chain cannot be signed in the window', async () => {

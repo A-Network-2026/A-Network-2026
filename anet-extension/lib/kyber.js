@@ -3,7 +3,9 @@
  * (MetaAggregationRouterV2). 0.875 % of what the user swaps goes to the A Network treasury inside the swap, the same
  * fee as MetaMask's: KyberSwap charges it from the input token (chargeFeeBy currency_in) and the rest is swapped.
  * A quote is used only when it carries exactly that fee to the treasury, and a built transaction only when it goes
- * to the pinned router with the value shown. 1 % slippage, a 20-minute deadline. No keys here.
+ * to the pinned router with the value shown and its decoded order is that quote: the same tokens and amount, the output
+ * to the wallet, the fee to the treasury and a signed minimum no lower than the one shown. 1 % slippage, a 20-minute
+ * deadline. No keys here.
  */
 (function (root) {
   'use strict';
@@ -29,6 +31,27 @@
   const fee = (amountIn) => (BigInt(amountIn) * FEE_NUMERATOR) / FEE_DENOMINATOR;
   const minOut = (out) => (BigInt(out) * BigInt(10000 - SLIPPAGE_BPS)) / 10000n;
   const big = (v) => (/^\d+$/.test(String(v)) ? BigInt(v) : null);
+
+  // MetaAggregationRouterV2's swap entry points: the order inside the call KyberSwap built, as it will be signed.
+  const DESC = '(address srcToken,address dstToken,address[] srcReceivers,uint256[] srcAmounts,address[] feeReceivers,uint256[] feeAmounts,address dstReceiver,uint256 amount,uint256 minReturnAmount,uint256 flags,bytes permit)';
+  const EXEC = `(address callTarget,address approveTarget,bytes targetData,${DESC} desc,bytes clientData)`;
+  let router = null;
+  function swapOrder(data) {
+    try {
+      router = router || new root.ethers.Interface([`function swap(${EXEC} execution)`, `function swapGeneric(${EXEC} execution)`,
+        `function swapSimpleMode(address caller,${DESC} desc,bytes executorData,bytes clientData)`]);
+      const call = router.parseTransaction({ data });
+      return call ? (call.name === 'swapSimpleMode' ? call.args.desc : call.args.execution.desc) : null;
+    } catch (_) { return null; }
+  }
+  // The built order must be the quoted swap: same tokens and amount, output to the wallet, exactly A Network's fee to
+  // its treasury, and a signed minimum no lower than the one shown (the estimate less 1 % slippage).
+  function checkOrder(d, q, sender, out) {
+    const list = (v) => Array.from(v || []);
+    return !!d && same(d.srcToken, q.summary.tokenIn) && same(d.dstToken, q.summary.tokenOut) && same(d.dstReceiver, sender)
+      && BigInt(d.amount) === BigInt(q.summary.amountIn) && list(d.feeReceivers).length === 1 && same(list(d.feeReceivers)[0], TREASURY)
+      && list(d.feeAmounts).length === 1 && BigInt(list(d.feeAmounts)[0]) === BigInt(q.fee) && BigInt(d.minReturnAmount) >= minOut(out);
+  }
 
   // KyberSwap's error codes, in words a user can act on.
   const ERRORS = { 4005: 'The amount is too small.', 4007: 'The amount is too small.', 4008: 'No route for this pair right now.', 4009: 'The amount is too large.', 4010: 'No route for this pair right now.', 4011: 'KyberSwap does not list one of these tokens.' };
@@ -83,11 +106,14 @@
     if (!same(data.routerAddress, ROUTER)) throw new Error(`KyberSwap answered with another router (${String(data.routerAddress).slice(0, 42)}). Nothing was sent.`);
     const value = same(q.summary.tokenIn, NATIVE) ? BigInt(q.summary.amountIn) : 0n;
     const hex = String(data.data || '').toLowerCase(), out = big(data.amountOut);
-    if (!E().isData(hex) || hex.length < 10 || out == null || big(data.transactionValue || '0') !== value
-      || !hex.includes(word(sender)) || !hex.includes(word(TREASURY))) {
+    if (!E().isData(hex) || hex.length < 10 || out == null || big(data.transactionValue || '0') !== value) {
       throw new Error('KyberSwap\'s transaction does not match this swap. Nothing was sent.');
     }
-    return { to: ROUTER, value, data: hex, out, minOut: minOut(out), deadline, builtAt: nowMs };
+    const order = swapOrder(hex);
+    if (!checkOrder(order, q, sender, out)) {
+      throw new Error('KyberSwap\'s transaction does not match the swap shown (tokens, amount, recipient, fee or minimum received). Nothing was sent.');
+    }
+    return { to: ROUTER, value, data: hex, out, minOut: BigInt(order.minReturnAmount), deadline, builtAt: nowMs };
   }
 
   /** Step 1 of 2 for a token: allow the router exactly this amount, never more. */

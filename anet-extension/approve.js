@@ -42,6 +42,22 @@ function transferFeeAnts(params) {
   return params.feeAnts != null ? Math.round(Number(params.feeAnts)) : AnetNetworkFee.transferFeeAnts(FEE_INFO);
 }
 
+let DECIMALS = {}; // ANRC-20 decimals of the token a signAction names, read from the node
+
+async function loadDecimals(payload) {
+  const sym = String((payload && (payload.token_symbol || payload.symbol)) || '').toUpperCase();
+  if (!/^[A-Z0-9_-]{1,16}$/.test(sym) || sym === 'ANET' || sym === 'WANET') return;
+  try {
+    const res = await fetch(`${API_BASE}/tokens/anrc20/${encodeURIComponent(sym)}`);
+    const d = await res.json();
+    if (res.ok && Number.isInteger(d.decimals) && d.decimals >= 0 && d.decimals <= 18) DECIMALS = { [sym]: d.decimals };
+  } catch (_) { /* shown as raw units */ }
+}
+
+// What a signAction does, read from its payload (lib/action-view.js), for the signing account.
+const actionView = () => window.AnetActionView.describe(pending.params.actionType, pending.params.payload || {},
+  { account: pending.account || walletAddress(), feeInfo: FEE_INFO, decimals: DECIMALS });
+
 // Action nonces must be strictly increasing per wallet; a bare timestamp can
 // repeat within a millisecond or go backwards when the clock changes.
 async function nextActionNonce(wallet) {
@@ -82,19 +98,29 @@ function transferRequest(params) {
   if (!W().isValidAddress(t.to)) t.error = 'The recipient is not a valid ANET address.';
   else if (!(Number.isSafeInteger(t.amountAnts) && t.amountAnts > 0)) t.error = 'The amount must be a positive whole number of ANTS.';
   else if (!(Number.isSafeInteger(t.feeAnts) && t.feeAnts >= 0)) t.error = 'The fee is not a valid amount of ANTS.';
-  else if (t.nonce != null && !(/^\d+$/.test(String(t.nonce)) && Number.isSafeInteger(Number(t.nonce)))) t.error = 'The nonce is not a whole number.';
+  else if (FEE_INFO && FEE_INFO.active && t.feeAnts !== Number(FEE_INFO.fixed_fee_ants)) {
+    t.error = `The network fee is exactly ${AnetNetworkFee.describe(FEE_INFO.fixed_fee_ants)}, but the page asked for ${AnetNetworkFee.describe(t.feeAnts)}. Nothing will be signed.`;
+  } else if (t.nonce != null && !(/^\d+$/.test(String(t.nonce)) && Number.isSafeInteger(Number(t.nonce)))) t.error = 'The nonce is not a whole number.';
   if (!t.error && t.nonce != null) t.nonce = Number(t.nonce);
   return t;
 }
 
 const lowerNonceError = (t) => `The page asked for nonce ${t.nonce}, below your account's next nonce ${nextNonce}. That nonce is already used, so the transaction can never be valid.`;
 
+// A listed scam site, or a site that imitates A Network (lib/phishing.js).
+const phishing = () => (window.AnetPhishing && pending ? window.AnetPhishing.check(pending.origin) : { level: '', reason: '' });
+
 // Why this request must not be signed, or '' when it may go ahead.
 function blockedReason() {
+  if (pending && phishing().level === 'block') return phishing().reason;
   if (!pending || pending.method === 'connect') return '';
   if (networkError) return networkError;
   if (pending.method === 'signAction' && !W().isValidActionType((pending.params || {}).actionType)) {
     return 'The action type is not valid (lowercase letters, digits and underscores), so nothing will be signed.';
+  }
+  if (pending.method === 'signAction') {
+    const blocked = actionView().blocked;
+    if (blocked) return blocked;
   }
   if (pending.method === 'signTransfer') {
     const t = transferRequest(pending.params);
@@ -159,17 +185,30 @@ function render() {
     $('ap-approve').textContent = t.send ? 'Sign & Send' : 'Sign only (not sent)';
     warning = nonceWarning(t);
   } else if (method === 'signAction') {
-    const payload = params.payload || {};
-    const fee = payload.network_fee_ants != null ? `Network fee: ${AnetNetworkFee.describe(payload.network_fee_ants)}\n` : '';
-    $('ap-title').textContent = 'Approve signature';
-    $('ap-desc').textContent = `${origin} is requesting a signed L1 action (${params.actionType}).`;
-    $('ap-details').textContent = `Action: ${params.actionType}\nAccount: ${addr}\nChain: ${CHAIN_ID}\n${fee}\nPayload:\n${JSON.stringify(params.payload, null, 2)}`;
+    // In words first (lib/action-view.js), the exact signed data under Data.
+    const view = actionView();
+    const rows = [...view.rows, ...(view.outflow.length ? [['Leaves your wallet', view.outflow.join('\n+ ')]] : []), ['Account', addr], ['Chain', CHAIN_ID]];
+    const dl = $('ap-rows');
+    dl.textContent = '';
+    rows.forEach(([k, v]) => {
+      const dt = document.createElement('dt'); dt.textContent = k;
+      const dd = document.createElement('dd'); dd.textContent = v;
+      dl.append(dt, dd);
+    });
+    dl.hidden = false;
+    $('ap-details').hidden = true;
+    $('ap-raw').hidden = false;
+    $('ap-raw-data').textContent = JSON.stringify(params.payload, null, 2);
+    $('ap-title').textContent = view.title;
+    $('ap-desc').textContent = `${origin} asks you to sign this Layer 1 action.`;
     $('ap-approve').textContent = 'Sign';
+    warning = view.warnings.join(' ');
   } else {
     $('ap-title').textContent = 'Unknown request';
     $('ap-desc').textContent = method;
   }
 
+  if (phishing().level === 'warn') warning = [phishing().reason, warning].filter(Boolean).join(' ');
   const blocked = blockedReason();
   const note = $('ap-warning');
   note.textContent = blocked || warning;
@@ -267,6 +306,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (pending.ns === 'evm') { window.AnetApproveEvm.start(pending, reqId); return; }
   [FEE_INFO] = await Promise.all([AnetNetworkFee.load(), checkChainId()]);
   if (pending.method === 'signTransfer') await loadNextNonce();
+  if (pending.method === 'signAction') await loadDecimals((pending.params || {}).payload);
   render();
   $('ap-approve').addEventListener('click', approve);
   $('ap-reject').addEventListener('click', reject);

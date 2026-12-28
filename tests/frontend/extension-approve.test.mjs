@@ -19,7 +19,10 @@ const request = (params, method = 'signTransfer') => ({ method, params, origin: 
 // approve.js against a fake page, wallet and node. `activity` answers the account's next nonce (or throws).
 async function open(pending, { chainId = PINNED, activity = () => 42 } = {}) {
   const els = {};
-  const element = (id) => (els[id] ||= { id, textContent: '', hidden: false, disabled: false, value: '', style: {}, listeners: {}, addEventListener(type, fn) { this.listeners[type] = fn; } });
+  const element = (id) => (els[id] ||= { id, text: '', hidden: false, disabled: false, value: '', style: {}, listeners: {}, children: [],
+    get textContent() { return this.text + this.children.map((c) => c.textContent).join(''); },
+    set textContent(v) { this.text = String(v); this.children = []; },
+    append(...c) { this.children.push(...c); }, addEventListener(type, fn) { this.listeners[type] = fn; } });
   const calls = { fetch: [], messages: [], signed: [] };
   let ready = null;
   const json = (body) => ({ ok: true, json: async () => body });
@@ -30,6 +33,7 @@ async function open(pending, { chainId = PINNED, activity = () => 42 } = {}) {
     if (u.endsWith('/network/fee')) return json({ active: true, fixed_fee_ants: 25000, fee_routes: [] });
     if (u.includes('/activity')) return json({ next_nonce: activity() });
     if (u.endsWith('/transactions')) return json({ transaction_id: 'tx-1' });
+    if (u.endsWith('/tokens/anrc20/CJ')) return json({ symbol: 'CJ', decimals: 6 });
     throw new Error('unexpected request ' + u);
   };
   const wallet = {
@@ -42,8 +46,8 @@ async function open(pending, { chainId = PINNED, activity = () => 42 } = {}) {
     signAction: (actionType, payload, chain, nonce) => { calls.signed.push({ actionType, payload: plain(payload), chainId: chain, nonce }); return { signature: 'sig' }; },
   };
   const ctx = vm.createContext({
-    document: { getElementById: element, addEventListener: (type, fn) => { if (type === 'DOMContentLoaded') ready = fn; } },
-    fetch: node, console, URLSearchParams, Promise, setTimeout, clearTimeout,
+    document: { getElementById: element, createElement: (tag) => element(`${tag}-${Math.random()}`), addEventListener: (type, fn) => { if (type === 'DOMContentLoaded') ready = fn; } },
+    fetch: node, console, URL, URLSearchParams, Promise, setTimeout, clearTimeout,
     location: { search: '?req=r1' },
     chrome: {
       runtime: { id: 'anet', sendMessage: async (m) => { calls.messages.push(plain(m)); return m.type === 'GET_PENDING' ? pending : { ok: true }; } },
@@ -55,10 +59,14 @@ async function open(pending, { chainId = PINNED, activity = () => 42 } = {}) {
   ctx.close = () => {};
   ctx.addEventListener = () => {};
   vm.runInContext(read('anet-extension/lib/network-fee.js'), ctx, { filename: 'network-fee.js' });
+  vm.runInContext(read('anet-extension/lib/action-view.js'), ctx, { filename: 'action-view.js' });
+  vm.runInContext(read('anet-extension/lib/phishing.js'), ctx, { filename: 'phishing.js' });
   vm.runInContext(read('anet-extension/approve.js'), ctx, { filename: 'approve.js' });
   await ready();
   const sent = () => calls.fetch.filter((c) => c.url.endsWith('/transactions')).length;
-  return { els, calls, sent, text: (id) => els[id].textContent, approve: () => els['ap-approve'].listeners.click() };
+  // The rows of a signAction as { label: value } (dt, dd pairs).
+  const rows = () => { const c = els['ap-rows'].children, o = {}; for (let i = 0; i < c.length; i += 2) o[c[i].textContent] = c[i + 1].textContent; return o; };
+  return { els, calls, sent, rows, text: (id) => els[id].textContent, approve: () => els['ap-approve'].listeners.click() };
 }
 
 test('a transfer shows what will be signed: amount, nonce, chain, mode and the whole payload', async () => {
@@ -137,8 +145,8 @@ test('only the pinned chain id is signed: a node that reports another one blocks
   const connect = await open({ method: 'connect', params: {}, origin: 'https://shop.example' }, { chainId: 'evil-chain-1' });
   assert.equal(connect.els['ap-approve'].disabled, false, 'connecting signs nothing');
 
-  const fine = await open(request({ actionType: 'dex_swap', payload: { a: 1 } }, 'signAction'));
-  assert.match(fine.text('ap-details'), /Chain: anet-private-mainnet-1/);
+  const fine = await open(request({ actionType: 'dex_swap', payload: { a: 1, network_fee_ants: 25000 } }, 'signAction'));
+  assert.equal(fine.rows().Chain, 'anet-private-mainnet-1');
   await fine.approve();
   assert.equal(fine.calls.signed[0].chainId, PINNED);
 });
@@ -169,8 +177,94 @@ test('an action type that would shift the signed message\'s fields is refused in
     assert.equal(w.calls.signed.length, 0, actionType);
     assert.equal(w.calls.messages.some((m) => m.type === 'APPROVE'), false, actionType);
   }
-  const fine = await open(request({ actionType: 'dex_swap', payload: {} }, 'signAction'));
+  const fine = await open(request({ actionType: 'dex_swap', payload: { network_fee_ants: 25000 } }, 'signAction'));
   assert.equal(fine.els['ap-approve'].disabled, false);
   await fine.approve();
   assert.equal(fine.calls.signed[0].actionType, 'dex_swap');
+});
+
+const LOCK = { route: 'htlc_lock', wallet: WALLET, recipient: PAYEE, amount_ants: 150000000, hashlock: 'ab'.repeat(32), expiry_height: 60100, deadline: null, counter: { chain: 'bsc', usdt: '12.5' }, network_fee_ants: 25000 };
+
+test('S8: an HTLC lock reads as a swap lock (amount, recipient, claim and refund blocks, what leaves the wallet), then signs as given', async () => {
+  const w = await open(request({ actionType: 'htlc_lock', payload: LOCK }, 'signAction'));
+  assert.equal(w.text('ap-title'), 'Lock ANET for a swap');
+  assert.deepEqual(w.rows(), {
+    Amount: '1.5 ANET',
+    Recipient: PAYEE,
+    'Recipient can claim before': 'block 60100',
+    Refund: 'yours from block 60100 if not claimed',
+    'Secret hash': 'ab'.repeat(32),
+    'Other side of the swap': '{"chain":"bsc","usdt":"12.5"}',
+    'Network fee': '0.00025 ANET (25,000 ANTS)',
+    'Leaves your wallet': '1.5 ANET\n+ 0.00025 ANET network fee',
+    Account: WALLET,
+    Chain: PINNED,
+  });
+  assert.equal(w.text('ap-raw-data'), JSON.stringify(LOCK, null, 2), 'the exact signed data stays one tap away');
+  assert.equal(w.els['ap-raw'].hidden, false);
+  assert.match(w.text('ap-warning'), /revealing the swap secret before the block shown/);
+  await w.approve();
+  assert.deepEqual(w.calls.signed[0].payload, LOCK);
+});
+
+test('S8: a DEX swap shows the pair, the amounts in token decimals, and warns when it has no minimum to receive', async () => {
+  const swap = { route: 'dex_swap', token_symbol: 'CJ', amount_in: 250000000, anet_to_token: true, network_fee_ants: 25000 };
+  const loose = await open(request({ actionType: 'dex_swap', payload: swap }, 'signAction'));
+  assert.equal(loose.rows().Pair, 'ANET → CJ');
+  assert.equal(loose.rows()['You pay'], '2.5 ANET');
+  assert.match(loose.text('ap-warning'), /No minimum amount to receive/);
+  assert.equal(loose.els['ap-approve'].disabled, false, 'a warning, not a refusal');
+
+  const safe = await open(request({ actionType: 'dex_swap', payload: { ...swap, min_amount_out: 1234500, deadline_block: 60010 } }, 'signAction'));
+  assert.equal(safe.rows()['You receive at least'], '1.2345 CJ', 'CJ has 6 decimals on the node');
+  assert.equal(safe.rows()['Valid until'], 'block 60010');
+  assert.equal(safe.els['ap-warning'].hidden, true);
+});
+
+test('S8: the wallet refuses what the node would refuse: another fee, a missing fee, another route or another wallet', async () => {
+  const cases = [
+    [{ ...LOCK, network_fee_ants: 2500000 }, /network fee is exactly 0\.00025 ANET, but the request says 0\.025 ANET/],
+    [{ ...LOCK, network_fee_ants: undefined }, /must include the network fee/],
+    [{ ...LOCK, route: 'dex_swap' }, /says "dex_swap" but asks to sign "htlc_lock"/],
+    [{ ...LOCK, wallet: PAYEE }, /for another wallet/],
+    [{ ...LOCK, amount_ants: '1.5' }, /"amount_ants" is not a valid amount/],
+  ];
+  for (const [payload, why] of cases) {
+    const w = await open(request({ actionType: 'htlc_lock', payload: plain(payload) }, 'signAction'));
+    assert.equal(w.els['ap-approve'].disabled, true, String(why));
+    assert.match(w.text('ap-warning'), why);
+    await w.approve();
+    assert.equal(w.calls.signed.length, 0, String(why));
+  }
+  const proof = await open(request({ actionType: 'anet_auth_wallet_proof', payload: { route: 'anet_auth_wallet_proof', challenge: 'c-1', client_id: 'dex', network_fee_ants: 25000 } }, 'signAction'));
+  assert.match(proof.text('ap-warning'), /takes no network fee/);
+  const unknown = await open(request({ actionType: 'mystery_op', payload: { x: 1 } }, 'signAction'));
+  assert.match(unknown.text('ap-warning'), /does not recognize "mystery_op"/);
+  assert.equal(unknown.rows().x, '1');
+});
+
+test('S8: a transfer whose page-chosen fee is not the fixed network fee is refused', async () => {
+  const w = await open(request({ to: PAYEE, amountAnts: 1, feeAnts: 5000000 }));
+  assert.equal(w.els['ap-approve'].disabled, true);
+  assert.match(w.text('ap-warning'), /network fee is exactly 0\.00025 ANET \(25,000 ANTS\), but the page asked for 0\.05 ANET/);
+  await w.approve();
+  assert.equal(w.calls.signed.length, 0);
+});
+
+test('S10: sites that imitate A Network are flagged; official ones and unrelated ones are not', async () => {
+  const ctx = vm.createContext({ URL });
+  vm.runInContext(read('anet-extension/lib/phishing.js'), ctx);
+  const level = (origin) => ctx.AnetPhishing.check(origin).level;
+  for (const ok of ['https://a-network.net', 'https://explorer.a-network.net', 'https://shop.example', 'https://network.org', 'http://localhost:8080', 'https://uniswap.org']) {
+    assert.equal(level(ok), '', ok);
+  }
+  for (const fake of ['https://a-netw0rk.net', 'https://anetwork.io', 'https://a-network-wallet.com', 'https://a-network.net.verify-now.io', 'https://anetwrok.com', 'https://evil-a-network.net', 'https://a-networks.app']) {
+    assert.equal(level(fake), 'warn', fake);
+  }
+  ctx.AnetPhishing.BLOCKED.push('claim-anet.example');
+  assert.equal(level('https://claim-anet.example'), 'block');
+
+  const fake = await open({ method: 'connect', params: {}, origin: 'https://a-netw0rk.net' });
+  assert.match(fake.text('ap-warning'), /a-netw0rk\.net is not an A Network site but looks like one/);
+  assert.equal(fake.els['ap-approve'].disabled, false, 'a warning: the user decides');
 });

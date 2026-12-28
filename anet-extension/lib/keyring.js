@@ -74,6 +74,30 @@
     try { return !isHexKey(text) && E().Mnemonic.isValidMnemonic(standardPhrase(text)); } catch (_) { return false; }
   }
 
+  // What was typed: a private key (64 hex), a BIP-39 phrase (English words with a valid checksum, in any letter case or
+  // spacing), or neither ('invalid', with the reason; the words themselves are never echoed).
+  function inspectSecret(text) {
+    const t = String(text == null ? '' : text).trim();
+    if (!t) return { kind: 'empty', words: 0, problem: 'Enter a recovery phrase or a private key.' };
+    if (isHexKey(t)) return { kind: 'key', words: 0, problem: '' };
+    const words = standardPhrase(t).split(' ');
+    if (isMnemonic(t)) return { kind: 'phrase', words: words.length, problem: '' };
+    let bad = -1;
+    try { const list = E().wordlists.en; bad = words.findIndex((w) => list.getWordIndex(w) < 0); } catch (_) {}
+    const problem = bad >= 0 ? `Word ${bad + 1} is not a recovery phrase word. Check its spelling.`
+      : ![12, 15, 18, 21, 24].includes(words.length) ? `A recovery phrase has 12, 15, 18, 21 or 24 words, not ${words.length}.`
+        : 'These words do not form a valid recovery phrase. Check each word and its order.';
+    return { kind: 'invalid', words: words.length, problem };
+  }
+
+  // Imports take a private key or a BIP-39 phrase. Any other text (a phrase from the A Network app before it used
+  // BIP-39) only with { legacy: true }: its ANET key is still SHA-256 of the text, exactly as before.
+  function checkImport(secret, opts) {
+    const r = inspectSecret(secret);
+    if (r.kind === 'key' || r.kind === 'phrase' || (r.kind === 'invalid' && opts && opts.legacy === true)) return;
+    throw new Error(r.problem);
+  }
+
   async function autoLockMin() {
     try {
       const v = Number((await storage().local.get('autoLockMin')).autoLockMin);
@@ -210,6 +234,7 @@
     MAX_ACCOUNTS,
     MAX_NAME,
     isMnemonic,
+    inspectSecret,
     standardPhrase,
     isUnlocked: () => !!(evm && W() && W().isUnlocked()),
     evmAddress: () => (evm ? evm.address : ''),
@@ -285,9 +310,10 @@
      * Imports another wallet's recovery phrase or private key as an account (ANET and EVM by the same rules as Account
      * 1), sealed with the session's password-derived key, and opens it. Returns its ANET address.
      */
-    async importAccount(secret, name) {
+    async importAccount(secret, name, opts) {
       const trimmed = String(secret == null ? '' : secret).trim();
       if (!trimmed) throw new Error('Enter a recovery phrase or a private key.');
+      checkImport(trimmed, opts);
       const ks = loadJson(KEYSTORE_KEY);
       if (!ks) throw new Error('No wallet on this device.');
       const full = (r) => r.list.length + 1 >= MAX_ACCOUNTS;
@@ -422,10 +448,11 @@
     /**
      * Saves a wallet from a recovery phrase or a private key. ANET: exactly the 1.2.x import (the keystore
      * holds the key; a phrase gives SHA-256 of its text). A valid BIP-39 phrase is also kept, encrypted,
-     * for the EVM account.
+     * for the EVM account. Text that is not BIP-39 needs { legacy: true }.
      */
-    async importSecret(secret, password) {
+    async importSecret(secret, password, opts) {
       const trimmed = String(secret == null ? '' : secret).trim();
+      checkImport(trimmed, opts);
       const address = await W().importSecret({ secret: trimmed, persist: true, password });
       const ks = loadJson(KEYSTORE_KEY);
       const bits = await vaultBits(password, ks);

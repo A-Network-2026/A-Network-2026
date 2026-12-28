@@ -110,6 +110,25 @@ function choosePhraseForm(secret) {
   return useStandard ? standard : secret;
 }
 
+// The check under an import box ('import' or 'account-import'): a private key or a valid BIP-39 phrase passes. Any
+// other text passes only when ticked as an older A Network app phrase, and then shows the ANET address it opens.
+function secretCheck(prefix) {
+  const box = $(`${prefix}-secret`), legacy = $(`${prefix}-legacy`), line = $(`${prefix}-check`);
+  const r = K().inspectSecret(box.value);
+  $(`${prefix}-legacy-row`).hidden = r.kind !== 'invalid';
+  if (r.kind !== 'invalid') legacy.checked = false;
+  const ok = r.kind === 'key' || r.kind === 'phrase' || (r.kind === 'invalid' && legacy.checked);
+  let text = '';
+  if (r.kind === 'key') text = 'Private key';
+  else if (r.kind === 'phrase') text = `Valid recovery phrase · ${r.words} words`;
+  else if (r.kind === 'invalid' && legacy.checked) {
+    try { text = `Opens ${W().previewAddress(box.value.trim())}`; } catch (_) { text = r.problem; }
+  } else if (r.kind === 'invalid') text = r.problem;
+  line.className = `fine ${ok ? 'ok' : r.kind === 'invalid' ? 'err' : ''}`;
+  line.textContent = text;
+  return ok;
+}
+
 /* ── onboarding: welcome → password → recovery phrase → confirm 3 words → ready (or import) ── */
 let backupFresh = false; // a new wallet's phrase must be confirmed before the wallet opens
 let quiz = null; // { words, blanks: [3 positions], filled: [] }
@@ -125,12 +144,12 @@ function initOnboarding() {
     b.setAttribute('aria-label', shown ? 'Show password' : 'Hide password');
   }));
   // Each button waits for a long enough password, typed twice, and the acknowledgment that nobody can reset it.
-  const gate = (ids, btn, extra = () => true) => {
-    const check = () => { $(btn).disabled = !($(ids[0]).value.length >= 8 && $(ids[0]).value === $(ids[1]).value && $(ids[2]).checked && extra()); };
-    [...ids, 'import-secret'].forEach((id) => ['input', 'change'].forEach((t) => $(id).addEventListener(t, check)));
+  const gate = (ids, btn, extra = () => true, watch = []) => {
+    const check = () => { const ok = extra(); $(btn).disabled = !($(ids[0]).value.length >= 8 && $(ids[0]).value === $(ids[1]).value && $(ids[2]).checked && ok); };
+    [...ids, ...watch].forEach((id) => ['input', 'change'].forEach((t) => $(id).addEventListener(t, check)));
   };
   gate(['create-pw', 'create-pw2', 'create-ack'], 'create-btn');
-  gate(['import-pw', 'import-pw2', 'import-ack'], 'import-btn', () => !!$('import-secret').value.trim());
+  gate(['import-pw', 'import-pw2', 'import-ack'], 'import-btn', () => secretCheck('import'), ['import-secret', 'import-legacy']);
 
   // A new wallet is a 12-word BIP-39 phrase: ANET from the phrase as in the A Network app, EVM from m/44'/60'/0'/0/0.
   $('create-btn').addEventListener('click', async () => {
@@ -149,12 +168,15 @@ function initOnboarding() {
     let secret = $('import-secret').value.trim();
     const pw = $('import-pw').value;
     if (!secret) return toast('Enter your recovery phrase or key', 'err');
+    if (!secretCheck('import')) return toast(K().inspectSecret(secret).problem, 'err');
     if (pw.length < 8 || pw !== $('import-pw2').value) return toast('The passwords do not match', 'err');
     try {
       secret = choosePhraseForm(secret);
-      await K().importSecret(secret, pw);
+      await K().importSecret(secret, pw, { legacy: $('import-legacy').checked });
       ['import-secret', 'import-pw', 'import-pw2'].forEach((id) => { $(id).value = ''; });
       $('import-ack').checked = false;
+      $('import-legacy').checked = false;
+      secretCheck('import');
       toast('Wallet imported', 'ok');
       openDashboard();
     } catch (e) { toast(e.message || 'Import failed', 'err'); }
@@ -736,6 +758,7 @@ function initDashboard() {
   $('send-btn').addEventListener('click', doSend);
   $('sc-ok').addEventListener('click', confirmSend);
   $('sc-cancel').addEventListener('click', () => show('view-send'));
+  $('sc-poison-ack').addEventListener('change', () => { $('sc-ok').disabled = !$('sc-poison-ack').checked; });
   $('sc-done').addEventListener('click', openDashboard);
   $('nav-trade').addEventListener('click', openTrade);
   $('trade-back').addEventListener('click', openDashboard);
@@ -1226,10 +1249,39 @@ function showSendConfirm() {
   $('sc-fee-note').hidden = !((p.kind === 'anet' || p.kind === 'token') && p.plan.walletFee);
   toggleTip('tip-sc-fee', false);
   $('sc-info').textContent = ''; $('sc-info').className = 'info';
+  const similar = lookAlike(p.kind === 'evm' ? p.to : p.target.to);
+  $('sc-poison').hidden = !similar;
+  $('sc-poison-ack').checked = false;
+  $('sc-poison-text').textContent = similar ? `Look-alike address: it starts and ends like ${similar}, which you used before, but it is different.` : '';
   $('sc-buttons').hidden = false;
-  $('sc-ok').disabled = false; $('sc-cancel').disabled = false;
+  $('sc-ok').disabled = !!similar; $('sc-cancel').disabled = false;
   $('sc-done').hidden = true;
   show('view-send-confirm');
+}
+
+/* Look-alike addresses (S10): scammers send dust from an address that starts and ends like one you used, so that it
+   is copied from your history. Known: this wallet's accounts and the last 50 addresses it sent to. */
+const RECIPIENTS_KEY = 'acw:recipients';
+let knownRecipients = [];
+async function loadRecipients() {
+  try { const list = (await chrome.storage.local.get(RECIPIENTS_KEY))[RECIPIENTS_KEY]; knownRecipients = Array.isArray(list) ? list : []; } catch (_) {}
+}
+async function rememberRecipient(addr) {
+  const a = String(addr || '').trim();
+  if (!a) return;
+  knownRecipients = [a, ...knownRecipients.filter((x) => String(x).toLowerCase() !== a.toLowerCase())].slice(0, 50);
+  try { await chrome.storage.local.set({ [RECIPIENTS_KEY]: knownRecipients }); } catch (_) {}
+}
+// A known address with the same first and last 4 characters as `addr` but not `addr` itself, else ''.
+function lookAlike(addr) {
+  const core = (a) => String(a || '').trim().toLowerCase().replace(/^(0x|anet)/, '');
+  const c = core(addr);
+  if (c.length < 12) return '';
+  const own = K() && K().accounts ? K().accounts().flatMap((a) => [a.address, a.evm]) : [];
+  return [...own, ...knownRecipients].filter(Boolean).find((k) => {
+    const x = core(k);
+    return x !== c && x.length === c.length && x.slice(0, 4) === c.slice(0, 4) && x.slice(-4) === c.slice(-4);
+  }) || '';
 }
 
 // One line of a result, with the transaction on AnetScan when there is one (Send's screen unless `el`).
@@ -1272,6 +1324,7 @@ async function confirmSendAnet() {
     $('sc-buttons').hidden = true;
     info.className = 'info ok'; info.textContent = '';
     report(`Sent ${anetText(p.amountAnts)} to ${p.target.name || shortAddr(p.target.to)}. Pending until the next block.`, sent);
+    rememberRecipient(p.target.to);
     await payWalletFee(p, sent, 'transfer', nonce + 1);
     toast('Transfer submitted', 'ok');
     $('send-to').value = ''; $('send-amount').value = '';
@@ -1302,6 +1355,7 @@ async function confirmSendToken() {
     $('sc-buttons').hidden = true;
     info.className = 'info ok'; info.textContent = '';
     report(`Sent ${AnetL1.fromUnits(p.amount, p.decimals)} ${p.symbol} to ${p.target.name || shortAddr(p.target.to)}. Pending until the next block.`, sent === 'sent' ? '' : sent);
+    rememberRecipient(p.target.to);
     await payWalletFee(p, `${p.symbol} ${sent}`, 'token transfer');
     toast('Token transfer submitted', 'ok');
     $('send-to').value = ''; $('send-amount').value = '';
@@ -1324,6 +1378,7 @@ async function confirmSendEvm() {
     const hash = await K().broadcast(p.chain.id, await K().signTransaction(p.prep.request));
     sent = true;
     AnetEvmHistory.record(p.chain.id, { hash, from: K().evmAddress(), title: 'Sent', detail: `${p.amountText} ${p.sym} to ${shortAddr(p.to)}` });
+    rememberRecipient(p.to);
     $('sc-buttons').hidden = true;
     info.className = 'info ok'; info.textContent = `Sent ${p.amountText} ${p.sym}. `;
     info.appendChild(txLink(p.chain.id, hash));
@@ -1833,6 +1888,7 @@ function initAccounts() {
   $('account-import-open').addEventListener('click', openImportAccount);
   $('account-import-back').addEventListener('click', openAccounts);
   $('account-import-btn').addEventListener('click', doImportAccount);
+  ['account-import-secret', 'account-import-legacy'].forEach((id) => ['input', 'change'].forEach((t) => $(id).addEventListener(t, () => secretCheck('account-import'))));
   $('account-back').addEventListener('click', openAccounts);
   $('account-name-save').addEventListener('click', saveAccountName);
   $('account-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveAccountName(); });
@@ -1898,6 +1954,8 @@ async function doAddAccount() {
 
 function openImportAccount() {
   ['account-import-secret', 'account-import-name'].forEach((id) => { $(id).value = ''; });
+  $('account-import-legacy').checked = false;
+  secretCheck('account-import');
   $('account-import-info').className = 'info'; $('account-import-info').textContent = '';
   show('view-account-import');
 }
@@ -1906,12 +1964,15 @@ async function doImportAccount() {
   const info = $('account-import-info'), btn = $('account-import-btn');
   let secret = $('account-import-secret').value.trim();
   if (!secret) { info.className = 'info err'; info.textContent = 'Enter a recovery phrase or a private key.'; return; }
+  if (!secretCheck('account-import')) { info.className = 'info err'; info.textContent = K().inspectSecret(secret).problem; return; }
   secret = choosePhraseForm(secret);
   btn.disabled = true;
   try {
     sendPlan = null; swapPlan = null;
-    await K().importAccount(secret, $('account-import-name').value);
+    await K().importAccount(secret, $('account-import-name').value, { legacy: $('account-import-legacy').checked });
     ['account-import-secret', 'account-import-name'].forEach((id) => { $(id).value = ''; });
+    $('account-import-legacy').checked = false;
+    secretCheck('account-import');
     toast(`${K().activeAccount().name} imported`, 'ok');
     openDashboard();
   } catch (e) { info.className = 'info err'; info.textContent = e.message || 'Import failed'; } finally { btn.disabled = false; }
@@ -2188,6 +2249,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadNetwork();
   AnetNetworkFee.load(API_BASE).then((info) => { FEE_INFO = info; });
   await loadUserTokens();
+  await loadRecipients();
   watchSession();
   if (W() && W().onLock) W().onLock(() => route()); // the in-page auto-lock timer
   ['click', 'keydown'].forEach((type) => document.addEventListener(type, () => { if (K()) K().touch(); }));

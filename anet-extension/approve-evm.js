@@ -37,6 +37,9 @@
 
   // A reason to refuse (red, Approve stays disabled) and/or warnings (amber).
   function setNote(blocked, warnings) {
+    const phish = window.AnetPhishing ? window.AnetPhishing.check(req && req.origin) : { level: '' };
+    if (phish.level === 'block') blocked = phish.reason;
+    else if (phish.level === 'warn') warnings = [phish.reason, ...(warnings || [])];
     const text = [blocked, ...(warnings || [])].filter(Boolean).join('\n\n');
     const note = $('ap-warning');
     note.textContent = text;
@@ -105,10 +108,13 @@
     $('ap-approve').disabled = true;
     const call = E().decodeCall(tx);
     if ((call.kind === 'transfer' || call.kind === 'approve') && !token) token = await E().tokenInfo(req.chainId, tx.to).catch(() => null);
+    // Who would get the allowance: a contract, or a personal address (a common scam)?
+    const spender = call.kind === 'approve' ? call.spender : call.kind === 'approveAll' ? call.operator : null;
+    const spenderCode = spender ? await E().rpc(req.chainId, 'eth_getCode', [spender, 'latest']).catch(() => null) : null;
     let blocked = '';
     try { prep = await E().prepareTx(req.chainId, tx); } catch (e) { prep = null; blocked = `Could not read ${chain.name}: ${e.message}`; }
     view = E().describeTx({
-      tx, chainId: req.chainId, from: tx.from, token, addr: checksum,
+      tx, chainId: req.chainId, from: tx.from, token, addr: checksum, spenderCode,
       feeWei: prep && prep.feeWei, balanceWei: prep && prep.balanceWei, estimateError: prep && prep.estimateError,
     });
     if (!blocked && prep && prep.request.gasLimit == null) blocked = 'The network fee cannot be estimated, so this transaction cannot be sent.';
