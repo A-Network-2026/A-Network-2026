@@ -471,14 +471,90 @@ function tokenRow({ symbol, name, sub, amount, badge, asset }, list = $('asset-l
   const sb = document.createElement('small'); sb.textContent = sub;
   text.append(nm, sb);
   const right = document.createElement('span'); right.className = 'tok-right';
-  const amt = document.createElement('span'); amt.className = 'tok-amt'; amt.textContent = amount;
-  const usd = document.createElement('small'); usd.className = 'tok-usd'; usd.hidden = true;
+  const amt = document.createElement('span'); amt.className = 'tok-amt private'; amt.textContent = amount;
+  const usd = document.createElement('small'); usd.className = 'tok-usd private'; usd.hidden = true;
   amt.usdEl = usd;
   amt.row = row; amt.right = right;
   right.append(amt, usd);
   row.append(icon, text, right);
   list.appendChild(row);
   return amt;
+}
+
+/* ── Privacy mode: amounts hidden on screen (blurred) until shown again; kept on this device ── */
+function setPrivacy(on, save = true) {
+  if (document.body) document.body.classList.toggle('privacy', !!on);
+  $('privacy-btn').setAttribute('aria-pressed', String(!!on));
+  $('privacy-btn').setAttribute('aria-label', on ? 'Show amounts' : 'Hide amounts');
+  if (save) chrome.storage.local.set({ 'acw:privacy': !!on });
+}
+
+/* ── Portfolio (lib/portfolio.js): every account on Layer 1 and the EVM mainnets, read at most every 5 minutes ── */
+let pfCache = null; // { at, holdings, failed }
+async function readHoldings() {
+  const out = [], tasks = [];
+  let failed = 0;
+  const l1 = AnetL1.NETWORKS.anet.api;
+  for (const a of K().accounts()) {
+    tasks.push(async () => {
+      const d = await (await fetch(`${l1}/accounts/${encodeURIComponent(a.address)}`)).json();
+      const b = AnetVesting.balances(d.error ? {} : d);
+      out.push({ account: a.name, network: 'A Network Layer 1', address: a.address, symbol: 'ANET', amount: String(b.total / ANTS_PER_ANET), spendable: b.spendable, locked: b.locked });
+    });
+    if (!a.evm) continue;
+    for (const chain of Object.values(EVM().CHAINS).filter((c) => !c.testnet)) {
+      tasks.push(async () => {
+        const wei = BigInt(await EVM().rpc(chain.id, 'eth_getBalance', [a.evm, 'latest']));
+        out.push({ account: a.name, network: chain.name, chainId: chain.id, address: a.evm, symbol: chain.symbol, amount: EVM().formatUnits(wei, 18, 18).replace(/,/g, '') });
+      });
+      for (const t of chainTokens(chain)) {
+        tasks.push(async () => {
+          const v = await EVM().tokenBalance(chain.id, t.address, a.evm);
+          out.push({ account: a.name, network: chain.name, chainId: chain.id, address: a.evm, symbol: t.symbol, amount: EVM().formatUnits(v, t.decimals, t.decimals).replace(/,/g, '') });
+        });
+      }
+    }
+  }
+  // Six at a time: few requests in flight on a slow phone connection.
+  for (let i = 0; i < tasks.length; i += 6) {
+    const done = await Promise.allSettled(tasks.slice(i, i + 6).map((t) => t()));
+    failed += done.filter((r) => r.status === 'rejected').length;
+  }
+  return { holdings: out, failed };
+}
+async function openPortfolio(force) {
+  show('view-portfolio');
+  if (!K() || !window.AnetPortfolio) return;
+  $('pf-total').textContent = '…'; $('pf-note').textContent = 'Reading balances…';
+  if (force || !pfCache || Date.now() - pfCache.at > 5 * 60_000) pfCache = { at: Date.now(), ...(await readHoldings()) };
+  await loadPrices();
+  const s = AnetPortfolio.summarize(pfCache.holdings, (h) => (PX() ? PX().priceOf(PRICES, h.symbol) : null));
+  $('pf-total').textContent = PX() ? PX().fmtUsd(s.total) || '$0.00' : '—';
+  const unpricedAnet = s.unpriced.filter((r) => r.symbol === 'ANET').reduce((n, r) => n + Number(r.amount), 0);
+  $('pf-note').textContent = [unpricedAnet > 0 ? `+ ${fmt(unpricedAnet, 8)} ANET (no verified market price)` : '',
+    s.unpriced.some((r) => r.symbol !== 'ANET') ? 'Other unpriced tokens listed below' : '',
+    s.stale ? 'Some prices may be out of date' : '', pfCache.failed ? `${pfCache.failed} balances could not be read` : ''].filter(Boolean).join(' · ');
+  const alloc = $('pf-alloc'); alloc.textContent = '';
+  s.allocation.slice(0, 6).forEach((x) => {
+    const row = document.createElement('div'); row.className = 'alloc-row';
+    const label = document.createElement('span'); label.textContent = `${x.symbol} ${x.pct.toFixed(1)}%`;
+    const bar = document.createElement('span'); bar.className = 'alloc-bar'; bar.style.width = `${Math.max(2, x.pct)}%`;
+    row.append(label, bar); alloc.appendChild(row);
+  });
+  const box = $('pf-accounts'); box.textContent = '';
+  for (const acct of s.accounts) {
+    const h = document.createElement('h4'); h.className = 'pf-acct';
+    const n = document.createElement('span'); n.textContent = acct.account;
+    const v = document.createElement('span'); v.className = 'private'; v.textContent = PX() ? PX().fmtUsd(acct.usd) || '$0.00' : '';
+    h.append(n, v); box.appendChild(h);
+    const list = document.createElement('div'); list.className = 'asset-list'; box.appendChild(list);
+    for (const r of acct.rows) {
+      const sub = r.symbol === 'ANET' && r.locked > 0 ? `${r.network} · ${fmt(r.spendable / ANTS_PER_ANET, 8)} spendable, ${fmt(r.locked / ANTS_PER_ANET, 8)} vesting` : r.network;
+      const amt = tokenRow({ symbol: r.symbol, name: r.symbol, sub, amount: Number(r.amount) < 0.000001 ? '< 0.000001' : fmt(Number(r.amount), 6), badge: r.chainId }, list);
+      amt.usdEl.textContent = r.usd != null ? PX().fmtUsd(r.usd) : r.symbol === 'ANET' ? 'No verified price' : 'No price';
+      amt.usdEl.hidden = false;
+    }
+  }
 }
 
 /* ── Token approvals (lib/approvals.js): granted through this wallet, live allowance, revoke ── */
@@ -845,6 +921,7 @@ async function loadBalance(addr) {
     $('bal-anet').textContent = fmt(anet, 4);
     $('bal-ants').textContent = fmt(ants, 0) + ' ANTS';
     showLocked(bal);
+    showSwapLocked(api, addr);
     $('send-avail').dataset.ants = String(ants);
     l1Assets = Object.fromEntries(Object.entries(data.asset_balances || {}).map(([s, u]) => [String(s).toUpperCase(), u]));
     await renderAssets(l1Assets, ants);
@@ -857,6 +934,19 @@ async function loadBalance(addr) {
     l1Assets = {};
     await renderAssets({}, null);
   }
+}
+
+// AIP-5: ANET this wallet locked in open swaps (held by the swap escrow until claimed, or refunded from its expiry block).
+async function showSwapLocked(api, addr) {
+  $('bal-swap').hidden = true;
+  try {
+    const d = await (await fetch(`${api}/htlc?wallet=${encodeURIComponent(addr)}&status=open`)).json();
+    if (isEvm() || API_BASE !== api) return;
+    const mine = (Array.isArray(d.locks) ? d.locks : []).filter((l) => String(l.sender).toUpperCase() === String(addr).toUpperCase());
+    const ants = mine.reduce((n, l) => n + (Number.isSafeInteger(l.amount_ants) ? l.amount_ants : 0), 0);
+    $('bal-swap-amt').textContent = fmt(ants / ANTS_PER_ANET, 8);
+    $('bal-swap').hidden = !(ants > 0);
+  } catch (_) { /* older nodes: no swap locks to show */ }
 }
 
 function showLocked({ locked, next }) {
@@ -2288,6 +2378,10 @@ function initMenu() {
   $('menu-networks').addEventListener('click', openNetworks);
   $('menu-sites').addEventListener('click', openSites);
   $('menu-approvals').addEventListener('click', openApprovals);
+  $('menu-portfolio').addEventListener('click', () => openPortfolio(false));
+  $('portfolio-back').addEventListener('click', openMenu);
+  $('pf-refresh').addEventListener('click', () => openPortfolio(true));
+  $('privacy-btn').addEventListener('click', () => setPrivacy($('privacy-btn').getAttribute('aria-pressed') !== 'true'));
   $('approvals-back').addEventListener('click', openMenu);
   $('menu-settings').addEventListener('click', openSettings);
   $('menu-lock').addEventListener('click', doLock);
@@ -2536,6 +2630,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   AnetNetworkFee.load(API_BASE).then((info) => { FEE_INFO = info; });
   await loadUserTokens();
   await loadRecipients();
+  setPrivacy(!!(await chrome.storage.local.get('acw:privacy'))['acw:privacy'], false);
   watchSession();
   if (W() && W().onLock) W().onLock(() => { bioAsked = false; route(); }); // the in-page auto-lock timer
   ['click', 'keydown'].forEach((type) => document.addEventListener(type, () => { if (K()) K().touch(); }));

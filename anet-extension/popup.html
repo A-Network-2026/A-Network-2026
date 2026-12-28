@@ -143,13 +143,15 @@
 
       <div class="balance-card">
         <span class="pill test-pill" id="test-pill" hidden>Testnet</span>
-        <div class="bal-row"><span class="bal-anet" id="bal-anet">—</span><span class="bal-lbl" id="bal-lbl">ANET</span></div>
-        <div class="bal-ants" id="bal-ants">— ANTS</div>
-        <div class="bal-usd" id="bal-usd" hidden></div>
+        <button type="button" class="privacy-btn" id="privacy-btn" aria-label="Hide amounts" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <div class="bal-row"><span class="bal-anet private" id="bal-anet">—</span><span class="bal-lbl" id="bal-lbl">ANET</span></div>
+        <div class="bal-ants private" id="bal-ants">— ANTS</div>
+        <div class="bal-usd private" id="bal-usd" hidden></div>
         <div class="bal-locked" id="bal-locked" hidden>
           <span>Locked: <span id="bal-locked-amt"></span> ANET</span>
           <button type="button" class="tip-btn" id="locked-tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="locked-tip"></button>
         </div>
+        <div class="bal-locked" id="bal-swap" hidden><span>In open swaps: <span id="bal-swap-amt"></span> ANET</span></div>
         <div class="tip" id="locked-tip" hidden>
           <p>Locked ANET is still vesting. It can move only by transfer to a wallet with at least 1,000 sessions, and it keeps its unlock dates there. It can also pay network fees.</p>
           <p>Other payments use unlocked ANET only: bridge, wrap, swaps, liquidity, tokens, .ant names, Creator NFTs and bids. The balance above is your spendable ANET: unlocked and not already committed to your pending transfers.</p>
@@ -417,6 +419,7 @@
         <button class="row" id="menu-networks"><span>Networks</span><span class="muted" id="menu-net"></span></button>
         <button class="row" id="menu-sites"><span>Connected sites</span></button>
         <button class="row" id="menu-approvals"><span>Token approvals</span></button>
+        <button class="row" id="menu-portfolio"><span>Portfolio</span><span class="muted">all accounts</span></button>
         <button class="row" id="menu-settings"><span>Settings</span></button>
         <a class="row" href="https://a-network.net/wallet/" target="_blank" rel="noopener"><span>About ANET Core Wallet</span><span class="muted" id="menu-version"></span></a>
         <a class="row" href="mailto:info@a-network.net?subject=ANET%20Core%20Wallet%20feature%20request"><span>Request a feature</span></a>
@@ -486,6 +489,20 @@
       <p class="empty" id="approvals-empty" hidden>No approvals granted through this wallet.</p>
     </section>
 
+    <!-- PORTFOLIO: every account on Layer 1 and the EVM mainnets, each holding counted once -->
+    <section id="view-portfolio" class="view" hidden>
+      <button class="btn link back" id="portfolio-back">← Back</button>
+      <h3>Portfolio <button type="button" class="tip-btn" data-tip="tip-portfolio" aria-label="About the portfolio" aria-expanded="false"></button></h3>
+      <div class="tip" id="tip-portfolio" hidden>
+        <p>All accounts in this wallet on A Network Layer 1 and the EVM mainnets, each balance counted once. Test networks are left out.</p>
+        <p>The total adds only assets with a verified price. ANET on Layer 1 has no verified market price yet, so it is listed apart and never counted as zero.</p>
+      </div>
+      <div class="balance-card"><div class="pf-total private" id="pf-total">…</div><div class="bal-usd" id="pf-note"></div></div>
+      <div class="alloc" id="pf-alloc"></div>
+      <div id="pf-accounts"></div>
+      <button class="btn ghost" id="pf-refresh">Refresh</button>
+    </section>
+
     <!-- SETTINGS -->
     <section id="view-settings" class="view" hidden>
       <button class="btn link back" id="settings-back">← Back</button>
@@ -538,6 +555,7 @@
   <script src="lib/kyber.js"></script>
   <script src="lib/prices.js"></script>
   <script src="lib/approvals.js"></script>
+  <script src="lib/portfolio.js"></script>
   <script src="lib/keyring.js"></script>
   <script src="popup.js"></script>
 </body>

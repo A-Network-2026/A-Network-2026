@@ -304,3 +304,13 @@ details.raw summary { cursor: pointer; font-size: 13.5px; color: var(--muted); }
 .periods .period:disabled { opacity: 0.4; cursor: default; }
 .tok-amt.warn { color: var(--amber); }
 .tok-right .btn.small { margin-top: 4px; }
+
+/* Privacy mode and portfolio */
+body.privacy .private { filter: blur(7px); user-select: none; }
+.privacy-btn { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; }
+.privacy-btn:hover, .privacy-btn[aria-pressed="true"] { color: var(--blue); background: var(--soft); }
+.pf-total { font: 700 30px var(--font); font-variant-numeric: tabular-nums; }
+.alloc { display: grid; gap: 6px; margin: 12px 0; }
+.alloc-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.alloc-bar { height: 8px; border-radius: 4px; background: var(--blue); }
+.pf-acct { display: flex; justify-content: space-between; margin: 14px 2px 6px; font-size: 15px; }

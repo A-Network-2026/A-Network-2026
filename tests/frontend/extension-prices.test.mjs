@@ -69,3 +69,23 @@ test('history: a chart only from real points; none for ANET (L1) or unknown peri
   assert.equal(await P.history('BNB', '5y'), null);
   assert.ok(!asked.some((u) => u.includes('/history/ANET?') || u.includes('5y')), 'never asked');
 });
+
+test('portfolio: each holding counted once; the total adds only priced assets; ANET (L1) and unknown tokens stay apart', () => {
+  const ctx = vm.createContext({});
+  vm.runInContext(read('anet-extension/lib/portfolio.js'), ctx);
+  const prices = { BNB: { usd: 400 }, USDT: { usd: 1, stale: true }, WANET: { usd: 10 } };
+  const s = ctx.AnetPortfolio.summarize([
+    { account: 'Account 1', network: 'BNB Smart Chain', address: '0xAA', symbol: 'BNB', amount: '0.5' },
+    { account: 'Account 1', network: 'BNB Smart Chain', address: '0xaa', symbol: 'bnb', amount: '0.5' }, // the same holding again
+    { account: 'Account 1', network: 'BNB Smart Chain', address: '0xAA', symbol: 'wANET', amount: '2' },
+    { account: 'Account 1', network: 'A Network Layer 1', address: 'ANET1', symbol: 'ANET', amount: '30' },
+    { account: 'Savings', network: 'Ethereum', address: '0xBB', symbol: 'USDT', amount: '100' },
+    { account: 'Savings', network: 'Ethereum', address: '0xBB', symbol: 'MEME', amount: '5000' },
+    { account: 'Savings', network: 'Ethereum', address: '0xBB', symbol: 'USDC', amount: '0' },
+  ], (h) => prices[String(h.symbol).toUpperCase()] || null);
+  assert.equal(s.total, 200 + 20 + 100, 'BNB once, wANET at its own price, USDT; nothing for ANET or MEME');
+  assert.deepEqual(plain(s.accounts.map((a) => [a.account, a.usd, a.rows.length])), [['Account 1', 220, 3], ['Savings', 100, 2]]);
+  assert.deepEqual(plain(s.unpriced.map((r) => r.symbol)), ['ANET', 'MEME'], 'unpriced, not zero');
+  assert.deepEqual(plain(s.allocation.map((a) => [a.symbol, Math.round(a.pct)])), [['BNB', 63], ['USDT', 31], ['WANET', 6]]);
+  assert.equal(s.stale, true);
+});
