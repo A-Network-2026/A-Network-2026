@@ -380,7 +380,8 @@
     <ul>
       <li><strong>Independent review: none.</strong> No independent security firm has reviewed the swap contract, the AIP-5 rules or the keeper, and there is no audit report. A Network relies on internal review and public tests. External reviewers are welcome (SECURITY.md).</li>
       <li><strong>Internal review:</strong> the contract (19 December 2026) and the P2P security fixes of December 2026, partly with AI tools.</li>
-      <li><strong>Public testnet, 28 December 2026:</strong> a complete trade with exact amounts and the 0.25% fee; wrong secrets, replayed signatures, second claims and a refund after a claim refused on both chains; the keeper through a crash, both chains down, a BNB Chain node down and two instances at once; vesting ANET (L1) refused for a wallet with fewer than 1,000 sessions.</li>
+      <li><strong>Public testnet, 28 December 2026:</strong> a complete trade with exact amounts and the 0.25% fee; wrong secrets, replayed signatures, second claims and a refund after a claim refused on both chains; expired locks refunded by a third party on both chains; the keeper through a crash, both chains down, a BNB Chain node down and two instances at once; vesting ANET (L1) refused for a wallet with fewer than 1,000 sessions.</li>
+      <li><strong>Automated analysis, 28 December 2026:</strong> Slither (100 detectors) found no high or medium issues in the swap contract; its 12 informational notes are by design. A tool is not an independent review.</li>
       <li><strong>Deployed contract:</strong> its code matches the verified source byte for byte, so what runs is what can be read.</li>
     </ul>
     <p class="tip-links"><a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md ↗</a> · <a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/contracts/ATOMIC_SWAP.md" target="_blank" rel="noopener noreferrer">Swap contract ↗</a></p>

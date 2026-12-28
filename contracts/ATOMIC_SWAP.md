@@ -38,9 +38,16 @@ with mock tokens (tUSDT `0xd87C0838a0bC87290FA1568687c3c657327d5575`, tUSDC
 treasury `0x9C7C…1417`, fee 25, traded against AIP-5 locks on Layer 1 testnet `anet-testnet-1`. Runner and
 evidence: rmp-site `backend/scripts/p2p-testnet-e2e.js` and `engineering/testnet-e2e/`. Passed: a complete
 trade (exact amounts, 0.25 % accrued); a wrong secret, a replayed signed lock, second claims and a refund
-after a claim refused on both chains; the production keeper through a crash, both chains down, BNB Chain's
+after a claim refused on both chains; expired locks refunded by a third party on both chains (amount and fee back to the buyer); the production keeper through a crash, both chains down, BNB Chain's
 configured node down (it now sends through the fallback nodes) and two instances at once; a Layer 1 lock of
 the wrong amount ignored; vesting ANET (AIP-2) refused for a wallet with fewer than 1,000 sessions.
+
+**Automated analysis (28 December 2026).** Slither 0.11.4, 100 detectors, solc 0.8.20 with 200 optimizer runs: no
+high or medium findings. The 12 informational results are by design: the exact-amount check that refuses
+fee-on-transfer tokens (strict equality), the timelock comparisons every hash time-lock needs (block timestamp),
+the SafeERC20 low-level call and its return-data assembly, the upper-case names of the immutables, and three known
+`^0.8.20` compiler bugs that do not apply here (no `verbatim`, no via-IR or custom optimizer sequence, `.selector`
+read only from a plain parameter). An automated tool is not an independent review.
 
 Reviewed internally only (19 December 2026); **not yet audited by an independent auditor**, and not part
 of the `AUDIT_PACKAGE.md` scope (frozen at `15a1920`). The package prepared for an external audit of
