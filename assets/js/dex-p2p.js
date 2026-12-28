@@ -570,12 +570,13 @@
       pill.textContent = 'Live';
       pill.className = 'pill live green';
     } else {
-      const review = Boolean(ui.trading && ui.trading.review);
-      pill.textContent = review ? 'Opens after launch review' : ui.height + 1 >= AIP5_HEIGHT ? 'Opens when the swap contract is live' : 'Opens at block 60,000';
+      // Owner amendment (28 Dec 2026): it opens by itself at block 60,000 once its readiness review has passed.
+      const review = Boolean(ui.trading && ui.trading.review), reached = ui.height + 1 >= AIP5_HEIGHT;
+      pill.textContent = review ? (reached ? 'Opens after its readiness review' : 'Opens at block 60,000 after review') : reached ? 'Opening at block 60,000' : 'Opens at block 60,000';
       pill.className = 'pill amber';
     }
     $('p2p-height').textContent = ui.height ? ui.height.toLocaleString('en-US') : '—';
-    const eta = ui.height + 1 < AIP5_HEIGHT && !(ui.trading && ui.trading.review) ? ui.eta : null;
+    const eta = ui.height + 1 < AIP5_HEIGHT ? ui.eta : null;
     $('p2p-eta').hidden = !eta;
     if (eta) {
       $('p2p-eta-date').textContent = `Estimated ${new Date(eta.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}`;
@@ -584,8 +585,7 @@
     }
     $('p2p-ref').textContent = ui.price && root.AnetWanet ? root.AnetWanet.fmtUsd(ui.price.priceUsd) : '—';
     $('p2p-count').textContent = String(ui.offers.length);
-    const usd = $('p2p-sell-usd');
-    if (usd && !usd.value && ui.price) usd.value = ui.price.priceUsd.toFixed(2);
+    // Sellers type their own price: wANET's price is never filled in as the price of native ANET.
   }
 
   function priceText(offer) {

@@ -159,7 +159,7 @@ test('blockEta: the opening block dated from the average block time between two 
 
 /* ── The page itself, against stubbed APIs: a minimal DOM, Layer 1, BNB Chain, the P2P API and the signer ── */
 
-function loadPage({ trades = [], htlcs = {}, apiContract = CONTRACT, offers = [], wallet = SELLER, quote = null, height = 60_010, blocks = {} }) {
+function loadPage({ trades = [], htlcs = {}, apiContract = CONTRACT, offers = [], wallet = SELLER, quote = null, height = 60_010, blocks = {}, trading = null }) {
   const els = new Map();
   const el = (id) => {
     if (!els.has(id)) {
@@ -180,7 +180,7 @@ function loadPage({ trades = [], htlcs = {}, apiContract = CONTRACT, offers = []
     document: { getElementById: el, querySelectorAll: () => [], hidden: false, createElement: () => ({ click() {} }) },
     localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
     fetch: async (url) => {
-      if (url.endsWith('/p2p/offers')) return reply(200, { offers, trading: { open: true, swap_contract: apiContract } });
+      if (url.endsWith('/p2p/offers')) return reply(200, { offers, trading: trading || { open: true, swap_contract: apiContract } });
       const path = url.replace('https://explorer.a-network.net', '');
       if (path === '/health') return reply(200, { latest_block_height: height });
       if (blocks[path]) return reply(200, blocks[path]);
@@ -394,4 +394,15 @@ test('page: before block 60,000 an estimated date sits next to the pill, read fr
   await open.open();
   assert.equal(open.el('p2p-eta').hidden, true);
   assert.equal(open.el('p2p-eta-date').textContent, '');
+});
+
+test('page: the market opens by itself at block 60,000 once its readiness review has passed (owner amendment, 28 Dec 2026)', async () => {
+  const pill = async (trading, height) => { const t = loadPage({ trading, height, apiContract: P.SWAP_CONTRACT }); await t.open(); return t.el('p2p-state').textContent; };
+  const closed = { open: false, swap_contract: P.SWAP_CONTRACT, activation_height: 60000 };
+  assert.equal(await pill({ ...closed, ready: true, review: false }, 59_000), 'Opens at block 60,000');
+  assert.equal(await pill({ ...closed, ready: false, review: true }, 59_000), 'Opens at block 60,000 after review');
+  assert.equal(await pill({ ...closed, ready: true, review: false }, 59_999), 'Opening at block 60,000', 'the API is still verifying the height');
+  assert.equal(await pill({ ...closed, ready: false, review: true }, 60_010), 'Opens after its readiness review');
+  assert.equal(await pill({ open: true, ready: true, swap_contract: P.SWAP_CONTRACT }, 60_010), 'Live');
+  assert.equal(await pill({ open: true, ready: true, swap_contract: P.SWAP_CONTRACT }, 59_000), 'Opens at block 60,000', 'never live before the block, whatever the API says');
 });

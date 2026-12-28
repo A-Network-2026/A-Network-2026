@@ -1166,7 +1166,7 @@
       <li>Every trade is an atomic swap: either both sides are paid or both get their funds back. Nobody holds the funds in between, A Network included.</li>
       <li>The seller signs each sale in ANET Core Wallet; the A Network app does not sign trades (White Paper v6.1). Every step is recorded on Layer 1 and BNB Chain.</li>
       <li>Mined ANET (L1) that is still vesting (AIP-2) can only go to buyers whose wallet has 1,000 sessions, and it keeps its unlock dates. Unlocked ANET (L1) can go to any buyer.</li>
-      <li>Trading opens after its launch review: a legal review, an independent security audit and trade tests on the public testnet. Layer 1 swaps (AIP-5) activate at block 60,000; that block alone does not open the market (owner decision, 28 December 2026).</li>
+      <li>Trading opens by itself at Layer 1 block 60,000 (AIP-5) once its readiness review has passed: written legal confirmation, an independent security review and trades on the public testnet. Layer 1 swaps (AIP-5) activate at block 60,000; that block alone does not open the market (owner decision, 28 December 2026).</li>
     </ul>
     <p class="tip-links"><a href="guide/#p2p">P2P guide</a> · <a href="whitepaper.html#p2p-market">White Paper, Section 22</a></p>
   </div>
@@ -1185,7 +1185,7 @@
   <div id="tip-p2p-price" class="tip" role="dialog" aria-labelledby="tip-p2p-price-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-p2p-price-title">Reference price</h3>
-    <p>The live price of wANET (BNB Chain) in the PancakeSwap ANET/WBNB pool. Sellers start from it and set their own price; each offer shows how far it is from this price. BscScan, PancakeSwap and wallets show wANET (BNB Chain) under its contract symbol, ANET.</p>
+    <p>The live price of wANET (BNB Chain) in the PancakeSwap ANET/WBNB pool, for comparison only. wANET is a separate asset: its price is not the price of native ANET (L1), which has no verified market price until trades complete here. Sellers set their own price; each offer shows how far it is from this price. BscScan, PancakeSwap and wallets show wANET (BNB Chain) under its contract symbol, ANET.</p>
   </div>
 
   <div id="tip-p2p-swap" class="tip" role="dialog" aria-labelledby="tip-p2p-swap-title" tabindex="-1" hidden>
@@ -1247,7 +1247,7 @@
   <script src="assets/js/dex-bridge.js?v=20261211-aip2"></script>
   <script src="assets/js/dex-rango.js?v=20261204"></script>
   <script src="assets/js/wanet.js?v=20261221-acw"></script>
-  <script src="assets/js/dex-p2p.js?v=20261228-final"></script>
+  <script src="assets/js/dex-p2p.js?v=20261228-b60000"></script>
 
 </body>
 </html>
