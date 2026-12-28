@@ -25,6 +25,7 @@ const pages = [
   'guide/index.html',
   'tokenomics/index.html',
   'post-quantum-roadmap/index.html',
+  'p2p/index.html',
   ...fs.readdirSync(path.join(ROOT, 'developers')).filter((f) => f.endsWith('.html')).map((f) => `developers/${f}`),
 ];
 // Root-relative form of local links, so 'dex.html', '../dex.html' and '/dex.html' compare equal.

@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>P2P market: facts and risks | A Network</title>
+  <meta name="description" content="The native ANET (L1) P2P market: when it opens (Layer 1 block 60,000, after its readiness review), how a trade settles, fees, contract addresses, refund rules, supply, liquidity, known limitations, centralized parts and security review status.">
+  <link rel="canonical" href="https://a-network.net/p2p/">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20261206">
+  <script src="../assets/js/theme-init.js?v=20261221"></script>
+  <link rel="stylesheet" href="../assets/css/fund.css?v=20261213">
+  <link rel="stylesheet" href="../assets/css/guide.css?v=20261219">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page fund guide">
+    <section class="page-hero" aria-labelledby="p2p-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></svg>
+      </div>
+      <h1 id="p2p-title">P2P market</h1>
+      <p class="lead">Facts and risks before you trade ANET (L1). <button type="button" class="tip-btn" aria-label="About this page" aria-expanded="false" aria-controls="tip-about"></button></p>
+      <ul class="chips" aria-label="Status">
+        <li class="warn">Not open yet</li>
+        <li class="good">Non-custodial</li>
+        <li class="plain">No independent audit</li>
+      </ul>
+    </section>
+
+    <section class="card" id="opens" aria-labelledby="opens-title">
+      <div class="card-head">
+        <h2 id="opens-title">When it opens</h2>
+        <button type="button" class="tip-btn" aria-label="About the opening" aria-expanded="false" aria-controls="tip-opens"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-label">Layer 1 block</span><span class="row-value">60,000</span></li>
+        <li><span class="row-label">Activates with it</span><span class="row-value">AIP-5 and AIP-7</span></li>
+        <li><span class="row-label">Condition</span><span class="row-value">Readiness review passed</span></li>
+        <li><span class="row-label">How</span><span class="row-value">By itself, at the verified block</span></li>
+        <li><span class="row-label">28 Dec 2026</span><span class="row-value">Block 52,915</span></li>
+      </ul>
+    </section>
+
+    <section class="card" id="how" aria-labelledby="how-title">
+      <div class="card-head">
+        <h2 id="how-title">How a trade works</h2>
+        <button type="button" class="tip-btn" aria-label="About settlement" aria-expanded="false" aria-controls="tip-how"></button>
+      </div>
+      <ol class="list">
+        <li><span class="step-num">1</span><span class="row-main"><span>Buyer locks the payment</span><span class="row-sub">USDT, USDC or wANET · BNB Chain</span></span></li>
+        <li><span class="step-num">2</span><span class="row-main"><span>Seller locks the ANET (L1)</span><span class="row-sub">Layer 1 · same hash</span></span></li>
+        <li><span class="step-num">3</span><span class="row-main"><span>Buyer claims the ANET (L1)</span><span class="row-sub">The secret becomes public</span></span></li>
+        <li><span class="step-num">4</span><span class="row-main"><span>Seller is paid</span><span class="row-sub">By the keeper, the seller or anyone</span></span></li>
+      </ol>
+    </section>
+
+    <section class="card" id="fees" aria-labelledby="fees-title">
+      <div class="card-head">
+        <h2 id="fees-title">Fees</h2>
+        <button type="button" class="tip-btn" aria-label="About the fees" aria-expanded="false" aria-controls="tip-fees"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-label">P2P fee</span><span class="row-value">0.25% · buyer · completed trades</span></li>
+        <li><span class="row-label">Layer 1 network fee</span><span class="row-value">0.00025 ANET per lock</span></li>
+        <li><span class="row-label">ANET Core Wallet fee</span><span class="row-value">0.00025 ANET · spendable only</span></li>
+        <li><span class="row-label">BNB Chain gas</span><span class="row-value">Each party</span></li>
+        <li><span class="row-label">Prices</span><span class="row-value">Set by sellers</span></li>
+      </ul>
+    </section>
+
+    <section class="card" id="addresses" aria-labelledby="addresses-title">
+      <div class="card-head">
+        <h2 id="addresses-title">Addresses</h2>
+        <button type="button" class="tip-btn" aria-label="About the addresses" aria-expanded="false" aria-controls="tip-addresses"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-label">Swap contract</span><span class="row-value"><code>0x674b…63a5</code></span></li>
+        <li><span class="row-label">Fee treasury</span><span class="row-value"><code>0x9C7C…1417</code></span></li>
+        <li><span class="row-label">Keeper (gas only)</span><span class="row-value"><code>0x6e44…a780</code></span></li>
+        <li><span class="row-label">Layer 1 locks</span><span class="row-value">Consensus rule, no contract</span></li>
+      </ul>
+      <div class="fund-actions">
+        <a class="btn btn-alt btn-sm" href="https://bscscan.com/address/0x674b4843193178e9b449aebdddd86b43eab763a5#code" target="_blank" rel="noopener noreferrer">Contract on BscScan</a>
+        <a class="btn btn-alt btn-sm" href="https://api.a-network.net/p2p/offers" target="_blank" rel="noopener noreferrer">Live settings</a>
+      </div>
+    </section>
+
+    <section class="card" id="rules" aria-labelledby="rules-title">
+      <div class="card-head">
+        <h2 id="rules-title">Settlement and refunds</h2>
+        <button type="button" class="tip-btn" aria-label="About settlement and refunds" aria-expanded="false" aria-controls="tip-rules"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-label">Buyer's lock</span><span class="row-value">72 hours</span></li>
+        <li><span class="row-label">Seller locks within</span><span class="row-value">36 hours left</span></li>
+        <li><span class="row-label">Seller collects</span><span class="row-value">At least 12 hours</span></li>
+        <li><span class="row-label">Refunds</span><span class="row-value">Anyone can send them</span></li>
+        <li><span class="row-label">Vesting ANET (L1)</span><span class="row-value">Only to 1,000 sessions</span></li>
+      </ul>
+    </section>
+
+    <section class="card" id="supply" aria-labelledby="supply-title">
+      <div class="card-head">
+        <h2 id="supply-title">ANET (L1) supply</h2>
+        <button type="button" class="tip-btn" aria-label="About the supply" aria-expanded="false" aria-controls="tip-supply"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-label">Issued</span><span class="row-value">285.49448738 ANET</span></li>
+        <li><span class="row-label">Spendable</span><span class="row-value">251.89020715 ANET</span></li>
+        <li><span class="row-label">Still vesting</span><span class="row-value">33.60428023 ANET</span></li>
+        <li><span class="row-label">Burned</span><span class="row-value">0 ANET</span></li>
+        <li><span class="row-label">Maximum</span><span class="row-value">21,000,000 ANET</span></li>
+      </ul>
+      <div class="fund-actions">
+        <a class="btn btn-alt btn-sm" href="https://explorer.a-network.net/supply" target="_blank" rel="noopener noreferrer">Live supply</a>
+        <a class="btn btn-alt btn-sm" href="../tokenomics/">Tokenomics</a>
+      </div>
+    </section>
+
+    <section class="card" id="liquidity" aria-labelledby="liquidity-title">
+      <div class="card-head">
+        <h2 id="liquidity-title">Liquidity</h2>
+        <button type="button" class="tip-btn" aria-label="About liquidity" aria-expanded="false" aria-controls="tip-liquidity"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-label">Open offers</span><span class="row-value">0</span></li>
+        <li><span class="row-label">Completed trades</span><span class="row-value">0</span></li>
+        <li><span class="row-label">ANET (L1) price</span><span class="row-value">None yet</span></li>
+        <li><span class="row-label">wANET pool (reference)</span><span class="row-value">US$29,419</span></li>
+      </ul>
+    </section>
+
+    <section class="card" id="limits" aria-labelledby="limits-title">
+      <div class="card-head">
+        <h2 id="limits-title">Known limitations</h2>
+        <button type="button" class="tip-btn" aria-label="About the limitations" aria-expanded="false" aria-controls="tip-limits"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-label">Offers and matching</span><span class="row-value">A Network's API</span></li>
+        <li><span class="row-label">Layer 1 blocks</span><span class="row-value">One producer and a standby</span></li>
+        <li><span class="row-label">Seller never locks</span><span class="row-value">Refund after 72 hours</span></li>
+        <li><span class="row-label">Payment</span><span class="row-value">BNB Chain tokens only</span></li>
+        <li><span class="row-label">Price oracle</span><span class="row-value">None</span></li>
+      </ul>
+    </section>
+
+    <section class="card" id="dependencies" aria-labelledby="dependencies-title">
+      <div class="card-head">
+        <h2 id="dependencies-title">Centralized parts</h2>
+        <button type="button" class="tip-btn" aria-label="About the centralized parts" aria-expanded="false" aria-controls="tip-dependencies"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-label">P2P API and keeper</span><span class="row-value">A Network</span></li>
+        <li><span class="row-label">Website and wallet</span><span class="row-value">A Network</span></li>
+        <li><span class="row-label">Layer 1 block producer</span><span class="row-value">A Network</span></li>
+        <li><span class="row-label">BNB Chain nodes</span><span class="row-value">Several, with fallbacks</span></li>
+        <li><span class="row-label">Reference prices</span><span class="row-value">Third-party data</span></li>
+      </ul>
+    </section>
+
+    <section class="card" id="review" aria-labelledby="review-title">
+      <div class="card-head">
+        <h2 id="review-title">Security review</h2>
+        <button type="button" class="tip-btn" aria-label="About the security review" aria-expanded="false" aria-controls="tip-review"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-label">Independent review</span><span class="row-value">None</span></li>
+        <li><span class="row-label">Internal review</span><span class="row-value">Contract, Layer 1, keeper</span></li>
+        <li><span class="row-label">Public testnet trades</span><span class="row-value">Passed · 28 Dec 2026</span></li>
+        <li><span class="row-label">Deployed contract</span><span class="row-value">Matches its source</span></li>
+      </ul>
+      <div class="fund-actions">
+        <a class="btn btn-alt btn-sm" href="https://github.com/A-Network-2026/A-Network-2026/blob/main/contracts/ATOMIC_SWAP.md" target="_blank" rel="noopener noreferrer">Swap contract</a>
+        <a class="btn btn-alt btn-sm" href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-5.md" target="_blank" rel="noopener noreferrer">AIP-5</a>
+        <a class="btn btn-alt btn-sm" href="../guide/#p2p">Guide</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-network">
+        <p id="ft-network" class="footer-title">Network</p>
+        <a href="../whitepaper.html">Whitepaper</a>
+        <a href="../post-quantum-roadmap/">Post-quantum roadmap</a>
+        <a href="../tokenomics/">Tokenomics</a>
+        <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
+        <a href="../reserves.html">Proof of reserves</a>
+        <a href="../miners.html">Miners</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer">Chain archive</a>
+        <a href="../node/">Run a node</a>
+        <a href="../wanet/">wANET (BNB Chain)</a>
+      </nav>
+      <nav aria-labelledby="ft-apps">
+        <p id="ft-apps" class="footer-title">Apps</p>
+        <a href="../dex.html">DEX</a>
+        <a href="https://wallet.a-network.net/">Wallet</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../nft.html">NFT gallery</a>
+        <a href="../portal.html">Member Portal</a>
+      </nav>
+      <nav aria-labelledby="ft-learn">
+        <p id="ft-learn" class="footer-title">Learn</p>
+        <a href="../guide/">Guide</a>
+        <a href="../developers/">Developers</a>
+        <a href="../ants-program.html">ANTS Program</a>
+        <a href="../web4.html">Web4</a>
+        <a href="../web5.html">Web5</a>
+        <a href="../support.html">Support</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <nav aria-labelledby="ft-legal">
+        <p id="ft-legal" class="footer-title">Legal</p>
+        <a href="../terms.html">Terms of Service</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../nft-identity-terms.html">NFT Identity Terms</a>
+        <a href="../nft-payment-policy.html">Payment Policy</a>
+        <a href="../badge-policy.html">Badge Policy</a>
+        <a href="../marketplace-terms.html">Marketplace Terms</a>
+        <a href="../wallet-extension-privacy.html">Wallet Extension Privacy</a>
+        <a href="../delete-account.html">Delete Account</a>
+      </nav>
+    </div>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">Not financial advice. Prices come only from the market and are not guaranteed.</p>
+  </footer>
+
+  <div id="tip-about" class="tip" role="dialog" aria-labelledby="tip-about-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-about-title">About this page</h3>
+    <ul>
+      <li>What the native P2P market for ANET (L1) is, how it settles, what it costs, where it depends on A Network and how far it has been reviewed, published before it opens (28 December 2026).</li>
+      <li>Figures marked with a date are what the chains and the API showed then; the buttons open the live values. Nothing here is a projection presented as a fact, and no volume, liquidity, price or audit is claimed that does not exist.</li>
+      <li>Trading crypto carries risk, including the loss of funds through your own mistakes. Read the limitations and the security review status before you trade.</li>
+    </ul>
+  </div>
+
+  <div id="tip-opens" class="tip" role="dialog" aria-labelledby="tip-opens-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-opens-title">When it opens</h3>
+    <ul>
+      <li><strong>Block 60,000:</strong> the Layer 1 height at which AIP-5 (hash time-locked transfers) and AIP-7 (the unlocked ANET (L1) of any wallet in swaps and on the native DEX) activate in every node running ANET Core 0.10.0 or later. Only the verified block height counts, never a date.</li>
+      <li><strong>Readiness review:</strong> written legal confirmation and trades on the public testnet (passed on 28 December 2026). The market has had no independent security review. Until the review has passed it stays closed, even after block 60,000; AIP-5 still activates.</li>
+      <li><strong>By itself:</strong> it opens as soon as A Network's block producer and an independent follower node both report mainnet (<code>anet-private-mainnet-1</code>, genesis <code>24f8723f…d49b</code>) at block 60,000 or later, and then stays open. No one switches it on by hand at the block.</li>
+      <li><strong>28 December 2026, 04:11 UTC:</strong> Layer 1 was at block 52,915. At the recent block rate block 60,000 would come in the second half of January 2027; that is an estimate, not a date. The DEX P2P tab shows the live height.</li>
+    </ul>
+    <p class="tip-links"><a href="../dex.html#p2p">P2P tab</a> · <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-7.md" target="_blank" rel="noopener noreferrer">AIP-7 ↗</a></p>
+  </div>
+
+  <div id="tip-how" class="tip" role="dialog" aria-labelledby="tip-how-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-how-title">How a trade works</h3>
+    <ul>
+      <li>Each trade is an atomic swap between two chains under one secret. The buyer locks the payment in the AnetAtomicSwap contract on BNB Chain, payable to the seller's EVM wallet, under <code>sha256(secret)</code>; only the buyer knows the secret.</li>
+      <li>The seller locks the ANET (L1) on Layer 1 (AIP-5), payable to the buyer, under the same hash. The buyer claims it with the secret, which makes the secret public on Layer 1, and the seller is paid on BNB Chain with that secret: by A Network's keeper, by the seller or by anyone.</li>
+      <li>Both sides are paid, or both get their funds back. A Network never holds trading funds: no person, A Network included, can move a locked payment anywhere except to the seller (with the secret) or back to the buyer (after the time limit).</li>
+      <li>Native ANET (L1) trades as it is, with no wrapping. wANET is a separate BEP-20 token on BNB Chain and one of the three payment assets.</li>
+    </ul>
+  </div>
+
+  <div id="tip-fees" class="tip" role="dialog" aria-labelledby="tip-fees-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-fees-title">Fees</h3>
+    <ul>
+      <li><strong>P2P fee:</strong> 0.25% of the payment, paid by the buyer on top of it. The contract keeps it only when the trade completes and returns it in full with a refund. It goes to the EVM Reserve Treasury <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code>, fixed in the contract, which caps the fee at 1%.</li>
+      <li><strong>Layer 1 network fee:</strong> 25,000 ANTS (0.00025 ANET) on the seller's lock, paid to the block's miners by consensus. Layer 1 claims and refunds are unsigned and free.</li>
+      <li><strong>ANET Core Wallet fee:</strong> 25,000 ANTS (0.00025 ANET) to A Network's wallet <code>ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52</code>, sent as its own transfer with its own network fee after Layer 1 accepts the seller's lock. It is charged only when the seller's spendable ANET covers it, and it never blocks a lock.</li>
+      <li><strong>BNB Chain gas:</strong> each party pays its own transactions at the network price.</li>
+      <li><strong>Prices:</strong> A Network sets none. Each seller sets a price per ANET (L1) in US dollars (paid in USDT or USDC) or in wANET.</li>
+    </ul>
+  </div>
+
+  <div id="tip-addresses" class="tip" role="dialog" aria-labelledby="tip-addresses-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-addresses-title">Addresses</h3>
+    <ul>
+      <li><strong>AnetAtomicSwap v2 (BNB Chain):</strong> <code>0x674b4843193178e9b449aebdddd86b43eab763a5</code>. Source verified on BscScan; the deployed code matches the source byte for byte (checked again on 28 December 2026). It has no owner, administrator, pause, upgrade or rescue function.</li>
+      <li><strong>Payment tokens:</strong> USDT <code>0x55d398326f99059fF775485246999027B3197955</code>, USDC <code>0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d</code>, wANET <code>0x791055A7d52AA392eaE8De04250497f33807E46A</code>.</li>
+      <li><strong>P2P fee treasury:</strong> <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code>.</li>
+      <li><strong>A Network keeper:</strong> <code>0x6e4429608626ed21d84bf968e530e235a379a780</code>. It pays gas only; the contract lets it pay no one but a lock's recipient or sender.</li>
+      <li><strong>Layer 1 side:</strong> a consensus rule of ANET Core (AIP-5), not a contract: no address and no administrator.</li>
+      <li><strong>Public testnet rehearsal:</strong> BNB Chain Testnet <code>0x0313fD9A10Eb3ACCF835dBE2c432e131E4a8251C</code> with Layer 1 testnet <code>anet-testnet-1</code>.</li>
+    </ul>
+    <p class="tip-links"><a href="https://bscscan.com/address/0x674b4843193178e9b449aebdddd86b43eab763a5#code" target="_blank" rel="noopener noreferrer">Contract on BscScan ↗</a> · <a href="https://testnet.bscscan.com/address/0x0313fD9A10Eb3ACCF835dBE2c432e131E4a8251C" target="_blank" rel="noopener noreferrer">Testnet contract ↗</a></p>
+  </div>
+
+  <div id="tip-rules" class="tip" role="dialog" aria-labelledby="tip-rules-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-rules-title">Settlement and refunds</h3>
+    <ul>
+      <li><strong>Time limits:</strong> the buyer's lock runs 60 to 73 hours (the website uses 72). The seller can lock on Layer 1 only while at least 36 hours remain on it, and the Layer 1 lock takes no claim in the last 12 hours before the buyer's time limit, so the seller always has at least 12 hours to collect once the secret is public.</li>
+      <li><strong>Finality:</strong> the seller is asked to lock only after the buyer's payment is in a finalized BNB Chain block; a trade counts as done only once the seller's payment is in a finalized block and the buyer's Layer 1 claim is sealed.</li>
+      <li><strong>Refunds:</strong> if the seller never locks, the payment goes back to the buyer, amount and fee, from its time limit. If the buyer never claims, the ANET (L1) goes back to the seller from its expiry height. Anyone can send either refund; the Layer 1 refund is unsigned and free.</li>
+      <li><strong>Once only:</strong> a lock settles once and never both ways. A wrong secret, a second claim or a replayed signature is refused on both chains (tested on the public testnets).</li>
+      <li><strong>Vesting (AIP-2):</strong> ANET (L1) still vesting can be sold only to wallets with 1,000 sessions. Layer 1 itself refuses any other lock of vesting coins, and they keep their unlock times through the trade.</li>
+    </ul>
+    <p class="tip-links"><a href="../guide/#p2p-expert">Refunds without A Network</a></p>
+  </div>
+
+  <div id="tip-supply" class="tip" role="dialog" aria-labelledby="tip-supply-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-supply-title">ANET (L1) supply</h3>
+    <ul>
+      <li>At block 52,915 (28 December 2026, 04:11 UTC), from <code>GET /supply</code> of the explorer node, which replays and verifies every sealed block.</li>
+      <li><strong>Issued:</strong> 285.49448738 ANET, cumulative, of which 251.89020715 ANET spendable and 33.60428023 ANET still vesting under AIP-2. Burned: 0. Maximum supply: 21,000,000 ANET; burns never make room for new issuance.</li>
+      <li>Only spendable ANET (L1) can be sold to any buyer; vesting ANET (L1) only to wallets with 1,000 sessions.</li>
+    </ul>
+    <p class="tip-links"><a href="https://explorer.a-network.net/supply" target="_blank" rel="noopener noreferrer">Live supply ↗</a></p>
+  </div>
+
+  <div id="tip-liquidity" class="tip" role="dialog" aria-labelledby="tip-liquidity-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-liquidity-title">Liquidity</h3>
+    <ul>
+      <li><strong>28 December 2026, 04:14 UTC:</strong> 0 open P2P offers and 0 completed P2P trades; the market has not opened.</li>
+      <li><strong>No ANET (L1) price:</strong> no native ANET (L1) trade has been completed and verified on Layer 1, so ANET (L1) has no market price.</li>
+      <li><strong>wANET reference:</strong> the DEX page shows the wANET price on PancakeSwap only as a reference. Pool wANET/WBNB: liquidity US$29,419, 24-hour volume US$676, price US$13.91 (DexScreener). It is not an ANET (L1) price, and a pool this small moves easily.</li>
+    </ul>
+    <p class="tip-links"><a href="https://api.a-network.net/p2p/offers" target="_blank" rel="noopener noreferrer">Live offers ↗</a></p>
+  </div>
+
+  <div id="tip-limits" class="tip" role="dialog" aria-labelledby="tip-limits-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-limits-title">Known limitations</h3>
+    <ul>
+      <li><strong>Offers and matching</strong> live on A Network's API. If it is down, no new trade starts; locked funds can still be claimed or refunded on both chains without it, through BscScan's contract page and any Layer 1 node.</li>
+      <li><strong>Layer 1 blocks:</strong> one block producer with a standby; independent follower nodes verify every block. While the producer is down, Layer 1 claims and refunds wait.</li>
+      <li><strong>Waiting:</strong> a buyer whose seller never locks waits until the payment's time limit, up to 72 hours, for the refund. The seller must act within the 36-hour window; the website shows the time left.</li>
+      <li><strong>Payment:</strong> USDT, USDC or wANET on BNB Chain only. No fiat, cards or bank transfers.</li>
+      <li><strong>Prices:</strong> set by sellers. There is no price oracle and no guarantee that a price reflects any market.</li>
+      <li><strong>Review:</strong> no independent security review (see Security review).</li>
+    </ul>
+  </div>
+
+  <div id="tip-dependencies" class="tip" role="dialog" aria-labelledby="tip-dependencies-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-dependencies-title">Centralized parts</h3>
+    <ul>
+      <li><strong>P2P API and keeper</strong> (<code>api.a-network.net</code>, on Render): offers, quotes and trade records. If unavailable, no new trades; settlement and refunds stay possible on-chain.</li>
+      <li><strong>Website and ANET Core Wallet</strong> (GitHub Pages and the browser stores): same as above.</li>
+      <li><strong>Layer 1 block producer and standby</strong> (on Render): if unavailable, Layer 1 actions wait; nothing is lost.</li>
+      <li><strong>Opening check:</strong> an independent follower node run by A Network must agree with the producer on block 60,000; until both agree, the market does not open.</li>
+      <li><strong>BNB Chain nodes:</strong> the keeper reads and sends through the configured node, then fallbacks (A Network's relay, PublicNode); one node's outage does not hold a claim back.</li>
+      <li><strong>Reference prices:</strong> DexScreener, GeckoTerminal and CoinGecko. If unavailable, prices are hidden; trading is unaffected.</li>
+    </ul>
+  </div>
+
+  <div id="tip-review" class="tip" role="dialog" aria-labelledby="tip-review-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-review-title">Security review</h3>
+    <ul>
+      <li><strong>Independent review: none.</strong> No independent security firm has reviewed the swap contract, the AIP-5 rules or the keeper, and there is no audit report. A Network relies on internal review and public tests. External reviewers are welcome (SECURITY.md).</li>
+      <li><strong>Internal review:</strong> the contract (19 December 2026) and the P2P security fixes of December 2026, partly with AI tools.</li>
+      <li><strong>Public testnet, 28 December 2026:</strong> a complete trade with exact amounts and the 0.25% fee; wrong secrets, replayed signatures, second claims and a refund after a claim refused on both chains; the keeper through a crash, both chains down, a BNB Chain node down and two instances at once; vesting ANET (L1) refused for a wallet with fewer than 1,000 sessions.</li>
+      <li><strong>Deployed contract:</strong> its code matches the verified source byte for byte, so what runs is what can be read.</li>
+    </ul>
+    <p class="tip-links"><a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md ↗</a> · <a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/contracts/ATOMIC_SWAP.md" target="_blank" rel="noopener noreferrer">Swap contract ↗</a></p>
+  </div>
+
+  <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
+</body>
+</html>
