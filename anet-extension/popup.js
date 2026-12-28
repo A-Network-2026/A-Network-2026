@@ -93,6 +93,7 @@ async function route() {
   if (w.hasVault()) {
     $('unlock-addr').textContent = K() ? K().activeAddress() : w.vaultAddress();
     show('view-unlock');
+    offerBioUnlock();
     return;
   }
   show('view-onboarding');
@@ -289,10 +290,44 @@ function initUnlock() {
   };
   $('unlock-btn').addEventListener('click', doUnlock);
   $('unlock-pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') doUnlock(); });
+  $('unlock-bio').addEventListener('click', unlockWithBio);
   $('forget-btn').addEventListener('click', async () => {
     if (!confirm('Remove this wallet from this browser? Make sure you have your recovery phrase or key backed up.')) return;
+    if (APP()) await APP().bio('disable').catch(() => {});
     await K().forget(); route();
   });
+}
+
+/* ── biometric unlock: the Android and iOS app only (anet-wallet-app/lib/biometric_unlock.dart). The app keeps the
+   password behind the phone's fingerprint, face or PIN check and hands it back only after that check. ── */
+const APP = () => window.AnetApp || null;
+let bioAsked = false; // asked once each time the wallet locks
+async function bioOn() {
+  try { return !!(APP() && (await APP().bio('status')).enabled); } catch (_) { return false; }
+}
+async function offerBioUnlock() {
+  const on = await bioOn();
+  $('unlock-bio').hidden = !on;
+  if (on && !bioAsked) { bioAsked = true; await unlockWithBio(); }
+}
+async function unlockWithBio() {
+  let pw = null;
+  try { pw = await APP().bio('unlock'); } catch (_) {}
+  if (!pw) return; // cancelled or not recognized: the password still unlocks
+  try {
+    await K().unlock(pw);
+    openDashboard();
+  } catch (_) {
+    // The password changed since: turn it off rather than keep a password that no longer opens the wallet.
+    await APP().bio('disable').catch(() => {});
+    $('unlock-bio').hidden = true;
+    toast('Biometric unlock is off. Unlock with your password, then turn it on again in Settings.', 'err');
+  }
+}
+// Before a send or swap is signed, when the user turned that on: the same phone check.
+async function bioConfirmed() {
+  if (!APP() || !(await chrome.storage.local.get('bioSign')).bioSign || !(await bioOn())) return true;
+  try { return !!(await APP().bio('unlock')); } catch (_) { return false; }
 }
 
 /* ── dashboard ───────────────────────────────────────────────────── */
@@ -1003,6 +1038,7 @@ async function evmMax() {
 
 async function doSend() { return isEvm() ? reviewSendEvm() : l1SendSymbol() === 'ANET' ? reviewSendAnet() : reviewSendToken(l1SendSymbol()); }
 async function confirmSend() {
+  if (!(await bioConfirmed())) return toast('Not confirmed. Nothing was sent.', 'err');
   if (sendPlan && sendPlan.kind === 'evm') return confirmSendEvm();
   return sendPlan && sendPlan.kind === 'token' ? confirmSendToken() : confirmSendAnet();
 }
@@ -1585,6 +1621,7 @@ function showSwapConfirm(step2) {
 
 // Signs exactly what the confirm screen shows (unlocked wallet, the network it was reviewed on) and follows it on chain.
 async function confirmSwap() {
+  if (!(await bioConfirmed())) return toast('Not confirmed. Nothing was swapped.', 'err');
   if (swapPlan && swapPlan.l1) return confirmL1Swap();
   const p = swapPlan, id = p.chainId, chain = EVM().CHAINS[id], kyber = p.kind === 'kyber', info = $('swc-info');
   let sent = false;
@@ -2142,6 +2179,18 @@ function initSettings() {
   $('settings-back').addEventListener('click', openMenu);
   $('settings-lock').addEventListener('click', doLock);
   $('export-btn').addEventListener('click', exportAddresses);
+  $('bio-toggle').addEventListener('change', async (e) => {
+    const box = e.target;
+    if (!box.checked) { await APP().bio('disable').catch(() => {}); toast('Biometric unlock is off', 'ok'); return; }
+    const pw = window.prompt('Enter your wallet password to turn on biometric unlock.');
+    try {
+      if (!pw) throw new Error('cancelled');
+      await K().unlock(pw); // only a password that opens this wallet is kept
+      await APP().bio('enable', pw);
+      toast('Biometric unlock is on', 'ok');
+    } catch (_) { box.checked = false; toast('Biometric unlock was not turned on', 'err'); }
+  });
+  $('bio-sign-toggle').addEventListener('change', (e) => chrome.storage.local.set({ bioSign: e.target.checked }));
   $('autolock-select').addEventListener('change', async (e) => {
     const min = Number(e.target.value);
     await chrome.storage.local.set({ autoLockMin: min });
@@ -2183,6 +2232,11 @@ function applyTheme() {
 
 async function openSettings() {
   $('autolock-select').value = String(K() ? await K().autoLockMin() : 15);
+  $('bio-row').hidden = $('bio-sign-row').hidden = !APP();
+  if (APP()) {
+    $('bio-toggle').checked = await bioOn();
+    $('bio-sign-toggle').checked = !!(await chrome.storage.local.get('bioSign')).bioSign;
+  }
   let t = 'system';
   try { t = localStorage.getItem('acw:theme') || 'system'; } catch (_) {}
   $('theme-select').value = t;
@@ -2251,7 +2305,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadUserTokens();
   await loadRecipients();
   watchSession();
-  if (W() && W().onLock) W().onLock(() => route()); // the in-page auto-lock timer
+  if (W() && W().onLock) W().onLock(() => { bioAsked = false; route(); }); // the in-page auto-lock timer
   ['click', 'keydown'].forEach((type) => document.addEventListener(type, () => { if (K()) K().touch(); }));
   route();
 });

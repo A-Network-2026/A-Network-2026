@@ -22,7 +22,7 @@ const FEE_WALLET = 'ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52';
 // chrome.storage.local; `tokens`, `pools` and `quote` answer the ANRC-20 and native DEX routes; `faucet(init)` answers
 // api.a-network.net's faucet as [status, body].
 async function boot({ chainId = PINNED, head, account = { ants_balance: 900000000, spendable_ants: 500000000 }, refuse = () => false, wallet = WALLET,
-  storage = {}, tokens = [], tokensStatus = 200, tokenInfo = null, pools = [], quote = {}, faucet = () => [404, { error: 'not_available' }] } = {}) {
+  storage = {}, tokens = [], tokensStatus = 200, tokenInfo = null, pools = [], quote = {}, faucet = () => [404, { error: 'not_available' }], app = null, keyring = null } = {}) {
   const els = {};
   const element = (id) => (els[id] ||= {
     id, text: '', innerHTML: '', hidden: false, disabled: false, checked: false, value: '', className: '', style: {}, dataset: {}, listeners: {}, children: [],
@@ -85,6 +85,8 @@ async function boot({ chainId = PINNED, head, account = { ants_balance: 90000000
   });
   ctx.window = ctx;
   ctx.AnetWallet = signer;
+  if (app) ctx.AnetApp = app; // the Android/iOS app's bridge (anet-wallet-app/web/bridge.js)
+  if (keyring) ctx.AnetKeyring = keyring;
   for (const file of ['lib/network-fee.js', 'lib/wallet-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'popup.js']) vm.runInContext(read(`anet-extension/${file}`), ctx, { filename: file });
   ready(); // DOMContentLoaded: what the popup does when it opens
   await new Promise((resolve) => setImmediate(resolve));
@@ -359,4 +361,56 @@ test('S10: a recipient that starts and ends like an address used before, but is 
   await same.review('1');
   assert.equal(same.els['sc-poison'].hidden, true, 'the very address used before is fine');
   assert.equal(same.els['sc-ok'].disabled, false);
+});
+
+// The app's biometric bridge answering `answers[action]`, and a keyring whose unlock accepts only `password`.
+function bioApp(answers) {
+  const calls = [];
+  return { calls, answers, bio: async (action, password) => { calls.push(password == null ? [action] : [action, password]); return answers[action]; } };
+}
+function fakeKeyring(password) {
+  const unlocked = [];
+  return {
+    unlocked, resume: async () => false, touch: () => {}, autoLockMin: async () => 15, evmAddress: () => '', evmSource: () => '',
+    activeAccount: () => ({ id: 'main', kind: 'main', index: 0, name: 'Account 1', address: WALLET, evm: '', phrase: true, active: true }),
+    activeAddress: () => WALLET, accounts: () => [], canAddAccount: () => true,
+    unlock: async (pw) => { unlocked.push(pw); if (pw !== password) throw new Error('Incorrect password'); return WALLET; },
+  };
+}
+const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((resolve) => setImmediate(resolve)); };
+
+test('app: biometric unlock opens the wallet with the password the phone hands back, and turns itself off if it no longer opens it', async () => {
+  const on = bioApp({ status: { enabled: true }, unlock: 'correct horse 1' });
+  const k = fakeKeyring('correct horse 1');
+  const p = await boot({ app: on, keyring: k });
+  await settle();
+  assert.deepEqual(k.unlocked, ['correct horse 1'], 'asked once on opening, then unlocked');
+  assert.deepEqual(on.calls.slice(0, 2), [['status'], ['unlock']]);
+
+  const stale = bioApp({ status: { enabled: true }, unlock: 'old password 1', disable: true });
+  const q = await boot({ app: stale, keyring: fakeKeyring('new password 2') });
+  await settle();
+  assert.ok(stale.calls.some(([a]) => a === 'disable'), 'a password that no longer opens the wallet is not kept');
+  assert.equal(q.els['unlock-bio'].hidden, true);
+
+  const off = bioApp({ status: { enabled: false } });
+  const r = await boot({ app: off, keyring: fakeKeyring('x') });
+  await settle();
+  assert.deepEqual(off.calls, [['status']], 'nothing is asked while it is off');
+  assert.equal(r.els['unlock-bio'].hidden, true);
+
+  const browser = await boot({ keyring: fakeKeyring('x') });
+  await settle();
+  assert.equal(browser.els['unlock-bio'].hidden, true, 'the browser extension has no biometric unlock');
+});
+
+test('app: with "Confirm sends with biometrics" on, nothing is signed until the phone confirms', async () => {
+  const app = bioApp({ status: { enabled: true }, unlock: null });
+  const p = await boot({ app, keyring: fakeKeyring('correct horse 1'), storage: { bioSign: true } });
+  await settle();
+  await p.send('1');
+  assert.equal(p.calls.signed.length, 0, 'not confirmed: nothing signed');
+  app.answers.unlock = 'correct horse 1';
+  await p.confirm();
+  assert.equal(p.calls.signed.length, 2, 'confirmed: the transfer and the wallet fee are signed');
 });

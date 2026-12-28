@@ -114,6 +114,9 @@
       },
     };
 
+    // Biometric unlock (lib/biometric_unlock.dart): the page gets back only the password it turned it on with.
+    window.AnetApp = { bio: (action, password) => call('bio', { action, password: password == null ? null : String(password) }) };
+
     const writeText = (text) => call('clipboard', String(text));
     try {
       if (navigator.clipboard) navigator.clipboard.writeText = writeText;

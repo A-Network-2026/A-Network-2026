@@ -12,6 +12,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'biometric_unlock.dart';
 import 'bridge_policy.dart';
 
 // Device check, compiled in only with --dart-define=ANET_SELFTEST=true: WebCrypto in the WebView, a wallet saved in
@@ -40,6 +41,8 @@ const _secure = FlutterSecureStorage(
   aOptions: AndroidOptions(resetOnError: false),
   iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
 );
+
+final _bio = BiometricUnlock(BiometricStore());
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -131,6 +134,8 @@ class _WalletPageState extends State<WalletPage> with WidgetsBindingObserver {
         _writes = write.catchError((_) {});
         await write;
         return null;
+      case 'bio':
+        return _bio.handle(args as Map<String, dynamic>);
       case 'clipboard':
         await Clipboard.setData(ClipboardData(text: args as String));
         return null;

@@ -125,6 +125,7 @@
       <label for="unlock-pw">Password</label>
       <input type="password" id="unlock-pw" placeholder="Password" autocomplete="current-password">
       <button class="btn primary" id="unlock-btn">Unlock</button>
+      <button class="btn ghost" id="unlock-bio" hidden>Unlock with biometrics</button>
       <button class="btn link danger" id="forget-btn">Remove wallet from this browser</button>
     </section>
 
@@ -477,6 +478,12 @@
             <option value="dark">Dark</option>
           </select>
         </label>
+        <div class="row" id="bio-row" hidden><span>Biometric unlock <button type="button" class="tip-btn" data-tip="tip-bio" aria-label="About biometric unlock" aria-expanded="false"></button></span><input type="checkbox" id="bio-toggle" aria-label="Biometric unlock"></div>
+        <div class="tip" id="tip-bio" hidden>
+          <p>Your fingerprint, face or device PIN unlocks the wallet instead of typing the password. The phone checks it; the app never sees or keeps biometric data.</p>
+          <p>Your password is kept in the phone's secure hardware storage and opens only after that check. Your password and recovery phrase still work, and adding a new fingerprint or face turns this off.</p>
+        </div>
+        <label class="row" for="bio-sign-toggle" id="bio-sign-row" hidden><span>Confirm sends with biometrics</span><input type="checkbox" id="bio-sign-toggle"></label>
         <label class="row" for="testnets-toggle"><span>Show test networks</span><input type="checkbox" id="testnets-toggle"></label>
         <label class="row" for="hidezero-toggle"><span>Hide tokens without balance</span><input type="checkbox" id="hidezero-toggle"></label>
         <button class="row" id="export-btn"><span>Export addresses</span><span class="muted">public only</span></button>
