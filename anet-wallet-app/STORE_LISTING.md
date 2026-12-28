@@ -10,7 +10,9 @@ App content → Sign in details tells reviewers there is no account: they create
 sample password there). The app-level trader status (the account is a trader; no separate Terms of Service URL, as terms.html is
 not specific to the app) and the 1.4.0 store listing below were approved and published on 26 December 2026.
 **Production: release 6 (1.4.0), live on Google Play since 26 December 2026** (owner-approved; full rollout in 178
-countries / regions; organization accounts have no 12-tester, 14-day test rule):
+countries / regions; organization accounts have no 12-tester, 14-day test rule). **1.5.0 (8) sent to Google's review
+for Production on 29 December 2026** (owner-approved after the phone test; full rollout; managed publishing off, so it
+goes live on approval):
 https://play.google.com/store/apps/details?id=com.anetwork.wallet
 Testers join at https://play.google.com/apps/testing/com.anetwork.wallet. Upload key:
 `~/.secrets/android/anet-core-wallet-upload.jks`, outside the repository; Google Play holds the app signing key (Play
@@ -23,11 +25,14 @@ Store". iPhone only. TestFlight: builds 1 to 8 (7 and 8 = 1.5.0) for the interna
 members); builds 4 (1.2.0), 5 (1.3.0) and 6 (1.4.0) approved in beta review for the external group "ANET Core Wallet
 Testers" (two testers and the public link https://testflight.apple.com/join/jekcMAaX); 7 and 8 go to the external group after Apple's beta review (29 Dec).
 Upload: `flutter build ipa --release --export-options-plist=ios/ExportOptions.plist`, then `xcrun altool --upload-app`
-with the App Store Connect API key. **App Store listing (draft, 29 Dec 2026):** version 1.5.0, Finance, age rating
+with the App Store Connect API key. **1.5.0 (8) submitted to App Review on 29 December 2026, releases on approval**
+(owner-approved). Listing: version 1.5.0, Finance, age rating
 answered, and the description, keywords, promotional text, subtitle and URLs set through the API: the full description
 below with "iPhone" for "phone", the Keychain for secure storage, the 1.5.0 features, and no screenshot-blocking claim
-(only Android blocks screenshots; iOS hides balances in the app switcher). Still to do before production, after the
-owner's device feedback: 6.9-inch iPhone screenshots, App Privacy, the content-rights declaration, then submission.
+(only Android blocks screenshots; iOS hides balances in the app switcher); price Free; the same 164 territories as the A
+Network app (the same 11 off); five 1320 × 2868 screenshots of 1.5.0 from the iPhone 17 Pro Max simulator (a throwaway
+wallet); App Privacy "Data Not Linked to You: Other Financial Info" (app functionality, no tracking) and content rights
+"uses third-party content" (logos, prices, swap quotes), both owner-approved.
 
 ## Store listing
 
