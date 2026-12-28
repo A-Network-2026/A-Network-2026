@@ -12,15 +12,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-// Where the wallet posts through the app: the Layer 1 nodes (mainnet, and the testnet once test networks are
-// shown), the RPC relay for the other networks, and the testnet faucet.
-const _posts = [
-  'https://explorer.a-network.net/',
-  'https://testnet.a-network.net/',
-  'https://rpc.a-network.net/rpc/',
-  'https://api.a-network.net/faucet/',
-];
-const _stores = {'local', 'ls'}; // chrome.storage.local and localStorage of the wallet page
+import 'bridge_policy.dart';
 
 // Device check, compiled in only with --dart-define=ANET_SELFTEST=true: WebCrypto in the WebView, a wallet saved in
 // secure storage, Layer 1 reads, a Layer 1 POST through the app, BNB Smart Chain, and the RPC relay and the testnet faucet
@@ -87,7 +79,7 @@ class _WalletPageState extends State<WalletPage> with WidgetsBindingObserver {
       ..setNavigationDelegate(NavigationDelegate(onPageFinished: (_) {
         if (_selfTest) _web.runJavaScript(_selfTestJs);
       }, onNavigationRequest: (request) {
-        if (request.url.startsWith('file:') || request.url == 'about:blank') return NavigationDecision.navigate;
+        if (staysInWebView(request.url)) return NavigationDecision.navigate;
         _open(request.url);
         return NavigationDecision.prevent;
       }))
@@ -133,7 +125,7 @@ class _WalletPageState extends State<WalletPage> with WidgetsBindingObserver {
       case 'save':
         final a = args as Map<String, dynamic>;
         final key = a['key'] as String;
-        if (!_stores.contains(key)) throw ArgumentError('unknown store $key');
+        if (!walletStores.contains(key)) throw ArgumentError('unknown store $key');
         final value = jsonEncode(a['value']);
         final write = _writes.then((_) => _secure.write(key: key, value: value));
         _writes = write.catchError((_) {});
@@ -151,7 +143,7 @@ class _WalletPageState extends State<WalletPage> with WidgetsBindingObserver {
       case 'post':
         final a = args as Map<String, dynamic>;
         final url = a['url'] as String;
-        if (!_posts.any(url.startsWith)) throw ArgumentError('the wallet does not post to $url');
+        if (!canPost(url)) throw ArgumentError('the wallet does not post to $url');
         final res = await http.post(Uri.parse(url), headers: {'content-type': 'application/json'}, body: a['body'] as String);
         return {'status': res.statusCode, 'body': res.body};
     }
@@ -164,10 +156,7 @@ class _WalletPageState extends State<WalletPage> with WidgetsBindingObserver {
   }
 
   Future<void> _open(String url) async {
-    final uri = Uri.tryParse(url);
-    if (uri != null && (uri.scheme == 'https' || uri.scheme == 'http' || uri.scheme == 'mailto')) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    }
+    if (opensOutside(url)) await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   }
 
   Future<void> _alert(String message) => showDialog<void>(
