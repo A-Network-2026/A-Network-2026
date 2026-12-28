@@ -358,7 +358,7 @@
           <p>Mined ANET (L1) for USDT, USDC or wANET (BNB Chain). <a href="guide/#p2p">Guide</a></p>
         </div>
         <div class="p2p-open">
-          <span class="pill amber" id="p2p-state">Opens at block 60,000</span>
+          <span class="pill amber" id="p2p-state">Not open yet</span>
           <span class="stat-sub" id="p2p-eta" hidden><span id="p2p-eta-date"></span> ${tip('tip-p2p-eta', 'About the estimated date')}</span>
         </div>
       </div>
@@ -556,11 +556,12 @@
       pill.textContent = 'Live';
       pill.className = 'pill live green';
     } else {
-      pill.textContent = ui.height + 1 >= AIP5_HEIGHT ? 'Opens when the swap contract is live' : 'Opens at block 60,000';
+      const review = Boolean(ui.trading && ui.trading.review);
+      pill.textContent = review ? 'Opens after launch review' : ui.height + 1 >= AIP5_HEIGHT ? 'Opens when the swap contract is live' : 'Opens at block 60,000';
       pill.className = 'pill amber';
     }
     $('p2p-height').textContent = ui.height ? ui.height.toLocaleString('en-US') : '—';
-    const eta = ui.height + 1 < AIP5_HEIGHT ? ui.eta : null;
+    const eta = ui.height + 1 < AIP5_HEIGHT && !(ui.trading && ui.trading.review) ? ui.eta : null;
     $('p2p-eta').hidden = !eta;
     if (eta) {
       $('p2p-eta-date').textContent = `Estimated ${new Date(eta.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}`;
