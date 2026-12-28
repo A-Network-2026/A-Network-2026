@@ -358,6 +358,23 @@ test('page: the buyer pays only a quote that matches the public offer, and saves
   const [record] = Object.values(t.records());
   assert.deepEqual([record.wallet, record.ants, record.recipient, record.bsc_lock_id], [WALLET, '100000000', SELLER_EVM, 'ef'.repeat(32)]);
   assert.ok(record.timelock - Math.floor(Date.now() / 1000) <= 72 * 3600);
+
+  // S4: the API registers the payment only from a finalized BNB Chain block; the page waits and tries again.
+  const f = loadPage({ offers: [offer], wallet: WALLET, apiContract: P.SWAP_CONTRACT, quote });
+  f.page.rpcAnswer = answers;
+  f.page.receiptLogs = t.page.receiptLogs;
+  f.page.setTimeout = (fn) => setImmediate(fn);
+  const api = f.page.AnetAuth.api;
+  let early = 2;
+  f.page.AnetAuth.api = async (path, opts) => {
+    if (path === '/p2p/trades' && early-- > 0) { f.log.api.push([path, opts && opts.body]); throw Object.assign(new Error('not final'), { body: { error: 'lock_not_final' } }); }
+    return api(path, opts);
+  };
+  await f.open();
+  await f.buy('3', '1', 'USDT');
+  assert.equal(f.log.api.filter(([path]) => path === '/p2p/trades').length, 3, 'tried until final');
+  assert.match(f.el('p2p-buy-status').textContent, /Payment locked/);
+  assert.equal(f.log.sent.length, 1, 'paid once');
 });
 
 test('page: before block 60,000 an estimated date sits next to the pill, read from two blocks; none from 60,000', async () => {

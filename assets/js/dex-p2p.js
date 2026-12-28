@@ -275,6 +275,20 @@
     return root.AnetAuth.api(`/p2p${path}`, body ? { body } : undefined);
   }
 
+  // A payment registers once its BNB Chain block is final (usually seconds); until then the API answers lock_not_final.
+  const FINALITY_TRIES = 40, FINALITY_WAIT_MS = 3000;
+  async function registerTrade(body) {
+    for (let i = 1; ; i++) {
+      try {
+        return await api('/trades', body);
+      } catch (err) {
+        if (!(err && err.body && err.body.error === 'lock_not_final') || i >= FINALITY_TRIES) throw err;
+        setStatus('p2p-buy-status', 'Waiting for BNB Chain to finalize your payment…');
+        await new Promise((resolve) => setTimeout(resolve, FINALITY_WAIT_MS));
+      }
+    }
+  }
+
   const live = () => Boolean(ui.trading && ui.trading.open)
     && String(ui.trading.swap_contract).toLowerCase() === SWAP_CONTRACT && ui.height + 1 >= AIP5_HEIGHT;
 
@@ -777,7 +791,7 @@
       if (!lockId) throw new Error('The payment is locked, but its id was not found. Refresh this page.');
       saveSecret(hashlock, { bsc_lock_id: lockId });
       setStatus('p2p-buy-status', 'Registering the trade…');
-      await api('/trades', { offer_id: offer.id, ants: String(ants), asset, bsc_lock_id: lockId });
+      await registerTrade({ offer_id: offer.id, ants: String(ants), asset, bsc_lock_id: lockId });
       setStatus('p2p-buy-status', 'Payment locked. Keep the secret file; this page claims your ANET (L1) once the seller locks it.', 'success');
       downloadSecret(hashlock);
       await refresh();
