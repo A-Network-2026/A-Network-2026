@@ -70,7 +70,7 @@
         <button type="button" class="tip-btn" aria-label="About settlement" aria-expanded="false" aria-controls="tip-how"></button>
       </div>
       <ol class="list">
-        <li><span class="step-num">1</span><span class="row-main"><span>Buyer locks the payment</span><span class="row-sub">USDT, USDC or wANET · BNB Chain</span></span></li>
+        <li><span class="step-num">1</span><span class="row-main"><span>Buyer locks the payment</span><span class="row-sub">USDT or wANET · BNB Chain</span></span></li>
         <li><span class="step-num">2</span><span class="row-main"><span>Seller locks the ANET (L1)</span><span class="row-sub">Layer 1 · same hash</span></span></li>
         <li><span class="step-num">3</span><span class="row-main"><span>Buyer claims the ANET (L1)</span><span class="row-sub">The secret becomes public</span></span></li>
         <li><span class="step-num">4</span><span class="row-main"><span>Seller is paid</span><span class="row-sub">By the keeper, the seller or anyone</span></span></li>
@@ -324,7 +324,7 @@
       <li><strong>Layer 1 network fee:</strong> 25,000 ANTS (0.00025 ANET) on the seller's lock, paid to the block's miners by consensus. Layer 1 claims and refunds are unsigned and free.</li>
       <li><strong>ANET Core Wallet fee:</strong> 25,000 ANTS (0.00025 ANET) to A Network's wallet <code>ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52</code>, sent as its own transfer with its own network fee after Layer 1 accepts the seller's lock. It is charged only when the seller's spendable ANET covers it, and it never blocks a lock.</li>
       <li><strong>BNB Chain gas:</strong> each party pays its own transactions at the network price.</li>
-      <li><strong>Prices:</strong> A Network sets none. Each seller sets a price per ANET (L1) in US dollars (paid in USDT or USDC) or in wANET.</li>
+      <li><strong>Prices:</strong> A Network sets none. Each seller sets a price per ANET (L1) in US dollars (paid in USDT) or in wANET.</li>
     </ul>
   </div>
 
@@ -333,7 +333,7 @@
     <h3 id="tip-addresses-title">Addresses</h3>
     <ul>
       <li><strong>AnetAtomicSwap v2 (BNB Chain):</strong> <code>0x674b4843193178e9b449aebdddd86b43eab763a5</code>. Source verified on BscScan; the deployed code matches the source byte for byte (checked again on 28 December 2026). It has no owner, administrator, pause, upgrade or rescue function.</li>
-      <li><strong>Payment tokens:</strong> USDT <code>0x55d398326f99059fF775485246999027B3197955</code>, USDC <code>0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d</code>, wANET <code>0x791055A7d52AA392eaE8De04250497f33807E46A</code>.</li>
+      <li><strong>Payment tokens:</strong> USDT <code>0x55d398326f99059fF775485246999027B3197955</code> and wANET <code>0x791055A7d52AA392eaE8De04250497f33807E46A</code>. The contract also takes USDC <code>0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d</code>; the website does not offer it.</li>
       <li><strong>P2P fee treasury:</strong> <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code>.</li>
       <li><strong>A Network keeper:</strong> <code>0x6e4429608626ed21d84bf968e530e235a379a780</code>. It pays gas only; the contract lets it pay no one but a lock's recipient or sender.</li>
       <li><strong>Layer 1 side:</strong> a consensus rule of ANET Core (AIP-5), not a contract: no address and no administrator.</li>
@@ -384,9 +384,9 @@
       <li><strong>Offers and matching</strong> live on A Network's API. If it is down, no new trade starts; locked funds can still be claimed or refunded on both chains without it, through BscScan's contract page and any Layer 1 node.</li>
       <li><strong>Layer 1 blocks:</strong> one block producer, operated by A Network, with a standby; independent follower nodes verify every block. While the producer is down, Layer 1 claims and refunds wait. Its timing rules (the claim deadline, never sealing a claim late) are producer policy that followers do not check, so they rely on the producer being honest.</li>
       <li><strong>Seller's time limit:</strong> once the buyer's Layer 1 claim is sealed, the seller is paid on BNB Chain by the keeper, by the seller or by anyone with the public secret, before the payment's time limit (at least 12 hours later). If nobody claims by then, the buyer can refund and the seller loses that trade's payment; the recovery guide shows how to claim without A Network.</li>
-      <li><strong>Payment tokens:</strong> USDT and USDC are issued by third parties, and USDC on BNB Chain is an upgradeable contract its issuer controls. An issuer restriction on an address or on the contract could block a claim or a refund. wANET has no owner.</li>
+      <li><strong>Payment tokens:</strong> USDT is issued by a third party; an issuer restriction on an address or on the contract could block a claim or a refund. wANET has no owner. USDC, which the contract also takes, is not offered: on BNB Chain it is an upgradeable contract its issuer controls.</li>
       <li><strong>Waiting:</strong> a buyer whose seller never locks waits until the payment's time limit, up to 72 hours, for the refund. The seller must act within the 36-hour window; the website shows the time left.</li>
-      <li><strong>Payment:</strong> USDT, USDC or wANET on BNB Chain only. No fiat, cards or bank transfers.</li>
+      <li><strong>Payment:</strong> USDT or wANET on BNB Chain only. No fiat, cards or bank transfers.</li>
       <li><strong>Prices:</strong> set by sellers. There is no price oracle and no guarantee that a price reflects any market.</li>
       <li><strong>Review:</strong> no independent security review (see Security review).</li>
     </ul>

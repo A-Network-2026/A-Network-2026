@@ -326,6 +326,19 @@ test('page: the seller collects with the secret read from Layer 1 before the API
   assert.deepEqual(t.log.sent.map(({ to, data }) => [to, data]), [[P.SWAP_CONTRACT, `0x84cc9dfb${'ef'.repeat(32)}${secret}`]]);
 });
 
+test('page: new trades offer USDT and wANET only (USDC is upgradeable by its issuer)', async () => {
+  const offer = { id: '3', seller_wallet: SELLER, payout_address: SELLER_EVM, amount_ants: '1000000000', min_ants: '100000000', price_usd: '10.18', price_wanet: '1', assets: ['USDT', 'USDC', 'WANET'], sessions: 0 };
+  const t = loadPage({ offers: [offer], wallet: WALLET });
+  await t.open();
+  const form = t.el('p2p-mount').innerHTML;
+  assert.match(form, /name="p2p-asset" value="USDT"/);
+  assert.match(form, /name="p2p-asset" value="WANET"/);
+  assert.doesNotMatch(form, /value="USDC"/);
+  for (const fn of t.el('p2p-offers').handlers.click) fn({ target: { closest: () => ({ dataset: { buy: '3' } }) } });
+  assert.match(t.el('p2p-buy-asset').innerHTML, /value="USDT"/);
+  assert.doesNotMatch(t.el('p2p-buy-asset').innerHTML, /USDC/, 'an older offer listing USDC is bought in USDT or wANET');
+});
+
 test('page: with the producer down, the seller collects with the secret the follower shows sealed', async () => {
   const secret = '12'.repeat(32);
   const trade = {

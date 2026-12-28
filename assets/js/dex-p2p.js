@@ -1,5 +1,5 @@
 /*
- * P2P tab of the DEX: mined ANET (L1) for USDT, USDC or wANET (BNB Chain), settled as an atomic swap.
+ * P2P tab of the DEX: mined ANET (L1) for USDT or wANET (BNB Chain), settled as an atomic swap.
  *   1. The buyer locks the payment in AnetAtomicSwap on BNB Chain under sha256(secret), for the seller's
  *      linked EVM wallet. The secret stays in this browser (and in the backup file the buyer saves).
  *   2. The seller locks the ANET (L1) for the buyer under the same hash (AIP-5 htlc_lock, signed in ANET Core Wallet:
@@ -44,7 +44,8 @@
   const ACCEPT_WINDOW_S = 36 * 3600; // the seller locks only while this much BNB Chain time is left
   const DEADLINE_MARGIN_S = 12 * 3600; // Layer 1 takes no claim this close to the BNB Chain timelock
   const CLAIM_MARGIN_MS = 10 * 60 * 1000; // the secret is revealed only this long before the lock's deadline
-  const ASSETS = ['USDT', 'USDC', 'WANET'];
+  // Offered for new trades: USDC, which the contract also takes, is upgradeable by its issuer (final security review M3).
+  const ASSETS = ['USDT', 'WANET'];
   const LABEL = { USDT: 'USDT', USDC: 'USDC', WANET: 'wANET (BNB Chain)' };
   const ASSET_ICON = { USDT: 'assets/img/tokens/usdt.png', USDC: 'assets/img/tokens/usdc.png', WANET: 'assets/img/tokens/anet.png' };
   const assetChipHtml = (a) => {
@@ -385,7 +386,7 @@
       <div class="token-studio-heading">
         <div>
           <h2>P2P ${tip('tip-p2p', 'About P2P')}</h2>
-          <p>Mined ANET (L1) for USDT, USDC or wANET (BNB Chain). <a href="guide/#p2p">Guide</a></p>
+          <p>Mined ANET (L1) for USDT or wANET (BNB Chain). <a href="guide/#p2p">Guide</a></p>
         </div>
         <div class="p2p-open">
           <span class="pill amber" id="p2p-state">Not open yet</span>
@@ -649,7 +650,7 @@
     if (!auth()) { if (typeof continueWithAnetwork === 'function') continueWithAnetwork(); return; }
     ui.buying = offer;
     $('p2p-buy-title').textContent = `Buy ANET (L1) from ${short(offer.seller_wallet)}`;
-    $('p2p-buy-asset').innerHTML = offer.assets.map((a) => `<option value="${a}">${esc(LABEL[a])}</option>`).join('');
+    $('p2p-buy-asset').innerHTML = offer.assets.filter((a) => ASSETS.includes(a)).map((a) => `<option value="${a}">${esc(LABEL[a])}</option>`).join('');
     $('p2p-buy-amount').value = anet(offer.min_ants).replace(/,/g, '');
     setStatus('p2p-buy-status', '');
     $('p2p-buy').hidden = false;

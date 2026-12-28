@@ -221,7 +221,7 @@
       </div>
     </div><!-- /tab-swap -->
 
-    <!-- ════ TAB: P2P (ANET (L1) for USDT, USDC or wANET (BNB Chain); rendered by assets/js/dex-p2p.js) ════ -->
+    <!-- ════ TAB: P2P (ANET (L1) for USDT or wANET (BNB Chain); rendered by assets/js/dex-p2p.js) ════ -->
     <div class="tab-panel" id="tab-p2p" role="tabpanel">
       <div id="p2p-mount"><div class="card"><div class="card-body loading-row"><span class="spinner"></span> Loading P2P…</div></div></div>
     </div><!-- /tab-p2p -->
@@ -1162,7 +1162,7 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-p2p-title">P2P</h3>
     <ul>
-      <li>Any wallet sells its ANET (L1) at its own price, for USDT, USDC or wANET (BNB Chain) (White Paper v6.0). No mining sessions are needed to sell ANET (L1) you hold.</li>
+      <li>Any wallet sells its ANET (L1) at its own price, for USDT or wANET (BNB Chain). USDC is not offered: its BNB Chain contract can be upgraded by its issuer. No mining sessions are needed to sell ANET (L1) you hold.</li>
       <li>Every trade is an atomic swap, designed so that either both sides are paid or both get their funds back if each acts in time. Nobody holds the funds in between, A Network included; Layer 1's block producer is run by A Network.</li>
       <li>The seller signs each sale in ANET Core Wallet; the A Network app does not sign trades (White Paper v6.1). Every step is recorded on Layer 1 and BNB Chain.</li>
       <li>Mined ANET (L1) that is still vesting (AIP-2) can only go to buyers whose wallet has 1,000 sessions, and it keeps its unlock dates. Unlocked ANET (L1) can go to any buyer.</li>
@@ -1198,7 +1198,7 @@
       <li>This page claims your ANET (L1) with the secret (keep it open, or come back within about 7 hours of the seller's lock). Claiming publishes the secret.</li>
       <li>With that secret the seller is paid on BNB Chain, automatically by the keeper or from this page.</li>
     </ol>
-    <p>If the seller does not lock, your payment refunds after 72 hours. If you do not claim, the seller's ANET (L1) returns when the Layer 1 lock expires. A trade pays at least 1 USDT or USDC, or 0.1 wANET (BNB Chain).</p>
+    <p>If the seller does not lock, your payment refunds after 72 hours. If you do not claim, the seller's ANET (L1) returns when the Layer 1 lock expires. A trade pays at least 1 USDT or 0.1 wANET (BNB Chain).</p>
   </div>
 
   <div id="tip-p2p-fee" class="tip" role="dialog" aria-labelledby="tip-p2p-fee-title" tabindex="-1" hidden>
@@ -1218,7 +1218,7 @@
     <ul>
       <li>Any wallet with ANET (L1) can sell and set a price (White Paper v6.0). You need no wANET; your ANET (L1) is enough.</li>
       <li>Coins still vesting sell only to buyers with 1,000 sessions; unlocked coins sell to anyone.</li>
-      <li>Set a USD price for USDT and USDC, and a wANET (BNB Chain) price for wANET payments. Payment goes straight to your linked EVM wallet.</li>
+      <li>Set a USD price for USDT, and a wANET (BNB Chain) price for wANET payments. Payment goes straight to your linked EVM wallet.</li>
       <li>You receive your full price: the buyer pays the 0.25% P2P fee on top.</li>
       <li>When a buyer locks a payment, accept it here and approve the lock in ANET Core Wallet that holds your wallet. Each lock pays the 0.00025 ANET network fee.</li>
       <li><strong>ANET Core Wallet fee:</strong> when your spendable (unlocked) ANET (L1) covers the lock and its fees, the lock also pays 0.00025 ANET (25,000 ANTS) to A Network (ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52). It is a second transfer, so it pays one more 0.00025 ANET network fee: 0.00075 ANET per lock in all. You approve it with the lock, and it is sent only after Layer 1 accepts the lock; it is not returned if the buyer does not claim. A lock of ANET (L1) still vesting pays only the network fee, because vesting ANET cannot go to that address (AIP-2).</li>
@@ -1248,7 +1248,7 @@
   <script src="assets/js/dex-bridge.js?v=20261211-aip2"></script>
   <script src="assets/js/dex-rango.js?v=20261204"></script>
   <script src="assets/js/wanet.js?v=20261221-acw"></script>
-  <script src="assets/js/dex-p2p.js?v=20261228-follower"></script>
+  <script src="assets/js/dex-p2p.js?v=20261228-assets"></script>
 
 </body>
 </html>
