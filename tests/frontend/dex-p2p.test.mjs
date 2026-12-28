@@ -417,6 +417,11 @@ test('the secret goes out only for a lock an independent Layer 1 node shows the 
   assert.throws(() => P.sameLock(mine, { ...mine, amount_ants: 1 }), /disagree/);
   assert.throws(() => P.sameLock(mine, { ...mine, recipient: SELLER }), /disagree/);
   assert.throws(() => P.sameLock({ ...mine, status: 'claimed' }, { ...mine, status: 'refunded' }), /disagree/);
+  // Two followers (Fly.io, then the standby): one that is down or behind does not block the other; any disagreement stops it.
+  assert.equal(P.followersAgree(mine, [null, { ...mine }]), true, 'the first follower is down, the second confirms');
+  assert.equal(P.followersAgree(mine, [{ ...mine, status: 'open' }, null]), true);
+  assert.equal(P.followersAgree({ ...mine, status: 'claimed' }, [{ ...mine }, null]), false, 'behind everywhere: wait');
+  assert.throws(() => P.followersAgree(mine, [{ ...mine }, { ...mine, amount_ants: 1 }]), /disagree/, 'one confirms, one disagrees: nothing is sent');
 });
 
 test('page: before block 60,000 an estimated date sits next to the pill, read from two blocks; none from 60,000', async () => {

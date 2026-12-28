@@ -238,7 +238,7 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-l1-claim-title">Claim on Layer 1 (buyer)</h3>
     <ul>
-      <li>Claim only a lock that pays your wallet the ANET (L1) you paid for, under your hash, while its deadline is ahead. Check it on two nodes; both must show the same lock: <code>GET https://explorer.a-network.net/htlc/ID</code> and <code>GET https://anet-private-mainnet.onrender.com/htlc/ID</code>.</li>
+      <li>Claim only a lock that pays your wallet the ANET (L1) you paid for, under your hash, while its deadline is ahead. Check it on two nodes; both must show the same lock: <code>GET https://explorer.a-network.net/htlc/ID</code> and <code>GET https://follower.a-network.net/htlc/ID</code>.</li>
       <li><code>recipient</code> your wallet, <code>amount_ants</code> what you bought, <code>hashlock</code> the one in your file, <code>status</code> open, <code>pending</code> false, <code>deadline</code> ahead.</li>
       <li>Then send <code>POST https://explorer.a-network.net/htlc/claim</code> with <code>{"id":"ID","preimage":"SECRET"}</code> (content type JSON). Unsigned and free.</li>
       <li>Layer 1 refuses a claim from the lock’s deadline; then the trade unwinds and both sides get their funds back.</li>
@@ -249,7 +249,7 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-bsc-claim-title">Get paid on BNB Chain (seller)</h3>
     <ul>
-      <li>Once the buyer’s claim is sealed, any node shows its secret as <code>preimage</code>: <code>GET https://anet-private-mainnet.onrender.com/htlc/ID</code>.</li>
+      <li>Once the buyer’s claim is sealed, any node shows its secret as <code>preimage</code>: <code>GET https://follower.a-network.net/htlc/ID</code> (Fly.io, outside Render) or <code>https://anet-private-mainnet.onrender.com/htlc/ID</code>.</li>
       <li>On the contract’s Write Contract tab, call <strong>claim</strong> with the payment’s lock id and <code>0x</code> + that preimage, before the payment’s timelock.</li>
       <li>The payment goes to your payout address, whoever sends the transaction. A wrong secret is refused before anything is sent.</li>
     </ul>
@@ -271,7 +271,7 @@
     <ul>
       <li><strong>AnetAtomicSwap v2</strong> (BNB Smart Chain, chain id 56): <code>0x674b4843193178e9b449aebdddd86b43eab763a5</code>, source verified on BscScan, no owner, admin, pause or upgrade.</li>
       <li><strong>Tokens:</strong> USDT <code>0x55d398326f99059fF775485246999027B3197955</code>, USDC <code>0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d</code>, wANET <code>0x791055A7d52AA392eaE8De04250497f33807E46A</code>.</li>
-      <li><strong>Layer 1:</strong> claims and refunds go to the block producer, <code>https://explorer.a-network.net</code>. Followers only read: <code>https://anet-private-mainnet.onrender.com</code> or your own node.</li>
+      <li><strong>Layer 1:</strong> claims and refunds go to the block producer, <code>https://explorer.a-network.net</code>. Followers only read: <code>https://follower.a-network.net</code> (Fly.io), <code>https://anet-private-mainnet.onrender.com</code> (Render) or your own node.</li>
       <li>Check every address on BscScan before you sign.</li>
     </ul>
   </div>

@@ -19,7 +19,8 @@
 
   const L1 = 'https://explorer.a-network.net';
   // An independent ANET Core follower: the buyer reveals the secret only for a lock it also shows sealed.
-  const L1_FOLLOWER = 'https://anet-private-mainnet.onrender.com';
+  // Independent followers, each verifying every block itself: A Network's external follower on Fly.io, then its standby on Render.
+  const L1_FOLLOWERS = Object.freeze(['https://follower.a-network.net', 'https://anet-private-mainnet.onrender.com']);
   const P2P_API = 'https://api.a-network.net/p2p';
   const AIP5_HEIGHT = 60000;
   const ETA_WINDOW = 1000; // blocks whose average block time dates the opening (about 3 days)
@@ -235,6 +236,11 @@
     return true;
   }
 
+  /** Whether the followers confirm `mine`: one showing it the same suffices; one that disagrees stops everything. */
+  function followersAgree(mine, views) {
+    return views.map((view) => sameLock(mine, view)).some(Boolean);
+  }
+
   const hexOf = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
   const sha256Hex = async (hex) => hexOf(new Uint8Array(await root.crypto.subtle.digest('SHA-256', new Uint8Array(hex.match(/../g).map((h) => parseInt(h, 16))))));
 
@@ -246,7 +252,7 @@
 
   root.AnetP2P = {
     SWAP_CONTRACT, TOKENS, WALLET_FEE_ADDRESS, toUnits, fromUnits, payment, withFee, walletFeeDue, lockCall, lockIdOf, decodeLock,
-    htlcPayload, swapRef, quoteTimelock, claimable, sameLock, acceptTimelock, revealedSecret, blockEta, open: () => {},
+    htlcPayload, swapRef, quoteTimelock, claimable, sameLock, followersAgree, acceptTimelock, revealedSecret, blockEta, open: () => {},
   };
 
   const doc = root.document;
@@ -572,7 +578,11 @@
       && nowS() < t.bsc_timelock && !ui.l1Secrets[t.id]);
     await Promise.all(waiting.map(async (t) => {
       const path = `/htlc/${encodeURIComponent(t.l1_lock_id)}`;
-      const secret = await revealedSecret(await l1Get(path).catch(() => l1Get(path, L1_FOLLOWER)).catch(() => null), t.hashlock);
+      let secret = null;
+      for (const base of [L1, ...L1_FOLLOWERS]) {
+        secret = await revealedSecret(await l1Get(path, base).catch(() => null), t.hashlock);
+        if (secret) break;
+      }
       if (secret) ui.l1Secrets[t.id] = secret;
     }));
   }
@@ -904,10 +914,10 @@
     const record = secrets()[trade.hashlock];
     if (!record || !record.secret) throw new Error('This browser does not have the secret. Import your secret file.');
     const path = `/htlc/${encodeURIComponent(trade.l1_lock_id)}`;
-    const [htlc, health, theirs] = await Promise.all([l1Get(path), l1Get('/health'), l1Get(path, L1_FOLLOWER).catch(() => null)]);
+    const [htlc, health, theirs] = await Promise.all([l1Get(path), l1Get('/health'), Promise.all(L1_FOLLOWERS.map((base) => l1Get(path, base).catch(() => null)))]);
     // The secret is revealed only for a sealed lock that pays this browser's wallet exactly what it paid for, and
     // that an independent node also shows sealed: otherwise it waits (a few minutes at most while it catches up).
-    if (!claimable(record, trade, htlc, Number(health.latest_block_height), Date.now()) || !sameLock(htlc, theirs)) return false;
+    if (!claimable(record, trade, htlc, Number(health.latest_block_height), Date.now()) || !followersAgree(htlc, theirs)) return false;
     const unlocks = Array.isArray(htlc.unlocks) ? htlc.unlocks : [];
     if (unlocks.length) {
       const dates = unlocks.map((u) => `${anet(u.ants, 4)} on ${new Date(Number(u.unlock_ms)).toISOString().slice(0, 10)}`).join(', ');
