@@ -205,7 +205,7 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-first-title">Your funds</h3>
     <ul>
-      <li>Nobody can move a locked payment except to the seller (with the secret) or back to the buyer (after the time limit), A Network included.</li>
+      <li>Nobody can move a locked payment except to the seller (with the secret) or back to the buyer (after the time limit), A Network included. The payment token’s issuer keeps its own powers over its token.</li>
       <li><strong>Buyer:</strong> keep the secret file the DEX page saved (<code>anet-p2p-secret-xxxxxxxx.json</code>). It holds your secret and your payment’s lock id. Without the secret the trade can only unwind: your payment comes back after 72 hours.</li>
       <li><strong>Seller:</strong> you need the Layer 1 lock id (ANET Core Wallet activity) and the payment’s lock id on BNB Chain.</li>
       <li>A Network never asks for your recovery phrase or private key, and never sends you a recovery link.</li>
@@ -291,7 +291,8 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-limits-title">Limits</h3>
     <ul>
-      <li><strong>Layer 1 writes go to its block producer;</strong> followers only read. If the producer is down, Layer 1 claims and refunds wait until it is back; nothing is lost.</li>
+      <li><strong>Layer 1 writes go to its block producer,</strong> operated by A Network; followers only read. If the producer is down, Layer 1 claims and refunds wait until it is back.</li>
+      <li><strong>Seller:</strong> once the buyer’s claim is sealed, its secret is on every Layer 1 node. Claim on BNB Chain before the payment’s time limit (at least 12 hours later); after it, the buyer can refund and you are left unpaid.</li>
       <li><strong>A claim counts once sealed.</strong> From ANET Core 0.12.2 a node shows a claim’s secret only once sealed; before that a producer restart can drop it, and it is sent again while its deadline is ahead.</li>
       <li><strong>BNB Chain is independent of A Network:</strong> any RPC, BscScan or wallet sends these calls at any time.</li>
       <li><strong>Time limits are firm:</strong> after them only the refunds remain.</li>

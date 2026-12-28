@@ -297,7 +297,7 @@
     <ul>
       <li>Each trade is an atomic swap between two chains under one secret. The buyer locks the payment in the AnetAtomicSwap contract on BNB Chain, payable to the seller's EVM wallet, under <code>sha256(secret)</code>; only the buyer knows the secret.</li>
       <li>The seller locks the ANET (L1) on Layer 1 (AIP-5), payable to the buyer, under the same hash. The buyer claims it with the secret, which makes the secret public on Layer 1, and the seller is paid on BNB Chain with that secret: by A Network's keeper, by the seller or by anyone.</li>
-      <li>Both sides are paid, or both get their funds back. A Network never holds trading funds: no person, A Network included, can move a locked payment anywhere except to the seller (with the secret) or back to the buyer (after the time limit).</li>
+      <li>By design, both sides are paid or both get their funds back, provided each side (or the keeper) acts before its time limit and the Layer 1 block producer follows its published rules (see Known limitations). A Network never holds trading funds: the contract has no owner and the Layer 1 escrow has no key, so no person, A Network included, can move a locked payment anywhere except to the seller (with the secret) or back to the buyer (after the time limit).</li>
       <li>Native ANET (L1) trades as it is, with no wrapping. wANET is a separate BEP-20 token on BNB Chain and one of the three payment assets.</li>
     </ul>
   </div>
@@ -380,7 +380,9 @@
     <h3 id="tip-limits-title">Known limitations</h3>
     <ul>
       <li><strong>Offers and matching</strong> live on A Network's API. If it is down, no new trade starts; locked funds can still be claimed or refunded on both chains without it, through BscScan's contract page and any Layer 1 node.</li>
-      <li><strong>Layer 1 blocks:</strong> one block producer with a standby; independent follower nodes verify every block. While the producer is down, Layer 1 claims and refunds wait.</li>
+      <li><strong>Layer 1 blocks:</strong> one block producer, operated by A Network, with a standby; independent follower nodes verify every block. While the producer is down, Layer 1 claims and refunds wait. Its timing rules (the claim deadline, never sealing a claim late) are producer policy that followers do not check, so they rely on the producer being honest.</li>
+      <li><strong>Seller's time limit:</strong> once the buyer's Layer 1 claim is sealed, the seller is paid on BNB Chain by the keeper, by the seller or by anyone with the public secret, before the payment's time limit (at least 12 hours later). If nobody claims by then, the buyer can refund and the seller loses that trade's payment; the recovery guide shows how to claim without A Network.</li>
+      <li><strong>Payment tokens:</strong> USDT and USDC are issued by third parties, and USDC on BNB Chain is an upgradeable contract its issuer controls. An issuer restriction on an address or on the contract could block a claim or a refund. wANET has no owner.</li>
       <li><strong>Waiting:</strong> a buyer whose seller never locks waits until the payment's time limit, up to 72 hours, for the refund. The seller must act within the 36-hour window; the website shows the time left.</li>
       <li><strong>Payment:</strong> USDT, USDC or wANET on BNB Chain only. No fiat, cards or bank transfers.</li>
       <li><strong>Prices:</strong> set by sellers. There is no price oracle and no guarantee that a price reflects any market.</li>
@@ -394,7 +396,7 @@
     <ul>
       <li><strong>P2P API and keeper</strong> (<code>api.a-network.net</code>, on Render): offers, quotes and trade records. If unavailable, no new trades; settlement and refunds stay possible on-chain.</li>
       <li><strong>Website and ANET Core Wallet</strong> (GitHub Pages and the browser stores): same as above.</li>
-      <li><strong>Layer 1 block producer and standby</strong> (on Render): if unavailable, Layer 1 actions wait; nothing is lost.</li>
+      <li><strong>Layer 1 block producer and standby</strong> (on Render, operated by A Network): every Layer 1 write goes through this one producer. If unavailable, Layer 1 actions wait; a long outage can run past a time limit (see Known limitations).</li>
       <li><strong>Opening check:</strong> an independent follower node run by A Network must agree with the producer on block 60,000; until both agree, the market does not open.</li>
       <li><strong>BNB Chain nodes:</strong> the keeper reads and sends through the configured node, then fallbacks (A Network's relay, PublicNode); one node's outage does not hold a claim back.</li>
       <li><strong>Reference prices:</strong> DexScreener, GeckoTerminal and CoinGecko. If unavailable, prices are hidden; trading is unaffected.</li>

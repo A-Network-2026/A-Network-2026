@@ -4,7 +4,8 @@
 fixed at deployment. A buyer pays in it for Layer 1 ANET sold by any wallet that holds unlocked ANET
 (White Paper v6.0, AIP-7; ANET still vesting goes only to buyers with 1,000 sessions); the
 Layer 1 side (AIP-5, built separately) locks the ANET to the buyer under the **same sha256
-hashlock**. Either both sides settle, or both are refunded. Version 2 charges a fixed **0.25 % fee**,
+hashlock**. By design either both sides settle or both are refunded, provided each side acts before its time
+limit and the Layer 1 block producer follows AIP-5. Version 2 charges a fixed **0.25 % fee**,
 paid by the buyer on top of the price and kept only when a trade completes (see Fee).
 
 | Token | BNB Chain address | Decimals |

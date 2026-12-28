@@ -111,9 +111,15 @@ Each BNB Chain call is simulated first, so a refused call costs nothing. Setting
 
 ## 4. Limits
 
-- **Layer 1 writes go to its block producer.** Followers only read (AIP-5 §2.6). If the producer is down, Layer 1
-  claims and refunds wait until it is back; nothing is lost, and a Layer 1 refund needs the expiry height, which
-  only blocks reach.
+- **Layer 1 writes go to its block producer**, operated by A Network. Followers only read (AIP-5 §2.6). If the
+  producer is down, Layer 1 claims and refunds wait until it is back, and a Layer 1 refund needs the expiry height,
+  which only blocks reach. The producer's timing rules (claim deadline, no late sealing) are its policy, not
+  consensus: followers do not check them.
+- **Sellers: claim before the timelock.** Once the buyer's claim is sealed, its secret is on every Layer 1 node.
+  Claim on BNB Chain before the payment's timelock (at least 12 hours later); after it the buyer can refund, and the
+  seller is left unpaid.
+- **Token issuers keep their powers.** USDC on BNB Chain is an upgradeable contract its issuer controls; an issuer
+  restriction on an address or on the contract could block a claim or a refund. wANET has no owner.
 - **A claim counts once sealed.** From ANET Core 0.12.2 a node shows a claim's secret only once its block is sealed;
   until then the claim can still be dropped by a producer restart, and is then sent again if its deadline is ahead.
 - **BNB Chain is independent of A Network**: any RPC, BscScan or wallet can send these calls at any time.
