@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>P2P recovery: claim or refund without A Network | A Network</title>
+  <meta name="description" content="Claim or refund a P2P trade yourself, with no A Network website, API, keeper or account: verified contract addresses, BscScan steps, Layer 1 requests and a script, by level.">
+  <link rel="canonical" href="https://a-network.net/p2p/recover/">
+  <link rel="icon" type="image/png" href="../../logo.png">
+  <link rel="manifest" href="../../site.webmanifest">
+  <link rel="stylesheet" href="../../assets/css/anet-ui.css?v=20261206">
+  <script src="../../assets/js/theme-init.js?v=20261221"></script>
+  <link rel="stylesheet" href="../../assets/css/fund.css?v=20261213">
+  <link rel="stylesheet" href="../../assets/css/guide.css?v=20261219">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../../index.html"><img src="../../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../../dex.html">DEX</a>
+        <a href="../../identity/">NFT Identity</a>
+        <a href="../../marketplace/">Marketplace</a>
+        <a href="../../domains.html">Names</a>
+        <a href="../../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page fund guide">
+    <section class="page-hero" aria-labelledby="recover-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      </div>
+      <h1 id="recover-title">P2P recovery</h1>
+      <p class="lead">Claim or refund without A Network. <button type="button" class="tip-btn" aria-label="About recovery" aria-expanded="false" aria-controls="tip-about"></button></p>
+      <ul class="chips" aria-label="Summary">
+        <li class="good">No account needed</li>
+        <li class="good">Works if this site is down</li>
+        <li class="plain">Tested on testnet</li>
+      </ul>
+    </section>
+
+    <nav class="card" aria-label="Choose your level">
+      <ul class="chips guide-jump" aria-label="Recovery by level">
+        <li><a href="#first">First time</a></li>
+        <li><a href="#beginner">Beginner</a></li>
+        <li><a href="#expert">Expert</a></li>
+        <li><a href="#pro">Pro</a></li>
+      </ul>
+    </nav>
+
+    <section class="card" id="first" aria-labelledby="first-title">
+      <div class="card-head">
+        <h2 id="first-title">First time</h2>
+        <button type="button" class="tip-btn" aria-label="About your funds" aria-expanded="false" aria-controls="tip-first"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-label">Your funds</span><span class="row-value">Never held by A Network</span></li>
+        <li><span class="row-label">If this site is down</span><span class="row-value">BscScan and Layer 1</span></li>
+        <li><span class="row-label">Keep</span><span class="row-value">Your secret file</span></li>
+        <li><span class="row-label">Never share</span><span class="row-value">Recovery phrase or key</span></li>
+      </ul>
+      <div class="fund-actions">
+        <a class="btn btn-alt btn-sm" href="https://github.com/A-Network-2026/A-Network-2026/blob/main/contracts/P2P_RECOVERY.md" target="_blank" rel="noopener noreferrer">Guide on GitHub</a>
+      </div>
+    </section>
+
+    <section class="card" id="beginner" aria-labelledby="beginner-title">
+      <div class="card-head">
+        <h2 id="beginner-title">Beginner: what to do</h2>
+        <button type="button" class="tip-btn" aria-label="About the four cases" aria-expanded="false" aria-controls="tip-cases"></button>
+      </div>
+      <ol class="list">
+        <li><span class="step-num">1</span><span class="row-main"><span>Seller never locked</span><span class="row-sub">Buyer: refund on BNB Chain · after 72 hours</span></span><button type="button" class="tip-btn" aria-label="Refund a payment" aria-expanded="false" aria-controls="tip-bsc-refund"></button></li>
+        <li><span class="step-num">2</span><span class="row-main"><span>Seller locked for you</span><span class="row-sub">Buyer: claim on Layer 1 · before the deadline</span></span><button type="button" class="tip-btn" aria-label="Claim on Layer 1" aria-expanded="false" aria-controls="tip-l1-claim"></button></li>
+        <li><span class="step-num">3</span><span class="row-main"><span>Buyer claimed</span><span class="row-sub">Seller: claim on BNB Chain · before 72 hours</span></span><button type="button" class="tip-btn" aria-label="Get paid on BNB Chain" aria-expanded="false" aria-controls="tip-bsc-claim"></button></li>
+        <li><span class="step-num">4</span><span class="row-main"><span>Buyer never claimed</span><span class="row-sub">Seller: refund on Layer 1 · from the expiry</span></span><button type="button" class="tip-btn" aria-label="Refund on Layer 1" aria-expanded="false" aria-controls="tip-l1-refund"></button></li>
+      </ol>
+    </section>
+
+    <section class="card" id="expert" aria-labelledby="expert-title">
+      <div class="card-head">
+        <h2 id="expert-title">Expert: verified addresses</h2>
+        <button type="button" class="tip-btn" aria-label="About the addresses" aria-expanded="false" aria-controls="tip-addresses"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-label">Swap contract</span><span class="row-value"><code>0x674b…63a5</code></span></li>
+        <li><span class="row-label">Claims and refunds</span><span class="row-value"><code>explorer.a-network.net</code></span></li>
+        <li><span class="row-label">Independent reads</span><span class="row-value">Follower or your node</span></li>
+        <li><span class="row-label">Gas</span><span class="row-value">Any wallet with BNB</span></li>
+      </ul>
+      <div class="fund-actions">
+        <a class="btn btn-alt btn-sm" href="https://bscscan.com/address/0x674b4843193178e9b449aebdddd86b43eab763a5#writeContract" target="_blank" rel="noopener noreferrer">Write Contract</a>
+        <a class="btn btn-alt btn-sm" href="../../node/">Run a node</a>
+      </div>
+    </section>
+
+    <section class="card" id="pro" aria-labelledby="pro-title">
+      <div class="card-head">
+        <h2 id="pro-title">Pro: one command</h2>
+        <button type="button" class="tip-btn" aria-label="About the recovery script" aria-expanded="false" aria-controls="tip-script"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-label">Script</span><span class="row-value"><code>p2p-recover.mjs</code></span></li>
+        <li><span class="row-label">Needs</span><span class="row-value">Node 18+, ethers 6</span></li>
+        <li><span class="row-label">Refused calls</span><span class="row-value">Cost nothing</span></li>
+      </ul>
+      <div class="fund-actions">
+        <a class="btn btn-alt btn-sm" href="https://github.com/A-Network-2026/A-Network-2026/blob/main/contracts/scripts/p2p-recover.mjs" target="_blank" rel="noopener noreferrer">Script on GitHub</a>
+      </div>
+    </section>
+
+    <section class="card" id="limits" aria-labelledby="limits-title">
+      <div class="card-head">
+        <h2 id="limits-title">Limits</h2>
+        <button type="button" class="tip-btn" aria-label="About the limits" aria-expanded="false" aria-controls="tip-limits"></button>
+      </div>
+      <ul class="list">
+        <li><span class="row-label">Layer 1 writes</span><span class="row-value">Its block producer</span></li>
+        <li><span class="row-label">BNB Chain</span><span class="row-value">Independent of A Network</span></li>
+        <li><span class="row-label">Time limits</span><span class="row-value">Firm</span></li>
+      </ul>
+      <div class="fund-actions">
+        <a class="btn btn-alt btn-sm" href="../">Facts and risks</a>
+        <a class="btn btn-alt btn-sm" href="../../guide/#p2p">Guide</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-network">
+        <p id="ft-network" class="footer-title">Network</p>
+        <a href="../../whitepaper.html">Whitepaper</a>
+        <a href="../../post-quantum-roadmap/">Post-quantum roadmap</a>
+        <a href="../../tokenomics/">Tokenomics</a>
+        <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
+        <a href="../../reserves.html">Proof of reserves</a>
+        <a href="../../miners.html">Miners</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer">Chain archive</a>
+        <a href="../../node/">Run a node</a>
+        <a href="../../wanet/">wANET (BNB Chain)</a>
+      </nav>
+      <nav aria-labelledby="ft-apps">
+        <p id="ft-apps" class="footer-title">Apps</p>
+        <a href="../../dex.html">DEX</a>
+        <a href="https://wallet.a-network.net/">Wallet</a>
+        <a href="../../identity/">NFT Identity</a>
+        <a href="../../marketplace/">Marketplace</a>
+        <a href="../../domains.html">Names</a>
+        <a href="../../nft.html">NFT gallery</a>
+        <a href="../../portal.html">Member Portal</a>
+      </nav>
+      <nav aria-labelledby="ft-learn">
+        <p id="ft-learn" class="footer-title">Learn</p>
+        <a href="../../guide/">Guide</a>
+        <a href="../../developers/">Developers</a>
+        <a href="../../ants-program.html">ANTS Program</a>
+        <a href="../../web4.html">Web4</a>
+        <a href="../../web5.html">Web5</a>
+        <a href="../../support.html">Support</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <nav aria-labelledby="ft-legal">
+        <p id="ft-legal" class="footer-title">Legal</p>
+        <a href="../../terms.html">Terms of Service</a>
+        <a href="../../privacy.html">Privacy Policy</a>
+        <a href="../../nft-identity-terms.html">NFT Identity Terms</a>
+        <a href="../../nft-payment-policy.html">Payment Policy</a>
+        <a href="../../badge-policy.html">Badge Policy</a>
+        <a href="../../marketplace-terms.html">Marketplace Terms</a>
+        <a href="../../wallet-extension-privacy.html">Wallet Extension Privacy</a>
+        <a href="../../delete-account.html">Delete Account</a>
+      </nav>
+    </div>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">Not financial advice. Prices come only from the market and are not guaranteed.</p>
+  </footer>
+
+  <div id="tip-about" class="tip" role="dialog" aria-labelledby="tip-about-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-about-title">About recovery</h3>
+    <ul>
+      <li>Every P2P trade is an atomic swap: the payment waits in the AnetAtomicSwap contract on BNB Chain and the ANET (L1) in an AIP-5 lock on Layer 1. A Network never holds either.</li>
+      <li>This page shows how to claim or refund them yourself, with no A Network website, API, keeper or account, as long as the two blockchains run. The same guide is on GitHub, so it stays reachable if a-network.net is down.</li>
+      <li>Tested end to end on the public testnets on 28 December 2026 with exactly these steps. These are internal tests by A Network, not an independent security audit.</li>
+    </ul>
+  </div>
+
+  <div id="tip-first" class="tip" role="dialog" aria-labelledby="tip-first-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-first-title">Your funds</h3>
+    <ul>
+      <li>Nobody can move a locked payment except to the seller (with the secret) or back to the buyer (after the time limit), A Network included.</li>
+      <li><strong>Buyer:</strong> keep the secret file the DEX page saved (<code>anet-p2p-secret-xxxxxxxx.json</code>). It holds your secret and your payment’s lock id. Without the secret the trade can only unwind: your payment comes back after 72 hours.</li>
+      <li><strong>Seller:</strong> you need the Layer 1 lock id (ANET Core Wallet activity) and the payment’s lock id on BNB Chain.</li>
+      <li>A Network never asks for your recovery phrase or private key, and never sends you a recovery link.</li>
+    </ul>
+  </div>
+
+  <div id="tip-cases" class="tip" role="dialog" aria-labelledby="tip-cases-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-cases-title">The four cases</h3>
+    <ul>
+      <li>Each lock has a time limit: the payment 72 hours on BNB Chain; the ANET (L1) a deadline (12 hours before the payment’s limit) and an expiry height on Layer 1.</li>
+      <li>Claims come before those limits, refunds after them. A lock settles once and never both ways.</li>
+      <li>Anyone can send a claim or a refund; it pays only the lock’s recipient (claim) or sender (refund).</li>
+    </ul>
+  </div>
+
+  <div id="tip-bsc-refund" class="tip" role="dialog" aria-labelledby="tip-bsc-refund-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-bsc-refund-title">Refund a payment (BNB Chain)</h3>
+    <ul>
+      <li>Open the contract’s Write Contract tab on BscScan and press Connect to Web3 (any wallet with a little BNB for gas).</li>
+      <li>In <strong>refund</strong>, enter the lock id: <code>0x</code> and the 64 hex characters of <code>bsc_lock_id</code> in your secret file. Press Write and confirm.</li>
+      <li>Before the timelock the contract refuses it (<code>not expired</code>) and nothing is sent. After it, the amount and the 0.25% fee go back to the buyer.</li>
+      <li>Check first: Read Contract, <code>getLock(id)</code>: <code>state</code> 1 open, 2 claimed, 3 refunded; <code>timelock</code> in Unix time.</li>
+    </ul>
+    <p class="tip-links"><a href="https://bscscan.com/address/0x674b4843193178e9b449aebdddd86b43eab763a5#writeContract" target="_blank" rel="noopener noreferrer">Write Contract ↗</a></p>
+  </div>
+
+  <div id="tip-l1-claim" class="tip" role="dialog" aria-labelledby="tip-l1-claim-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-l1-claim-title">Claim on Layer 1 (buyer)</h3>
+    <ul>
+      <li>Claim only a lock that pays your wallet the ANET (L1) you paid for, under your hash, while its deadline is ahead. Check it on two nodes; both must show the same lock: <code>GET https://explorer.a-network.net/htlc/ID</code> and <code>GET https://anet-private-mainnet.onrender.com/htlc/ID</code>.</li>
+      <li><code>recipient</code> your wallet, <code>amount_ants</code> what you bought, <code>hashlock</code> the one in your file, <code>status</code> open, <code>pending</code> false, <code>deadline</code> ahead.</li>
+      <li>Then send <code>POST https://explorer.a-network.net/htlc/claim</code> with <code>{"id":"ID","preimage":"SECRET"}</code> (content type JSON). Unsigned and free.</li>
+      <li>Layer 1 refuses a claim from the lock’s deadline; then the trade unwinds and both sides get their funds back.</li>
+    </ul>
+  </div>
+
+  <div id="tip-bsc-claim" class="tip" role="dialog" aria-labelledby="tip-bsc-claim-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-bsc-claim-title">Get paid on BNB Chain (seller)</h3>
+    <ul>
+      <li>Once the buyer’s claim is sealed, any node shows its secret as <code>preimage</code>: <code>GET https://anet-private-mainnet.onrender.com/htlc/ID</code>.</li>
+      <li>On the contract’s Write Contract tab, call <strong>claim</strong> with the payment’s lock id and <code>0x</code> + that preimage, before the payment’s timelock.</li>
+      <li>The payment goes to your payout address, whoever sends the transaction. A wrong secret is refused before anything is sent.</li>
+    </ul>
+    <p class="tip-links"><a href="https://bscscan.com/address/0x674b4843193178e9b449aebdddd86b43eab763a5#writeContract" target="_blank" rel="noopener noreferrer">Write Contract ↗</a></p>
+  </div>
+
+  <div id="tip-l1-refund" class="tip" role="dialog" aria-labelledby="tip-l1-refund-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-l1-refund-title">Refund on Layer 1 (seller)</h3>
+    <ul>
+      <li>From the lock’s <code>expiry_height</code> (compare with <code>latest_block_height</code> + 1 in <code>GET /health</code>), send <code>POST https://explorer.a-network.net/htlc/refund</code> with <code>{"id":"ID"}</code>.</li>
+      <li>Unsigned and free; it pays only the lock’s sender.</li>
+    </ul>
+  </div>
+
+  <div id="tip-addresses" class="tip" role="dialog" aria-labelledby="tip-addresses-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-addresses-title">Verified addresses</h3>
+    <ul>
+      <li><strong>AnetAtomicSwap v2</strong> (BNB Smart Chain, chain id 56): <code>0x674b4843193178e9b449aebdddd86b43eab763a5</code>, source verified on BscScan, no owner, admin, pause or upgrade.</li>
+      <li><strong>Tokens:</strong> USDT <code>0x55d398326f99059fF775485246999027B3197955</code>, USDC <code>0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d</code>, wANET <code>0x791055A7d52AA392eaE8De04250497f33807E46A</code>.</li>
+      <li><strong>Layer 1:</strong> claims and refunds go to the block producer, <code>https://explorer.a-network.net</code>. Followers only read: <code>https://anet-private-mainnet.onrender.com</code> or your own node.</li>
+      <li>Check every address on BscScan before you sign.</li>
+    </ul>
+  </div>
+
+  <div id="tip-script" class="tip" role="dialog" aria-labelledby="tip-script-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-script-title">The recovery script</h3>
+    <ul>
+      <li>In an empty folder: <code>npm install ethers@6</code>, then save <code>p2p-recover.mjs</code> from GitHub there.</li>
+      <li><code>node p2p-recover.mjs status BNB_LOCK_ID</code> · <code>P2P_KEY=0x… node p2p-recover.mjs refund BNB_LOCK_ID</code> · <code>P2P_KEY=0x… node p2p-recover.mjs claim BNB_LOCK_ID SECRET</code>.</li>
+      <li><code>node p2p-recover.mjs l1-status ID</code> · <code>l1-claim ID SECRET</code> · <code>l1-refund ID</code>.</li>
+      <li><code>P2P_KEY</code> only pays the gas and receives nothing. Each BNB Chain call is simulated first, so a refused one costs nothing. Settings: <code>BSC_RPC</code>, <code>SWAP</code>, <code>CHAIN_ID</code>, <code>L1_NODE</code>.</li>
+    </ul>
+  </div>
+
+  <div id="tip-limits" class="tip" role="dialog" aria-labelledby="tip-limits-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-limits-title">Limits</h3>
+    <ul>
+      <li><strong>Layer 1 writes go to its block producer;</strong> followers only read. If the producer is down, Layer 1 claims and refunds wait until it is back; nothing is lost.</li>
+      <li><strong>A claim counts once sealed.</strong> From ANET Core 0.12.2 a node shows a claim’s secret only once sealed; before that a producer restart can drop it, and it is sent again while its deadline is ahead.</li>
+      <li><strong>BNB Chain is independent of A Network:</strong> any RPC, BscScan or wallet sends these calls at any time.</li>
+      <li><strong>Time limits are firm:</strong> after them only the refunds remain.</li>
+    </ul>
+  </div>
+
+  <script src="../../assets/js/anet-ui.js?v=20261203-frame"></script>
+</body>
+</html>

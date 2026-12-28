@@ -7,7 +7,7 @@
   <title>A Network DEX | Native Layer 1 Decentralized Exchange</title>
   <meta name="description" content="Trade on the A Network native Layer 1 DEX. Swap ANET, provide liquidity, and use one-way native-to-external bridge workflows under the v4.4 policy.">
   <meta name="theme-color" content="#ffffff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://explorer.a-network.net https://api.a-network.net https://rpc.a-network.net https://bsc-dataseed.binance.org https://bsc-dataseed1.defibit.io https://bsc-dataseed1.ninicoin.io https://bsc-rpc.publicnode.com https://1rpc.io https://bsc.meowrpc.com https://ethereum-rpc.publicnode.com https://eth.drpc.org https://eth.meowrpc.com https://eth-mainnet.public.blastapi.io https://solana-rpc.publicnode.com https://api.mainnet-beta.solana.com https://lite-api.jup.ag https://api.dexscreener.com https://api.coingecko.com https://api.binance.com; frame-src https://widget.rango.exchange; manifest-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://explorer.a-network.net https://anet-private-mainnet.onrender.com https://api.a-network.net https://rpc.a-network.net https://bsc-dataseed.binance.org https://bsc-dataseed1.defibit.io https://bsc-dataseed1.ninicoin.io https://bsc-rpc.publicnode.com https://1rpc.io https://bsc.meowrpc.com https://ethereum-rpc.publicnode.com https://eth.drpc.org https://eth.meowrpc.com https://eth-mainnet.public.blastapi.io https://solana-rpc.publicnode.com https://api.mainnet-beta.solana.com https://lite-api.jup.ag https://api.dexscreener.com https://api.coingecko.com https://api.binance.com; frame-src https://widget.rango.exchange; manifest-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network">
@@ -1167,6 +1167,7 @@
       <li>The seller signs each sale in ANET Core Wallet; the A Network app does not sign trades (White Paper v6.1). Every step is recorded on Layer 1 and BNB Chain.</li>
       <li>Mined ANET (L1) that is still vesting (AIP-2) can only go to buyers whose wallet has 1,000 sessions, and it keeps its unlock dates. Unlocked ANET (L1) can go to any buyer.</li>
       <li>Trading opens by itself at Layer 1 block 60,000 (AIP-5) once its readiness review has passed: written legal confirmation and trades on the public testnet. It has no independent security review. Layer 1 swaps (AIP-5) activate at block 60,000; that block alone does not open the market (owner decision, 28 December 2026).</li>
+      <li>If new trades are ever paused, trades already started still settle and refund as usual, here or <a href="p2p/recover/">without A Network</a>.</li>
     </ul>
     <p class="tip-links"><a href="p2p/">Facts and risks</a> · <a href="guide/#p2p">P2P guide</a> · <a href="whitepaper.html#p2p-market">White Paper, Section 22</a></p>
   </div>
@@ -1247,7 +1248,7 @@
   <script src="assets/js/dex-bridge.js?v=20261211-aip2"></script>
   <script src="assets/js/dex-rango.js?v=20261204"></script>
   <script src="assets/js/wanet.js?v=20261221-acw"></script>
-  <script src="assets/js/dex-p2p.js?v=20261228-b60000"></script>
+  <script src="assets/js/dex-p2p.js?v=20261228-verify"></script>
 
 </body>
 </html>

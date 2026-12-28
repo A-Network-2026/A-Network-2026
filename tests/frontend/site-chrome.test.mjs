@@ -26,10 +26,11 @@ const pages = [
   'tokenomics/index.html',
   'post-quantum-roadmap/index.html',
   'p2p/index.html',
+  'p2p/recover/index.html',
   ...fs.readdirSync(path.join(ROOT, 'developers')).filter((f) => f.endsWith('.html')).map((f) => `developers/${f}`),
 ];
-// Root-relative form of local links, so 'dex.html', '../dex.html' and '/dex.html' compare equal.
-const local = (html) => html.replace(/(href|src)="(?:\.\.\/|\/)?(?!https?:|mailto:|#)([^"]*)"/g, '$1="$2"');
+// Root-relative form of local links, so 'dex.html', '../dex.html', '../../dex.html' and '/dex.html' compare equal.
+const local = (html) => html.replace(/(href|src)="(?:(?:\.\.\/)+|\/)?(?!https?:|mailto:|#)([^"]*)"/g, '$1="$2"');
 const block = (html, re) => local((html.match(re) || [''])[0]);
 
 test('every page has the shared app bar links', () => {

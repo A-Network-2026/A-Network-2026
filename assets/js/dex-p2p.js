@@ -18,6 +18,8 @@
   'use strict';
 
   const L1 = 'https://explorer.a-network.net';
+  // An independent ANET Core follower: the buyer reveals the secret only for a lock it also shows sealed.
+  const L1_FOLLOWER = 'https://anet-private-mainnet.onrender.com';
   const P2P_API = 'https://api.a-network.net/p2p';
   const AIP5_HEIGHT = 60000;
   const ETA_WINDOW = 1000; // blocks whose average block time dates the opening (about 3 days)
@@ -219,6 +221,19 @@
     return lock.timelock;
   }
 
+  const LOCK_FIELDS = ['id', 'sender', 'recipient', 'amount_ants', 'hashlock', 'expiry_height', 'deadline', 'status'];
+  /**
+   * Whether the follower (`theirs`, null until it has verified that block) shows the producer's sealed lock
+   * (`mine`) exactly. False while it has not; throws when it shows the same lock differently.
+   */
+  function sameLock(mine, theirs) {
+    if (!theirs) return false;
+    const differs = LOCK_FIELDS.filter((f) => String(theirs[f] ?? '') !== String(mine[f] ?? ''));
+    if (differs.length === 1 && differs[0] === 'status' && theirs.status === 'open') return false; // follower behind
+    if (differs.length) throw new Error('Layer 1 nodes disagree about this lock. Nothing was sent; try again later.');
+    return true;
+  }
+
   const hexOf = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
   const sha256Hex = async (hex) => hexOf(new Uint8Array(await root.crypto.subtle.digest('SHA-256', new Uint8Array(hex.match(/../g).map((h) => parseInt(h, 16))))));
 
@@ -230,7 +245,7 @@
 
   root.AnetP2P = {
     SWAP_CONTRACT, TOKENS, WALLET_FEE_ADDRESS, toUnits, fromUnits, payment, withFee, walletFeeDue, lockCall, lockIdOf, decodeLock,
-    htlcPayload, swapRef, quoteTimelock, claimable, acceptTimelock, revealedSecret, blockEta, open: () => {},
+    htlcPayload, swapRef, quoteTimelock, claimable, sameLock, acceptTimelock, revealedSecret, blockEta, open: () => {},
   };
 
   const doc = root.document;
@@ -263,8 +278,8 @@
     el.textContent = text || '';
   }
 
-  async function l1Get(path) {
-    const res = await fetch(L1 + path, { headers: { accept: 'application/json' } });
+  async function l1Get(path, base = L1) {
+    const res = await fetch(base + path, { headers: { accept: 'application/json' } });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error('Layer 1 is not answering. Try again in a minute.');
     return res.json();
@@ -282,14 +297,15 @@
       try {
         return await api('/trades', body);
       } catch (err) {
-        if (!(err && err.body && err.body.error === 'lock_not_final') || i >= FINALITY_TRIES) throw err;
+        const transient = err && err.body && (err.body.error === 'lock_not_final' || err.body.error === 'bnb_chain_inconsistent');
+        if (!transient || i >= FINALITY_TRIES) throw err;
         setStatus('p2p-buy-status', 'Waiting for BNB Chain to finalize your payment…');
         await new Promise((resolve) => setTimeout(resolve, FINALITY_WAIT_MS));
       }
     }
   }
 
-  const live = () => Boolean(ui.trading && ui.trading.open)
+  const live = () => Boolean(ui.trading && ui.trading.open && !ui.trading.suspended)
     && String(ui.trading.swap_contract).toLowerCase() === SWAP_CONTRACT && ui.height + 1 >= AIP5_HEIGHT;
 
   /* ── Secrets: kept in this browser until the claim ── */
@@ -569,6 +585,9 @@
     if (live()) {
       pill.textContent = 'Live';
       pill.className = 'pill live green';
+    } else if (ui.trading && ui.trading.open && ui.trading.suspended) {
+      pill.textContent = 'New trades paused';
+      pill.className = 'pill amber';
     } else {
       // Owner amendment (28 Dec 2026): it opens by itself at block 60,000 once its readiness review has passed.
       const review = Boolean(ui.trading && ui.trading.review), reached = ui.height + 1 >= AIP5_HEIGHT;
@@ -881,9 +900,11 @@
   async function claim(trade, manual = false) {
     const record = secrets()[trade.hashlock];
     if (!record || !record.secret) throw new Error('This browser does not have the secret. Import your secret file.');
-    const [htlc, health] = await Promise.all([l1Get(`/htlc/${encodeURIComponent(trade.l1_lock_id)}`), l1Get('/health')]);
-    // The secret is revealed only for a sealed lock that pays this browser's wallet exactly what it paid for.
-    if (!claimable(record, trade, htlc, Number(health.latest_block_height), Date.now())) return false;
+    const path = `/htlc/${encodeURIComponent(trade.l1_lock_id)}`;
+    const [htlc, health, theirs] = await Promise.all([l1Get(path), l1Get('/health'), l1Get(path, L1_FOLLOWER).catch(() => null)]);
+    // The secret is revealed only for a sealed lock that pays this browser's wallet exactly what it paid for, and
+    // that an independent node also shows sealed: otherwise it waits (a few minutes at most while it catches up).
+    if (!claimable(record, trade, htlc, Number(health.latest_block_height), Date.now()) || !sameLock(htlc, theirs)) return false;
     const unlocks = Array.isArray(htlc.unlocks) ? htlc.unlocks : [];
     if (unlocks.length) {
       const dates = unlocks.map((u) => `${anet(u.ants, 4)} on ${new Date(Number(u.unlock_ms)).toISOString().slice(0, 10)}`).join(', ');

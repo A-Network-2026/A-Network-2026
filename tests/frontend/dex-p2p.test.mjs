@@ -377,6 +377,16 @@ test('page: the buyer pays only a quote that matches the public offer, and saves
   assert.equal(f.log.sent.length, 1, 'paid once');
 });
 
+test('the secret goes out only for a lock an independent Layer 1 node shows the same; behind waits, different refuses', () => {
+  const mine = { id: 'ab'.repeat(32), sender: SELLER, recipient: WALLET, amount_ants: 100000000, hashlock: 'cd'.repeat(32), expiry_height: 60_100, deadline: '2027-01-14T20:00:00Z', status: 'open', pending: false };
+  assert.equal(P.sameLock(mine, { ...mine }), true);
+  assert.equal(P.sameLock(mine, null), false, 'the follower has not verified that block yet');
+  assert.equal(P.sameLock({ ...mine, status: 'claimed' }, { ...mine }), false, 'the follower is behind');
+  assert.throws(() => P.sameLock(mine, { ...mine, amount_ants: 1 }), /disagree/);
+  assert.throws(() => P.sameLock(mine, { ...mine, recipient: SELLER }), /disagree/);
+  assert.throws(() => P.sameLock({ ...mine, status: 'claimed' }, { ...mine, status: 'refunded' }), /disagree/);
+});
+
 test('page: before block 60,000 an estimated date sits next to the pill, read from two blocks; none from 60,000', async () => {
   const t = loadPage({
     height: 50_713,
@@ -405,4 +415,5 @@ test('page: the market opens by itself at block 60,000 once its readiness review
   assert.equal(await pill({ ...closed, ready: false, review: true }, 60_010), 'Opens after its readiness review');
   assert.equal(await pill({ open: true, ready: true, swap_contract: P.SWAP_CONTRACT }, 60_010), 'Live');
   assert.equal(await pill({ open: true, ready: true, swap_contract: P.SWAP_CONTRACT }, 59_000), 'Opens at block 60,000', 'never live before the block, whatever the API says');
+  assert.equal(await pill({ open: true, ready: true, suspended: true, swap_contract: P.SWAP_CONTRACT }, 60_010), 'New trades paused', 'a suspension stops Buy only');
 });
