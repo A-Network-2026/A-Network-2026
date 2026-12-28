@@ -165,8 +165,8 @@
   const LOCKED = ["Locked ANET is still vesting. It can move only by transfer to a wallet with at least 1,000 sessions, and it keeps its unlock dates there.",
     "Unlocked ANET can go to any address, even a wallet with 0 sessions. It also pays network fees; bridge, wrap, swaps, liquidity, tokens, .ant names, Creator NFTs and bids use unlocked ANET only."];
   const TIPS = {
-    price: ["ANET price", "The USD price of wANET, the BEP-20 mirror of ANET on BNB Chain, in the PancakeSwap v2 ANET/WBNB pool (0xB900…0b6B), as DexScreener reports it. The 24 h change is the pool's. Read once a minute."],
-    mcap: ["Market cap", "Circulating ANET × the ANET price shown (the wANET price of the PancakeSwap v2 ANET/WBNB pool on BNB Chain, from DexScreener).", "Circulating: issued ANET (L1) that is not locked, outstanding − locked, from the node's /supply."],
+    price: ["ANET (L1) price", "No native ANET trade has been completed and verified on Layer 1 yet, so native ANET has no market price. The native P2P market opens at block 60,000 (AIP-5).", "A price will appear here only from completed, verified native trades: never from an open offer, and never from wANET."],
+    wanet: ["wANET price", "The USD price of wANET, the BEP-20 token on BNB Chain (its contract symbol is ANET), in the PancakeSwap v2 ANET/WBNB pool (0xB900…0b6B), as DexScreener reports it. The 24 h change is the pool's. Read once a minute.", "wANET is a separate market on another chain. Its price is not the price of native ANET (L1)."],
     blocktime: ["Average block time", "The average time between the epoch ends of the latest 64 blocks."],
     fee: ["Network fee", "Every fee-bearing action pays a fixed 25,000 ANTS (0.00025 ANET), as the node's /network/fee reports. Mining sessions, sign-in, reads, NFT Identity issuance and system events pay none.", "A block's fees are split equally over its fee recipients."],
     supply: ["Supply issued", "ANET (L1) issued so far against the fixed cap of 21,000,000 ANET. 1 ANET = 100,000,000 ANTS. Burns never lower the issued total."],
@@ -318,8 +318,8 @@
     const stat = (label, key, value, sub, cls = "") =>
       `<div class="stat"><dt>${esc(label)}${key ? tip(key) : ""}</dt><dd>${value}${sub ? `<span class="sub ${cls}">${sub}</span>` : ""}</dd></div>`;
     return [
-      stat("ANET price", "price", p ? esc(usd(p.priceUsd)) : "—", change != null ? esc(window.AnetWanet.fmtPct(change)) + " (24h)" : "", change < 0 ? "down" : "up"),
-      stat("Market cap", "mcap", p && s ? esc(usd((Number(s.spendable_ants) / 1e8) * p.priceUsd, 0)) : "—", s ? `${esc(short(s.spendable_ants))} ANET circulating` : ""),
+      stat("ANET (L1) price", "price", "—", "No verified market price available"),
+      stat("wANET price", "wanet", p ? esc(usd(p.priceUsd)) : "—", change != null ? esc(window.AnetWanet.fmtPct(change)) + " (24h)" : "", change < 0 ? "down" : "up"),
       stat("Latest block", "", d.latest ? blockA(d.latest.block_height) : "—", d.latest ? esc(timeAgo(toMs(d.latest.epoch_end) / 1000)) : ""),
       stat("Avg block time", "blocktime", d.gap > 0 ? esc(blockTime(d.gap)) : "—", d.gap > 0 ? "latest 64 blocks" : ""),
       stat("Network fee", "fee", `${anet(d.fee)} ANET`, `${num(d.fee)} ANTS, fixed`),
