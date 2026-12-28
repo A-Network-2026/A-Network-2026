@@ -302,3 +302,5 @@ details.raw summary { cursor: pointer; font-size: 13.5px; color: var(--muted); }
 .periods .period { flex: 1; padding: 7px 0; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--text); font: 600 13px var(--font); cursor: pointer; }
 .periods .period.active { background: var(--blue); border-color: var(--blue); color: #fff; }
 .periods .period:disabled { opacity: 0.4; cursor: default; }
+.tok-amt.warn { color: var(--amber); }
+.tok-right .btn.small { margin-top: 4px; }

@@ -474,11 +474,63 @@ function tokenRow({ symbol, name, sub, amount, badge, asset }, list = $('asset-l
   const amt = document.createElement('span'); amt.className = 'tok-amt'; amt.textContent = amount;
   const usd = document.createElement('small'); usd.className = 'tok-usd'; usd.hidden = true;
   amt.usdEl = usd;
-  amt.row = row;
+  amt.row = row; amt.right = right;
   right.append(amt, usd);
   row.append(icon, text, right);
   list.appendChild(row);
   return amt;
+}
+
+/* ── Token approvals (lib/approvals.js): granted through this wallet, live allowance, revoke ── */
+function spenderLabel(a) {
+  const s = String(a.spender).toLowerCase();
+  if (KY() && s === KY().ROUTER.toLowerCase()) return 'KyberSwap router';
+  if (S() && s === S().FEE_ROUTER.toLowerCase()) return 'A Network fee router';
+  if (s === '0x674b4843193178e9b449aebdddd86b43eab763a5') return 'A Network P2P swap';
+  return shortAddr(a.spender);
+}
+async function openApprovals() {
+  show('view-approvals');
+  const list = $('approvals-list'); list.textContent = '';
+  const owner = K() ? K().evmAddress() : '';
+  const items = owner && window.AnetApprovals ? await AnetApprovals.list(owner) : [];
+  $('approvals-empty').hidden = items.length > 0;
+  for (const a of items) {
+    const chain = EVM().CHAINS[a.chainId];
+    if (!chain) continue;
+    const amt = tokenRow({ symbol: a.symbol || 'Token', name: a.symbol || shortAddr(a.token), sub: `${chain.name} · ${spenderLabel(a)}`, amount: '…', badge: a.chainId }, list);
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn small'; btn.textContent = 'Revoke'; btn.hidden = true;
+    btn.addEventListener('click', () => revokeApproval(a, btn, amt));
+    amt.right.appendChild(btn);
+    showAllowance(a, amt, btn);
+  }
+}
+async function showAllowance(a, amt, btn) {
+  try {
+    const v = await AnetApprovals.live(EVM().rpc, a);
+    let text = v === 0n ? 'None' : a.kind === 'all' ? 'All items' : EVM().isUnlimited(v) ? 'Unlimited' : '';
+    if (!text) { const t = await EVM().tokenInfo(a.chainId, a.token).catch(() => null); text = t && t.decimals != null ? `${EVM().formatUnits(v, t.decimals, 6)} ${a.symbol}` : 'Approved'; }
+    amt.textContent = text;
+    amt.classList.toggle('warn', v !== 0n && (a.kind === 'all' || EVM().isUnlimited(v)));
+    btn.hidden = v === 0n;
+  } catch (_) { amt.textContent = 'Unavailable'; btn.hidden = true; }
+}
+async function revokeApproval(a, btn, amt) {
+  const chain = EVM().CHAINS[a.chainId], owner = K().evmAddress();
+  if (String(owner).toLowerCase() !== String(a.owner).toLowerCase()) return toast('Open the account that granted this approval.', 'err');
+  if (!window.confirm(`Revoke the ${a.symbol || 'token'} approval for ${spenderLabel(a)} on ${chain.name}? This sends a transaction and pays its network fee.`)) return;
+  if (!(await bioConfirmed())) return toast('Not confirmed. Nothing was sent.', 'err');
+  btn.disabled = true; btn.textContent = 'Revoking…';
+  try {
+    const prep = await EVM().prepareTx(a.chainId, { from: owner, ...AnetApprovals.revokeTx(a) });
+    if (prep.request.gasLimit == null) throw new Error(`This revoke would fail: ${prep.estimateError}`);
+    prep.request.nonce = Number(BigInt(await EVM().rpc(a.chainId, 'eth_getTransactionCount', [owner, 'pending'])));
+    const hash = await K().broadcast(a.chainId, await K().signTransaction(prep.request));
+    AnetEvmHistory.record(a.chainId, { hash, from: owner, title: 'Revoke', detail: `${a.symbol || 'Token'} approval for ${spenderLabel(a)}` });
+    toast('Revoke sent. The allowance shows zero once it is mined.', 'ok');
+    btn.textContent = 'Sent';
+    amt.textContent = 'Revoking';
+  } catch (e) { toast(e.message || 'Revoke failed', 'err'); btn.disabled = false; btn.textContent = 'Revoke'; }
 }
 
 /* ── Asset details: price, a chart drawn only from real history (lib/prices.js), balance, value and contract ── */
@@ -1812,6 +1864,9 @@ async function confirmSwap() {
     sameEvmSender(p);
     const hash = await K().broadcast(id, await K().signTransaction(p.prep.request));
     sent = true;
+    if (p.needsApproval && window.AnetApprovals) {
+      AnetApprovals.record({ chainId: id, token: p.from.address, spender: kyber ? KY().ROUTER : S().FEE_ROUTER, owner: K().evmAddress(), symbol: p.from.symbol, origin: 'ANET Core Wallet swap' }).catch(() => {});
+    }
     AnetEvmHistory.record(id, p.needsApproval
       ? { hash, from: K().evmAddress(), title: 'Approve', detail: `${units(p.amountIn, p.from)} for ${kyber ? "KyberSwap's router" : 'the A Network fee router'}` }
       : { hash, from: K().evmAddress(), title: 'Swap', detail: `${units(p.amountIn, p.from)} → ${p.to.symbol}` });
@@ -2232,6 +2287,8 @@ function initMenu() {
   $('menu-activity').addEventListener('click', () => { dashTab = 'activity'; openDashboard(); });
   $('menu-networks').addEventListener('click', openNetworks);
   $('menu-sites').addEventListener('click', openSites);
+  $('menu-approvals').addEventListener('click', openApprovals);
+  $('approvals-back').addEventListener('click', openMenu);
   $('menu-settings').addEventListener('click', openSettings);
   $('menu-lock').addEventListener('click', doLock);
   $('networks-back').addEventListener('click', openMenu);

@@ -205,7 +205,7 @@ test('KyberSwap is used only with A Network\'s fee to its treasury, through the 
 });
 
 /* ── the popup's Swap screen ─────────────────────────────────────────────── */
-async function bootPopup({ net = '56', bsc = fakeBsc(), base = fakeBase(), kyber = fakeKyber() } = {}) {
+async function bootPopup({ net = '56', bsc = fakeBsc(), base = fakeBase(), kyber = fakeKyber(), stored = {} } = {}) {
   const els = {};
   const element = (id) => (els[id] ||= {
     id, hidden: false, disabled: false, value: '', className: '', style: {}, dataset: {}, listeners: {}, children: [], text: '',
@@ -229,7 +229,11 @@ async function bootPopup({ net = '56', bsc = fakeBsc(), base = fakeBase(), kyber
       if (u === 'https://api.a-network.net/market/prices') return { ok: true, json: async () => ({ assets: { BNB: { usd: 460.16, at: new Date().toISOString(), source: 'coingecko' }, USDT: { usd: 0.9994, at: new Date().toISOString(), source: 'coingecko' } } }) };
       return u.startsWith('https://aggregator-api.kyberswap.com/') ? kyber.fetch(u, init) : json('0x0');
     },
-    chrome: { runtime: { sendMessage: async () => ({}), getManifest: () => ({ version: '1.4.0' }) }, storage: { local: { get: async () => ({ popupNet: net, evmChainId: Number(net) }), set: async (o) => { saved.push(o); } } } },
+    chrome: { runtime: { sendMessage: async () => ({}), getManifest: () => ({ version: '1.4.0' }) }, storage: { local: {
+      get: async (k) => { const all = { popupNet: net, evmChainId: Number(net), ...stored }; return k == null ? all : Object.fromEntries([].concat(k).filter((x) => x in all).map((x) => [x, all[x]])); },
+      set: async (o) => { saved.push(o); Object.assign(stored, o); },
+    } } },
+    confirm: () => true,
   });
   ctx.window = ctx;
   ctx.AnetWallet = { hasVault: () => true, isUnlocked: () => true, vaultAddress: () => 'ANET', currentAddress: () => 'ANET' };
@@ -245,7 +249,7 @@ async function bootPopup({ net = '56', bsc = fakeBsc(), base = fakeBase(), kyber
     },
   };
   ctx.ethers = ethers;
-  for (const f of ['lib/network-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'lib/swap.js', 'lib/kyber.js', 'lib/prices.js', 'popup.js']) vm.runInContext(ext(f), ctx, { filename: f });
+  for (const f of ['lib/network-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'lib/swap.js', 'lib/kyber.js', 'lib/prices.js', 'lib/approvals.js', 'popup.js']) vm.runInContext(ext(f), ctx, { filename: f });
   await ready();
   const rows = () => {
     const kids = element('swc-rows').children, o = {};
@@ -400,4 +404,35 @@ test('popup: a swap can be entered in US dollars where the asset paid has a pric
   p.el('swap-from').value = '1'; // wANET: no price in this answer
   p.ctx.updateSwapUsd();
   assert.deepEqual([p.el('swap-usd-toggle').hidden, p.el('swap-usd').hidden, p.el('swap-amount').hidden], [true, true, false], 'no price: back to the token amount');
+});
+
+test('approvals: kept per account, read live from the chain, and revoked to zero with one transaction', async () => {
+  const ctx = vm.createContext({ chrome: { storage: { local: (() => { const m = {}; return { get: async (k) => ({ [k]: m[k] }), set: async (o) => Object.assign(m, o) }; })() } } });
+  vm.runInContext(ext('lib/approvals.js'), ctx);
+  const A = ctx.AnetApprovals;
+  await A.record({ chainId: 8453, token: BASE_USDC, spender: KYBER_ROUTER, owner: ME, symbol: 'USDC' }, 1);
+  await A.record({ chainId: 8453, token: BASE_USDC, spender: KYBER_ROUTER, owner: ME.toLowerCase(), symbol: 'USDC' }, 2);
+  await A.record({ chainId: 56, token: '0x791055A7d52AA392eaE8De04250497f33807E46A', spender: OTHER, owner: OTHER, symbol: 'wANET' }, 3);
+  assert.deepEqual(plain(await A.list(ME)).map((a) => [a.chainId, a.at]), [[8453, 2]], 'one entry per chain, token, spender and owner; only this owner\'s');
+  assert.equal(A.revokeTx({ token: BASE_USDC, spender: KYBER_ROUTER, kind: 'token' }).data, '0x095ea7b3' + pad(KYBER_ROUTER) + '0'.repeat(64));
+  assert.equal(A.revokeTx({ token: BASE_USDC, spender: OTHER, kind: 'all' }).data, '0xa22cb465' + pad(OTHER) + '0'.repeat(64));
+  const asked = [];
+  const rpc = async (chainId, method, [call]) => { asked.push(call.data.slice(0, 10)); return '0x' + (7n).toString(16).padStart(64, '0'); };
+  assert.equal(await A.live(rpc, { chainId: 8453, token: BASE_USDC, spender: KYBER_ROUTER, owner: ME, kind: 'token' }), 7n);
+  assert.equal(await A.live(rpc, { chainId: 8453, token: BASE_USDC, spender: OTHER, owner: ME, kind: 'all' }), 7n);
+  assert.deepEqual(asked, ['0xdd62ed3e', '0xe985e9c5'], 'allowance(owner, spender), isApprovedForAll(owner, operator)');
+
+  const base = fakeBase({ allowance: 5n * 10n ** 6n });
+  const p = await bootPopup({ net: '8453', base, stored: { 'acw:approvals': [{ chainId: 8453, token: BASE_USDC, spender: KYBER_ROUTER, owner: ME, kind: 'token', symbol: 'USDC', at: 1 }] } });
+  await p.ctx.openApprovals();
+  for (let i = 0; i < 30; i++) await new Promise((r) => setImmediate(r));
+  const row = p.el('approvals-list').children[0];
+  const [amt, , revoke] = row.children[2].children; // amount, USD line, Revoke
+  assert.equal(amt.textContent, '5 USDC', 'the live allowance');
+  assert.equal(revoke.hidden, false);
+  await revoke.listeners.click();
+  for (let i = 0; i < 30; i++) await new Promise((r) => setImmediate(r));
+  const tx = p.signed.at(-1);
+  assert.deepEqual([tx.chainId, tx.to.toLowerCase(), tx.data], [8453, BASE_USDC.toLowerCase(), '0x095ea7b3' + pad(KYBER_ROUTER) + '0'.repeat(64)]);
+  assert.equal(base.allowance, 0n, 'revoked on chain');
 });

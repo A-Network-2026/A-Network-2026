@@ -181,6 +181,11 @@
         sameAccount();
         result = await K().broadcast(req.chainId, await K().signTransaction(request));
         if (window.AnetEvmHistory) AnetEvmHistory.record(req.chainId, { hash: result, from: K().evmAddress(), title: 'Site transaction', detail: String(req.origin || '').replace(/^https?:\/\//, '') });
+        // Kept for the Approvals screen (live allowance and revoke).
+        const granted = E().decodeCall(request);
+        if (window.AnetApprovals && (granted.kind === 'approve' || (granted.kind === 'approveAll' && granted.approved))) {
+          AnetApprovals.record({ chainId: req.chainId, token: request.to, spender: granted.spender || granted.operator, owner: me, kind: granted.kind === 'approveAll' ? 'all' : 'token', symbol: token && token.symbol, origin: req.origin }).catch(() => {});
+        }
         showSent(result);
       } else if (req.method === 'personal_sign') {
         sameAccount();

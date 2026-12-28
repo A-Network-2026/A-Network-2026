@@ -416,6 +416,7 @@
         <button class="row" id="menu-activity"><span>Activity</span></button>
         <button class="row" id="menu-networks"><span>Networks</span><span class="muted" id="menu-net"></span></button>
         <button class="row" id="menu-sites"><span>Connected sites</span></button>
+        <button class="row" id="menu-approvals"><span>Token approvals</span></button>
         <button class="row" id="menu-settings"><span>Settings</span></button>
         <a class="row" href="https://a-network.net/wallet/" target="_blank" rel="noopener"><span>About ANET Core Wallet</span><span class="muted" id="menu-version"></span></a>
         <a class="row" href="mailto:info@a-network.net?subject=ANET%20Core%20Wallet%20feature%20request"><span>Request a feature</span></a>
@@ -473,6 +474,18 @@
       <div class="btn-row"><button class="btn" id="asset-send">Send</button><button class="btn" id="asset-receive">Receive</button><button class="btn primary" id="asset-swap">Swap</button></div>
     </section>
 
+    <!-- APPROVALS: what this wallet allowed contracts to spend, read live from the chain, with revoke -->
+    <section id="view-approvals" class="view" hidden>
+      <button class="btn link back" id="approvals-back">← Back</button>
+      <h3>Token approvals <button type="button" class="tip-btn" data-tip="tip-approvals" aria-label="About token approvals" aria-expanded="false"></button></h3>
+      <div class="tip" id="tip-approvals" hidden>
+        <p>Contracts you allowed to spend your tokens through ANET Core Wallet, with what each can still spend now, read from the chain.</p>
+        <p>Revoke sends a transaction that sets the allowance to zero, and pays its network fee. Approvals made in other wallets are listed on each network's explorer.</p>
+      </div>
+      <div class="asset-list" id="approvals-list"></div>
+      <p class="empty" id="approvals-empty" hidden>No approvals granted through this wallet.</p>
+    </section>
+
     <!-- SETTINGS -->
     <section id="view-settings" class="view" hidden>
       <button class="btn link back" id="settings-back">← Back</button>
@@ -524,6 +537,7 @@
   <script src="lib/swap.js"></script>
   <script src="lib/kyber.js"></script>
   <script src="lib/prices.js"></script>
+  <script src="lib/approvals.js"></script>
   <script src="lib/keyring.js"></script>
   <script src="popup.js"></script>
 </body>
