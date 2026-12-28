@@ -400,7 +400,7 @@ async function loadEvmBalance() {
   $('dash-name').hidden = true;
   showLocked({ locked: 0, next: null });
   $('asset-list').textContent = '';
-  const native = tokenRow({ symbol: chain.symbol, name: chain.symbol === 'ETH' ? 'Ether' : chain.symbol, sub: chain.name, amount: '…' });
+  const native = tokenRow({ symbol: chain.symbol, name: chain.symbol === 'ETH' ? 'Ether' : chain.symbol, sub: chain.name, amount: '…', asset: { chainId: id } });
   try {
     const wei = BigInt(await EVM().rpc(id, 'eth_getBalance', [addr, 'latest']));
     if (Number(net) !== id) return;
@@ -418,7 +418,7 @@ async function loadEvmBalance() {
     native.textContent = '—';
   }
   chainTokens(chain).forEach((t) => {
-    const amt = tokenRow({ symbol: t.symbol, name: t.symbol, sub: chain.name, amount: '…', badge: id });
+    const amt = tokenRow({ symbol: t.symbol, name: t.symbol, sub: chain.name, amount: '…', badge: id, asset: { chainId: id, address: t.address } });
     const row = amt.row; // Hide tokens without balance: shown once the balance is not 0
     if (hideZero) row.hidden = true;
     EVM().tokenBalance(id, t.address, addr)
@@ -454,8 +454,14 @@ function pickLogos() {
 
 // One row of a token list (the Tokens tab unless `list`): logo (a token carries the badge of its network, `badge`
 // its chain id), name, network and amount. Returns the amount.
-function tokenRow({ symbol, name, sub, amount, badge }, list = $('asset-list')) {
+function tokenRow({ symbol, name, sub, amount, badge, asset }, list = $('asset-list')) {
   const row = document.createElement('div'); row.className = 'asset-row';
+  if (asset) { // a dashboard token: tap for its price, chart and details
+    row.classList.add('tap'); row.tabIndex = 0; row.setAttribute('role', 'button');
+    const open = () => openAsset({ ...asset, symbol, name, sub, badge, amount: amt.textContent });
+    row.addEventListener('click', open);
+    row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') open(); });
+  }
   const icon = document.createElement('span'); icon.className = 'tok';
   const logo = tokenLogo(symbol);
   if (logo) { const img = document.createElement('img'); img.src = logo; img.alt = ''; icon.appendChild(img); } else initials(icon, symbol);
@@ -473,6 +479,82 @@ function tokenRow({ symbol, name, sub, amount, badge }, list = $('asset-list')) 
   row.append(icon, text, right);
   list.appendChild(row);
   return amt;
+}
+
+/* ── Asset details: price, a chart drawn only from real history (lib/prices.js), balance, value and contract ── */
+const CHART_PERIODS = [['1h', '1H'], ['24h', '24H'], ['7d', '7D'], ['30d', '30D'], ['90d', '90D'], ['1y', '1Y'], ['all', 'All']];
+let assetOpen = null;
+async function openAsset(a) {
+  assetOpen = a;
+  const logo = $('asset-logo'); logo.textContent = ''; logo.className = 'tok';
+  const src = tokenLogo(a.symbol);
+  if (src) { const img = document.createElement('img'); img.src = src; img.alt = ''; logo.appendChild(img); } else initials(logo, a.symbol);
+  $('asset-name').textContent = a.name;
+  $('asset-net').textContent = a.l1 ? l1Name() : (EVM().CHAINS[a.chainId] || {}).name || '';
+  show('view-asset');
+  await loadPrices();
+  if (assetOpen !== a) return;
+  const p = PX() ? PX().priceOf(PRICES, a.symbol, { testnet: onTestNetwork() }) : null;
+  $('asset-price').textContent = p && p.usd != null ? PX().fmtPrice(p.usd) : '';
+  const ch = p && typeof p.change === 'number' ? p.change : null;
+  $('asset-change').textContent = ch == null ? '' : `${ch >= 0 ? '+' : ''}${ch.toFixed(2)}% (24h)`;
+  $('asset-change').className = `asset-change ${ch == null ? '' : ch >= 0 ? 'up' : 'down'}`;
+  const note = $('asset-price-note');
+  note.textContent = p && p.note ? `${p.note}: no completed native ANET trades yet. wANET on BNB Smart Chain is a separate asset.`
+    : onTestNetwork() ? 'Test network coins have no value.'
+      : !p ? 'No price for this token.'
+        : [p.stale ? `Price from ${new Date(p.at).toLocaleString()}: it may be out of date.` : '', p.liquidity ? `Pool liquidity ${PX().fmtUsd(p.liquidity)}: small pools move easily.` : ''].filter(Boolean).join(' ');
+  note.hidden = !note.textContent;
+  const value = p && p.usd != null ? PX().value(a.amount, p) : null;
+  const chain = a.chainId ? EVM().CHAINS[a.chainId] : null;
+  setAssetRows([['Balance', `${a.amount} ${a.symbol}`], ...(value != null ? [['Value', PX().fmtUsd(value)]] : []), ['Network', $('asset-net').textContent],
+    ...(a.address ? [['Contract', a.address]] : []), ...(p && p.source ? [['Price source', `${p.source} via A Network`]] : [])]);
+  const periods = $('asset-periods'); periods.textContent = '';
+  $('asset-chart').textContent = '';
+  if (!p || p.usd == null) { $('asset-chart').hidden = true; periods.hidden = true; return; }
+  $('asset-chart').hidden = false; periods.hidden = false;
+  CHART_PERIODS.forEach(([period, label]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'period'; b.textContent = label; b.dataset.period = period;
+    b.addEventListener('click', () => drawAssetChart(a, period));
+    periods.appendChild(b);
+  });
+  if (chain && chain.testnet) return;
+  drawAssetChart(a, '24h');
+}
+function setAssetRows(rows) {
+  const dl = $('asset-rows'); dl.textContent = '';
+  rows.forEach(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd); });
+}
+async function drawAssetChart(a, period) {
+  document.querySelectorAll('#asset-periods .period').forEach((b) => b.classList.toggle('active', b.dataset.period === period));
+  const box = $('asset-chart');
+  box.textContent = 'Loading…';
+  const h = PX() ? await PX().history(a.symbol, period) : null;
+  if (assetOpen !== a) return;
+  if (!h) {
+    box.textContent = 'No price history for this period.';
+    const b = [...document.querySelectorAll('#asset-periods .period')].find((x) => x.dataset.period === period);
+    if (b) b.disabled = true;
+    return;
+  }
+  box.textContent = '';
+  box.appendChild(chartSvg(h.points));
+  const first = h.points[0][1], last = h.points[h.points.length - 1][1];
+  box.setAttribute('aria-label', `Price over ${period}: from ${PX().fmtPrice(first)} to ${PX().fmtPrice(last)}`);
+}
+// A line chart of real points only: no smoothing, no filled gaps.
+function chartSvg(points) {
+  const W = 320, H = 140, NS = 'http://www.w3.org/2000/svg';
+  const ts = points.map((p) => p[0]), ps = points.map((p) => p[1]);
+  const t0 = Math.min(...ts), t1 = Math.max(...ts), lo = Math.min(...ps), hi = Math.max(...ps);
+  const x = (t) => (t1 === t0 ? 0 : ((t - t0) / (t1 - t0)) * W), y = (v) => (hi === lo ? H / 2 : H - 6 - ((v - lo) / (hi - lo)) * (H - 12));
+  const d = points.map((p, i) => `${i ? 'L' : 'M'}${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none');
+  const up = ps[ps.length - 1] >= ps[0];
+  const area = document.createElementNS(NS, 'path'); area.setAttribute('d', `${d}L${W},${H}L0,${H}Z`); area.setAttribute('class', `area ${up ? 'up' : 'down'}`);
+  const line = document.createElementNS(NS, 'path'); line.setAttribute('d', d); line.setAttribute('class', `line ${up ? 'up' : 'down'}`);
+  svg.append(area, line);
+  return svg;
 }
 
 /* ── USD values (lib/prices.js): display only; ANET (Layer 1) has no verified market price ── */
@@ -795,7 +877,7 @@ async function renderAssets(rawBalances, ants) {
   if (isEvm()) return;
   list.textContent = '';
   // The balance card says ANET has no verified market price; the row keeps its room for "spendable".
-  tokenRow({ symbol: 'ANET', name: isTestnet() ? 'Test ANET' : 'ANET', sub: `${l1Name()} · spendable`, amount: ants == null ? '—' : fmt(ants / ANTS_PER_ANET, 8) });
+  tokenRow({ symbol: 'ANET', name: isTestnet() ? 'Test ANET' : 'ANET', sub: `${l1Name()} · spendable`, amount: ants == null ? '—' : fmt(ants / ANTS_PER_ANET, 8), asset: { l1: true } });
   l1Tokens().filter((symbol) => !hideZero || l1Units(symbol) > 0n).forEach((symbol) => tokenRow({
     symbol, name: symbol,
     sub: AnetL1.isArchived(CHAIN_ID, symbol) ? 'Archived test token · ANRC-20' : `ANRC-20 · ${l1Name()}`,
@@ -836,6 +918,15 @@ function initDashboard() {
   $('nav-trade').addEventListener('click', openTrade);
   $('trade-back').addEventListener('click', openDashboard);
   $('trade-swap').addEventListener('click', openSwap);
+  $('asset-back').addEventListener('click', () => { assetOpen = null; openDashboard(); });
+  $('asset-receive').addEventListener('click', openReceive);
+  $('asset-swap').addEventListener('click', openSwap);
+  $('asset-send').addEventListener('click', async () => {
+    const sym = assetOpen && assetOpen.symbol;
+    await openSend();
+    const opt = [...$('send-asset').options].find((o) => o.textContent.trim().toUpperCase() === String(sym || '').toUpperCase());
+    if (opt) { $('send-asset').value = opt.value; $('send-asset').dispatchEvent(new Event('change')); }
+  });
   $('nav-swap').addEventListener('click', openSwap);
   $('swap-back').addEventListener('click', openDashboard);
   ['swap-from', 'swap-to', 'swap-amount'].forEach((id) => $(id).addEventListener('input', refreshSwap));

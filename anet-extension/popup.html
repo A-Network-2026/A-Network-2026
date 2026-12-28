@@ -458,6 +458,18 @@
       <button class="btn primary" id="faucet-claim">Claim</button>
     </section>
 
+    <!-- ASSET: price, chart from real history only, balance and value -->
+    <section id="view-asset" class="view" hidden>
+      <button class="btn link back" id="asset-back">← Back</button>
+      <div class="asset-head"><span class="tok" id="asset-logo"></span><div><h3 id="asset-name"></h3><div class="muted" id="asset-net"></div></div></div>
+      <div class="asset-price"><span id="asset-price"></span><span class="asset-change" id="asset-change"></span></div>
+      <p class="fine" id="asset-price-note" hidden></p>
+      <div class="chart" id="asset-chart" role="img" aria-label="Price chart"></div>
+      <div class="periods" id="asset-periods" role="group" aria-label="Chart period"></div>
+      <dl class="rows" id="asset-rows"></dl>
+      <div class="btn-row"><button class="btn" id="asset-send">Send</button><button class="btn" id="asset-receive">Receive</button><button class="btn primary" id="asset-swap">Swap</button></div>
+    </section>
+
     <!-- SETTINGS -->
     <section id="view-settings" class="view" hidden>
       <button class="btn link back" id="settings-back">← Back</button>

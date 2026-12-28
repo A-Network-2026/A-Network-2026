@@ -56,6 +56,13 @@ async function boot({ chainId = PINNED, head, account = { ants_balance: 90000000
     }
     if (u.endsWith('/dex/pools')) return json(pools);
     if (u.endsWith('/dex/swap/quote')) { calls.quotes.push(JSON.parse(init.body)); return json(quote); }
+    if (u === 'https://api.a-network.net/market/prices') {
+      return json({ assets: { BNB: { usd: 460.16, at: new Date().toISOString(), source: 'coingecko' }, WANET: { usd: 13.88, change_24h_pct: -1.2, at: new Date().toISOString(), source: 'dexscreener', liquidity_usd: 29391 }, ANET: { usd: null, note: 'No verified market price available' } } });
+    }
+    if (u.startsWith('https://api.a-network.net/market/history/')) {
+      calls.fetch.at(-1).history = true;
+      return u.endsWith('/WANET?period=24h') ? json({ points: [[1, 13.7], [2, 13.9]], source: 'geckoterminal' }) : json({ error: 'history_unavailable' }, 503);
+    }
     if (u === 'https://api.a-network.net/faucet/testnet') {
       if (init && init.method === 'POST') { calls.faucet.push(JSON.parse(init.body)); return json(...[...faucet(init)].reverse()); }
       return json({ enabled: true, amount_anet: '1', per_address_days: 365 });
@@ -77,7 +84,7 @@ async function boot({ chainId = PINNED, head, account = { ants_balance: 90000000
   const pick = (keys) => Object.fromEntries((Array.isArray(keys) ? keys : [keys]).filter((k) => k in storage).map((k) => [k, storage[k]]));
   const ctx = vm.createContext({
     document: {
-      getElementById: element, querySelectorAll: () => [], createElement: () => element(`new-${Object.keys(els).length}`),
+      getElementById: element, querySelectorAll: () => [], createElement: () => element(`new-${Object.keys(els).length}`), createElementNS: (_ns, tag) => element(`${tag}-${Object.keys(els).length}`),
       addEventListener: (type, fn) => { if (type === 'DOMContentLoaded') ready = fn; },
     },
     fetch: node, console, Promise, setTimeout: () => 0, clearTimeout: () => {}, navigator: {}, URL, confirm: () => true,
@@ -420,4 +427,23 @@ test('prices: ANET (Layer 1) shows "No verified market price available", never a
   await settle();
   assert.equal(p.els['bal-usd'].textContent, 'No verified market price available');
   assert.equal(p.els['bal-usd'].hidden, false);
+});
+
+test('asset details: a priced token shows its price, value, pool liquidity and a chart of real points; ANET (L1) shows none', async () => {
+  const p = await boot();
+  await p.ctx.openAsset({ symbol: 'wANET', name: 'wANET', chainId: 56, address: '0x791055A7d52AA392eaE8De04250497f33807E46A', amount: '2' });
+  await settle();
+  assert.equal(p.els['asset-price'].textContent, '$13.88');
+  assert.equal(p.els['asset-change'].textContent, '-1.20% (24h)');
+  assert.match(p.els['asset-price-note'].textContent, /Pool liquidity \$29,391\.00/);
+  const rows = Object.fromEntries(p.els['asset-rows'].children.reduce((o, c, i, a) => (i % 2 ? o : [...o, [c.textContent, a[i + 1].textContent]]), []));
+  assert.deepEqual([rows.Value, rows.Contract], ['$27.76', '0x791055A7d52AA392eaE8De04250497f33807E46A']);
+  assert.equal(p.els['asset-chart'].children.length, 1, 'the chart of the 24h history');
+
+  await p.ctx.openAsset({ symbol: 'ANET', name: 'ANET', l1: true, amount: '5' });
+  await settle();
+  assert.equal(p.els['asset-price'].textContent, '');
+  assert.match(p.els['asset-price-note'].textContent, /^No verified market price available: no completed native ANET trades yet/);
+  assert.equal(p.els['asset-chart'].hidden, true);
+  assert.ok(!p.calls.fetch.some((c) => c.url.includes('/market/history/ANET')), 'no history is even asked for ANET');
 });

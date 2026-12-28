@@ -281,3 +281,24 @@ details.raw summary { cursor: pointer; font-size: 13.5px; color: var(--muted); }
 .tok-usd { color: var(--muted); font-size: 13px; }
 .tok-usd.stale, .bal-usd.stale { color: var(--warn, #b45309); }
 .bal-usd { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+/* Asset details */
+.asset-row.tap { cursor: pointer; }
+.asset-row.tap:hover, .asset-row.tap:focus-visible { background: var(--soft-2); outline: none; }
+.asset-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; }
+.asset-head h3 { margin: 0; }
+.asset-price { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font: 700 26px var(--font); font-variant-numeric: tabular-nums; }
+.asset-change { font-size: 14px; font-weight: 600; color: var(--muted); }
+.asset-change.up { color: var(--green); }
+.asset-change.down { color: var(--red); }
+.chart { height: 140px; margin: 12px 0 8px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
+.chart svg { width: 100%; height: 100%; }
+.chart .line { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.chart .line.up { stroke: var(--green); }
+.chart .line.down { stroke: var(--red); }
+.chart .area.up { fill: var(--green-soft); }
+.chart .area.down { fill: var(--red-soft); }
+.periods { display: flex; gap: 6px; margin-bottom: 12px; }
+.periods .period { flex: 1; padding: 7px 0; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--text); font: 600 13px var(--font); cursor: pointer; }
+.periods .period.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+.periods .period:disabled { opacity: 0.4; cursor: default; }
