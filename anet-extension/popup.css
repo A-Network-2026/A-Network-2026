@@ -275,3 +275,9 @@ details.raw summary { cursor: pointer; font-size: 13.5px; color: var(--muted); }
 }
 .toast.ok { color: var(--green); border-color: var(--green); }
 .toast.err { color: var(--red); border-color: var(--red); }
+
+/* USD values (lib/prices.js) */
+.tok-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; }
+.tok-usd { color: var(--muted); font-size: 13px; }
+.tok-usd.stale, .bal-usd.stale { color: var(--warn, #b45309); }
+.bal-usd { color: var(--muted); font-size: 14px; margin-top: 4px; }

@@ -32,6 +32,7 @@
     "https://testnet.a-network.net/*",
     "https://rpc.a-network.net/*",
     "https://api.a-network.net/faucet/*",
+    "https://api.a-network.net/market/*",
     "https://aggregator-api.kyberswap.com/*",
     "https://bsc-dataseed.binance.org/*",
     "https://bsc-rpc.publicnode.com/*",

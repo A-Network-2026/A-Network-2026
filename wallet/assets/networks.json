@@ -91,7 +91,7 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 662,
+            "line": 698,
             "symbol": "async function loadBalance"
           },
           {
@@ -103,19 +103,19 @@
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1338,
+            "line": 1376,
             "symbol": "async function confirmSendAnet"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1095,
+            "line": 1133,
             "symbol": "/transactions"
           }
         ],
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 776,
+            "line": 814,
             "symbol": "$('nav-receive')"
           }
         ],
@@ -225,7 +225,7 @@
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1404,
+            "line": 1442,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -242,7 +242,7 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 953,
+            "line": 991,
             "symbol": "function openReceive"
           }
         ],
@@ -351,7 +351,7 @@
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1404,
+            "line": 1442,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -368,7 +368,7 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 953,
+            "line": 991,
             "symbol": "function openReceive"
           }
         ],
@@ -385,7 +385,7 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1623,
+            "line": 1661,
             "symbol": "async function confirmSwap"
           }
         ],

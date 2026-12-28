@@ -87,7 +87,7 @@ async function boot({ chainId = PINNED, head, account = { ants_balance: 90000000
   ctx.AnetWallet = signer;
   if (app) ctx.AnetApp = app; // the Android/iOS app's bridge (anet-wallet-app/web/bridge.js)
   if (keyring) ctx.AnetKeyring = keyring;
-  for (const file of ['lib/network-fee.js', 'lib/wallet-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'popup.js']) vm.runInContext(read(`anet-extension/${file}`), ctx, { filename: file });
+  for (const file of ['lib/network-fee.js', 'lib/wallet-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'lib/prices.js', 'popup.js']) vm.runInContext(read(`anet-extension/${file}`), ctx, { filename: file });
   ready(); // DOMContentLoaded: what the popup does when it opens
   await new Promise((resolve) => setImmediate(resolve));
   // Review (the confirm screen), then Confirm & Send.
@@ -413,4 +413,11 @@ test('app: with "Confirm sends with biometrics" on, nothing is signed until the 
   app.answers.unlock = 'correct horse 1';
   await p.confirm();
   assert.equal(p.calls.signed.length, 2, 'confirmed: the transfer and the wallet fee are signed');
+});
+
+test('prices: ANET (Layer 1) shows "No verified market price available", never a number', async () => {
+  const p = await boot({ keyring: fakeKeyring('correct horse 1'), app: bioApp({ status: { enabled: true }, unlock: 'correct horse 1' }) });
+  await settle();
+  assert.equal(p.els['bal-usd'].textContent, 'No verified market price available');
+  assert.equal(p.els['bal-usd'].hidden, false);
 });

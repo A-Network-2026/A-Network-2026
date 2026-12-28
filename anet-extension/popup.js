@@ -395,6 +395,7 @@ async function loadEvmBalance() {
   const chain = evmChain(), id = chain.id, addr = K().evmAddress();
   $('bal-lbl').textContent = chain.symbol;
   $('bal-anet').textContent = '…';
+  $('bal-usd').hidden = true;
   $('bal-ants').textContent = chain.name;
   $('dash-name').hidden = true;
   showLocked({ locked: 0, next: null });
@@ -405,6 +406,11 @@ async function loadEvmBalance() {
     if (Number(net) !== id) return;
     $('bal-anet').textContent = EVM().formatUnits(wei, 18, 5);
     native.textContent = EVM().formatUnits(wei, 18, 6);
+    await loadPrices();
+    if (Number(net) !== id) return;
+    const exact = EVM().formatUnits(wei, 18, 18);
+    showBalanceUsd(chain.symbol, exact);
+    showUsd(native, chain.symbol, exact);
   } catch (_) {
     if (Number(net) !== id) return;
     $('bal-anet').textContent = '—';
@@ -413,10 +419,10 @@ async function loadEvmBalance() {
   }
   chainTokens(chain).forEach((t) => {
     const amt = tokenRow({ symbol: t.symbol, name: t.symbol, sub: chain.name, amount: '…', badge: id });
-    const row = amt.parentNode; // Hide tokens without balance: shown once the balance is not 0
+    const row = amt.row; // Hide tokens without balance: shown once the balance is not 0
     if (hideZero) row.hidden = true;
     EVM().tokenBalance(id, t.address, addr)
-      .then((v) => { amt.textContent = EVM().formatUnits(v, t.decimals, 4); if (hideZero) row.hidden = v === 0n; })
+      .then((v) => { amt.textContent = EVM().formatUnits(v, t.decimals, 4); showUsd(amt, t.symbol, EVM().formatUnits(v, t.decimals, t.decimals)); if (hideZero) row.hidden = v === 0n; })
       .catch(() => { amt.textContent = '—'; if (hideZero) row.hidden = false; });
   });
 }
@@ -458,10 +464,40 @@ function tokenRow({ symbol, name, sub, amount, badge }, list = $('asset-list')) 
   const nm = document.createElement('b'); nm.textContent = name;
   const sb = document.createElement('small'); sb.textContent = sub;
   text.append(nm, sb);
+  const right = document.createElement('span'); right.className = 'tok-right';
   const amt = document.createElement('span'); amt.className = 'tok-amt'; amt.textContent = amount;
-  row.append(icon, text, amt);
+  const usd = document.createElement('small'); usd.className = 'tok-usd'; usd.hidden = true;
+  amt.usdEl = usd;
+  amt.row = row;
+  right.append(amt, usd);
+  row.append(icon, text, right);
   list.appendChild(row);
   return amt;
+}
+
+/* ── USD values (lib/prices.js): display only; ANET (Layer 1) has no verified market price ── */
+let PRICES = null;
+const PX = () => window.AnetPrices || null;
+const onTestNetwork = () => isTestnet() || (isEvm() && !!evmChain().testnet);
+async function loadPrices() { if (PX()) { try { PRICES = await PX().load(); } catch (_) {} } return PRICES; }
+// The USD line under an amount (`amt` from tokenRow): its value, or for ANET the no-price note; nothing on test networks.
+function showUsd(amt, symbol, amount) {
+  const el = amt && amt.usdEl;
+  if (!el || !PX()) return;
+  const p = PX().priceOf(PRICES, symbol, { testnet: onTestNetwork() });
+  const v = p && p.usd != null ? PX().value(amount, p) : null;
+  el.textContent = p && p.note ? 'No verified price' : v != null ? PX().fmtUsd(v) : '';
+  el.title = p && p.note ? p.note : p && p.stale ? `Price from ${new Date(p.at).toLocaleString()}: it may be out of date` : '';
+  el.classList.toggle('stale', !!(p && p.stale));
+  el.hidden = !el.textContent;
+}
+// Under the balance: its USD value, or for ANET the no-price note.
+function showBalanceUsd(symbol, amount) {
+  const el = $('bal-usd');
+  const p = PX() ? PX().priceOf(PRICES, symbol, { testnet: onTestNetwork() }) : null;
+  const v = p && p.usd != null ? PX().value(amount, p) : null;
+  el.textContent = p && p.note ? p.note : v != null ? `≈ ${PX().fmtUsd(v)}${p.stale ? ' · price may be out of date' : ''}` : '';
+  el.hidden = !el.textContent;
 }
 
 /* ── Tokens / Activity tabs ── */
@@ -663,6 +699,7 @@ async function loadBalance(addr) {
   const api = API_BASE;
   $('bal-lbl').textContent = isTestnet() ? 'Test ANET' : 'ANET';
   $('bal-anet').textContent = '…';
+  showBalanceUsd('ANET', null);
   try {
     const res = await fetch(`${api}/accounts/${encodeURIComponent(addr)}`);
     const data = await res.json().catch(() => ({}));
@@ -757,6 +794,7 @@ async function renderAssets(rawBalances, ants) {
   const meta = await loadTokenMetadata();
   if (isEvm()) return;
   list.textContent = '';
+  // The balance card says ANET has no verified market price; the row keeps its room for "spendable".
   tokenRow({ symbol: 'ANET', name: isTestnet() ? 'Test ANET' : 'ANET', sub: `${l1Name()} · spendable`, amount: ants == null ? '—' : fmt(ants / ANTS_PER_ANET, 8) });
   l1Tokens().filter((symbol) => !hideZero || l1Units(symbol) > 0n).forEach((symbol) => tokenRow({
     symbol, name: symbol,
