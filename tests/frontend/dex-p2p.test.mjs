@@ -326,6 +326,25 @@ test('page: the seller collects with the secret read from Layer 1 before the API
   assert.deepEqual(t.log.sent.map(({ to, data }) => [to, data]), [[P.SWAP_CONTRACT, `0x84cc9dfb${'ef'.repeat(32)}${secret}`]]);
 });
 
+test('page: with the producer down, the seller collects with the secret the follower shows sealed', async () => {
+  const secret = '12'.repeat(32);
+  const trade = {
+    id: '8', offer_id: '3', role: 'seller', seller_wallet: SELLER, payout_address: SELLER_EVM, buyer_wallet: WALLET, buyer_evm: BUYER_EVM, asset: 'USDT',
+    token_amount: '10180000000000000000', ants: '100000000', hashlock: sha256(secret), bsc_lock_id: 'ef'.repeat(32),
+    bsc_timelock: Math.floor(Date.now() / 1000) + 40 * 3600, l1_lock_id: '57'.repeat(32), status: 'locked', preimage: null,
+  };
+  const t = loadPage({ trades: [trade] });
+  const viaApi = t.page.fetch;
+  t.page.fetch = async (url) => {
+    if (url.startsWith('https://explorer.a-network.net/htlc/')) throw new TypeError('Failed to fetch');
+    if (url === `https://anet-private-mainnet.onrender.com/htlc/${'57'.repeat(32)}`) return { status: 200, ok: true, json: async () => ({ id: '57'.repeat(32), status: 'claimed', preimage: secret }) };
+    return viaApi(url);
+  };
+  await t.open();
+  await t.click('collect', '8');
+  assert.deepEqual(t.log.sent.map(({ to, data }) => [to, data]), [[P.SWAP_CONTRACT, `0x84cc9dfb${'ef'.repeat(32)}${secret}`]]);
+});
+
 test('page: the buyer pays only a quote that matches the public offer, and saves its own wallet for the claim', async () => {
   const offer = { id: '3', seller_wallet: SELLER, payout_address: SELLER_EVM, amount_ants: '1000000000', min_ants: '100000000', price_usd: '10.18', price_wanet: null, assets: ['USDT'], sessions: 0 };
   const quote = {

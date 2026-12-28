@@ -563,13 +563,15 @@
 
   /**
    * Seller: the secret of each of my locked trades whose Layer 1 lock the buyer has claimed, read from
-   * Layer 1 itself, so the payment can be collected here even before the API shows the claim.
+   * Layer 1 itself (the follower if the producer is down), so the payment can be collected here even before the API
+   * shows the claim.
    */
   async function readL1Secrets() {
     const waiting = ui.trades.filter((t) => t.role === 'seller' && t.status === 'locked' && t.l1_lock_id
       && nowS() < t.bsc_timelock && !ui.l1Secrets[t.id]);
     await Promise.all(waiting.map(async (t) => {
-      const secret = await revealedSecret(await l1Get(`/htlc/${encodeURIComponent(t.l1_lock_id)}`).catch(() => null), t.hashlock);
+      const path = `/htlc/${encodeURIComponent(t.l1_lock_id)}`;
+      const secret = await revealedSecret(await l1Get(path).catch(() => l1Get(path, L1_FOLLOWER)).catch(() => null), t.hashlock);
       if (secret) ui.l1Secrets[t.id] = secret;
     }));
   }
