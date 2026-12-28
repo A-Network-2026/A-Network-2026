@@ -287,7 +287,7 @@
     <ul>
       <li><strong>Block 60,000:</strong> the Layer 1 height at which AIP-5 (hash time-locked transfers) and AIP-7 (the unlocked ANET (L1) of any wallet in swaps and on the native DEX) activate in every node running ANET Core 0.10.0 or later. Only the verified block height counts, never a date.</li>
       <li><strong>Readiness review:</strong> written legal confirmation and trades on the public testnet (passed on 28 December 2026). The market has had no independent security review. Until the review has passed it stays closed, even after block 60,000; AIP-5 still activates.</li>
-      <li><strong>By itself:</strong> it opens as soon as A Network's block producer and an independent follower node both report mainnet (<code>anet-private-mainnet-1</code>, genesis <code>24f8723f…d49b</code>) at block 60,000 or later, and then stays open. No one switches it on by hand at the block.</li>
+      <li><strong>By itself:</strong> it opens as soon as A Network's block producer and a follower node that verifies every block itself (A Network's standby, also on Render) both report mainnet (<code>anet-private-mainnet-1</code>, genesis <code>24f8723f…d49b</code>) at block 60,000 or later, and then stays open. No one switches it on by hand at the block.</li>
       <li><strong>28 December 2026, 04:11 UTC:</strong> Layer 1 was at block 52,915. At the recent block rate block 60,000 would come in the second half of January 2027; that is an estimate, not a date. The DEX P2P tab shows the live height.</li>
     </ul>
     <p class="tip-links"><a href="../dex.html#p2p">P2P tab</a> · <a href="https://github.com/A-Network-2026/anet-chain/blob/main/docs/aips/aip-7.md" target="_blank" rel="noopener noreferrer">AIP-7 ↗</a></p>
@@ -399,7 +399,7 @@
       <li><strong>P2P API and keeper</strong> (<code>api.a-network.net</code>, on Render): offers, quotes and trade records. If unavailable, no new trades; settlement and refunds stay possible on-chain.</li>
       <li><strong>Website and ANET Core Wallet</strong> (GitHub Pages and the browser stores): same as above.</li>
       <li><strong>Layer 1 block producer and standby</strong> (on Render, operated by A Network): every Layer 1 write goes through this one producer. If unavailable, Layer 1 actions wait; a long outage can run past a time limit (see Known limitations).</li>
-      <li><strong>Opening check:</strong> an independent follower node run by A Network must agree with the producer on block 60,000; until both agree, the market does not open.</li>
+      <li><strong>Opening check:</strong> a follower node that verifies every block itself must agree with the producer on block 60,000; until both agree, the market does not open. It is A Network's standby, also on Render: it checks the producer's blocks but is not run by a third party.</li>
       <li><strong>BNB Chain nodes:</strong> the keeper reads and sends through the configured node, then fallbacks (A Network's relay, PublicNode); one node's outage does not hold a claim back.</li>
       <li><strong>Reference prices:</strong> DexScreener, GeckoTerminal and CoinGecko. If unavailable, prices are hidden; trading is unaffected.</li>
     </ul>

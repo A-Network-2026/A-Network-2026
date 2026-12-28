@@ -16,7 +16,7 @@ locks. These are internal tests by A Network, not an independent security audit.
 | Swap contract (BNB Smart Chain, chain id 56) | [`0x674b4843193178e9b449aebdddd86b43eab763a5`](https://bscscan.com/address/0x674b4843193178e9b449aebdddd86b43eab763a5#writeContract): source verified on BscScan; no owner, admin, pause or upgrade |
 | Payment tokens | USDT `0x55d398326f99059fF775485246999027B3197955`, USDC `0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d`, wANET `0x791055A7d52AA392eaE8De04250497f33807E46A` |
 | Layer 1 node that takes claims and refunds | `https://explorer.a-network.net` (the block producer: Layer 1 itself) |
-| Layer 1 nodes that only read | `https://anet-private-mainnet.onrender.com` (an independent follower), or [your own node](https://a-network.net/node/) |
+| Layer 1 nodes that only read | `https://anet-private-mainnet.onrender.com` (A Network's standby follower, on Render: it verifies every block itself), or [your own node](https://a-network.net/node/) |
 | Recovery script | [`contracts/scripts/p2p-recover.mjs`](scripts/p2p-recover.mjs) (Node 18+, ethers 6) |
 
 Check an address on BscScan before you sign anything. A Network never asks for your recovery phrase or private key,
