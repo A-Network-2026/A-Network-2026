@@ -1,3 +1,7 @@
+// RETIRED 29 Dec 2026 (E4): its Layer 1 lookup (/bridge/evm/credit/<tx>) answers "not processed" even for deposits
+// Layer 1 did credit, so acting on its output would pay them twice. Use the reconciled list instead
+// (rmp-site engineering/e4: reconciliation.json and retire-v35.mjs).
+if (process.env.ALLOW_RETIRED_V35_SCRIPT !== '1') { console.error('Retired (E4): see rmp-site engineering/e4. Set ALLOW_RETIRED_V35_SCRIPT=1 to run anyway.'); process.exit(1); }
 /**
  * reconcile-stuck-swaps.js — READ-ONLY audit of unprocessed AnetSwap deposits.
  *
