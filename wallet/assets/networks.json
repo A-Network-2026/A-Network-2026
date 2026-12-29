@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "title": "A Network Wallet: network registry",
-  "checked_on": "2026-12-26",
-  "statement": "ANET (Layer 1), BNB Smart Chain and Ethereum are supported by A Network wallet software: ANET Core Wallet (browser extension 1.3.0) holds keys for all three; ANET Core and the app hold ANET (Layer 1) only. Solana is available for swaps on the A Network DEX with the visitor’s own wallet. Every other network is planned and not yet supported.",
+  "checked_on": "2026-12-29",
+  "statement": "ANET (Layer 1), BNB Smart Chain, Ethereum, Polygon, Arbitrum One, OP Mainnet, Base, Avalanche C-Chain, Linea, zkSync Era, Monad and Sei are supported by A Network wallet software: ANET Core Wallet (browser extension 1.10.0) holds keys for all twelve; ANET Core and the app hold ANET (Layer 1) only. Solana is available for swaps on the A Network DEX with the visitor’s own wallet. Every other network is planned and not yet supported.",
   "capability_definitions": {
     "view": "A Network software shows the user’s own balance of the network’s native coin (and listed tokens) for a wallet the user holds or connects.",
     "send": "A Network software builds, signs and broadcasts a native-coin transfer for the user on this network.",
@@ -457,16 +457,92 @@
         "sha256": "479d03ee43daed6989b6debeff4ca7710411366fec06d9d7641f44710ea80117",
         "note": "Icon filed under MATIC/POL (Polygon)."
       },
-      "availability": "planned",
-      "scope": "Planned: no A Network software supports this network yet.",
+      "availability": "live",
+      "scope": "Wallet: view, send, receive and sign POL and tokens with ANET Core Wallet (browser extension 1.10.0). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
       "capabilities": {
-        "view": false,
-        "send": false,
-        "receive": false,
-        "swap": false,
-        "sign": false
+        "view": true,
+        "send": true,
+        "receive": true,
+        "swap": true,
+        "sign": true
       },
-      "evidence": {},
+      "evidence": {
+        "view": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 394,
+            "symbol": "async function loadEvmBalance"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 33,
+            "symbol": "chain(137, 'Polygon'"
+          }
+        ],
+        "send": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1678,
+            "symbol": "async function confirmSendEvm"
+          },
+          {
+            "file": "anet-extension/background.js",
+            "line": 170,
+            "symbol": "case 'eth_sendTransaction'"
+          }
+        ],
+        "receive": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 344,
+            "symbol": "K().evmAddress()"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1227,
+            "symbol": "function openReceive"
+          }
+        ],
+        "swap": [
+          {
+            "file": "anet-extension/lib/kyber.js",
+            "line": 17,
+            "symbol": "137: 'polygon'"
+          },
+          {
+            "file": "anet-extension/lib/kyber.js",
+            "line": 100,
+            "symbol": "async function build(chainId, q, sender"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1728,
+            "symbol": "const evmSwapKind"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1940,
+            "symbol": "async function confirmSwap"
+          }
+        ],
+        "sign": [
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 515,
+            "symbol": "async signTransaction(request)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 519,
+            "symbol": "async signMessage(message)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 534,
+            "symbol": "async signTypedData(data)"
+          }
+        ]
+      },
       "verification": {
         "status": "verified",
         "checked_on": "2026-12-20",
@@ -489,7 +565,7 @@
           }
         ]
       },
-      "notes": ""
+      "notes": "Swaps go through KyberSwap’s router (0x6131B5fae19EA4f9D964eAc0408E4408b66337b5), which pays the 0.875% fee to the EVM Reserve Treasury inside the swap, so a failed swap is never charged."
     },
     {
       "id": "arbitrum-one",
@@ -517,16 +593,92 @@
         "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
         "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
       },
-      "availability": "planned",
-      "scope": "Planned: no A Network software supports this network yet.",
+      "availability": "live",
+      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.10.0). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
       "capabilities": {
-        "view": false,
-        "send": false,
-        "receive": false,
-        "swap": false,
-        "sign": false
+        "view": true,
+        "send": true,
+        "receive": true,
+        "swap": true,
+        "sign": true
       },
-      "evidence": {},
+      "evidence": {
+        "view": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 394,
+            "symbol": "async function loadEvmBalance"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 29,
+            "symbol": "chain(42161, 'Arbitrum One'"
+          }
+        ],
+        "send": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1678,
+            "symbol": "async function confirmSendEvm"
+          },
+          {
+            "file": "anet-extension/background.js",
+            "line": 170,
+            "symbol": "case 'eth_sendTransaction'"
+          }
+        ],
+        "receive": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 344,
+            "symbol": "K().evmAddress()"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1227,
+            "symbol": "function openReceive"
+          }
+        ],
+        "swap": [
+          {
+            "file": "anet-extension/lib/kyber.js",
+            "line": 17,
+            "symbol": "42161: 'arbitrum'"
+          },
+          {
+            "file": "anet-extension/lib/kyber.js",
+            "line": 100,
+            "symbol": "async function build(chainId, q, sender"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1728,
+            "symbol": "const evmSwapKind"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1940,
+            "symbol": "async function confirmSwap"
+          }
+        ],
+        "sign": [
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 515,
+            "symbol": "async signTransaction(request)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 519,
+            "symbol": "async signMessage(message)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 534,
+            "symbol": "async signTypedData(data)"
+          }
+        ]
+      },
       "verification": {
         "status": "verified",
         "checked_on": "2026-12-20",
@@ -549,7 +701,7 @@
           }
         ]
       },
-      "notes": ""
+      "notes": "Swaps go through KyberSwap’s router (0x6131B5fae19EA4f9D964eAc0408E4408b66337b5), which pays the 0.875% fee to the EVM Reserve Treasury inside the swap, so a failed swap is never charged."
     },
     {
       "id": "arbitrum-nova",
@@ -637,16 +789,92 @@
         "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
         "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
       },
-      "availability": "planned",
-      "scope": "Planned: no A Network software supports this network yet.",
+      "availability": "live",
+      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.10.0). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
       "capabilities": {
-        "view": false,
-        "send": false,
-        "receive": false,
-        "swap": false,
-        "sign": false
+        "view": true,
+        "send": true,
+        "receive": true,
+        "swap": true,
+        "sign": true
       },
-      "evidence": {},
+      "evidence": {
+        "view": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 394,
+            "symbol": "async function loadEvmBalance"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 31,
+            "symbol": "chain(10, 'OP Mainnet'"
+          }
+        ],
+        "send": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1678,
+            "symbol": "async function confirmSendEvm"
+          },
+          {
+            "file": "anet-extension/background.js",
+            "line": 170,
+            "symbol": "case 'eth_sendTransaction'"
+          }
+        ],
+        "receive": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 344,
+            "symbol": "K().evmAddress()"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1227,
+            "symbol": "function openReceive"
+          }
+        ],
+        "swap": [
+          {
+            "file": "anet-extension/lib/kyber.js",
+            "line": 17,
+            "symbol": "10: 'optimism'"
+          },
+          {
+            "file": "anet-extension/lib/kyber.js",
+            "line": 100,
+            "symbol": "async function build(chainId, q, sender"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1728,
+            "symbol": "const evmSwapKind"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1940,
+            "symbol": "async function confirmSwap"
+          }
+        ],
+        "sign": [
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 515,
+            "symbol": "async signTransaction(request)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 519,
+            "symbol": "async signMessage(message)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 534,
+            "symbol": "async signTypedData(data)"
+          }
+        ]
+      },
       "verification": {
         "status": "verified",
         "checked_on": "2026-12-20",
@@ -669,7 +897,7 @@
           }
         ]
       },
-      "notes": ""
+      "notes": "Swaps go through KyberSwap’s router (0x6131B5fae19EA4f9D964eAc0408E4408b66337b5), which pays the 0.875% fee to the EVM Reserve Treasury inside the swap, so a failed swap is never charged."
     },
     {
       "id": "base",
@@ -697,16 +925,92 @@
         "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
         "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
       },
-      "availability": "planned",
-      "scope": "Planned: no A Network software supports this network yet.",
+      "availability": "live",
+      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.10.0). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
       "capabilities": {
-        "view": false,
-        "send": false,
-        "receive": false,
-        "swap": false,
-        "sign": false
+        "view": true,
+        "send": true,
+        "receive": true,
+        "swap": true,
+        "sign": true
       },
-      "evidence": {},
+      "evidence": {
+        "view": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 394,
+            "symbol": "async function loadEvmBalance"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 27,
+            "symbol": "chain(8453, 'Base'"
+          }
+        ],
+        "send": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1678,
+            "symbol": "async function confirmSendEvm"
+          },
+          {
+            "file": "anet-extension/background.js",
+            "line": 170,
+            "symbol": "case 'eth_sendTransaction'"
+          }
+        ],
+        "receive": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 344,
+            "symbol": "K().evmAddress()"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1227,
+            "symbol": "function openReceive"
+          }
+        ],
+        "swap": [
+          {
+            "file": "anet-extension/lib/kyber.js",
+            "line": 17,
+            "symbol": "8453: 'base'"
+          },
+          {
+            "file": "anet-extension/lib/kyber.js",
+            "line": 100,
+            "symbol": "async function build(chainId, q, sender"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1728,
+            "symbol": "const evmSwapKind"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1940,
+            "symbol": "async function confirmSwap"
+          }
+        ],
+        "sign": [
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 515,
+            "symbol": "async signTransaction(request)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 519,
+            "symbol": "async signMessage(message)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 534,
+            "symbol": "async signTypedData(data)"
+          }
+        ]
+      },
       "verification": {
         "status": "verified",
         "checked_on": "2026-12-20",
@@ -729,7 +1033,7 @@
           }
         ]
       },
-      "notes": ""
+      "notes": "Swaps go through KyberSwap’s router (0x6131B5fae19EA4f9D964eAc0408E4408b66337b5), which pays the 0.875% fee to the EVM Reserve Treasury inside the swap, so a failed swap is never charged."
     },
     {
       "id": "avalanche-c-chain",
@@ -757,16 +1061,92 @@
         "sha256": "95cf2aa72897c349695944c02f285630be4f9feffae91c138c552ad9112ea5de",
         "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
       },
-      "availability": "planned",
-      "scope": "Planned: no A Network software supports this network yet.",
+      "availability": "live",
+      "scope": "Wallet: view, send, receive and sign AVAX and tokens with ANET Core Wallet (browser extension 1.10.0). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
       "capabilities": {
-        "view": false,
-        "send": false,
-        "receive": false,
-        "swap": false,
-        "sign": false
+        "view": true,
+        "send": true,
+        "receive": true,
+        "swap": true,
+        "sign": true
       },
-      "evidence": {},
+      "evidence": {
+        "view": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 394,
+            "symbol": "async function loadEvmBalance"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 37,
+            "symbol": "chain(43114, 'Avalanche C-Chain'"
+          }
+        ],
+        "send": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1678,
+            "symbol": "async function confirmSendEvm"
+          },
+          {
+            "file": "anet-extension/background.js",
+            "line": 170,
+            "symbol": "case 'eth_sendTransaction'"
+          }
+        ],
+        "receive": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 344,
+            "symbol": "K().evmAddress()"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1227,
+            "symbol": "function openReceive"
+          }
+        ],
+        "swap": [
+          {
+            "file": "anet-extension/lib/kyber.js",
+            "line": 17,
+            "symbol": "43114: 'avalanche'"
+          },
+          {
+            "file": "anet-extension/lib/kyber.js",
+            "line": 100,
+            "symbol": "async function build(chainId, q, sender"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1728,
+            "symbol": "const evmSwapKind"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1940,
+            "symbol": "async function confirmSwap"
+          }
+        ],
+        "sign": [
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 515,
+            "symbol": "async signTransaction(request)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 519,
+            "symbol": "async signMessage(message)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 534,
+            "symbol": "async signTypedData(data)"
+          }
+        ]
+      },
       "verification": {
         "status": "verified",
         "checked_on": "2026-12-20",
@@ -789,7 +1169,7 @@
           }
         ]
       },
-      "notes": ""
+      "notes": "Swaps go through KyberSwap’s router (0x6131B5fae19EA4f9D964eAc0408E4408b66337b5), which pays the 0.875% fee to the EVM Reserve Treasury inside the swap, so a failed swap is never charged."
     },
     {
       "id": "linea",
@@ -817,16 +1197,92 @@
         "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
         "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
       },
-      "availability": "planned",
-      "scope": "Planned: no A Network software supports this network yet.",
+      "availability": "live",
+      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.10.0). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
       "capabilities": {
-        "view": false,
-        "send": false,
-        "receive": false,
-        "swap": false,
-        "sign": false
+        "view": true,
+        "send": true,
+        "receive": true,
+        "swap": true,
+        "sign": true
       },
-      "evidence": {},
+      "evidence": {
+        "view": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 394,
+            "symbol": "async function loadEvmBalance"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 35,
+            "symbol": "chain(59144, 'Linea'"
+          }
+        ],
+        "send": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1678,
+            "symbol": "async function confirmSendEvm"
+          },
+          {
+            "file": "anet-extension/background.js",
+            "line": 170,
+            "symbol": "case 'eth_sendTransaction'"
+          }
+        ],
+        "receive": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 344,
+            "symbol": "K().evmAddress()"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1227,
+            "symbol": "function openReceive"
+          }
+        ],
+        "swap": [
+          {
+            "file": "anet-extension/lib/kyber.js",
+            "line": 17,
+            "symbol": "59144: 'linea'"
+          },
+          {
+            "file": "anet-extension/lib/kyber.js",
+            "line": 100,
+            "symbol": "async function build(chainId, q, sender"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1728,
+            "symbol": "const evmSwapKind"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1940,
+            "symbol": "async function confirmSwap"
+          }
+        ],
+        "sign": [
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 515,
+            "symbol": "async signTransaction(request)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 519,
+            "symbol": "async signMessage(message)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 534,
+            "symbol": "async signTypedData(data)"
+          }
+        ]
+      },
       "verification": {
         "status": "verified",
         "checked_on": "2026-12-20",
@@ -845,7 +1301,7 @@
           }
         ]
       },
-      "notes": ""
+      "notes": "Swaps go through KyberSwap’s router (0x6131B5fae19EA4f9D964eAc0408E4408b66337b5), which pays the 0.875% fee to the EVM Reserve Treasury inside the swap, so a failed swap is never charged."
     },
     {
       "id": "scroll",
@@ -933,16 +1389,70 @@
         "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
         "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
       },
-      "availability": "planned",
-      "scope": "Planned: no A Network software supports this network yet.",
+      "availability": "live",
+      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.10.0). No swap: neither the wallet nor the A Network DEX swaps on this network. ANET Core and the app do not support this network.",
       "capabilities": {
-        "view": false,
-        "send": false,
-        "receive": false,
+        "view": true,
+        "send": true,
+        "receive": true,
         "swap": false,
-        "sign": false
+        "sign": true
       },
-      "evidence": {},
+      "evidence": {
+        "view": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 394,
+            "symbol": "async function loadEvmBalance"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 39,
+            "symbol": "chain(324, 'zkSync Era'"
+          }
+        ],
+        "send": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1678,
+            "symbol": "async function confirmSendEvm"
+          },
+          {
+            "file": "anet-extension/background.js",
+            "line": 170,
+            "symbol": "case 'eth_sendTransaction'"
+          }
+        ],
+        "receive": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 344,
+            "symbol": "K().evmAddress()"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1227,
+            "symbol": "function openReceive"
+          }
+        ],
+        "sign": [
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 515,
+            "symbol": "async signTransaction(request)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 519,
+            "symbol": "async signMessage(message)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 534,
+            "symbol": "async signTypedData(data)"
+          }
+        ]
+      },
       "verification": {
         "status": "verified",
         "checked_on": "2026-12-20",
@@ -1374,6 +1884,256 @@
         ]
       },
       "notes": ""
+    },
+    {
+      "id": "monad",
+      "name": "Monad",
+      "official_name": "Monad Mainnet",
+      "family": "evm",
+      "native_currency": {
+        "name": "Monad",
+        "symbol": "MON",
+        "decimals": 18
+      },
+      "evm_chain_id": 143,
+      "chain_identifier": "143",
+      "explorer": {
+        "name": "Monadscan",
+        "url": "https://monadscan.com",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "live",
+      "scope": "Wallet: view, send, receive and sign MON and tokens with ANET Core Wallet (browser extension 1.10.0). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
+      "capabilities": {
+        "view": true,
+        "send": true,
+        "receive": true,
+        "swap": true,
+        "sign": true
+      },
+      "evidence": {
+        "view": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 394,
+            "symbol": "async function loadEvmBalance"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 41,
+            "symbol": "chain(143, 'Monad'"
+          }
+        ],
+        "send": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1678,
+            "symbol": "async function confirmSendEvm"
+          },
+          {
+            "file": "anet-extension/background.js",
+            "line": 170,
+            "symbol": "case 'eth_sendTransaction'"
+          }
+        ],
+        "receive": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 344,
+            "symbol": "K().evmAddress()"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1227,
+            "symbol": "function openReceive"
+          }
+        ],
+        "swap": [
+          {
+            "file": "anet-extension/lib/kyber.js",
+            "line": 17,
+            "symbol": "143: 'monad'"
+          },
+          {
+            "file": "anet-extension/lib/kyber.js",
+            "line": 100,
+            "symbol": "async function build(chainId, q, sender"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1728,
+            "symbol": "const evmSwapKind"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1940,
+            "symbol": "async function confirmSwap"
+          }
+        ],
+        "sign": [
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 515,
+            "symbol": "async signTransaction(request)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 519,
+            "symbol": "async signMessage(message)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 534,
+            "symbol": "async signTypedData(data)"
+          }
+        ]
+      },
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-29",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://docs.monad.xyz/developer-essentials/network-information"
+          },
+          {
+            "field": "explorer",
+            "url": "https://docs.monad.xyz/developer-essentials/network-information"
+          }
+        ]
+      },
+      "notes": "Swaps go through KyberSwap’s router (0x6131B5fae19EA4f9D964eAc0408E4408b66337b5), which pays the 0.875% fee to the EVM Reserve Treasury inside the swap, so a failed swap is never charged."
+    },
+    {
+      "id": "sei",
+      "name": "Sei",
+      "official_name": "Sei Mainnet",
+      "family": "evm",
+      "native_currency": {
+        "name": "Sei",
+        "symbol": "SEI",
+        "decimals": 18
+      },
+      "evm_chain_id": 1329,
+      "chain_identifier": "1329",
+      "explorer": {
+        "name": "Seiscan",
+        "url": "https://seiscan.io",
+        "basis": "official-docs"
+      },
+      "logo": {
+        "path": "assets/img/networks/placeholder.svg",
+        "status": "placeholder",
+        "source_url": null,
+        "license": null,
+        "license_url": null,
+        "sha256": "2e9032c3d3cc9f0eedc66fc6deb5cdc91b8a087d78ed8237d15da22daaf35e42",
+        "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
+      },
+      "availability": "live",
+      "scope": "Wallet: view, send, receive and sign SEI and tokens with ANET Core Wallet (browser extension 1.10.0). No swap: neither the wallet nor the A Network DEX swaps on this network. ANET Core and the app do not support this network.",
+      "capabilities": {
+        "view": true,
+        "send": true,
+        "receive": true,
+        "swap": false,
+        "sign": true
+      },
+      "evidence": {
+        "view": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 394,
+            "symbol": "async function loadEvmBalance"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 43,
+            "symbol": "chain(1329, 'Sei'"
+          }
+        ],
+        "send": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1678,
+            "symbol": "async function confirmSendEvm"
+          },
+          {
+            "file": "anet-extension/background.js",
+            "line": 170,
+            "symbol": "case 'eth_sendTransaction'"
+          }
+        ],
+        "receive": [
+          {
+            "file": "anet-extension/popup.js",
+            "line": 344,
+            "symbol": "K().evmAddress()"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 1227,
+            "symbol": "function openReceive"
+          }
+        ],
+        "sign": [
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 515,
+            "symbol": "async signTransaction(request)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 519,
+            "symbol": "async signMessage(message)"
+          },
+          {
+            "file": "anet-extension/lib/keyring.js",
+            "line": 534,
+            "symbol": "async signTypedData(data)"
+          }
+        ]
+      },
+      "verification": {
+        "status": "verified",
+        "checked_on": "2026-12-29",
+        "sources": [
+          {
+            "field": "evm_chain_id",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "native_currency",
+            "url": "https://chainid.network/chains.json"
+          },
+          {
+            "field": "evm_chain_id",
+            "url": "https://docs.sei.io/learn/dev-chains"
+          },
+          {
+            "field": "explorer",
+            "url": "https://docs.sei.io/learn/dev-chains"
+          }
+        ]
+      },
+      "notes": "Sei’s EVM only (0x addresses, EVM chain id 1329). Sei addresses that start with sei1 are not supported."
     },
     {
       "id": "bitcoin",

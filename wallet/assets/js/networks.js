@@ -30,7 +30,8 @@
   /** One short phrase for what A Network supports on a network. */
   function supportText(n) {
     if (n.availability !== 'live') return 'Planned · not yet supported';
-    return isWallet(n) ? 'Wallet and swap' : 'Swap on the DEX only';
+    if (!isWallet(n)) return 'Swap on the DEX only';
+    return n.capabilities.swap ? 'Wallet and swap' : 'Wallet only, no swap';
   }
 
   /** Counts for the summary chips. */

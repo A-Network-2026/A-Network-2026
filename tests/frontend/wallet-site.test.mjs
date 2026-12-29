@@ -21,11 +21,11 @@ const PAGES = [
 ];
 const files = fs.readdirSync(WALLET).filter((f) => f.endsWith('.html')).sort();
 
-// Chain ids as listed by chainlist.org on 2026-12-20 (networks.json says which official pages agree).
+// Chain ids as listed by chainlist.org on 2026-12-20 (Monad and Sei on 2026-12-29; networks.json says which official pages agree).
 const EVM_IDS = {
   ethereum: 1, 'bnb-smart-chain': 56, polygon: 137, 'arbitrum-one': 42161, 'arbitrum-nova': 42170, optimism: 10, base: 8453,
   'avalanche-c-chain': 43114, linea: 59144, scroll: 534352, 'zksync-era': 324, gnosis: 100, sonic: 146, celo: 42220, cronos: 25,
-  opbnb: 204, mantle: 5000, blast: 81457,
+  opbnb: 204, mantle: 5000, blast: 81457, monad: 143, sei: 1329,
 };
 const OTHER = ['bitcoin', 'solana', 'tron', 'ton', 'sui', 'aptos', 'xrp-ledger', 'cardano', 'litecoin', 'dogecoin', 'stellar', 'cosmos', 'polkadot', 'near', 'tezos', 'algorand'];
 
@@ -91,10 +91,14 @@ test('no capability is true without evidence in this repository, and planned net
     else assert.ok(claimed.length > 0, `${at}: live needs at least one capability`);
   }
   assert.ok(proven >= 10);
-  // Wallet networks (ANET Core Wallet 1.3.0): another one must come with evidence and new wording on the pages.
+  // Wallet networks (ANET Core Wallet 1.10.0): another one must come with evidence and new wording on the pages.
   const wallets = registry.networks.filter((n) => n.capabilities.send || n.capabilities.receive || n.capabilities.sign).map((n) => n.id);
-  assert.deepEqual(wallets, ['anet-l1', 'ethereum', 'bnb-smart-chain']);
-  assert.deepEqual(registry.networks.filter((n) => n.availability === 'live').map((n) => n.id), ['anet-l1', 'ethereum', 'bnb-smart-chain', 'solana']);
+  assert.deepEqual(wallets, ['anet-l1', 'ethereum', 'bnb-smart-chain', 'polygon', 'arbitrum-one', 'optimism', 'base', 'avalanche-c-chain',
+    'linea', 'zksync-era', 'monad', 'sei']);
+  assert.deepEqual(registry.networks.filter((n) => n.availability === 'live').map((n) => n.id), [...wallets, 'solana']);
+  // Swaps: BNB Smart Chain and Ethereum, and inside the wallet where KyberSwap serves the network (not zkSync Era or Sei).
+  assert.deepEqual(registry.networks.filter((n) => n.family === 'evm' && n.capabilities.swap).map((n) => n.id),
+    ['ethereum', 'bnb-smart-chain', 'polygon', 'arbitrum-one', 'optimism', 'base', 'avalanche-c-chain', 'linea', 'monad']);
 });
 
 test('logos are the official one, CC0 files pinned to a commit, or a placeholder; SVGs are sanitized', () => {
