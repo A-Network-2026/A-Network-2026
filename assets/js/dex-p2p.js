@@ -12,7 +12,10 @@
  * only into the pinned contract and tokens, checks each quote against the public offer and its own price
  * rule, reads the seller's side of a lock from BNB Chain, and reveals the secret only for the Layer 1 lock
  * that pays the wallet and amount it saved when it paid. Uses dex.js: state, anetSignAction, anetSignTransfer, apiFetch,
- * toast, continueWithAnetwork, ensureAnetSigner.
+ * toast, continueWithAnetwork, ensureAnetSigner, connectAnetExtension.
+ * Two ways in: an A Network account (AnetAuth), or ANET Core Wallet alone. The wallet signs anet_auth_wallet_proof
+ * for a challenge of the P2P API and gets a wallet session (its token stays in this tab, sessionStorage); its BNB
+ * Chain account, from the EVM provider, is the seller's payout address and the buyer's paying account.
  */
 (function (root) {
   'use strict';
@@ -60,7 +63,6 @@
   };
   const LOCKED_TOPIC = '0xf9b754496073b383de747c0af2dc6f65322f6aa6f55c39282298a74e52a94552';
   const SECRETS_KEY = 'anet:p2p:secrets';
-  const PAGE = 50;
 
   /* ── Pure helpers (also used by tests/frontend/dex-p2p.test.mjs) ── */
 
@@ -272,8 +274,11 @@
   const tip = (id, label) => `<button type="button" class="tip-btn" aria-label="${esc(label)}" aria-expanded="false" aria-controls="${id}"></button>`;
 
   const ui = {
-    mounted: false, offers: [], trading: null, height: 0, price: null, me: null, trades: [],
-    wallets: [], walletsTotal: 0, buying: null, busy: false, tried: new Set(), timer: null,
+    mounted: false, offers: [], offersOk: false, marketLoaded: false, trading: null, height: 0, price: null, me: null, trades: [],
+    buying: null, busy: false, tried: new Set(), timer: null,
+    evm: null, // the BNB Chain account connected here: the seller's payout address, the buyer's paying account
+    spendable: null, // wallet mode: the wallet's spendable ANTS on Layer 1
+    connecting: false, sellFilled: null, anetBound: false, evmBound: false,
     eta: null, etaLoad: null, // the estimated opening date (blockEta), read once per page
     l1Secrets: {}, // seller: trade id → the secret its Layer 1 lock published, before the API shows the claim
   };
@@ -292,9 +297,186 @@
     return res.json();
   }
 
-  function api(path, body) {
-    if (!auth()) throw new Error('Continue with A Network first.');
-    return root.AnetAuth.api(`/p2p${path}`, body ? { body } : undefined);
+  /* ── ANET Core Wallet alone: a P2P wallet session, no A Network account ── */
+
+  const WALLET_KEY = 'anet:p2p:wallet-session';
+  const CORE_WALLET_STORE = 'https://chromewebstore.google.com/detail/anet-core-wallet/iphcabiclimmobjehlknfoommoiokbon';
+  const ANET_ADDRESS = /^ANET[0-9A-F]{36}$/;
+
+  function tabStore() {
+    try { return root.sessionStorage || null; } catch (_) { return null; }
+  }
+  const expiresMs = (v) => {
+    const n = /^\d+$/.test(String(v)) ? Number(v) * (Number(v) < 1e12 ? 1000 : 1) : Date.parse(v);
+    return Number.isFinite(n) ? n : 0;
+  };
+  function walletSession() {
+    let s = null;
+    try { s = JSON.parse(tabStore().getItem(WALLET_KEY) || 'null'); } catch (_) { return null; }
+    if (!s || typeof s.token !== 'string' || !s.token || !ANET_ADDRESS.test(String(s.wallet))) return null;
+    const expires = expiresMs(s.expires_at);
+    if (expires && expires <= Date.now() + 5000) { forgetWallet(); return null; }
+    return s;
+  }
+  function forgetWallet() {
+    try { tabStore().removeItem(WALLET_KEY); } catch (_) { /* nothing stored */ }
+  }
+  // An A Network account session, when there is one, is used instead of a wallet session.
+  const walletMode = () => !auth() && Boolean(walletSession());
+  const signedIn = () => Boolean(auth() || walletSession());
+
+  async function p2pFetch(path, body, token) {
+    const headers = { accept: 'application/json' };
+    if (token) headers.authorization = `Bearer ${token}`;
+    if (body) headers['content-type'] = 'application/json';
+    const res = await fetch(P2P_API + path, { method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error_description || data.message || data.error || `Request failed (${res.status})`);
+      err.status = res.status;
+      err.body = data;
+      throw err;
+    }
+    return data;
+  }
+
+  // The P2P API's error codes in plain words (401 is handled by mode below).
+  const API_ERRORS = Object.freeze({
+    invalid_signature: 'ANET Core Wallet’s signature was refused. Try again.',
+    payload_mismatch: 'The sign-in did not match. Try again.',
+    challenge_expired: 'The sign-in expired. Try again.',
+    invalid_payout_address: 'This BNB Chain account cannot receive payments.',
+    insufficient_unlocked: 'Not enough spendable ANET (L1).',
+    insufficient_balance: 'Not enough ANET (L1).',
+    temporarily_unavailable: 'P2P is busy. Try again in a minute.',
+  });
+  function plainError(err, wallet) {
+    if (!err || typeof err !== 'object') return new Error(String(err || 'That did not work. Try again.'));
+    const code = err.body ? err.body.error : '';
+    if (err.status === 401 && (wallet || code === 'invalid_token')) {
+      err.message = wallet ? 'Your wallet session ended. Connect ANET Core Wallet again.' : 'Your A Network session ended. Continue with A Network again.';
+    } else if (API_ERRORS[code]) {
+      err.message = API_ERRORS[code];
+    } else if (err.status === 503) {
+      err.message = API_ERRORS.temporarily_unavailable;
+    }
+    return err;
+  }
+
+  async function api(path, body) {
+    if (auth()) {
+      try {
+        return await root.AnetAuth.api(`/p2p${path}`, body ? { body } : undefined);
+      } catch (err) {
+        throw plainError(err, false);
+      }
+    }
+    const session = walletSession();
+    if (!session) throw new Error('Connect ANET Core Wallet first.');
+    try {
+      return await p2pFetch(path, body, session.token);
+    } catch (err) {
+      if (err.status === 401) {
+        forgetWallet();
+        signedOut();
+      }
+      throw plainError(err, true);
+    }
+  }
+
+  /** Signs in with ANET Core Wallet alone: it proves it holds the wallet, then its BNB Chain account connects. */
+  async function connectWallet() {
+    const wallet = root.anet;
+    if (!wallet) { notify('Install ANET Core Wallet, then reload this page.', 'info', 6000); return false; }
+    if (ui.connecting) return false;
+    ui.connecting = true;
+    renderAccount();
+    try {
+      setStatus('p2p-connect-status', 'Approve in ANET Core Wallet…');
+      const connected = await wallet.connect();
+      const address = String((connected && connected.address) || (await wallet.getAddress()) || '').toUpperCase();
+      if (!ANET_ADDRESS.test(address)) throw new Error('ANET Core Wallet shared no wallet.');
+      const challenge = await p2pFetch('/wallet/challenge');
+      if (!challenge || challenge.action_type !== 'anet_auth_wallet_proof' || !challenge.payload || typeof challenge.payload !== 'object') {
+        throw new Error('Wallet sign-in is unavailable right now. Try again later.');
+      }
+      setStatus('p2p-connect-status', 'Approve the sign-in in ANET Core Wallet…');
+      const signed = await wallet.signAction('anet_auth_wallet_proof', challenge.payload);
+      const session = await p2pFetch('/wallet/session', { auth: signed });
+      if (!session || typeof session.token !== 'string' || !session.token || String(session.wallet || '').toUpperCase() !== address) {
+        throw new Error('The P2P service signed in another wallet. Nothing was saved.');
+      }
+      const store = tabStore();
+      if (!store) throw new Error('This browser blocks session storage for this site.');
+      store.setItem(WALLET_KEY, JSON.stringify({ token: session.token, wallet: address, expires_at: session.expires_at == null ? null : session.expires_at }));
+      setStatus('p2p-connect-status', '');
+      await useCoreWallet(address).catch(() => {});
+      await connectEvm(true);
+      await loadMine();
+      return true;
+    } catch (err) {
+      const text = err.status === 404 ? 'Wallet sign-in is not available yet. Continue with A Network instead.' : plainError(err, true).message;
+      setStatus('p2p-connect-status', text || 'ANET Core Wallet did not connect.', 'error');
+      return false;
+    } finally {
+      ui.connecting = false;
+      renderAccount();
+    }
+  }
+
+  async function disconnectWallet() {
+    const session = walletSession();
+    forgetWallet();
+    setStatus('p2p-connect-status', '');
+    signedOut();
+    if (session) await p2pFetch('/wallet/logout', {}, session.token).catch(() => {});
+  }
+
+  async function connectOrInstall() {
+    if (signedIn()) return true;
+    if (root.anet) return connectWallet();
+    notify('Install ANET Core Wallet, then reload this page.', 'info', 6000);
+    return false;
+  }
+
+  /**
+   * Wallet mode: the lock and its fee must be signed by the session's wallet, so ANET Core Wallet must hold it,
+   * and it becomes the DEX's signer (dex.js) instead of any other.
+   */
+  async function useCoreWallet(wallet) {
+    const current = root.anet ? String((await root.anet.getAddress()) || '').toUpperCase() : '';
+    if (current !== wallet) throw new Error(`Switch ANET Core Wallet to ${short(wallet)}, then try again.`);
+    if (typeof state === 'undefined' || !state.anetWallet) return;
+    if (!(state.anetWallet.viaExtension && state.anetWallet.address === wallet) && typeof connectAnetExtension === 'function') await connectAnetExtension();
+    if (!(state.anetWallet.viaExtension && state.anetWallet.address === wallet)) throw new Error('Connect ANET Core Wallet as your DEX wallet, then try again.');
+  }
+
+  function signedOut() {
+    ui.me = null;
+    ui.trades = [];
+    ui.spendable = null;
+    renderMine();
+    renderOffers();
+  }
+
+  function bindWallets() {
+    if (root.anet && typeof root.anet.on === 'function' && !ui.anetBound) {
+      ui.anetBound = true;
+      root.anet.on('accountsChanged', (accounts) => {
+        const session = walletMode() && walletSession();
+        if (session && String((accounts && accounts[0]) || '').toUpperCase() !== session.wallet) {
+          disconnectWallet();
+          notify('ANET Core Wallet changed wallets. Connect again to trade.', 'info', 6000);
+        }
+      });
+    }
+    if (root.AnetEvmWallets && typeof root.AnetEvmWallets.on === 'function' && !ui.evmBound) {
+      ui.evmBound = true;
+      root.AnetEvmWallets.on('accountsChanged', (accounts) => {
+        ui.evm = accounts && accounts[0] ? String(accounts[0]).toLowerCase() : null;
+        renderMine();
+      });
+    }
   }
 
   // A payment registers once its BNB Chain block is final (usually seconds); until then the API answers lock_not_final.
@@ -363,7 +545,30 @@
     if ((await eth.request({ method: 'eth_chainId' })) !== '0x38') {
       await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] });
     }
-    return String(from).toLowerCase();
+    ui.evm = String(from).toLowerCase();
+    return ui.evm;
+  }
+
+  /** The wallet's BNB Chain account, shown on the page: `quiet` keeps a refused connection silent. */
+  async function connectEvm(quiet) {
+    try {
+      await evmConnect();
+    } catch (err) {
+      if (!quiet) throw err;
+    }
+    renderMine(); // the payout check of My trades depends on it too
+    return ui.evm;
+  }
+
+  /** The BNB Chain account the wallet already shares with this site, without asking. */
+  async function readEvm() {
+    const eth = evmProvider();
+    if (!eth || ui.evm) return;
+    try {
+      const [account] = await eth.request({ method: 'eth_accounts' });
+      if (account) ui.evm = String(account).toLowerCase();
+    } catch (_) { /* not shared yet */ }
+    renderMine();
   }
 
   async function sendTx(from, to, data) {
@@ -392,95 +597,95 @@
       <div class="token-studio-heading">
         <div>
           <h2>P2P ${tip('tip-p2p', 'About P2P')}</h2>
-          <p>Mined ANET (L1) for USDT or wANET (BNB Chain). <a href="guide/#p2p">Guide</a></p>
+          <p>ANET (L1) for USDT or wANET. <a href="guide/#p2p">Guide</a></p>
         </div>
         <div class="p2p-open">
           <span class="pill amber" id="p2p-state">Not open yet</span>
-          <span class="stat-sub" id="p2p-eta" hidden><span id="p2p-eta-date"></span> ${tip('tip-p2p-eta', 'About the estimated date')}</span>
+          <span class="p2p-eta" id="p2p-eta" hidden><span id="p2p-eta-date"></span> ${tip('tip-p2p-eta', 'About the estimated date')}</span>
         </div>
-      </div>
-      <div class="stat-grid p2p-stats">
-        <div class="stat"><div class="stat-lbl">Reference price ${tip('tip-p2p-price', 'About the reference price')}</div><div class="stat-val" id="p2p-ref">—</div><div class="stat-sub">wANET (BNB Chain)</div></div>
-        <div class="stat"><div class="stat-lbl">Miners at 1,000 sessions</div><div class="stat-val" id="p2p-eligible">—</div><div class="stat-sub">Can buy vesting ANET (L1)</div></div>
-        <div class="stat"><div class="stat-lbl">Open offers</div><div class="stat-val" id="p2p-count">—</div></div>
-        <div class="stat"><div class="stat-lbl">Layer 1 block</div><div class="stat-val" id="p2p-height">—</div><div class="stat-sub">AIP-5 at 60,000</div></div>
       </div>
 
-      <section class="card" aria-labelledby="p2p-offers-title">
+      <section class="card" aria-label="Your wallet">
+        <div class="card-body">
+          <div id="p2p-account"></div>
+          <div class="swap-status" id="p2p-connect-status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <div class="p2p-tabs" role="tablist" aria-label="Buy or sell">
+        <button class="mode-btn active" type="button" role="tab" id="p2p-tab-buy" aria-selected="true" aria-controls="p2p-view-buy">Buy</button>
+        <button class="mode-btn" type="button" role="tab" id="p2p-tab-sell" aria-selected="false" aria-controls="p2p-view-sell">Sell</button>
+      </div>
+
+      <section class="card" id="p2p-view-buy" role="tabpanel" aria-labelledby="p2p-tab-buy">
         <div class="card-header">
-          <h2 class="card-title" id="p2p-offers-title">Offers</h2>
+          <h2 class="card-title">Offers ${tip('tip-p2p-swap', 'How the swap settles')}</h2>
           <button class="btn btn-ghost btn-sm" type="button" id="p2p-refresh" title="Refresh" aria-label="Refresh offers">↻</button>
         </div>
-        <div class="markets-table-wrap">
-          <table class="markets-table" aria-label="P2P offers">
-            <thead><tr><th>Seller</th><th>ANET (L1)</th><th>Price</th><th>Pay with</th><th></th></tr></thead>
-            <tbody id="p2p-offers"><tr><td colspan="5" class="table-empty">Loading offers…</td></tr></tbody>
-          </table>
+        <div class="card-body">
+          <ul class="p2p-list" id="p2p-offers"><li class="table-empty">Loading offers…</li></ul>
+          <form class="token-form" id="p2p-buy" hidden>
+            <div class="p2p-buy-head"><h3 class="card-title" id="p2p-buy-title">Buy</h3><button class="btn btn-ghost btn-sm" type="button" id="p2p-buy-close">Close</button></div>
+            <div class="p2p-row">
+              <label class="form-group"><span class="form-label">ANET (L1)</span><input class="form-input" id="p2p-buy-amount" inputmode="decimal" autocomplete="off" required><span class="p2p-sub" id="p2p-buy-range"></span></label>
+              <label class="form-group"><span class="form-label">Pay with</span><select class="form-input" id="p2p-buy-asset"></select></label>
+            </div>
+            <p class="p2p-total">You pay <strong id="p2p-buy-total">—</strong> ${tip('tip-p2p-fee', 'About the P2P fee')}</p>
+            <p class="p2p-sub" id="p2p-buy-from" hidden></p>
+            <div class="swap-status" id="p2p-buy-status" role="status" aria-live="polite"></div>
+            <button class="btn btn-primary btn-full" type="submit" id="p2p-buy-btn">Lock payment</button>
+          </form>
         </div>
-        <form class="card-body token-form" id="p2p-buy" hidden>
-          <div class="card-header p2p-buy-head"><h3 class="card-title" id="p2p-buy-title">Buy ANET (L1)</h3><button class="btn btn-ghost btn-sm" type="button" id="p2p-buy-close">Close</button></div>
-          <div class="token-form-row">
-            <label class="form-group"><span class="form-label">ANET (L1)</span><input class="form-input" id="p2p-buy-amount" inputmode="decimal" autocomplete="off" required></label>
-            <label class="form-group"><span class="form-label">Pay with</span><select class="form-input" id="p2p-buy-asset"></select></label>
+      </section>
+
+      <section class="card" id="p2p-view-sell" role="tabpanel" aria-labelledby="p2p-tab-sell" hidden>
+        <div class="card-header"><h2 class="card-title">Sell ANET (L1) ${tip('tip-p2p-sell', 'About selling')}</h2></div>
+        <form class="card-body token-form" id="p2p-sell">
+          <p class="token-form-note" id="p2p-sell-note" hidden></p>
+          <div class="p2p-row">
+            <label class="form-group"><span class="form-label">ANET (L1)</span><input class="form-input" id="p2p-sell-amount" inputmode="decimal" autocomplete="off" required></label>
+            <label class="form-group"><span class="form-label">Paid in</span><select class="form-input" id="p2p-sell-asset">${ASSETS.map((a) => `<option value="${a}">${esc(LABEL[a])}</option>`).join('')}</select></label>
           </div>
-          <p class="token-form-note"><span id="p2p-buy-total">—</span> ${tip('tip-p2p-fee', 'About the P2P fee')}</p>
-          <div class="swap-status" id="p2p-buy-status" role="status" aria-live="polite"></div>
-          <button class="btn btn-primary btn-full" type="submit" id="p2p-buy-btn">Lock payment</button>
-          <p class="token-form-note">Atomic swap ${tip('tip-p2p-swap', 'How the swap settles')}</p>
+          <label class="form-group"><span class="form-label" id="p2p-sell-price-lbl">USD per ANET</span><input class="form-input" id="p2p-sell-price" inputmode="decimal" autocomplete="off" required></label>
+          <p class="p2p-sub">wANET now <span id="p2p-ref">—</span> ${tip('tip-p2p-price', 'About the reference price')}</p>
+          <div class="form-group">
+            <span class="form-label">Paid to ${tip('tip-p2p-payout', 'About the payout account')}</span>
+            <select class="form-input" id="p2p-sell-payout" aria-label="Paid to" hidden></select>
+            <div class="p2p-payto" id="p2p-sell-to"></div>
+          </div>
+          <div class="swap-status" id="p2p-sell-status" role="status" aria-live="polite"></div>
+          <button class="btn btn-primary btn-full" type="submit" id="p2p-sell-btn">Publish</button>
+          <button class="btn btn-outline btn-full" type="button" id="p2p-sell-close" hidden>Close my offer</button>
         </form>
       </section>
 
-      <div class="token-studio-grid">
-        <section class="card" aria-labelledby="p2p-sell-title">
-          <div class="card-header"><h2 class="card-title" id="p2p-sell-title">Sell ANET (L1) ${tip('tip-p2p-sell', 'About selling')}</h2></div>
-          <form class="card-body token-form" id="p2p-sell">
-            <p class="token-form-note" id="p2p-sell-note">Continue with A Network to sell.</p>
-            <div class="token-form-row">
-              <label class="form-group"><span class="form-label">ANET (L1)</span><input class="form-input" id="p2p-sell-amount" inputmode="decimal" autocomplete="off" required></label>
-              <label class="form-group"><span class="form-label">Minimum per trade</span><input class="form-input" id="p2p-sell-min" inputmode="decimal" autocomplete="off" placeholder="1"></label>
-            </div>
-            <div class="token-form-row">
-              <label class="form-group"><span class="form-label">USD per ANET</span><input class="form-input" id="p2p-sell-usd" inputmode="decimal" autocomplete="off"></label>
-              <label class="form-group"><span class="form-label">wANET per ANET</span><input class="form-input" id="p2p-sell-wanet" inputmode="decimal" autocomplete="off" value="1"></label>
-            </div>
-            <div class="p2p-assets" role="group" aria-label="Accepted payment">
-              ${ASSETS.map((a) => `<label class="token-mintable-option"><input type="checkbox" name="p2p-asset" value="${a}" checked>${assetChipHtml(a)}</label>`).join('')}
-            </div>
-            <label class="form-group"><span class="form-label">Receive on (BNB Chain)</span><select class="form-input" id="p2p-sell-payout"><option value="">Link an EVM wallet first</option></select></label>
-            <div class="swap-status" id="p2p-sell-status" role="status" aria-live="polite"></div>
-            <button class="btn btn-primary btn-full" type="submit" id="p2p-sell-btn">Post offer</button>
-            <button class="btn btn-outline btn-full" type="button" id="p2p-sell-close" hidden>Close my offer</button>
-          </form>
-        </section>
-
-        <section class="card" aria-labelledby="p2p-trades-title">
-          <div class="card-header">
-            <h2 class="card-title" id="p2p-trades-title">My trades</h2>
-            <label class="btn btn-ghost btn-sm p2p-import">Import secret<input type="file" id="p2p-import" accept="application/json" hidden></label>
-          </div>
-          <div class="card-body"><ul class="p2p-trades" id="p2p-trades"><li class="table-empty">Continue with A Network to see your trades.</li></ul></div>
-        </section>
-      </div>
-
-      <section class="card" aria-labelledby="p2p-wallets-title">
-        <div class="card-header"><h2 class="card-title" id="p2p-wallets-title">Wallets with 1,000 sessions ${tip('tip-p2p-wallets', 'About these wallets')}</h2></div>
-        <div class="markets-table-wrap">
-          <table class="markets-table" aria-label="Wallets with 1,000 sessions">
-            <thead><tr><th>Wallet</th><th>Sessions</th><th>ANET (L1)</th><th>Unlocked</th><th>Offer</th></tr></thead>
-            <tbody id="p2p-wallets"><tr><td colspan="5" class="table-empty">Loading…</td></tr></tbody>
-          </table>
+      <section class="card" id="p2p-trades-card" aria-labelledby="p2p-trades-title" hidden>
+        <div class="card-header">
+          <h2 class="card-title" id="p2p-trades-title">My trades ${tip('tip-p2p-trades', 'About your trades')}</h2>
+          <label class="btn btn-ghost btn-sm p2p-import">Import secret<input type="file" id="p2p-import" accept="application/json" hidden></label>
         </div>
-        <div class="card-footer"><span id="p2p-wallets-count"></span><button class="btn btn-outline btn-sm" type="button" id="p2p-wallets-more" hidden>Show more</button></div>
+        <div class="card-body"><ul class="p2p-trades" id="p2p-trades"></ul></div>
       </section>`;
 
+    $('p2p-mount').addEventListener('click', (e) => {
+      const el = e.target.closest('[data-p2p]');
+      if (!el) return;
+      const action = el.dataset.p2p;
+      if (action === 'connect') connectWallet();
+      else if (action === 'disconnect') disconnectWallet();
+      else if (action === 'account') { if (typeof continueWithAnetwork === 'function') continueWithAnetwork(); }
+      else if (action === 'evm') connectEvm(false).catch((err) => notify(err.message || 'BNB Chain did not connect.', 'error', 6000));
+    });
+    $('p2p-tab-buy').addEventListener('click', () => setView('buy'));
+    $('p2p-tab-sell').addEventListener('click', () => setView('sell'));
     $('p2p-refresh').addEventListener('click', () => refresh());
-    $('p2p-buy-close').addEventListener('click', () => { ui.buying = null; $('p2p-buy').hidden = true; });
+    $('p2p-buy-close').addEventListener('click', closeBuy);
     $('p2p-buy-amount').addEventListener('input', renderTotal);
     $('p2p-buy-asset').addEventListener('change', renderTotal);
     $('p2p-buy').addEventListener('submit', buy);
+    $('p2p-sell-asset').addEventListener('change', renderPriceUnit);
     $('p2p-sell').addEventListener('submit', sell);
     $('p2p-sell-close').addEventListener('click', closeOffer);
-    $('p2p-wallets-more').addEventListener('click', () => loadWallets(false));
     $('p2p-import').addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       e.target.value = '';
@@ -495,6 +700,19 @@
       const btn = e.target.closest('button[data-act]');
       if (btn) act(btn.dataset.act, btn.dataset.id, btn);
     });
+    bindWallets();
+    // ANET Core Wallet may announce itself after this tab opened.
+    if (typeof root.addEventListener === 'function') root.addEventListener('anet#initialized', () => { bindWallets(); renderAccount(); }, { once: true });
+  }
+
+  function setView(view) {
+    for (const v of ['buy', 'sell']) {
+      const on = v === view;
+      const tab = $(`p2p-tab-${v}`);
+      tab.className = `mode-btn${on ? ' active' : ''}`;
+      tab.setAttribute('aria-selected', String(on));
+      $(`p2p-view-${v}`).hidden = !on;
+    }
   }
 
   /* ── Loading ── */
@@ -514,8 +732,10 @@
     if (health.status === 'fulfilled' && health.value) ui.height = Number(health.value.latest_block_height) || 0;
     if (price.status === 'fulfilled' && price.value) ui.price = price.value;
     if (!ui.etaLoad && ui.height && ui.height + 1 < AIP5_HEIGHT) ui.etaLoad = loadEta().then(renderStatus, () => { ui.etaLoad = null; });
+    ui.offersOk = offers.status === 'fulfilled';
+    ui.marketLoaded = true;
     renderStatus();
-    renderOffers(offers.status === 'fulfilled');
+    renderOffers();
   }
 
   /** The estimated opening date from two one-block reads: the tip and the block ETA_WINDOW below it. */
@@ -529,42 +749,29 @@
     ui.eta = blockEta(AIP5_HEIGHT, tip, past, Date.now());
   }
 
-  async function loadWallets(reset) {
-    const offset = reset ? 0 : ui.wallets.length;
-    try {
-      let page = await l1Get(`/accounts/eligible?offset=${offset}&limit=${PAGE}`);
-      if (!page) {
-        // Nodes before AIP-5 list the same wallets as validators (1,000 sessions), up to 2,100.
-        const v = await l1Get('/validators');
-        const rows = ((v && v.validators) || []).map((x) => ({ address: x.address, sessions: x.sessions, ants_balance: x.ants_balance, unlocked_ants: null, is_bootstrap: x.is_bootstrap }));
-        page = { total: Number(v && v.total_eligible) || rows.length, accounts: reset ? rows : [] };
-      }
-      ui.wallets = reset ? page.accounts || [] : ui.wallets.concat(page.accounts || []);
-      ui.walletsTotal = Number(page.total) || ui.wallets.length;
-    } catch (_) {
-      if (reset) ui.wallets = [];
-    }
-    renderWallets();
-  }
-
   async function loadMine() {
-    if (!auth()) {
+    if (!signedIn()) {
       ui.me = null;
       ui.trades = [];
-      renderSell();
-      renderTrades();
+      ui.spendable = null;
+      renderMine();
       return;
     }
     try {
       const [me, trades] = await Promise.all([api('/me'), api('/trades/mine')]);
       ui.me = me;
       ui.trades = trades.trades || [];
+      if (walletMode() && me.wallet && root.AnetUI) {
+        // Wallet mode sells spendable (unlocked) ANET (L1) only: read from Layer 1, not from the API.
+        const account = await l1Get(`/accounts/${encodeURIComponent(me.wallet)}`).catch(() => null);
+        ui.spendable = account ? Math.max(0, Math.floor(Number(root.AnetUI.balances(account).spendable) || 0)) : null;
+      }
       await readL1Secrets();
     } catch (err) {
       notify(err.message || 'Could not load your P2P account.', 'error', 5000);
     }
-    renderSell();
-    renderTrades();
+    renderMine();
+    renderOffers();
     autoClaim();
   }
 
@@ -607,7 +814,6 @@
       pill.textContent = review ? (reached ? 'Opens after its readiness review' : 'Opens at block 60,000 after review') : reached ? 'Opening at block 60,000' : 'Opens at block 60,000';
       pill.className = 'pill amber';
     }
-    $('p2p-height').textContent = ui.height ? ui.height.toLocaleString('en-US') : '—';
     const eta = ui.height + 1 < AIP5_HEIGHT ? ui.eta : null;
     $('p2p-eta').hidden = !eta;
     if (eta) {
@@ -615,9 +821,8 @@
       const detail = $('p2p-eta-detail'); // in the tip, dex.html
       if (detail) detail.textContent = `${eta.blocks.toLocaleString('en-US')} blocks to go × ${(eta.msPerBlock / 60000).toFixed(1)} minutes, the average block time of the last ${ETA_WINDOW.toLocaleString('en-US')} blocks.`;
     }
+    // Sellers type their own price: wANET's price is shown for comparison, never filled in as the price of native ANET.
     $('p2p-ref').textContent = ui.price && root.AnetWanet ? root.AnetWanet.fmtUsd(ui.price.priceUsd) : '—';
-    $('p2p-count').textContent = String(ui.offers.length);
-    // Sellers type their own price: wANET's price is never filled in as the price of native ANET.
   }
 
   function priceText(offer) {
@@ -628,44 +833,62 @@
     let text = parts.join(' · ');
     if (offer.price_usd != null && ui.price) {
       const diff = (Number(offer.price_usd) / ui.price.priceUsd - 1) * 100;
-      if (Number.isFinite(diff)) text += ` <span class="stat-sub">${diff >= 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)}%</span>`;
+      if (Number.isFinite(diff)) text += ` <span class="p2p-diff">${diff >= 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)}%</span>`;
     }
     return text;
   }
 
-  function renderOffers(ok) {
+  function renderOffers() {
     const body = $('p2p-offers');
-    if (!ok && !ui.offers.length) {
-      body.innerHTML = '<tr><td colspan="5" class="table-empty">Offers are unavailable right now.</td></tr>';
+    if (!ui.marketLoaded) return;
+    if (!ui.offersOk && !ui.offers.length) {
+      body.innerHTML = '<li class="table-empty">Offers are unavailable right now.</li>';
       return;
     }
     if (!ui.offers.length) {
-      body.innerHTML = '<tr><td colspan="5" class="table-empty">No open offers yet.</td></tr>';
+      body.innerHTML = '<li class="table-empty">No open offers yet.</li>';
       return;
     }
     const mine = ui.me && ui.me.wallet;
-    body.innerHTML = ui.offers.map((o) => `
-      <tr>
-        <td><a class="mono" href="${L1}/explorer/accounts/${encodeURIComponent(o.seller_wallet)}" target="_blank" rel="noopener">${esc(short(o.seller_wallet))}</a><div class="stat-sub">${Number(o.sessions).toLocaleString('en-US')} sessions</div></td>
-        <td class="mono">${esc(anet(o.amount_ants, 4))}<div class="stat-sub">min ${esc(anet(o.min_ants, 4))}</div></td>
-        <td>${priceText(o)}</td>
-        <td><div class="p2p-asset-chips">${o.assets.map((a) => assetChipHtml(a)).join('')}</div></td>
-        <td>${o.seller_wallet === mine ? '<span class="pill">Yours</span>' : `<button class="btn btn-primary btn-sm" type="button" data-buy="${esc(o.id)}"${live() ? '' : ' disabled'}>Buy</button>`}</td>
-      </tr>`).join('');
+    body.innerHTML = ui.offers.map((o) => {
+      // An older offer listing USDC is bought in USDT or wANET only.
+      const assets = o.assets.filter((a) => ASSETS.includes(a));
+      const action = o.seller_wallet === mine
+        ? '<span class="pill">Yours</span>'
+        : `<button class="btn btn-primary btn-sm" type="button" data-buy="${esc(o.id)}"${live() && assets.length ? '' : ' disabled'}>Buy</button>`;
+      return `
+        <li class="p2p-offer">
+          <div class="p2p-offer-main">
+            <div class="p2p-price">${priceText(o)}</div>
+            <div class="p2p-sub">${esc(anet(o.amount_ants, 4))} ANET (L1) · min ${esc(anet(o.min_ants, 4))}</div>
+          </div>
+          <div class="p2p-offer-side"><div class="p2p-asset-chips">${assets.map((a) => assetChipHtml(a)).join('')}</div>${action}</div>
+        </li>`;
+    }).join('');
   }
 
-  function startBuy(id) {
+  async function startBuy(id) {
     const offer = ui.offers.find((o) => o.id === id);
     if (!offer) return;
-    if (!auth()) { if (typeof continueWithAnetwork === 'function') continueWithAnetwork(); return; }
+    if (!signedIn() && !(await connectOrInstall())) return;
     ui.buying = offer;
-    $('p2p-buy-title').textContent = `Buy ANET (L1) from ${short(offer.seller_wallet)}`;
+    $('p2p-buy-title').textContent = `Buy from ${short(offer.seller_wallet)}`;
     $('p2p-buy-asset').innerHTML = offer.assets.filter((a) => ASSETS.includes(a)).map((a) => `<option value="${a}">${esc(LABEL[a])}</option>`).join('');
     $('p2p-buy-amount').value = anet(offer.min_ants).replace(/,/g, '');
+    $('p2p-buy-range').textContent = `${anet(offer.min_ants, 4)} to ${anet(offer.amount_ants, 4)}`;
+    $('p2p-buy-from').textContent = ui.evm ? `From ${short(ui.evm)} · BNB Chain` : '';
+    $('p2p-buy-from').hidden = !ui.evm;
     setStatus('p2p-buy-status', '');
+    $('p2p-offers').hidden = true;
     $('p2p-buy').hidden = false;
     renderTotal();
     $('p2p-buy-amount').focus();
+  }
+
+  function closeBuy() {
+    ui.buying = null;
+    $('p2p-buy').hidden = true;
+    $('p2p-offers').hidden = false;
   }
 
   function renderTotal() {
@@ -675,67 +898,157 @@
     const asset = $('p2p-buy-asset').value;
     const units = ants ? payment(offer, asset, ants) : null;
     const inRange = ants && ants >= BigInt(offer.min_ants) && ants <= BigInt(offer.amount_ants);
-    $('p2p-buy-total').textContent = units == null
-      ? 'Enter an amount.'
-      : `You pay ${fromUnits(withFee(units), 18, 6)} ${LABEL[asset]} · incl. 0.25% fee${inRange ? '' : ` · between ${anet(offer.min_ants, 4)} and ${anet(offer.amount_ants, 4)} ANET (L1)`}`;
+    $('p2p-buy-total').textContent = units == null ? '—' : `${fromUnits(withFee(units), 18, 6)} ${LABEL[asset]}`;
+    $('p2p-buy-range').className = `p2p-sub${ants && !inRange ? ' p2p-warn' : ''}`;
     $('p2p-buy-btn').disabled = !inRange || !live() || ui.busy;
   }
 
-  function renderSell() {
-    const note = $('p2p-sell-note');
-    const button = $('p2p-sell-btn');
-    const me = ui.me;
-    if (!me) {
-      note.textContent = 'Continue with A Network to sell.';
-      button.textContent = 'Continue with A Network';
-      button.disabled = false;
-      $('p2p-sell-close').hidden = true;
-      return;
-    }
-    const payout = $('p2p-sell-payout');
-    payout.innerHTML = me.payout_addresses.length
-      ? me.payout_addresses.map((a) => `<option value="${esc(a)}">${esc(short(a))}</option>`).join('')
-      : '<option value="">Link an EVM wallet in the Member Portal</option>';
-    if (me.offer && me.offer.payout_address) payout.value = me.offer.payout_address;
-    if (!me.can_sell) {
-      note.textContent = me.wallet ? 'This wallet has no ANET (L1) to sell yet.' : 'Create your ANET wallet in the A Network app first.';
-    } else if (!me.payout_addresses.length) {
-      note.innerHTML = 'Link the EVM wallet that receives payments in the <a href="/portal.html">Member Portal</a>.';
-    } else {
-      note.textContent = me.offer ? `Your offer: ${anet(me.offer.amount_ants, 4)} ANET (L1) left.` : 'Payment goes straight to your linked EVM wallet.';
-    }
-    button.textContent = me.offer ? 'Update offer' : 'Post offer';
-    button.disabled = !me.can_sell || !me.payout_addresses.length;
-    $('p2p-sell-close').hidden = !me.offer;
+  function renderMine() {
+    renderAccount();
+    renderSell();
+    renderTrades();
   }
 
+  /** The wallets in use, or the one way in: Connect ANET Core Wallet (Install when it is missing). */
+  function renderAccount() {
+    const box = $('p2p-account');
+    const account = auth();
+    const session = account ? null : walletSession();
+    if (!account && !session) {
+      const main = root.anet
+        ? `<button class="btn btn-primary" type="button" data-p2p="connect"${ui.connecting ? ' disabled' : ''}>Connect ANET Core Wallet</button>`
+        : `<a class="btn btn-primary" href="${CORE_WALLET_STORE}" target="_blank" rel="noopener noreferrer">Install ANET Core Wallet</a>`;
+      box.innerHTML = `
+        <div class="p2p-connect">${main}${tip('tip-p2p-connect', 'About ANET Core Wallet')}</div>
+        <p class="p2p-alt">or <button class="link-btn" type="button" data-p2p="account">Continue with A Network</button></p>`;
+      return;
+    }
+    const wallet = session ? session.wallet : ui.me ? ui.me.wallet || '' : null;
+    const l1 = wallet
+      ? `<a class="addr" href="${L1}/explorer/accounts/${encodeURIComponent(wallet)}" target="_blank" rel="noopener" title="${esc(wallet)}">${esc(short(wallet))}</a>`
+      : `<span class="p2p-sub">${wallet == null ? '…' : 'No ANET wallet yet'}</span>`;
+    const spendable = session && ui.spendable != null ? `<span class="p2p-sub">${esc(anet(ui.spendable, 4))} spendable</span>` : '';
+    const evm = ui.evm
+      ? `<span class="addr" title="${esc(ui.evm)}">${esc(short(ui.evm))}</span>`
+      : '<button class="btn btn-outline btn-sm" type="button" data-p2p="evm">Connect</button>';
+    box.innerHTML = `
+      <div class="p2p-me">
+        <dl class="p2p-me-rows">
+          <div><dt>ANET (L1)</dt><dd>${l1}${spendable}</dd></div>
+          <div><dt>BNB Chain</dt><dd>${evm}</dd></div>
+        </dl>
+        ${session ? '<button class="btn btn-ghost btn-sm" type="button" data-p2p="disconnect">Disconnect</button>' : ''}
+      </div>`;
+  }
+
+  function renderPriceUnit() {
+    $('p2p-sell-price-lbl').textContent = $('p2p-sell-asset').value === 'WANET' ? 'wANET per ANET' : 'USD per ANET';
+  }
+
+  /** Fills the form once with the seller's live offer, to update it. */
+  function fillSell(offer) {
+    if (!offer || ui.sellFilled === offer.id) return;
+    ui.sellFilled = offer.id;
+    const assets = Array.isArray(offer.assets) ? offer.assets : [];
+    const asset = assets.includes('USDT') && offer.price_usd != null ? 'USDT' : 'WANET';
+    $('p2p-sell-asset').value = asset;
+    $('p2p-sell-amount').value = anet(offer.amount_ants).replace(/,/g, '');
+    $('p2p-sell-price').value = String((asset === 'USDT' ? offer.price_usd : offer.price_wanet) ?? '');
+    renderPriceUnit();
+  }
+
+  function renderSell() {
+    const me = ui.me;
+    const walletOnly = walletMode();
+    const note = $('p2p-sell-note');
+    const button = $('p2p-sell-btn');
+    const payout = $('p2p-sell-payout');
+    const to = $('p2p-sell-to');
+    const say = (html) => { note.innerHTML = html; note.hidden = !html; };
+    $('p2p-sell-close').hidden = !(me && me.offer);
+    button.textContent = me && me.offer ? 'Update' : 'Publish';
+    if (!me) {
+      payout.hidden = true;
+      to.hidden = false;
+      to.innerHTML = `<span class="p2p-sub">${signedIn() ? '…' : 'Connect your wallet first'}</span>`;
+      say('');
+      button.disabled = false;
+      return;
+    }
+    const linked = me.payout_addresses || [];
+    payout.hidden = walletOnly;
+    to.hidden = !walletOnly;
+    if (walletOnly) {
+      // Shown, never typed: the BNB Chain account connected in this browser.
+      to.innerHTML = ui.evm
+        ? `<span class="addr" title="${esc(ui.evm)}">${esc(short(ui.evm))}</span>`
+        : '<button class="btn btn-outline btn-sm" type="button" data-p2p="evm">Connect BNB Chain</button>';
+    } else {
+      // Keeps the seller's choice across refreshes; else the offer's address, else the first linked wallet.
+      const chosen = payout.value;
+      payout.innerHTML = linked.length
+        ? linked.map((a) => `<option value="${esc(a)}">${esc(short(a))}</option>`).join('')
+        : '<option value="">Link one in the Member Portal</option>';
+      payout.value = linked.includes(chosen) ? chosen : me.offer && linked.includes(me.offer.payout_address) ? me.offer.payout_address : linked[0] || '';
+    }
+    if (!me.can_sell) say(esc(!me.wallet ? 'Create your ANET wallet in the A Network app first.' : walletOnly ? 'No spendable ANET (L1) to sell.' : 'No ANET (L1) to sell yet.'));
+    else if (!walletOnly && !linked.length) say('Link a payout wallet in the <a href="/portal.html">Member Portal</a>.');
+    else if (me.offer) say(esc(`Your offer: ${anet(me.offer.amount_ants, 4)} ANET (L1) left`));
+    else say('');
+    button.disabled = !me.can_sell || (!walletOnly && !linked.length);
+    fillSell(me.offer);
+  }
+
+  const OTHER_PAYOUT = 'This trade pays another address. Do not approve it.';
+
+  /**
+   * The seller's own payout addresses for `trade`, lower case: in wallet mode the BNB Chain account connected in this
+   * browser (null until one is), in account mode the payout address of the trade's offer, or, once that offer is
+   * gone, the account's linked payout wallets. Never the trade's own copy, which comes from the API.
+   */
+  function ownPayouts(trade) {
+    if (walletMode()) return ui.evm ? [ui.evm] : null;
+    const me = ui.me || {};
+    const offer = (me.offer && String(me.offer.id) === String(trade.offer_id) && me.offer)
+      || ui.offers.find((o) => String(o.id) === String(trade.offer_id));
+    const list = offer && offer.payout_address ? [offer.payout_address] : me.payout_addresses || [];
+    return list.map((a) => String(a).toLowerCase());
+  }
+
+  // Each trade's state for you; nextStep() says what it needs from you (tip-p2p-trades has the detail).
   const STATUS = {
-    paid: { buyer: ['Waiting for the seller', 'amber'], seller: ['Payment locked · accept', 'amber'] },
-    locked: { buyer: ['Ready to claim', 'green'], seller: ['Waiting for the buyer', 'amber'] },
+    paid: { buyer: ['Waiting for seller', 'amber'], seller: ['Buyer paid', 'amber'] },
+    locked: { buyer: ['Ready to claim', 'green'], seller: ['Waiting for buyer', 'amber'] },
     claimed: { buyer: ['Received', 'green'], seller: ['Paying you', 'green'] },
     done: { buyer: ['Completed', 'green'], seller: ['Completed', 'green'] },
-    cancelled: { buyer: ['Cancelled · refund', 'red'], seller: ['Cancelled', ''] },
+    cancelled: { buyer: ['Cancelled', 'red'], seller: ['Cancelled', ''] },
     refunded: { buyer: ['Refunded', ''], seller: ['Cancelled', ''] },
   };
 
-  function actionFor(t) {
-    const btn = (act, text, primary) => `<button class="btn ${primary ? 'btn-primary' : 'btn-outline'} btn-sm" type="button" data-act="${act}" data-id="${esc(t.id)}">${text}</button>`;
+  /** What `t` needs from you now: [text, action, button, warn]; [] when nothing. */
+  function nextStep(t) {
     const hasSecret = Boolean(secrets()[t.hashlock]);
     if (t.role === 'buyer') {
-      if (t.status === 'paid') return hasSecret ? btn('backup', 'Save secret') : '';
-      if (t.status === 'locked') return hasSecret ? btn('claim', 'Claim ANET (L1)', true) : '<span class="stat-sub">Import your secret</span>';
-      if (t.status === 'cancelled') return nowS() >= t.bsc_timelock ? btn('refund', 'Refund', true) : `<span class="stat-sub">Refund from ${esc(when(t.bsc_timelock))}</span>`;
-      return '';
+      if (t.status === 'paid') return hasSecret ? ['Keep your secret file', 'backup', 'Save secret'] : ['Import your secret file'];
+      if (t.status === 'locked') return hasSecret ? ['Claim your ANET (L1)', 'claim', 'Claim'] : ['Import your secret file'];
+      if (t.status === 'cancelled') return nowS() >= t.bsc_timelock ? ['Get your payment back', 'refund', 'Refund'] : [`Refund from ${when(t.bsc_timelock)}`];
+      return [];
     }
-    if (t.status === 'paid') return t.bsc_timelock - nowS() >= ACCEPT_WINDOW_S ? btn('accept', 'Accept', true) : '';
-    if (t.status === 'claimed' || ui.l1Secrets[t.id]) return btn('collect', 'Collect payment', true);
-    return '';
+    if (t.status === 'paid') {
+      const own = ownPayouts(t);
+      if (own && !own.includes(String(t.payout_address).toLowerCase())) return [OTHER_PAYOUT, '', '', true];
+      return t.bsc_timelock - nowS() >= ACCEPT_WINDOW_S ? ['Approve the lock in your wallet', 'accept', 'Accept'] : ['Too late to accept'];
+    }
+    if (t.status === 'claimed' || (t.status === 'locked' && ui.l1Secrets[t.id])) return ['Collect your payment', 'collect', 'Collect'];
+    return [];
   }
 
   function renderTrades() {
+    const card = $('p2p-trades-card');
     const list = $('p2p-trades');
-    if (!auth()) {
-      list.innerHTML = '<li class="table-empty">Continue with A Network to see your trades.</li>';
+    card.hidden = !signedIn();
+    if (card.hidden) {
+      list.innerHTML = '';
       return;
     }
     if (!ui.trades.length) {
@@ -744,40 +1057,21 @@
     }
     list.innerHTML = ui.trades.map((t) => {
       const [label, tone] = (STATUS[t.status] || {})[t.role] || [t.status, ''];
+      const [need, action, text, warn] = nextStep(t);
       const counterpart = t.role === 'buyer' ? `from ${short(t.seller_wallet)}` : `to ${short(t.buyer_wallet)}`;
+      const button = action
+        ? `<button class="btn ${action === 'backup' ? 'btn-outline' : 'btn-primary'} btn-sm" type="button" data-act="${action}" data-id="${esc(t.id)}">${esc(text)}</button>`
+        : '';
       return `
         <li class="p2p-trade">
           <div class="p2p-trade-main">
             <strong>${t.role === 'buyer' ? 'Buy' : 'Sell'} ${esc(anet(t.ants, 4))} ANET (L1)</strong>
-            <div class="stat-sub">${esc(fromUnits(t.token_amount, 18, 4))} ${esc(LABEL[t.asset] || t.asset)} · ${esc(counterpart)}</div>
+            <div class="p2p-sub">${esc(fromUnits(t.token_amount, 18, 4))} ${esc(LABEL[t.asset] || t.asset)} · <span class="nowrap">${esc(counterpart)}</span></div>
           </div>
           <span class="pill ${tone}">${esc(label)}</span>
-          ${actionFor(t)}
+          ${need ? `<div class="p2p-next${warn ? ' p2p-warn' : ''}"><span>${esc(need)}</span>${button}</div>` : ''}
         </li>`;
     }).join('');
-  }
-
-  function renderWallets() {
-    const body = $('p2p-wallets');
-    const offers = new Map(ui.offers.map((o) => [o.seller_wallet, o]));
-    $('p2p-eligible').textContent = ui.walletsTotal ? ui.walletsTotal.toLocaleString('en-US') : '—';
-    if (!ui.wallets.length) {
-      body.innerHTML = '<tr><td colspan="5" class="table-empty">No wallets have 1,000 sessions yet.</td></tr>';
-    } else {
-      body.innerHTML = ui.wallets.map((w) => {
-        const offer = offers.get(w.address);
-        return `
-          <tr>
-            <td><a class="mono" href="${L1}/explorer/accounts/${encodeURIComponent(w.address)}" target="_blank" rel="noopener">${esc(short(w.address))}</a>${w.is_bootstrap ? ' <span class="pill">Bootstrap</span>' : ''}</td>
-            <td class="mono">${Number(w.sessions).toLocaleString('en-US')}</td>
-            <td class="mono">${esc(anet(w.ants_balance || 0, 4))}</td>
-            <td class="mono">${w.unlocked_ants == null ? '—' : esc(anet(w.unlocked_ants, 4))}</td>
-            <td>${offer ? priceText(offer) : '—'}</td>
-          </tr>`;
-      }).join('');
-    }
-    $('p2p-wallets-count').textContent = ui.walletsTotal ? `${ui.wallets.length.toLocaleString('en-US')} of ${ui.walletsTotal.toLocaleString('en-US')}` : '';
-    $('p2p-wallets-more').hidden = ui.wallets.length >= ui.walletsTotal;
   }
 
   /* ── Buyer: lock the payment on BNB Chain ── */
@@ -824,7 +1118,7 @@
       saveSecret(hashlock, { bsc_lock_id: lockId });
       setStatus('p2p-buy-status', 'Registering the trade…');
       await registerTrade({ offer_id: offer.id, ants: String(ants), asset, bsc_lock_id: lockId });
-      setStatus('p2p-buy-status', 'Payment locked. Keep the secret file; this page claims your ANET (L1) once the seller locks it.', 'success');
+      setStatus('p2p-buy-status', 'Payment locked. Keep the secret file.', 'success');
       downloadSecret(hashlock);
       await refresh();
     } catch (err) {
@@ -839,27 +1133,38 @@
 
   async function sell(event) {
     event.preventDefault();
-    if (!ui.me) { if (typeof continueWithAnetwork === 'function') continueWithAnetwork(); return; }
+    if (!ui.me) { await connectOrInstall(); return; }
+    const walletOnly = walletMode();
     const amount = toUnits($('p2p-sell-amount').value, 8);
-    const minText = $('p2p-sell-min').value.trim();
-    const min = minText ? toUnits(minText, 8) : 100000000n;
-    const assets = Array.from(doc.querySelectorAll('input[name="p2p-asset"]:checked'), (i) => i.value);
-    if (!amount || !min) { setStatus('p2p-sell-status', 'Enter the ANET (L1) to sell.', 'error'); return; }
+    const asset = $('p2p-sell-asset').value;
+    const price = $('p2p-sell-price').value.trim();
+    // Same decimals as payment(): 6 for a USD price, 8 for a wANET price.
+    const priced = ASSETS.includes(asset) && toUnits(price, asset === 'WANET' ? 8 : 6);
+    if (!amount) { setStatus('p2p-sell-status', 'Enter the ANET (L1) to sell.', 'error'); return; }
+    if (!priced) { setStatus('p2p-sell-status', 'Enter your price.', 'error'); return; }
+    if (walletOnly && ui.spendable != null && amount > BigInt(ui.spendable)) {
+      setStatus('p2p-sell-status', `You have ${anet(ui.spendable, 4)} ANET (L1) spendable.`, 'error');
+      return;
+    }
+    const min = 100000000n; // 1 ANET (L1) per trade, or the whole offer when smaller
     $('p2p-sell-btn').disabled = true;
     try {
-      setStatus('p2p-sell-status', 'Posting your offer…');
+      // Wallet mode: payments go to the BNB Chain account connected here, never to a typed address.
+      const payoutAddress = walletOnly ? ui.evm || (await connectEvm(false)) : $('p2p-sell-payout').value;
+      if (!payoutAddress) throw new Error(walletOnly ? 'Connect your BNB Chain account first.' : 'Link a payout wallet first.');
+      setStatus('p2p-sell-status', 'Publishing…');
       await api('/offers', {
         amount_ants: String(amount),
         min_ants: String(min > amount ? amount : min),
-        price_usd: $('p2p-sell-usd').value.trim() || null,
-        price_wanet: $('p2p-sell-wanet').value.trim() || null,
-        assets,
-        payout_address: $('p2p-sell-payout').value,
+        price_usd: asset === 'USDT' ? price : null,
+        price_wanet: asset === 'WANET' ? price : null,
+        assets: [asset],
+        payout_address: payoutAddress,
       });
       setStatus('p2p-sell-status', 'Your offer is live.', 'success');
       await refresh();
     } catch (err) {
-      setStatus('p2p-sell-status', err.message || 'The offer was not posted.', 'error');
+      setStatus('p2p-sell-status', err.message || 'The offer was not published.', 'error');
     } finally {
       renderSell();
     }
@@ -876,9 +1181,15 @@
   }
 
   async function accept(trade) {
-    if (typeof ensureAnetSigner === 'function' && !ensureAnetSigner()) return false;
     // The buyer's lock as BNB Chain shows it: its token and timelock, not the API's copy, set the Layer 1 lock.
-    const timelock = acceptTimelock(trade, await getLock(trade.bsc_lock_id), nowS());
+    const lock = await getLock(trade.bsc_lock_id);
+    // And it must pay the seller's own payout address, not only the trade's copy: a wallet session used by someone
+    // else could have published an offer paying their address. Then nothing is signed.
+    const own = ownPayouts(trade) || [await evmConnect()];
+    if (lock && lock.state === 'open' && !own.includes(String(lock.recipient).toLowerCase())) throw new Error(OTHER_PAYOUT);
+    if (walletMode()) await useCoreWallet(ui.me.wallet);
+    if (typeof ensureAnetSigner === 'function' && !ensureAnetSigner()) return false;
+    const timelock = acceptTimelock(trade, lock, nowS());
     const [health, account] = await Promise.all([l1Get('/health'), l1Get(`/accounts/${encodeURIComponent(ui.me.wallet)}`)]);
     const payload = htlcPayload(ui.me.wallet, { ...trade, bsc_timelock: timelock }, Number(health.latest_block_height), SWAP_CONTRACT);
     const signed = await anetSignAction('htlc_lock', payload);
@@ -966,6 +1277,7 @@
       await refresh();
     } catch (err) {
       notify(err.message || 'That did not work. Try again.', 'error', 6000);
+      renderTrades(); // e.g. the payout warning, once the BNB Chain account is known
     } finally {
       button.disabled = false;
     }
@@ -975,8 +1287,8 @@
 
   async function open() {
     if (!ui.mounted) mount();
-    await Promise.allSettled([loadMarket(), loadWallets(true), loadMine()]);
-    renderWallets();
+    renderMine();
+    await Promise.allSettled([loadMarket(), loadMine(), readEvm()]);
     if (!ui.timer) {
       ui.timer = setInterval(() => {
         if (typeof state !== 'undefined' && state.activeTab === 'p2p' && !doc.hidden) refresh();

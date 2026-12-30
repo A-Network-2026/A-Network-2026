@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://explorer.a-network.net" crossorigin>
   <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261206">
   <script src="assets/js/theme-init.js?v=20261221"></script>
-  <link rel="stylesheet" href="assets/css/dex.css?v=20261222-logos">
+  <link rel="stylesheet" href="assets/css/dex.css?v=20261230-p2p">
 </head>
 <body class="dex-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -1217,19 +1217,52 @@
     <h3 id="tip-p2p-sell-title">Selling ANET (L1)</h3>
     <ul>
       <li>Any wallet with ANET (L1) can sell and set a price (White Paper v6.0). You need no wANET; your ANET (L1) is enough.</li>
-      <li>Coins still vesting sell only to buyers with 1,000 sessions; unlocked coins sell to anyone.</li>
-      <li>Set a USD price for USDT, and a wANET (BNB Chain) price for wANET payments. Payment goes straight to your linked EVM wallet.</li>
+      <li>With ANET Core Wallet alone, you offer only your spendable (unlocked) ANET (L1), which any buyer can take. With an A Network account, coins still vesting sell only to buyers with 1,000 sessions; unlocked coins sell to anyone.</li>
+      <li>Choose how you are paid: USDT, priced in US dollars per ANET (L1), or wANET (BNB Chain), priced in wANET per ANET (L1). Each trade takes at least 1 ANET (L1), or your whole offer when it is smaller. Payment goes straight to the BNB Chain account shown under Paid to.</li>
       <li>You receive your full price: the buyer pays the 0.25% P2P fee on top.</li>
+      <li>Publish again to update your offer; Close my offer withdraws it.</li>
       <li>When a buyer locks a payment, accept it here and approve the lock in ANET Core Wallet that holds your wallet. Each lock pays the 0.00025 ANET network fee.</li>
+      <li>Before asking you to approve, this page reads the buyer's lock on BNB Chain and checks that it pays your own address. If it pays another address, it asks for nothing and says so: do not approve that trade.</li>
       <li><strong>ANET Core Wallet fee:</strong> when your spendable (unlocked) ANET (L1) covers the lock and its fees, the lock also pays 0.00025 ANET (25,000 ANTS) to A Network (ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52). It is a second transfer, so it pays one more 0.00025 ANET network fee: 0.00075 ANET per lock in all. You approve it with the lock, and it is sent only after Layer 1 accepts the lock; it is not returned if the buyer does not claim. A lock of ANET (L1) still vesting pays only the network fee, because vesting ANET cannot go to that address (AIP-2).</li>
       <li>Your ANET (L1) leaves your wallet only to the buyer, and only once their payment is locked for you.</li>
     </ul>
   </div>
 
-  <div id="tip-p2p-wallets" class="tip" role="dialog" aria-labelledby="tip-p2p-wallets-title" tabindex="-1" hidden>
+  <div id="tip-p2p-connect" class="tip" role="dialog" aria-labelledby="tip-p2p-connect-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-p2p-wallets-title">Wallets with 1,000 sessions</h3>
-    <p>Every wallet with 1,000 sealed sessions on Layer 1, read live from the chain: the miners whose rewards have activated. They can also buy ANET (L1) that is still vesting. Unlocked shows the ANET (L1) that is no longer vesting (AIP-2). Any wallet, with or without sessions, can sell the ANET (L1) it holds (White Paper v6.0).</p>
+    <h3 id="tip-p2p-connect-title">ANET Core Wallet</h3>
+    <ul>
+      <li>Trade with ANET Core Wallet alone: no A Network account and no app. Any wallet can buy, and any wallet with spendable (unlocked) ANET (L1) can sell.</li>
+      <li>To connect, ANET Core Wallet signs a sign-in (“Prove you own this wallet”). It moves no funds and pays no fee. The session stays in this browser tab only and ends when you close it or press Disconnect.</li>
+      <li>Your BNB Chain account connects too: ANET Core Wallet's, or the BNB Chain wallet you chose with Connect BNB / ETH. It receives your payments when you sell and pays when you buy, in USDT or wANET with a little BNB for gas.</li>
+      <li>You approve every lock and payment in your wallet. This page never sees your keys or your 12 words.</li>
+      <li>Not installed? Add ANET Core Wallet from the Chrome Web Store, then reload this page.</li>
+      <li>With an A Network account (Continue with A Network), your account's rules apply: payments go to a BNB Chain wallet linked in the Member Portal, and you can also sell ANET (L1) that is still vesting to wallets with 1,000 sessions.</li>
+    </ul>
+    <p class="tip-links"><a href="https://chromewebstore.google.com/detail/anet-core-wallet/iphcabiclimmobjehlknfoommoiokbon" target="_blank" rel="noopener noreferrer">Chrome Web Store ↗</a> · <a href="wallet-extension-privacy.html">Wallet Extension Privacy</a></p>
+  </div>
+
+  <div id="tip-p2p-payout" class="tip" role="dialog" aria-labelledby="tip-p2p-payout-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p2p-payout-title">Paid to</h3>
+    <ul>
+      <li>Buyers lock their payment on BNB Chain for this account. It receives your full price when the trade completes.</li>
+      <li>With ANET Core Wallet, it is the BNB Chain account connected in this browser, shown here and never typed. To be paid to another account, switch it in your wallet before you publish.</li>
+      <li>With an A Network account, choose one of the BNB Chain wallets linked in the Member Portal.</li>
+      <li>Before you approve a lock, this page checks on BNB Chain that the buyer's payment goes to this address.</li>
+    </ul>
+  </div>
+
+  <div id="tip-p2p-trades" class="tip" role="dialog" aria-labelledby="tip-p2p-trades-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p2p-trades-title">My trades</h3>
+    <ul>
+      <li><strong>Buying:</strong> once your payment is locked, keep the secret file this page saves. When the seller locks your ANET (L1), this page claims it (keep it open, or come back within about 7 hours of the seller's lock). In another browser, use Import secret first.</li>
+      <li><strong>Selling:</strong> when a buyer pays, press Accept and approve the lock in ANET Core Wallet, while at least 36 hours remain on the buyer's lock. Once the buyer claims, the keeper pays you on BNB Chain, or press Collect.</li>
+      <li><strong>Refunds:</strong> if the seller never locks, press Refund once the payment's 72 hours have passed. If the buyer never claims, the seller's ANET (L1) can be refunded once the Layer 1 lock expires (free; anyone can send it).</li>
+      <li>Every step is on-chain. If this site is down, you can still claim or refund.</li>
+    </ul>
+    <p class="tip-links"><a href="p2p/recover/">Recover without A Network</a></p>
   </div>
 
   <script src="assets/js/anet-ui.js?v=20261211-aip2"></script>
@@ -1248,7 +1281,7 @@
   <script src="assets/js/dex-bridge.js?v=20261211-aip2"></script>
   <script src="assets/js/dex-rango.js?v=20261204"></script>
   <script src="assets/js/wanet.js?v=20261221-acw"></script>
-  <script src="assets/js/dex-p2p.js?v=20261228-fly"></script>
+  <script src="assets/js/dex-p2p.js?v=20261230-wallet"></script>
 
 </body>
 </html>

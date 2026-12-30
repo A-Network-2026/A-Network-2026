@@ -1248,21 +1248,41 @@ table.markets-table tr:hover td { background: transparent; }
 .rango-mount iframe { width: 100%; max-width: 480px; height: 720px; border: 0; border-radius: 18px; background: transparent; }
 #tab-crosschain .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
-/* P2P tab (assets/js/dex-p2p.js). */
+/* P2P tab (assets/js/dex-p2p.js): no text under 13px, nothing wider than the screen. */
 #p2p-mount { display: grid; gap: 16px; min-width: 0; }
 #p2p-mount .card-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#p2p-mount .pill { min-height: 26px; font-size: 13px; white-space: normal; }
+#p2p-mount .dex-tok-chip { font-size: 13px; }
 .p2p-open { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.p2p-open .stat-sub { margin: 0; }
-.p2p-buy-head { padding: 0; }
-#p2p-mount .token-studio-grid { align-items: start; }
-.p2p-assets { display: flex; flex-wrap: wrap; gap: 0 18px; }
-.p2p-trades { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.p2p-trade { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); }
-.p2p-trade-main { flex: 1 1 180px; min-width: 0; }
+.p2p-eta { font-size: 13px; color: var(--label); }
+.p2p-sub { margin-top: 2px; font-size: 13px; color: var(--label); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.p2p-warn, .p2p-sub.p2p-warn { color: var(--red); }
+.p2p-connect { display: flex; align-items: center; gap: 4px; }
+.p2p-connect .btn { flex: 1 1 auto; min-width: 0; }
+.p2p-connect .tip-btn { margin: 0 -8px 0 0; }
+.p2p-alt { margin-top: 6px; font-size: 13.5px; color: var(--muted); text-align: center; }
+#p2p-connect-status.show { margin-top: 12px; }
+.p2p-me { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.p2p-me-rows { display: grid; gap: 8px; min-width: 0; margin: 0; }
+.p2p-me-rows > div { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
+.p2p-me-rows dt { min-width: 84px; font-size: 13px; font-weight: 600; color: var(--label); }
+.p2p-me-rows dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; margin: 0; }
+.p2p-me-rows .p2p-sub { margin: 0; }
+.p2p-tabs { display: flex; gap: 8px; }
+.p2p-list, .p2p-trades { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.p2p-offer, .p2p-trade { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); }
+.p2p-offer-main, .p2p-trade-main { flex: 1 1 160px; min-width: 0; }
+.p2p-offer-side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; margin-left: auto; }
+.p2p-price { font-size: 17px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.p2p-diff { font-size: 13px; font-weight: 600; color: var(--label); }
+.p2p-next { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; font-size: 14px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.p2p-next.p2p-warn { color: var(--red); }
+.p2p-buy-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.p2p-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.p2p-total { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; }
+.p2p-total strong { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.p2p-payto { display: flex; align-items: center; min-height: 44px; }
 .p2p-import { cursor: pointer; }
-@media (min-width: 821px) {
-  .p2p-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 
 /* BNB / ETH wallet picker (dex.js 'evm-connect'): ANET Core Wallet first, other browser wallets below, de-emphasized. */
 .modal-body .evm-other { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--muted); }

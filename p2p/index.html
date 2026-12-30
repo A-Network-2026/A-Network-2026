@@ -48,6 +48,9 @@
         <li class="good">Non-custodial</li>
         <li class="plain">No independent audit</li>
       </ul>
+      <div class="fund-actions">
+        <a class="btn btn-block" href="../dex.html#p2p">Trade on the P2P market</a>
+      </div>
     </section>
 
     <section class="card" id="opens" aria-labelledby="opens-title">
@@ -83,7 +86,7 @@
         <button type="button" class="tip-btn" aria-label="About access" aria-expanded="false" aria-controls="tip-access"></button>
       </div>
       <ul class="list">
-        <li><span class="row-label">Official marketplace</span><span class="row-value">A Network account</span></li>
+        <li><span class="row-label">Official marketplace</span><span class="row-value">ANET Core Wallet or A Network account</span></li>
         <li><span class="row-label">Claims and refunds</span><span class="row-value">Any wallet, no account</span></li>
         <li><span class="row-label">Vesting rule (AIP-2)</span><span class="row-value">Layer 1 enforces it</span></li>
       </ul>
@@ -308,10 +311,12 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-access-title">Access</h3>
     <ul>
-      <li><strong>Official marketplace:</strong> offers, quotes, trade records, the keeper and the DEX P2P tab are an A Network service. It needs an A Network account (Continue with A Network), for its seller protection rules (authenticator on, phone node Verified) and to link the seller’s BNB Chain payout wallet.</li>
+      <li><strong>Official marketplace:</strong> offers, quotes, trade records, the keeper and the DEX P2P tab are an A Network service. You use it with ANET Core Wallet alone or with an A Network account (Continue with A Network).</li>
+      <li><strong>With ANET Core Wallet alone:</strong> no account. The wallet signs a sign-in that moves no funds, and the session stays in that browser tab. Sellers offer only spendable (unlocked) ANET (L1), and are paid to the BNB Chain account they connect; before a seller approves a lock, the page checks on BNB Chain that the buyer’s payment goes to that account.</li>
+      <li><strong>With an A Network account:</strong> its seller protection rules apply (authenticator on, phone node Verified), and sellers are paid to a BNB Chain wallet linked in the Member Portal.</li>
       <li><strong>Settlement:</strong> the swap contract and the Layer 1 locks take no account and no permission. Anyone can claim with the secret or refund after the time limit, even if an account is closed or A Network’s services are down.</li>
       <li><strong>Vesting (AIP-2):</strong> ANET (L1) still vesting can be locked only to wallets with 1,000 sessions; Layer 1 refuses anything else, whatever app or path is used.</li>
-      <li>Access to the official marketplace with a wallet alone is under review; it would not change these rules.</li>
+      <li>Both ways follow the same settlement and vesting rules.</li>
     </ul>
     <p class="tip-links"><a href="recover/">Recover without A Network</a></p>
   </div>
