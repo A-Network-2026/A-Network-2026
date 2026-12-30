@@ -10,6 +10,7 @@ const WEI = 10n ** 18n;
 
 test('published facts match the whitepaper and every selector/topic equals keccak256', () => {
   assert.equal(R.PUB.evmTreasury, '0x9C7C1058fdc9b710f688ECb7562924D9AE771417');
+  assert.equal(R.REVENUE_TREASURY, '0x4F7219FB43289DFB58CEe363DED15CeD19670A91', 'shown next to it: the company revenue treasury');
   assert.equal(R.PUB.solTreasury, '7j33RFPkNvaKsPuz2qJ5SzwiwXA4iL12ujqM4g2tRLEz');
   assert.equal(R.PUB.btcTreasury, 'bc1qrqunzzv8dsr5dxdrlq5gcex93rh7w0tqawfhf4');
   assert.equal(R.PUB.vault, '0x31438362a7667ce5559500023D025c7c14168B49');

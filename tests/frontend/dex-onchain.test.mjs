@@ -33,7 +33,9 @@ test('module boots in a headless sandbox and exposes its public surface', () => 
 });
 
 test('fee configuration matches the treasury wallets and the contract parameters', () => {
-  assert.equal(api.FEE.evmTreasury, '0x9C7C1058fdc9b710f688ECb7562924D9AE771417');
+  assert.equal(api.FEE.evmTreasury, '0x4F7219FB43289DFB58CEe363DED15CeD19670A91', 'A Network company revenue treasury');
+  looseDeepEqual({ ...api.ROUTER_TREASURY }, { '0x3eb86b47c570773f55476432ac8fdf9ec9cc9774': '0x9C7C1058fdc9b710f688ECb7562924D9AE771417' },
+    'only the immutable 19 Dec 2026 router keeps paying the EVM Reserve Treasury');
   assert.equal(api.FEE.solTreasury, '7j33RFPkNvaKsPuz2qJ5SzwiwXA4iL12ujqM4g2tRLEz');
   assert.equal(api.FEE.numerator, 875n);
   assert.equal(api.FEE.denominator, 100_000n);
@@ -174,8 +176,9 @@ test('feeInfo: atomic only once the published router is verified on-chain (never
   const bsc = api.feeInfo(56);
   assert.equal(bsc.atomic, false);
   assert.match(bsc.label, /^0\.875% · (checking router|router unverified)$/);
-  assert.equal(bsc.treasury, api.FEE.evmTreasury);
+  assert.equal(bsc.treasury, '0x9C7C1058fdc9b710f688ECb7562924D9AE771417', 'through the router, to the treasury fixed in it');
   assert.equal(api.feeInfo(1).label, '0.875% · separate tx');
+  assert.equal(api.feeInfo(1).treasury, api.FEE.evmTreasury, 'the two-step fee goes to the company revenue treasury');
   const sol = api.feeInfo('solana');
   assert.equal(sol.atomic, true);
   assert.match(sol.label, /0\.87%/);
@@ -184,16 +187,17 @@ test('feeInfo: atomic only once the published router is verified on-chain (never
 
 test('verifyFeeRouter refuses a router whose on-chain parameters differ from the UI config', async () => {
   const addr = '0x2222222222222222222222222222222222222222';
+  // `treasury`: an address, or a function of the router asked (the published router answers its own treasury).
   const mkFetch = (feeNum, treasury) => async (_url, init) => {
     const body = JSON.parse(init.body);
     const data = body.params[0].data;
     let result;
     if (data === T.SELECTORS['feeNumerator()']) result = '0x' + feeNum.toString(16).padStart(64, '0');
-    else if (data === T.SELECTORS['treasury()']) result = '0x' + treasury.slice(2).toLowerCase().padStart(64, '0');
+    else if (data === T.SELECTORS['treasury()']) result = '0x' + (typeof treasury === 'function' ? treasury(body.params[0].to) : treasury).slice(2).toLowerCase().padStart(64, '0');
     else throw new Error('unexpected call ' + data);
     return { json: async () => ({ jsonrpc: '2.0', id: body.id, result }) };
   };
-  const good = loadModules({ fetch: mkFetch(875n, api.FEE.evmTreasury) });
+  const good = loadModules({ fetch: mkFetch(875n, (to) => api.ROUTER_TREASURY[to.toLowerCase()] || api.FEE.evmTreasury) });
   good.AnetDexOnchain.FEE_ROUTER[56] = addr;
   assert.equal(await good.AnetDexOnchain.__test.verifyFeeRouter(56), true);
   assert.equal(good.AnetDexOnchain.feeInfo(56).atomic, true);
@@ -221,7 +225,8 @@ test('verifyFeeRouter retries an unanswered check with back-off; a router it can
     if (!body || body.method !== 'eth_call') throw new Error('offline');
     if (body.params[0].to === addr) net.calls++;
     if (!net.answering || (body.params[0].to === addr && net.failures-- > 0)) throw new Error('fetch failed');
-    const result = body.params[0].data === T.SELECTORS['feeNumerator()'] ? word((875n).toString(16)) : word(api.FEE.evmTreasury.slice(2).toLowerCase());
+    const treasury = api.ROUTER_TREASURY[body.params[0].to.toLowerCase()] || api.FEE.evmTreasury;
+    const result = body.params[0].data === T.SELECTORS['feeNumerator()'] ? word((875n).toString(16)) : word(treasury.slice(2).toLowerCase());
     return { json: async () => ({ jsonrpc: '2.0', id: body.id, result }) };
   };
   const c = loadModules({ fetch: fetchImpl, rpc: false });

@@ -12,7 +12,9 @@
   const E = () => root.AnetEvmCore;
   const CHAIN_ID = 56;
   const FEE_ROUTER = '0x3eb86b47c570773f55476432ac8fdf9ec9cc9774'; // AnetFeeRouter, verified on BscScan
-  const TREASURY = '0x9C7C1058fdc9b710f688ECb7562924D9AE771417';   // EVM Reserve Treasury
+  // Fixed in the immutable router: the EVM Reserve Treasury, whose key holder sweeps these fees to the company
+  // revenue treasury (lib/kyber.js). A new router that pays the company revenue treasury replaces both lines.
+  const TREASURY = '0x9C7C1058fdc9b710f688ECb7562924D9AE771417';
   const PANCAKE_V2 = '0x10ED43C718714eb63d5aA57B78B54704E256024E';
   const WBNB = '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c';
   const FEE_NUMERATOR = 875n;

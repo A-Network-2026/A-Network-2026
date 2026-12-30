@@ -30,7 +30,7 @@
 <body>
 <h1>Deploy AnetFeeRouter</h1>
 <p class="muted">The DEX's atomic fee router on BNB Chain (<code>contracts/src/AnetFeeRouter.sol</code>): no owner,
-no admin, no setter. Each swap through it pays 0.875 % of its input to the EVM Reserve Treasury and swaps
+no admin, no setter. Each swap through it pays 0.875 % of its input to A Network's company revenue treasury and swaps
 the rest on PancakeSwap V2 straight to the user, in one transaction; a failed swap pays no fee. Your wallet
 signs one transaction, the contract creation below; no key leaves it. Verify the new contract on BscScan,
 then set <code>FEE_ROUTER[56]</code> in <code>assets/js/dex-onchain.js</code> (<code>docs/WEBSITE_NOTES.md</code>).</p>
@@ -82,12 +82,12 @@ then set <code>FEE_ROUTER[56]</code> in <code>assets/js/dex-onchain.js</code> (<
 (function (root) {
   'use strict';
 
-  // BNB Smart Chain only, fixed: PancakeSwap V2, the EVM Reserve Treasury and 875 / 100 000 = 0.875 %, the
-  // values assets/js/dex-onchain.js requires of the router (a test checks). In constructor order; each key
+  // BNB Smart Chain only, fixed: PancakeSwap V2, the company revenue treasury and 875 / 100 000 = 0.875 %, the
+  // values assets/js/dex-onchain.js requires of a new router (a test checks). In constructor order; each key
   // is also the getter read back after deploying.
   const BSC_ARGS = Object.freeze({
     router: '0x10ED43C718714eb63d5aA57B78B54704E256024E',
-    treasury: '0x9C7C1058fdc9b710f688ECb7562924D9AE771417',
+    treasury: '0x4F7219FB43289DFB58CEe363DED15CeD19670A91',
     feeNumerator: 875,
   });
   const CHAIN = Object.freeze({ id: 56, name: 'BNB Smart Chain', explorer: 'https://bscscan.com' });

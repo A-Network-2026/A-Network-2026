@@ -11,7 +11,8 @@ const ethers = await loadEthers();
 const dex = loadModules().AnetDexOnchain; // the DEX page's fee engine, network disabled
 const ext = (file) => read('anet-extension/' + file);
 const ROUTER = '0x3eb86b47c570773f55476432ac8fdf9ec9cc9774';
-const TREASURY = '0x9C7C1058fdc9b710f688ECb7562924D9AE771417';
+const ROUTER_TREASURY = '0x9C7C1058fdc9b710f688ECb7562924D9AE771417'; // fixed in the AnetFeeRouter above
+const TREASURY = '0x4F7219FB43289DFB58CEe363DED15CeD19670A91'; // A Network company revenue treasury
 const PANCAKE = '0x10ED43C718714eb63d5aA57B78B54704E256024E';
 const WBNB = '0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c';
 const ME = '0x9858EfFD232B4033E47d90003D41EC34EcaEda94';
@@ -31,7 +32,7 @@ function swapLib(fetch) {
 
 // A BNB Smart Chain node as far as a swap needs it: the fee router's getters, PancakeSwap V2 pools with
 // fixed reserves (0.25 % fee), balances and allowances, gas and receipts.
-function fakeBsc({ fee = 875n, treasury = TREASURY, bnb = 10n ** 19n, allowance = 0n } = {}) {
+function fakeBsc({ fee = 875n, treasury = ROUTER_TREASURY, bnb = 10n ** 19n, allowance = 0n } = {}) {
   const state = { allowance, calls: [] };
   const reserves = (a, b) => (a.toLowerCase() === WBNB.toLowerCase() ? [10n ** 22n, 6n * 10n ** 24n] : [6n * 10n ** 24n, 10n ** 22n]); // 1 BNB ≈ 600 tokens
   const out = (amountIn, [rIn, rOut]) => (amountIn * 9975n * rOut) / (rIn * 10000n + amountIn * 9975n);
@@ -100,6 +101,14 @@ test('the quote: the router\'s fee split, amountOutMin 2 % under the estimate (a
   const impact = (0.9975 * Number(swapIn)) / (1e22 + 0.9975 * Number(swapIn)) * 100; // ≈ 0.0099 % in a 10,000 BNB pool
   assert.ok(Math.abs(q.impact - impact) < 1e-4, `impact ${q.impact} vs ${impact}`);
   assert.deepEqual(plain(q.path), [WBNB, WANET.address]);
+});
+
+test('fee destinations: KyberSwap swaps pay the company revenue treasury; BNB Chain swaps pin the immutable router and its treasury', () => {
+  const ctx = vm.createContext({ fetch: async () => { throw new Error('offline'); }, ethers });
+  for (const f of ['lib/evm-core.js', 'lib/swap.js', 'lib/kyber.js']) vm.runInContext(ext(f), ctx, { filename: f });
+  assert.equal(ctx.AnetKyber.TREASURY, TREASURY);
+  assert.deepEqual([ctx.AnetSwap.FEE_ROUTER, ctx.AnetSwap.TREASURY], [ROUTER, ROUTER_TREASURY]);
+  assert.equal(dex.ROUTER_TREASURY[ROUTER], ROUTER_TREASURY, 'the same pin as the DEX page');
 });
 
 test('the fee router is refused unless it reports fee 875 and the pinned treasury', async () => {
@@ -348,7 +357,7 @@ test('popup: on Base a swap goes through KyberSwap; the confirm screen shows the
     'You receive': '≈ 743.4375 USDC',
     'Minimum received': '736.003125 USDC\n1 % slippage',
     'Price impact': '<0.01 %',
-    'A Network fee 0.875 %': '0.004375 ETH\n→ treasury 0x9C7C…1417',
+    'A Network fee 0.875 %': '0.004375 ETH\n→ treasury 0x4F72…0A91',
     Route: 'KyberSwap',
     Router: '0x6131…37b5',
     'Network fee': '≈ 0.00000264 ETH (max)',

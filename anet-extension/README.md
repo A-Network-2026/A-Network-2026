@@ -35,8 +35,8 @@ phrase or private key.
   a confirm screen shows what will be signed.
 - **Swap on the KyberSwap networks** (1.8.0) — Ethereum, Arbitrum One, OP Mainnet, Polygon, Base, Linea,
   Avalanche C-Chain and Monad through the KyberSwap aggregator (`lib/kyber.js`, `aggregator-api.kyberswap.com`,
-  `x-client-id: anet-core-wallet`), with the same fee as MetaMask: 0.875 % of the input to the A Network treasury
-  `0x9C7C1058fdc9b710f688ECb7562924D9AE771417` inside the swap (`feeAmount` = amountIn × 875 / 100,000,
+  `x-client-id: anet-core-wallet`), with the same fee as MetaMask: 0.875 % of the input to A Network's company revenue
+  treasury `0x4F7219FB43289DFB58CEe363DED15CeD19670A91` inside the swap (`feeAmount` = amountIn × 875 / 100,000,
   `chargeFeeBy=currency_in`). A quote is used only when its `extraFee` names exactly that fee and treasury; a built
   transaction only when it goes to KyberSwap's MetaAggregationRouterV2 `0x6131B5fae19EA4f9D964eAc0408E4408b66337b5`
   with the quoted value and names the wallet (recipient) and the treasury. 1 % slippage, a 20-minute deadline; a token
@@ -278,7 +278,8 @@ window.anet.on('accountsChanged', (accts) => { /* … */ });
   A Network fee 0.875 % and Network fee (gas), each explained behind an (i) tip. Every swap goes through
   the AnetFeeRouter `0x3eb86b47c570773f55476432ac8fdf9ec9cc9774` on PancakeSwap V2 (`lib/swap.js`, the
   rules of `assets/js/dex-onchain.js`): it is refused unless the router reports fee 875 / 100,000 and the
-  treasury `0x9C7C1058fdc9b710f688ECb7562924D9AE771417`; amountOutMin is the estimate less 2 %; the deadline
+  treasury `0x9C7C1058fdc9b710f688ECb7562924D9AE771417` fixed in it (its key holder sweeps the fees to the company
+  revenue treasury); amountOutMin is the estimate less 2 %; the deadline
   is 20 minutes. A token whose allowance to the router is short is first approved for exactly the amount
   (step 1 of 2). A confirm screen shows what will be signed; the unlocked wallet signs it for chain 56,
   sends it through the fixed RPCs and shows the hash with a BscScan link, then the balances refresh.

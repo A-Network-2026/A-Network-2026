@@ -32,7 +32,7 @@
 <p class="muted">The BNB Chain hashed-timelock contract of the ANET peer-to-peer atomic swap
 (<code>contracts/src/AnetAtomicSwap.sol</code>): no owner, no admin. It charges a fixed 0.25 % fee, paid by
 the buyer on top of the price and only on completed trades; the fees accrue in the contract and anyone
-can sweep them to the EVM Reserve Treasury. Refunds are fee-free. Your wallet signs one
+can sweep them to A Network's company revenue treasury. Refunds are fee-free. Your wallet signs one
 transaction, the contract creation below; no key leaves it. Read <code>contracts/ATOMIC_SWAP.md</code>
 first, and verify the new contract on BscScan before anyone uses it.</p>
 
@@ -98,8 +98,8 @@ first, and verify the new contract on BscScan before anyone uses it.</p>
     USDC: '0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d',
     WANET: '0x791055A7d52AA392eaE8De04250497f33807E46A',
   });
-  // Fixed on both networks: the EVM Reserve Treasury, and 25 bps = 0.25 %.
-  const TREASURY = '0x9C7C1058fdc9b710f688ECb7562924D9AE771417';
+  // Fixed on both networks: the company revenue treasury, and 25 bps = 0.25 %.
+  const TREASURY = '0x4F7219FB43289DFB58CEe363DED15CeD19670A91';
   const FEE_BPS = 25;
   const CHAINS = Object.freeze({
     56: { name: 'BNB Smart Chain', explorer: 'https://bscscan.com', fixed: true },

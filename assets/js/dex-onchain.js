@@ -57,7 +57,7 @@
     denominator: 100_000n,
     pct: 0.875,
     solanaBps: 87,              // Jupiter accepts integer bps only → 0.87 %
-    evmTreasury: '0x9C7C1058fdc9b710f688ECb7562924D9AE771417',   // EVM Reserve Treasury (BSC + ETH)
+    evmTreasury: '0x4F7219FB43289DFB58CEe363DED15CeD19670A91',   // A Network company revenue treasury (every EVM chain)
     solTreasury: '7j33RFPkNvaKsPuz2qJ5SzwiwXA4iL12ujqM4g2tRLEz',  // Solana treasury (fee token accounts owner)
   };
   const FEE_PCT_LABEL = (chain) => chain === 'solana' ? (FEE.solanaBps / 100).toFixed(2) + '%' : FEE.pct + '%';
@@ -68,12 +68,20 @@
    * then paste the printed address here. Leave '' to use the fallback flow.
    * On boot the module verifies treasury()/feeNumerator() on-chain (retrying with
    * back-off when the chain does not answer) and refuses to use a router whose
-   * parameters differ from FEE above; swaps on that chain are then blocked.
+   * parameters differ from FEE above and ROUTER_TREASURY below; swaps on that chain are then blocked.
    */
   const FEE_ROUTER = {
     56: '0x3eb86b47c570773f55476432ac8fdf9ec9cc9774', // AnetFeeRouter, verified on BscScan (19 Dec 2026)
     1:  '',
   };
+  /**
+   * A router's treasury is immutable. The 19 Dec 2026 router pays the EVM Reserve Treasury, whose key holder
+   * sweeps those fees to FEE.evmTreasury; any other router must pay FEE.evmTreasury itself.
+   */
+  const ROUTER_TREASURY = {
+    '0x3eb86b47c570773f55476432ac8fdf9ec9cc9774': '0x9C7C1058fdc9b710f688ECb7562924D9AE771417',
+  };
+  const routerTreasury = (router) => ROUTER_TREASURY[String(router).toLowerCase()] || FEE.evmTreasury;
 
   /* ── EVM DEX routing config ───────────────────────────────────────── */
   const EVM_DEX = {
@@ -429,8 +437,9 @@
         ]);
         const num = BigInt(numHex);
         const treasury = '0x' + treasHex.replace(/^0x/, '').slice(24);
+        const expected = routerTreasury(addr);
         const wrong = num !== FEE.numerator ? `feeNumerator ${num} ≠ ${FEE.numerator}`
-          : treasury.toLowerCase() !== FEE.evmTreasury.toLowerCase() ? `treasury ${treasury} ≠ ${FEE.evmTreasury}` : '';
+          : treasury.toLowerCase() !== expected.toLowerCase() ? `treasury ${treasury} ≠ ${expected}` : '';
         if (wrong) throw Object.assign(new Error(wrong), { final: true });
         s.verified = true; s.address = addr;
         return true;
@@ -467,7 +476,9 @@
     const atomic = !!atomicRouter(chain);
     const blocked = routerBlocked(chain);
     const mode = atomic ? 'atomic' : blocked ? 'router unverified' : FEE_ROUTER[chain] ? 'checking router' : 'separate tx';
-    return { pct: FEE.pct, label: `${FEE.pct}% · ${mode}`, mode, atomic, blocked, treasury: FEE.evmTreasury, router: atomicRouter(chain) };
+    // A chain with a configured router never falls back to the two-step fee, so its fee goes to that router's treasury.
+    const treasury = FEE_ROUTER[chain] ? routerTreasury(FEE_ROUTER[chain]) : FEE.evmTreasury;
+    return { pct: FEE.pct, label: `${FEE.pct}% · ${mode}`, mode, atomic, blocked, treasury, router: atomicRouter(chain) };
   }
 
   /* ═══════════════════════════════════════════════════════════════════
@@ -827,6 +838,7 @@
           ${row('BNB Chain / Ethereum', `${FEE.pct}% of the input amount`)}
           ${row('Solana', `${FEE_PCT_LABEL('solana')} of the output (Jupiter integer bps)`)}
           ${row('EVM treasury', `<a href="https://bscscan.com/address/${FEE.evmTreasury}" target="_blank" rel="noopener">${shortId(FEE.evmTreasury)} ↗</a>`)}
+          ${FEE_ROUTER[56] ? row('BSC fee router pays', `<a href="https://bscscan.com/address/${routerTreasury(FEE_ROUTER[56])}" target="_blank" rel="noopener">${shortId(routerTreasury(FEE_ROUTER[56]))} ↗</a> (fixed in the router)`) : ''}
           ${row('Solana treasury', `<a href="https://solscan.io/account/${FEE.solTreasury}" target="_blank" rel="noopener">${shortId(FEE.solTreasury)} ↗</a>`)}
           ${row('Fee router · BSC', r56 ? `<a href="https://bscscan.com/address/${r56}" target="_blank" rel="noopener">${shortId(r56)} ↗</a>` : routerText(56))}
           ${row('Fee router · ETH', r1 ? `<a href="https://etherscan.io/address/${r1}" target="_blank" rel="noopener">${shortId(r1)} ↗</a>` : routerText(1))}
@@ -1869,7 +1881,7 @@
 
   /* Public surface: operator helper + pure functions for the Node test harness. */
   window.AnetDexOnchain = {
-    FEE, FEE_ROUTER, EVM_DEX, ONCHAIN_TOKENS, ANET_PAIRED_TOKENS, SOL_TOKENS,
+    FEE, FEE_ROUTER, ROUTER_TREASURY, EVM_DEX, ONCHAIN_TOKENS, ANET_PAIRED_TOKENS, SOL_TOKENS,
     setupSolanaFeeAccounts,
     feeInfo,
     __test: {

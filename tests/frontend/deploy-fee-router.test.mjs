@@ -8,7 +8,7 @@ import { loadEthers, loadModules, deployPage, DEPLOYER, CREATED } from './harnes
 
 const { html, script, contract, fakeWallet, load: loadPage } = deployPage('tools/deploy-fee-router.html');
 const ROUTER = '0x10ED43C718714eb63d5aA57B78B54704E256024E'; // PancakeSwap V2
-const TREASURY = '0x9C7C1058fdc9b710f688ECb7562924D9AE771417';
+const TREASURY = '0x4F7219FB43289DFB58CEe363DED15CeD19670A91'; // A Network company revenue treasury
 
 function load(wallet, opts) {
   const { doc, ctx } = loadPage(wallet, opts);

@@ -3,7 +3,7 @@
  * (https://docs.rango.exchange), shown as Rango's own widget page in a sandboxed frame. No Rango code runs on
  * a-network.net: the frame is another origin and receives its configuration in its URL, exactly as Rango's
  * iframe loader would pass it. A Network's interface fee (0.875%, the same as Trade) is charged by Rango as
- * an affiliate fee and paid on the source chain to the EVM Reserve Treasury; Rango adds its own 0.15%.
+ * an affiliate fee and paid on the source chain to A Network's company revenue treasury; Rango adds its own 0.15%.
  * The tab stays hidden until a production API key and affiliate code are set in RANGO below.
  * Pure helpers are exported as window.AnetRango (tests/frontend/dex-rango.test.mjs).
  */
@@ -12,11 +12,11 @@
 
   const RANGO = {
     apiKey: '', // production key from Rango (Discord ticket; CORS for a-network.net)
-    affiliateRef: '', // affiliate code created with the EVM Reserve Treasury at app.rango.exchange/affiliate
+    affiliateRef: '', // affiliate code created with the company revenue treasury (TREASURY) at app.rango.exchange/affiliate
     walletConnectProjectId: '', // optional: enables WalletConnect wallets inside the widget
   };
   const FEE_PERCENT = 0.875;
-  const TREASURY = '0x9C7C1058fdc9b710f688ECb7562924D9AE771417'; // EVM Reserve Treasury (an EOA on every EVM chain)
+  const TREASURY = '0x4F7219FB43289DFB58CEe363DED15CeD19670A91'; // A Network company revenue treasury (an EOA on every EVM chain)
   const WIDGET = 'https://widget.rango.exchange/';
   // EVM chains where Rango settles affiliate fees instantly (docs: technical/monetization).
   const EVM_CHAINS = [

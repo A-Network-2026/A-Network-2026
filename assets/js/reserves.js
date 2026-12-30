@@ -45,6 +45,9 @@
     vaultDeployBlock: 99_500_000,
     whitepaper: { version: '4.9', title: 'Fixed Network Fee and Native NFT Identity', url: 'whitepaper.html' },
   };
+  // A Network's company revenue treasury (from 30 Dec 2026; not yet in the whitepaper). Shown next to the EVM
+  // Reserve Treasury above, which keeps its history and still receives the fees fixed in the BNB Chain contracts.
+  const REVENUE_TREASURY = '0x4F7219FB43289DFB58CEe363DED15CeD19670A91';
 
   const TOKENS = {
     56: [
@@ -280,9 +283,12 @@
     host.innerHTML = '<div class="tm-empty"><span class="spinner"></span> Reading treasuries…</div>';
     const cards = [];
     // EVM treasury on BNB Chain
+    const bscRows = async (address) => {
+      const [bnb, ...toks] = await Promise.all([evmBalance(56, address), ...TOKENS[56].map(t => erc20Balance(56, t.addr, address))]);
+      return [{ symbol: 'BNB', amount: fromUnits(bnb, 18), usd: usdOf('BNB', fromUnits(bnb, 18)) }, ...TOKENS[56].map((t, i) => ({ symbol: t.symbol, amount: fromUnits(toks[i], t.decimals), usd: usdOf(t.symbol, fromUnits(toks[i], t.decimals)) }))];
+    };
     try {
-      const [bnb, ...toks] = await Promise.all([evmBalance(56, PUB.evmTreasury), ...TOKENS[56].map(t => erc20Balance(56, t.addr, PUB.evmTreasury))]);
-      const rows = [{ symbol: 'BNB', amount: fromUnits(bnb, 18), usd: usdOf('BNB', fromUnits(bnb, 18)) }, ...TOKENS[56].map((t, i) => ({ symbol: t.symbol, amount: fromUnits(toks[i], t.decimals), usd: usdOf(t.symbol, fromUnits(toks[i], t.decimals)) }))];
+      const rows = await bscRows(PUB.evmTreasury);
       st.data.evmBsc = rows;
       cards.push(treasuryCard({ title: 'EVM RESERVE TREASURY', chain: 'BNB Chain', address: PUB.evmTreasury, explorer: `https://bscscan.com/address/${PUB.evmTreasury}`, rows, note: 'Receives the 0.875% interface fee from BNB Chain swaps (whitepaper v4.1, v4.6). The revenue ledger below lists every inbound token transfer.' }));
       check('evm-treasury', 'EVM treasury readable on BNB Chain', true, `${rows.length} balances read via eth_call`);
@@ -291,9 +297,14 @@
     try {
       const [eth, ...toks] = await Promise.all([evmBalance(1, PUB.evmTreasury), ...TOKENS[1].map(t => erc20Balance(1, t.addr, PUB.evmTreasury))]);
       const rows = [{ symbol: 'ETH', amount: fromUnits(eth, 18), usd: usdOf('ETH', fromUnits(eth, 18)) }, ...TOKENS[1].map((t, i) => ({ symbol: t.symbol, amount: fromUnits(toks[i], t.decimals), usd: usdOf(t.symbol, fromUnits(toks[i], t.decimals)) }))];
-      cards.push(treasuryCard({ title: 'EVM RESERVE TREASURY', chain: 'Ethereum', address: PUB.evmTreasury, explorer: `https://etherscan.io/address/${PUB.evmTreasury}`, rows, note: 'Same address on Ethereum; receives the interface fee from Uniswap V2 swaps.' }));
+      cards.push(treasuryCard({ title: 'EVM RESERVE TREASURY', chain: 'Ethereum', address: PUB.evmTreasury, explorer: `https://etherscan.io/address/${PUB.evmTreasury}`, rows, note: 'Same address on Ethereum; it received the interface fee of earlier Uniswap V2 swaps. New ones go to the company revenue treasury.' }));
       check('eth-treasury', 'EVM treasury readable on Ethereum', true, `${rows.length} balances read via eth_call`);
     } catch (e) { check('eth-treasury', 'EVM treasury readable on Ethereum', null, 'source unavailable: ' + esc(e.message)); }
+    // Company revenue treasury on BNB Chain
+    try {
+      const rows = await bscRows(REVENUE_TREASURY);
+      cards.push(treasuryCard({ title: 'COMPANY REVENUE TREASURY', chain: 'BNB Chain', address: REVENUE_TREASURY, explorer: `https://bscscan.com/address/${REVENUE_TREASURY}`, rows, note: 'Receives A Network\'s EVM service fees directly, and the fees fixed in the BNB Chain contracts once they are swept from the EVM Reserve Treasury. Same address on every EVM chain.' }));
+    } catch (e) { cards.push(`<div class="card"><div class="card-body tm-empty">Company revenue treasury unavailable: ${esc(e.message)}</div></div>`); }
     // Solana treasury
     try {
       const lam = await rpc('solana', 'getBalance', [PUB.solTreasury]);
@@ -505,7 +516,7 @@
     setInterval(refreshAll, 5 * 60_000);
   }
 
-  window.AnetReserves = { PUB, __test: { decodeTransfers, decodeReleased, aggregateBySender, reconcileVault, supplyChecks, isBech32Btc, topicAddr, addrFromTopic, fromUnits, fmtUnits, SEL, SEL_SIG, TOPIC_TRANSFER, TOPIC_RELEASED, sha256Hex, deriveAta, solTokenBalances, getLogs, partialNote, SOL_MINTS, SOL_TOKEN_PROGRAM, SOL_ATA_PROGRAM } };
+  window.AnetReserves = { PUB, REVENUE_TREASURY, __test: { decodeTransfers, decodeReleased, aggregateBySender, reconcileVault, supplyChecks, isBech32Btc, topicAddr, addrFromTopic, fromUnits, fmtUnits, SEL, SEL_SIG, TOPIC_TRANSFER, TOPIC_RELEASED, sha256Hex, deriveAta, solTokenBalances, getLogs, partialNote, SOL_MINTS, SOL_TOKEN_PROGRAM, SOL_ATA_PROGRAM } };
 
   if (typeof document !== 'undefined' && document.getElementById('por-checks')) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

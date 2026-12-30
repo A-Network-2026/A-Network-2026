@@ -97,7 +97,9 @@ treasury inside the same flow as the swap.
 
 Treasury wallets (hard-coded in `assets/js/dex-onchain.js` → `FEE`):
 
-- EVM (BSC + ETH): `0x9C7C1058fdc9b710f688ECb7562924D9AE771417`
+- EVM (every EVM chain): `0x4F7219FB43289DFB58CEe363DED15CeD19670A91`, the company revenue treasury. The BNB Chain
+  AnetFeeRouter of 19 Dec 2026 keeps paying its immutable treasury `0x9C7C1058fdc9b710f688ECb7562924D9AE771417`
+  (`ROUTER_TREASURY`), whose key holder sweeps the fees on to the company revenue treasury.
 - Solana: `7j33RFPkNvaKsPuz2qJ5SzwiwXA4iL12ujqM4g2tRLEz`
 
 Files:
@@ -133,6 +135,7 @@ Phase 4 first deliverable. `reserves.html` + `assets/js/reserves.js` read the pu
 addresses from public chains in the visitor's browser (no backend, no self-reported numbers):
 
 - EVM reserve treasury `0x9C7C1058fdc9b710f688ECb7562924D9AE771417` on BNB Chain and Ethereum
+- Company revenue treasury `0x4F7219FB43289DFB58CEe363DED15CeD19670A91` on BNB Chain (`REVENUE_TREASURY`)
 - Solana treasury `7j33RFPkNvaKsPuz2qJ5SzwiwXA4iL12ujqM4g2tRLEz` (shows which Jupiter fee token
   accounts are initialized)
 - Bitcoin reserve treasury `bc1qrqunzzv8dsr5dxdrlq5gcex93rh7w0tqawfhf4` via Blockstream Esplora
@@ -221,8 +224,8 @@ Code: `assets/js/dex-bridge.js`; tests: `tests/frontend/dex-bridge.test.mjs`.
 1. **Deploy the atomic fee router** (per chain, funded deployer key — see `contracts/hardhat.config.cjs`):
    ```bash
    cd contracts
-   FEE_ROUTER_TREASURY=0x9C7C1058fdc9b710f688ECb7562924D9AE771417 FEE_ROUTER_NUMERATOR=875 npm run deploy:feerouter:bsc
-   FEE_ROUTER_TREASURY=0x9C7C1058fdc9b710f688ECb7562924D9AE771417 FEE_ROUTER_NUMERATOR=875 npm run deploy:feerouter:eth
+   FEE_ROUTER_TREASURY=0x4F7219FB43289DFB58CEe363DED15CeD19670A91 FEE_ROUTER_NUMERATOR=875 npm run deploy:feerouter:bsc
+   FEE_ROUTER_TREASURY=0x4F7219FB43289DFB58CEe363DED15CeD19670A91 FEE_ROUTER_NUMERATOR=875 npm run deploy:feerouter:eth
    ```
    No key on any machine, BNB Smart Chain only: from the repository root run
    `python3 -m http.server 8000 --bind 127.0.0.1`, open `http://127.0.0.1:8000/tools/deploy-fee-router.html`

@@ -231,7 +231,10 @@ No key is needed on any machine but the owner's wallet.
 With a key in `contracts/.env` (`DEPLOYER_PRIVATE_KEY_BSC` / `_BSC_TESTNET`, see `deploy.env.example`),
 `npm run deploy:atomicswap:bsc-testnet` and `npm run deploy:atomicswap:bsc` do the same;
 `npx hardhat run scripts/deploy-atomic-swap.js` is a local dry run. On testnet the script takes an
-optional `ATOMIC_SWAP_TREASURY` (default: the treasury above); on mainnet treasury and fee are fixed.
+optional `ATOMIC_SWAP_TREASURY` (default: the company revenue treasury); on mainnet treasury and fee are fixed.
+A new deployment pays A Network's company revenue treasury `0x4F7219FB43289DFB58CEe363DED15CeD19670A91`
+(`TREASURY` in the script and the page); version 2 above keeps its immutable treasury, whose key holder
+sweeps the fees on to the company revenue treasury.
 After changing the contract, `npm run build:deploy-pages` refreshes the page's bytecode.
 
 ## Verify on BscScan

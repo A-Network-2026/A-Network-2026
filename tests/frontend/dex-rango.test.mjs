@@ -10,7 +10,7 @@ vm.createContext(ctx);
 vm.runInContext(read('assets/js/dex-rango.js'), ctx, { filename: 'dex-rango.js' });
 const R = ctx.AnetRango;
 const plain = (value) => JSON.parse(JSON.stringify(value));
-const TREASURY = '0x9C7C1058fdc9b710f688ECb7562924D9AE771417';
+const TREASURY = '0x4F7219FB43289DFB58CEe363DED15CeD19670A91'; // A Network company revenue treasury
 
 test('the tab stays off until both the API key and the affiliate code are set', () => {
   assert.equal(R.configured(), false, 'shipped without a key');
@@ -19,7 +19,7 @@ test('the tab stays off until both the API key and the affiliate code are set', 
   assert.equal(R.configured({ apiKey: 'k', affiliateRef: 'ref' }), true);
 });
 
-test('the widget charges the 0.875% interface fee to the EVM Reserve Treasury on every EVM chain', () => {
+test('the widget charges the 0.875% interface fee to the company revenue treasury on every EVM chain', () => {
   const config = plain(R.widgetConfig({ apiKey: ' key ', affiliateRef: ' ref ', walletConnectProjectId: '' }));
   assert.equal(config.apiKey, 'key');
   assert.equal(config.affiliate.ref, 'ref');

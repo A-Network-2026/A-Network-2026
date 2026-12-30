@@ -7,7 +7,7 @@
  * `FEE_ROUTER` in assets/js/dex-onchain.js.
  *
  * Usage (fee = 875 / 100_000 = 0.875 %):
- *   FEE_ROUTER_TREASURY=0x9C7C1058fdc9b710f688ECb7562924D9AE771417 \
+ *   FEE_ROUTER_TREASURY=0x4F7219FB43289DFB58CEe363DED15CeD19670A91 \
  *   FEE_ROUTER_NUMERATOR=875 \
  *   npx hardhat run scripts/deploy-fee-router.js --network bsc
  *
@@ -26,7 +26,7 @@
 
 const hre = require("hardhat");
 
-const DEFAULT_TREASURY = "0x9C7C1058fdc9b710f688ECb7562924D9AE771417"; // EVM Reserve Treasury
+const DEFAULT_TREASURY = "0x4F7219FB43289DFB58CEe363DED15CeD19670A91"; // A Network company revenue treasury
 const DEFAULT_FEE_NUMERATOR = 875n;                                     // 0.875 %
 const FEE_DENOMINATOR = 100_000n;
 
@@ -56,7 +56,7 @@ async function main() {
   console.log(`Network     : ${hre.network.name} (chainId ${chainId})`);
   console.log(`Deployer    : ${deployer.address}`);
   console.log(`DEX router  : ${dexRouter}`);
-  console.log(`Treasury    : ${treasury}${process.env.FEE_ROUTER_TREASURY ? "" : "  (default EVM Reserve Treasury)"}`);
+  console.log(`Treasury    : ${treasury}${process.env.FEE_ROUTER_TREASURY ? "" : "  (default company revenue treasury)"}`);
   console.log(`Fee         : ${feeNumerator} / ${FEE_DENOMINATOR} = ${feePct}%`);
   console.log(`Balance     : ${hre.ethers.formatEther(await hre.ethers.provider.getBalance(deployer.address))}`);
   console.log(`───────────────────────────────────────────────────────\n`);

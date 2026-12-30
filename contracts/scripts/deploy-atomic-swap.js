@@ -8,7 +8,7 @@
  *   bsc          USDT  0x55d398326f99059fF775485246999027B3197955   (fixed here; env overrides refused)
  *                USDC  0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d
  *                wANET 0x791055A7d52AA392eaE8De04250497f33807E46A
- *                treasury 0x9C7C1058fdc9b710f688ECb7562924D9AE771417 (EVM Reserve Treasury), fee 25
+ *                treasury 0x4F7219FB43289DFB58CEe363DED15CeD19670A91 (company revenue treasury), fee 25
  *   bsc_testnet  ATOMIC_SWAP_USDT / ATOMIC_SWAP_USDC / ATOMIC_SWAP_WANET = three test BEP-20s, or
  *                ATOMIC_SWAP_DEPLOY_MOCKS=true to deploy three MockERC20 test tokens first;
  *                ATOMIC_SWAP_TREASURY optional (default: the same treasury), fee 25
@@ -34,7 +34,7 @@ const BSC_TOKENS = Object.freeze({
   USDC:  "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
   WANET: "0x791055A7d52AA392eaE8De04250497f33807E46A",
 });
-const TREASURY = "0x9C7C1058fdc9b710f688ECb7562924D9AE771417"; // EVM Reserve Treasury
+const TREASURY = "0x4F7219FB43289DFB58CEe363DED15CeD19670A91"; // A Network company revenue treasury
 const FEE_BPS = 25n; // 0.25 %
 const NAMES = Object.keys(BSC_TOKENS);
 const NETWORKS = { bsc: 56n, bsc_testnet: 97n, hardhat: 31337n, localhost: 31337n };
@@ -90,7 +90,7 @@ async function resolveTokens(chainId) {
 function resolveTreasury(chainId) {
   const v = envAddress("ATOMIC_SWAP_TREASURY");
   if (chainId === 56n && v && v !== TREASURY) {
-    throw new Error(`ATOMIC_SWAP_TREASURY=${v} differs from the EVM Reserve Treasury ${TREASURY}; refusing to deploy`);
+    throw new Error(`ATOMIC_SWAP_TREASURY=${v} differs from the company revenue treasury ${TREASURY}; refusing to deploy`);
   }
   return v || TREASURY;
 }

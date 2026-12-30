@@ -37,7 +37,7 @@ const GAS = { gasLimit: 500_000 };
 const sha256 = (hex) => "0x" + crypto.createHash("sha256").update(Buffer.from(hex.slice(2), "hex")).digest("hex");
 const secret = () => "0x" + crypto.randomBytes(32).toString("hex");
 const REF = ethers.id("l1-lock:example");
-const TREASURY = "0x9C7C1058fdc9b710f688ECb7562924D9AE771417"; // EVM Reserve Treasury
+const TREASURY = "0x4F7219FB43289DFB58CEe363DED15CeD19670A91"; // A Network company revenue treasury
 
 // Fixed vector: S = 0x01 0x02 … 0x20, H = sha256(S) as computed by Node's crypto.
 const VECTOR_S = "0x0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20";

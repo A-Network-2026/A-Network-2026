@@ -208,7 +208,7 @@
         "view": [
           {
             "file": "assets/js/dex-onchain.js",
-            "line": 848,
+            "line": 860,
             "symbol": "async function refreshOnchainBalances"
           },
           {
@@ -249,7 +249,7 @@
         "swap": [
           {
             "file": "assets/js/dex-onchain.js",
-            "line": 1218,
+            "line": 1230,
             "symbol": "async function executeEvm"
           }
         ],
@@ -334,7 +334,7 @@
         "view": [
           {
             "file": "assets/js/dex-onchain.js",
-            "line": 848,
+            "line": 860,
             "symbol": "async function refreshOnchainBalances"
           },
           {
@@ -375,12 +375,12 @@
         "swap": [
           {
             "file": "assets/js/dex-onchain.js",
-            "line": 1218,
+            "line": 1230,
             "symbol": "async function executeEvm"
           },
           {
             "file": "anet-extension/lib/swap.js",
-            "line": 58,
+            "line": 60,
             "symbol": "function swapTx"
           },
           {
@@ -2226,14 +2226,14 @@
         "view": [
           {
             "file": "assets/js/dex-onchain.js",
-            "line": 1421,
+            "line": 1433,
             "symbol": "async function solBalanceOf"
           }
         ],
         "swap": [
           {
             "file": "assets/js/dex-onchain.js",
-            "line": 1498,
+            "line": 1510,
             "symbol": "async function executeSolana"
           }
         ]

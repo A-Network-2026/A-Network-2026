@@ -16,7 +16,7 @@
   // KyberSwap's chain names (docs.kyberswap.com, Aggregator API: chain identifiers).
   const SLUGS = { 1: 'ethereum', 42161: 'arbitrum', 10: 'optimism', 137: 'polygon', 8453: 'base', 59144: 'linea', 43114: 'avalanche', 143: 'monad' };
   const ROUTER = '0x6131B5fae19EA4f9D964eAc0408E4408b66337b5'; // MetaAggregationRouterV2, the same address on each of them
-  const TREASURY = '0x9C7C1058fdc9b710f688ECb7562924D9AE771417'; // EVM Reserve Treasury (lib/swap.js)
+  const TREASURY = '0x4F7219FB43289DFB58CEe363DED15CeD19670A91'; // A Network company revenue treasury
   const NATIVE = '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE';
   const FEE_NUMERATOR = 875n;
   const FEE_DENOMINATOR = 100000n;

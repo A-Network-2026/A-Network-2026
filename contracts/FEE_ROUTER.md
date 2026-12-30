@@ -34,10 +34,15 @@ with Hardhat: `npx hardhat verify --network bsc 0x3eb86b47c570773f55476432ac8fdf
 ## Website
 
 - `FEE_ROUTER[56]` in `assets/js/dex-onchain.js` is this address. The page reads `feeNumerator()` and
-  `treasury()` from it and uses it only if both equal its own figures (875 and the treasury above). A check
+  `treasury()` from it and uses it only if both equal its own figures (875 and the treasury above, pinned for
+  this router in `ROUTER_TREASURY`). A check
   that gets no answer is retried with back-off (3 attempts), and every swap checks again first; while the
   router cannot be verified, BNB Chain swaps are blocked with a message. The page never falls back to a
   separate fee transfer on a network that has a published router.
+- The treasury above is immutable; its key holder sweeps the fees to A Network's company revenue treasury
+  `0x4F7219FB43289DFB58CEe363DED15CeD19670A91`. A new router deployed with `tools/deploy-fee-router.html` or
+  `scripts/deploy-fee-router.js` pays that treasury directly: set `FEE_ROUTER[56]` to it (a router without a
+  `ROUTER_TREASURY` entry must pay that treasury).
 - Total cost of a BNB Chain swap: the 0.875 % fee, plus PancakeSwap V2's 0.25 % LP fee per hop (about
   1.123 % in all for one hop, about 1.370 % token to token via WBNB), plus price impact and BNB gas.
 
