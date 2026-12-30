@@ -1289,3 +1289,7 @@ table.markets-table tr:hover td { background: transparent; }
 .modal-body .evm-none { margin: -8px 0 0; font-size: 12px; color: var(--muted); }
 .modal-body .btn img { width: 18px; height: 18px; border-radius: 4px; }
 .modal-body .btn-ghost.btn-sm { color: var(--muted); font-weight: 500; }
+
+/* P2P: the language row above the tab (30 Dec 2026) */
+.p2p-lang{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0 0 10px;font-size:14px;line-height:1.4}
+.tip-langs li{font-size:14px;line-height:1.5}

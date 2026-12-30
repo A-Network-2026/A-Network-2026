@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://explorer.a-network.net" crossorigin>
   <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261206">
   <script src="assets/js/theme-init.js?v=20261221"></script>
-  <link rel="stylesheet" href="assets/css/dex.css?v=20261230-p2p">
+  <link rel="stylesheet" href="assets/css/dex.css?v=20261230-lang">
 </head>
 <body class="dex-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -223,6 +223,7 @@
 
     <!-- ════ TAB: P2P (ANET (L1) for USDT or wANET (BNB Chain); rendered by assets/js/dex-p2p.js) ════ -->
     <div class="tab-panel" id="tab-p2p" role="tabpanel">
+      <p class="p2p-lang"><span aria-hidden="true">🌐</span><span>Your language</span><button type="button" class="tip-btn" aria-label="Read this page in your language" aria-expanded="false" aria-controls="tip-lang"></button></p>
       <div id="p2p-mount"><div class="card"><div class="card-body loading-row"><span class="spinner"></span> Loading P2P…</div></div></div>
     </div><!-- /tab-p2p -->
 
@@ -1253,10 +1254,40 @@
     </ul>
   </div>
 
+  <div id="tip-lang" class="tip" role="dialog" aria-labelledby="tip-lang-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-lang-title">🌐 Your language</h3>
+    <ul class="tip-langs">
+      <li>Read this page in your language: open it in Chrome, tap the menu (⋮ or ···) and choose Translate.</li>
+      <li lang="fil">Basahin ang pahinang ito sa iyong wika: buksan ito sa Chrome, pindutin ang menu (⋮ o ···) at piliin ang Isalin.</li>
+      <li lang="hi">यह पेज अपनी भाषा में पढ़ें: इसे Chrome में खोलें, मेनू (⋮ या ···) पर टैप करें और अनुवाद करें चुनें।</li>
+      <li lang="ur" dir="rtl">یہ صفحہ اپنی زبان میں پڑھیں: اسے Chrome میں کھولیں، مینو (⋮ یا ···) پر ٹیپ کریں اور ترجمہ کریں منتخب کریں۔</li>
+      <li lang="bn">এই পৃষ্ঠাটি আপনার ভাষায় পড়ুন: Chrome-এ খুলুন, মেনু (⋮ বা ···) ট্যাপ করুন এবং অনুবাদ করুন বেছে নিন।</li>
+      <li lang="id">Baca halaman ini dalam bahasa Anda: buka di Chrome, ketuk menu (⋮ atau ···), lalu pilih Terjemahkan.</li>
+      <li lang="ms">Baca halaman ini dalam bahasa anda: buka dalam Chrome, ketik menu (⋮ atau ···) dan pilih Terjemah.</li>
+      <li lang="vi">Đọc trang này bằng ngôn ngữ của bạn: mở trang trong Chrome, chạm vào menu (⋮ hoặc ···) rồi chọn Dịch.</li>
+      <li lang="th">อ่านหน้านี้เป็นภาษาของคุณ: เปิดใน Chrome แตะเมนู (⋮ หรือ ···) แล้วเลือก แปล</li>
+      <li lang="zh-Hans">用您的语言阅读本页：在 Chrome 中打开本页，点按菜单（⋮ 或 ···），然后选择“翻译”。</li>
+      <li lang="ko">이 페이지를 내 언어로 읽기: Chrome에서 열고 메뉴(⋮ 또는 ···)를 눌러 번역을 선택하세요.</li>
+      <li lang="ja">このページをあなたの言語で読む：Chrome で開き、メニュー（⋮ または ···）をタップして「翻訳」を選びます。</li>
+      <li lang="ar" dir="rtl">اقرأ هذه الصفحة بلغتك: افتحها في Chrome، واضغط على القائمة (⋮ أو ···) ثم اختر ترجمة.</li>
+      <li lang="tr">Bu sayfayı kendi dilinizde okuyun: Chrome'da açın, menüye (⋮ veya ···) dokunun ve Çevir'i seçin.</li>
+      <li lang="ru">Читайте эту страницу на своём языке: откройте её в Chrome, нажмите меню (⋮ или ···) и выберите «Перевести».</li>
+      <li lang="es">Lee esta página en tu idioma: ábrela en Chrome, toca el menú (⋮ o ···) y elige Traducir.</li>
+      <li lang="pt">Leia esta página no seu idioma: abra-a no Chrome, toque no menu (⋮ ou ···) e escolha Traduzir.</li>
+      <li lang="fr">Lisez cette page dans votre langue : ouvrez-la dans Chrome, touchez le menu (⋮ ou ···) puis Traduire.</li>
+      <li lang="sw">Soma ukurasa huu kwa lugha yako: ufungue kwenye Chrome, gusa menyu (⋮ au ···), kisha uchague Tafsiri.</li>
+      <li lang="pcm">Read dis page for your language: open am for Chrome, press di menu (⋮ or ···) come choose Translate.</li>
+    </ul>
+  </div>
   <div id="tip-p2p-trades" class="tip" role="dialog" aria-labelledby="tip-p2p-trades-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-p2p-trades-title">My trades</h3>
     <ul>
+      <li><strong>Your secret file (buyers only):</strong> when you pay, this page creates a random secret code for the trade, like a one-time key. Your payment is locked with it, and the seller locks the ANET (L1) with it too.</li>
+      <li>This page uses the code to claim your ANET (L1). That reveals the code on the chain, and the seller is then paid with it. Nobody can take the payment without delivering the ANET (L1).</li>
+      <li>The code stays in this browser. Press <strong>Save secret</strong> to keep a backup file. <strong>Import your secret file</strong> appears only if you open the trade in another browser or phone, or after clearing browser data: load your backup file so this page can claim.</li>
+      <li>If the file is lost, you cannot claim the ANET (L1), but you lose no money: after its 72 hours your payment is refunded (the keeper sends it, or press Refund). Sellers never need a secret file.</li>
       <li><strong>Buying:</strong> once your payment is locked, keep the secret file this page saves. When the seller locks your ANET (L1), this page claims it (keep it open, or come back within about 7 hours of the seller's lock). In another browser, use Import secret first.</li>
       <li><strong>Selling:</strong> when a buyer pays, press Accept and approve the lock in ANET Core Wallet, while at least 36 hours remain on the buyer's lock. Once the buyer claims, the keeper pays you on BNB Chain, or press Collect.</li>
       <li><strong>Refunds:</strong> if the seller never locks, press Refund once the payment's 72 hours have passed. If the buyer never claims, the seller's ANET (L1) can be refunded once the Layer 1 lock expires (free; anyone can send it).</li>
