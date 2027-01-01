@@ -67,6 +67,11 @@ phrase or private key.
   (`lib/p2p-i18n.js`, English in the code, and one `lib/p2p-i18n-<code>.js` per language, shared with the DEX page's
   P2P tab): the 🌐 picker in the P2P header, the phone's language by default, the choice in `localStorage`
   `anet:p2p:lang`; Arabic and Urdu right to left; a safety message keeps its English original under it.
+  **Mainnet / Testnet** switch (choice in `localStorage` `anet:p2p:net`): the testnet (`AnetP2P.testnet`) runs the
+  same trades with test tokens of no value on `anet-testnet-1` and BNB Chain testnet (97), against
+  `api.a-network.net/p2p-testnet`, the AnetAtomicSwap `0x0313…251C` and tUSDT `0xd87C…5575` pinned like mainnet's; its
+  own sign-in, records (`anet:p2p:testnet:trades:v1`) and Recover; a banner on every P2P screen; **Get test tokens**
+  asks the Layer 1 faucet (`/faucet/testnet`) and the BNB Chain testnet faucet (`/p2p-testnet/faucet`).
 - **Activity** — Layer 1 transfers, token transfers and swaps from `/accounts/:address/activity`, each linked
   to AnetScan (its testnet pages on the testnet). On the EVM networks (1.8.0) the account's history from A Network's
   RPC (`POST https://rpc.a-network.net/rpc/multichain`: the Ankr Advanced API's `ankr_getTransactionsByAddress` and
@@ -193,6 +198,9 @@ const bal = await window.anet.getBalance();      // { address, ants, anet, asset
 // The type is the route name in lowercase snake_case (a-z, 0-9, _; at most 48 characters), as
 // the L1 expects it; any other type is refused.
 const auth = await window.anet.signAction('dex_swap', { /* payload */ });
+// For the public testnet (test ANET, no value), name its chain; the approval window shows it, reads the testnet
+// node, and refuses any chain other than anet-private-mainnet-1 and anet-testnet-1. The same works for signTransfer.
+const test = await window.anet.request({ method: 'signAction', params: { actionType: 'htlc_lock', payload: { /* … */ }, chainId: 'anet-testnet-1' } });
 
 // Native transfer (signs + broadcasts, returns the signed tx incl. tx_hash).
 // feeAnts is optional: 25000 once the network fee is active, else 1000.
@@ -328,8 +336,9 @@ Security fixes from the December 2026 audit.
   page chose that is below the account's next nonce is refused; one ahead of it, or one that cannot be
   checked, is shown as a warning. Malformed values (a recipient that is not an ANET address, an amount
   that is not a positive whole number of ANTS, a nonce that is not a whole number) are refused.
-- The signing chain id is pinned to `anet-private-mainnet-1`. If `GET /sync/head` reports another one,
-  signing is blocked (before, the window signed whatever chain id the node answered). Send in the
+- The signing chain id is pinned to `anet-private-mainnet-1`, or `anet-testnet-1` when the site names it in the request
+  (`chainId`; the DEX P2P tab's Testnet), read against `testnet.a-network.net`; any other chain id is refused. If
+  `GET /sync/head` reports another one, signing is blocked (before, the window signed whatever chain id the node answered). Send in the
   popup does the same: it asks the node again before it confirms or signs anything, and a node on
   another chain stops it.
 - The service worker takes a page's origin from the connection (`port.sender`), not from the message

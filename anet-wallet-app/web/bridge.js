@@ -8,8 +8,8 @@
  *    closes, so a cold start is always locked); chrome.storage.onChanged; chrome.runtime.getManifest;
  *  - localStorage (the password-encrypted keystore and settings), persisted by the app instead of the
  *    WebView's own storage.
- * POSTs to Layer 1, the RPC relay, the testnet faucet and the P2P market (api.a-network.net/p2p, with the P2P wallet
- * session's bearer token) go through the app, because those servers allow cross-origin calls only from A Network
+ * POSTs to Layer 1, the RPC relay, the testnet faucet and the P2P market (api.a-network.net/p2p, and /p2p-testnet for its
+ * Testnet, with the P2P wallet session's bearer token) go through the app, because those servers allow cross-origin calls only from A Network
  * websites and the extension; reads (GET) stay in the WebView;
  * links open in the browser; the clipboard is the app's.
  */
@@ -137,11 +137,12 @@
     window.fetch = async (input, options) => {
       const url = String(typeof input === 'string' ? input : (input && input.url) || '');
       const method = String((options && options.method) || 'GET').toUpperCase();
-      if (method === 'POST' && /^https:\/\/((explorer|testnet|rpc)\.a-network\.net\/|api\.a-network\.net\/(faucet|p2p)\/)/.test(url)) {
+      if (method === 'POST' && /^https:\/\/((explorer|testnet|rpc)\.a-network\.net\/|api\.a-network\.net\/(faucet|p2p|p2p-testnet)\/)/.test(url)) {
         const args = { url, body: String((options && options.body) || '') };
-        // The P2P wallet session goes to the P2P API only; the app checks it again (bridge_policy.dart postHeaders).
+        // The P2P wallet session goes to the P2P API only (mainnet's or the testnet's); the app checks it again
+        // (bridge_policy.dart postHeaders).
         const authorization = headerOf(options, 'authorization');
-        if (authorization && url.startsWith('https://api.a-network.net/p2p/')) args.authorization = authorization;
+        if (authorization && /^https:\/\/api\.a-network\.net\/p2p(-testnet)?\//.test(url)) args.authorization = authorization;
         const r = await call('post', args);
         return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json' } });
       }

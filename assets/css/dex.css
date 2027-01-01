@@ -1329,4 +1329,17 @@ table.markets-table tr:hover td { background: transparent; }
 .p2p-tip[dir="rtl"] { text-align: right; }
 .p2p-tip[dir="rtl"] ul, .p2p-tip[dir="rtl"] ol { padding-right: 18px; padding-left: 0; }
 #tab-p2p bdi, .p2p-tip bdi, .toast bdi { unicode-bidi: isolate; }
+
+/* P2P on the testnet (2 Jan 2027): the Mainnet / Testnet switch next to the state, and the banner while it is chosen. */
+.p2p-net { display: inline-flex; align-items: center; gap: 2px; min-width: 0; }
+.p2p-net-switch { display: inline-flex; gap: 2px; padding: 3px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 999px; }
+.p2p-net-btn { min-height: 34px; padding: 0 12px; font: 600 13.5px/1 var(--font); color: var(--muted); background: transparent; border: 0; border-radius: 999px; cursor: pointer; }
+.p2p-net-btn:hover { color: var(--text); }
+.p2p-net-btn[aria-pressed="true"] { color: var(--blue-2); background: var(--blue-soft); }
+#p2p-net-testnet[aria-pressed="true"] { color: var(--amber); background: var(--amber-soft); }
+.p2p-net .tip-btn { margin: -10px; margin-inline-start: -6px; }
+.p2p-testnet { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; padding: 12px 14px; color: var(--amber); background: var(--amber-soft); border: 1px solid currentColor; border-radius: var(--radius-md); }
+.p2p-testnet-text { flex: 1 1 200px; min-width: 0; margin: 0; font-size: 14px; font-weight: 700; line-height: 1.4; }
+.p2p-testnet .btn { flex: 0 0 auto; }
+.p2p-testnet .swap-status { flex: 1 1 100%; }
 .tip-langs li{font-size:14px;line-height:1.5}

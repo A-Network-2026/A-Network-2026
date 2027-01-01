@@ -359,6 +359,24 @@
         <p><span data-p2p-k="appTip2">Opens at Layer 1 block 60,000 after its readiness review.</span> <span id="p2p-height"></span></p>
         <p data-p2p-k="appTip3">Offers come from api.a-network.net. Every payment and lock is on chain, signed in this wallet after you confirm. Recover (My trades) finishes a trade from the chains alone.</p>
       </div>
+      <!-- Mainnet or Testnet (lib/p2p.js AnetP2P.testnet), kept in the wallet's storage; the banner on every P2P screen. -->
+      <div class="p2p-net-row">
+        <div class="p2p-net" role="group" aria-label="Network" data-p2p-aria="Network">
+          <button type="button" class="tab active" id="p2p-net-mainnet" aria-pressed="true" data-p2p-t="Mainnet">Mainnet</button>
+          <button type="button" class="tab" id="p2p-net-testnet" aria-pressed="false" data-p2p-t="Testnet">Testnet</button>
+        </div>
+        <button type="button" class="tip-btn" data-tip="tip-p2p-net" aria-label="About the testnet" data-p2p-aria="About the testnet" aria-expanded="false"></button>
+      </div>
+      <div class="tip" id="tip-p2p-net" hidden>
+        <p data-p2p-k="tipNet1">Try P2P with test tokens of no value: test ANET (L1) on the A Network testnet, tUSDT and tBNB on BNB Chain testnet. Every step is the same as on mainnet.</p>
+        <p data-p2p-k="tipNet2">Get test tokens: test ANET (L1) once a year per wallet, tUSDT and a little tBNB for fees once a day.</p>
+        <p data-p2p-k="tipNet3">Testnet offers, trades and records stay apart from mainnet. Your choice is remembered.</p>
+      </div>
+      <div class="note warn p2p-testnet" id="p2p-testnet" hidden>
+        <span data-p2p-t="Testnet: practice only, tokens have no value">Testnet: practice only, tokens have no value</span>
+        <button type="button" class="btn small" id="p2p-faucet" data-p2p-t="Get test tokens">Get test tokens</button>
+      </div>
+      <div class="info" id="p2p-faucet-info"></div>
       <div class="tabs" role="tablist" aria-label="P2P">
         <button class="tab active" id="p2p-tab-buy" role="tab" aria-selected="true" data-p2p-t="Buy">Buy</button>
         <button class="tab" id="p2p-tab-sell" role="tab" aria-selected="false" data-p2p-t="Sell">Sell</button>
@@ -425,6 +443,7 @@
 
     <!-- P2P: what will be signed or sent, before it is -->
     <section id="view-p2p-confirm" class="view p2p" hidden>
+      <p class="note warn" id="pc-testnet" data-p2p-t="Testnet: practice only, tokens have no value" hidden>Testnet: practice only, tokens have no value</p>
       <h3 id="pc-title"></h3>
       <p class="muted" id="pc-note" hidden></p>
       <dl class="rows" id="pc-rows"></dl>
@@ -460,6 +479,7 @@
         <p data-p2p-k="appRecoverTip1">The trades saved in this wallet. Each step reads the locks from Layer 1 (explorer.a-network.net and its followers) and BNB Chain, and works without the P2P service.</p>
         <p data-p2p-k="appRecoverTip2">Claim: your ANET (L1), with your secret. Collect: your payment, with the secret the buyer's claim published. Refund: your payment after its 72 hours, or your ANET (L1) from its lock's expiry block.</p>
       </div>
+      <p class="note warn" id="p2p-recover-testnet" data-p2p-t="Testnet: practice only, tokens have no value" hidden>Testnet: practice only, tokens have no value</p>
       <div class="asset-list" id="p2p-recover-list"></div>
       <div class="info" id="p2p-recover-info"></div>
       <button class="btn ghost" id="p2p-import-open" data-p2p-t="Import secret">Import secret</button>

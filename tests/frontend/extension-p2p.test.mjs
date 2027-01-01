@@ -199,13 +199,16 @@ test('Recover: claim, collect and both refunds from the chains alone, each only 
 const L1 = 'https://explorer.a-network.net';
 const FOLLOWER = 'https://follower.a-network.net';
 const P2P = 'https://api.a-network.net/p2p';
+const L1_TEST = 'https://testnet.a-network.net';
+const P2P_TEST = 'https://api.a-network.net/p2p-testnet';
 const USDT_AMOUNT = 10_180_000_000_000_000_000n;
 const json = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 const P2P_VIEWS = ['view-p2p', 'view-p2p-confirm', 'view-p2p-secret', 'view-p2p-recover']; // popup.html's .view.p2p
 
 // `i18n`: popup.html's lib/p2p-i18n.js with the language files `langs`, the phone's languages and a choice saved before.
-async function bootApp({ wallet = SELLER, evm = SELLER_EVM, api = {}, l1 = {}, follower = {}, lock = null, apiDown = false, app = true, storage = memoryStorage(), allowance = 10n ** 24n, receipt = { status: '0x1', logs: [] }, i18n = null } = {}) {
+// The testnet's P2P API, Layer 1 node and Layer 1 faucet answer `apiTest`, `l1Test` and `faucet`.
+async function bootApp({ wallet = SELLER, evm = SELLER_EVM, api = {}, l1 = {}, follower = {}, lock = null, apiDown = false, app = true, storage = memoryStorage(), allowance = 10n ** 24n, receipt = { status: '0x1', logs: [] }, i18n = null, apiTest = {}, l1Test = {}, faucet = {} } = {}) {
   const els = {};
   let n = 0;
   const element = (id) => (els[id] ||= {
@@ -217,7 +220,7 @@ async function bootApp({ wallet = SELLER, evm = SELLER_EVM, api = {}, l1 = {}, f
     attrs: {}, setAttribute(name, value) { this.attrs[name] = String(value); }, getAttribute(name) { return name in this.attrs ? this.attrs[name] : null; },
     classList: { toggle() {}, add() {}, remove() {} },
   });
-  const calls = { fetch: [], actions: [], transfers: [], signedTx: [], savedAtBroadcast: [] };
+  const calls = { fetch: [], actions: [], transfers: [], signedTx: [], savedAtBroadcast: [], chains: [] };
   const ready = [];
   const rpc = (method, [call]) => {
     if (method === 'eth_call') {
@@ -237,10 +240,12 @@ async function bootApp({ wallet = SELLER, evm = SELLER_EVM, api = {}, l1 = {}, f
     const method = String(init.method || 'GET').toUpperCase();
     const body = init.body ? JSON.parse(init.body) : undefined;
     calls.fetch.push({ url: u, method, body, headers: init.headers });
-    if (u.startsWith('https://rpc.a-network.net/rpc/56')) return json({ jsonrpc: '2.0', id: body.id, result: rpc(body.method, body.params) });
-    const routes = u.startsWith(P2P) ? (apiDown ? null : api) : u.startsWith(L1) ? l1 : u.startsWith(FOLLOWER) ? follower : {};
+    const bsc = /^https:\/\/rpc\.a-network\.net\/rpc\/(56|97)$/.exec(u);
+    if (bsc) { calls.chains.push(Number(bsc[1])); return json({ jsonrpc: '2.0', id: body.id, result: rpc(body.method, body.params) }); }
+    const routes = u.startsWith(`${P2P_TEST}/`) ? (apiDown ? null : apiTest) : u.startsWith(`${P2P}/`) ? (apiDown ? null : api)
+      : u.startsWith('https://api.a-network.net/faucet/') ? faucet : u.startsWith(L1_TEST) ? l1Test : u.startsWith(L1) ? l1 : u.startsWith(FOLLOWER) ? follower : {};
     if (!routes) throw new TypeError('Failed to fetch');
-    const path = u.replace(/^https:\/\/[^/]+(\/p2p)?/, '');
+    const path = u.replace(/^https:\/\/[^/]+(\/p2p(-testnet)?)?/, '');
     const answer = routes[`${method} ${path}`];
     if (answer === undefined) return json({ error: 'not found' }, 404);
     const value = typeof answer === 'function' ? answer(body) : answer;
@@ -573,4 +578,141 @@ test('app: in Russian the confirm screen says what is signed, with its English o
   assert.deepEqual(a.calls.actions.map((x) => [x.type, x.payload.amount_ants, x.payload.recipient]), [['htlc_lock', '100000000', WALLET]]);
   const order = a.calls.fetch.filter((f) => f.method === 'POST' && !f.url.startsWith('https://rpc.')).map((f) => f.url.replace(/^https:\/\/[^/]+/, ''));
   assert.deepEqual(order, ['/htlc/lock', '/transactions', '/p2p/trades/7/l1-lock'], 'the same steps as in English');
+});
+
+/* ── Testnet (2 Jan 2027): the same market on test tokens, with its own API, sign-in, records and Recover ── */
+
+const T = P.testnet;
+const TESTNET_LIVE = { open: true, network: 'testnet', swap_contract: T.SWAP_CONTRACT };
+const onTestnet = () => { const storage = memoryStorage(); storage.setItem('anet:p2p:net', 'testnet'); return storage; };
+
+test('the wallet pins the DEX page\'s testnet contract and tUSDT with the same rules; its records and secret files stay apart from mainnet\'s', async () => {
+  const S = SITE.NETWORKS.testnet;
+  assert.deepEqual(plain([T.SWAP_CONTRACT, T.TOKENS, T.ASSETS, T.P2P_API, T.L1, T.CHAIN_ID, T.BSC, T.AIP5_HEIGHT, T.WALLET_FEE_ADDRESS]),
+    plain([S.swap, S.tokens, S.assets, S.api, S.l1, S.chainId, S.bsc, S.aip5, SITE.WALLET_FEE_ADDRESS]));
+  assert.deepEqual([T.NETWORK, T.LABEL.USDT, P.NETWORK, P.SWAP_CONTRACT, P.CHAIN_ID, P.P2P_API, P.BSC], ['testnet', 'tUSDT', 'mainnet', SITE.SWAP_CONTRACT, 'anet-private-mainnet-1', P2P, 56]);
+  assert.ok(P.of('testnet') === T && P.of('mainnet') === P && P.of('anything') === P);
+  const offer = { id: '3', payout_address: SELLER_EVM, price_usd: '1' };
+  const quote = {
+    swap_contract: T.SWAP_CONTRACT, offer_id: '3', asset: 'USDT', ants: String(ANET), token: T.TOKENS.USDT, recipient: SELLER_EVM,
+    amount: String(T.payment(offer, 'USDT', ANET)), buyer_wallet: WALLET, ref: `0x${T.swapRef(WALLET, '3')}`, min_timelock: NOW,
+  };
+  for (const q of [quote, { ...quote, swap_contract: P.SWAP_CONTRACT }, { ...quote, token: P.TOKENS.USDT }]) {
+    const run = (impl) => { try { return { ok: impl.quoteTimelock(q, offer, 'USDT', ANET, WALLET, NOW) }; } catch (e) { return { error: e.message }; } };
+    assert.deepEqual(run(T), run(SITE.testnet));
+  }
+  const trade = { id: '7', buyer_wallet: WALLET, ants: '100000000', hashlock: HASH, bsc_timelock: NOW, bsc_lock_id: LOCK_ID };
+  assert.deepEqual(plain(T.htlcPayload(SELLER, trade, 12, T.SWAP_CONTRACT)), plain(SITE.testnet.htlcPayload(SELLER, trade, 12, T.SWAP_CONTRACT)));
+  assert.equal(T.htlcPayload(SELLER, trade, 12, T.SWAP_CONTRACT).counter.chain, 'bnb-97');
+
+  const store = memoryStorage();
+  T.saveRecord(store, HASH, { role: 'buyer', wallet: WALLET, contract: T.SWAP_CONTRACT });
+  assert.deepEqual([T.recordsOf(store, WALLET).length, P.recordsOf(store, WALLET).length], [1, 0], 'Recover shows each network\'s own');
+  assert.deepEqual([T.RECORDS_KEY, P.RECORDS_KEY], ['anet:p2p:testnet:trades:v1', 'anet:p2p:trades:v1']);
+  assert.equal(T.secretFile({ hashlock: HASH, wallet: WALLET }, SECRET).network, 'testnet');
+  assert.equal('network' in P.secretFile({ hashlock: HASH, wallet: WALLET }, SECRET), false, 'mainnet\'s secret files are unchanged');
+});
+
+test('app: Mainnet unless Testnet is chosen; the testnet has its banner on every P2P screen, its own API, sign-in and session', async () => {
+  const storage = memoryStorage();
+  const challenge = 'A'.repeat(43);
+  const testnetApi = {
+    'GET /offers': { offers: [], trading: TESTNET_LIVE },
+    'GET /wallet/challenge': { challenge, action_type: 'anet_auth_wallet_proof', payload: { route: 'anet_auth_wallet_proof', challenge, client_id: 'a-network-p2p' } },
+    'POST /wallet/session': { token: 'p2pw_testnet', wallet: WALLET, expires_at: new Date(Date.now() + 12 * 3600e3).toISOString() },
+    'GET /me': { wallet: WALLET, can_sell: true, offer: null }, 'GET /trades/mine': { trades: [] },
+  };
+  const a = await bootApp({ wallet: WALLET, evm: BUYER_EVM, storage, api: { 'GET /offers': { offers: [], trading: null } }, apiTest: testnetApi, l1Test: { 'GET /health': { latest_block_height: 12 } } });
+  await a.screen.open('buy');
+  const banners = () => ['p2p-testnet', 'pc-testnet', 'p2p-recover-testnet'].map((id) => a.els[id].hidden);
+  assert.deepEqual([a.els['p2p-net-mainnet'].attrs['aria-pressed'], a.els['p2p-net-testnet'].attrs['aria-pressed'], ...banners()], ['true', 'false', true, true, true]);
+  assert.ok(a.calls.fetch.some((f) => f.url === `${P2P}/offers`) && !a.calls.fetch.some((f) => /testnet/.test(f.url)));
+
+  await a.screen.network('testnet');
+  assert.equal(storage.getItem('anet:p2p:net'), 'testnet');
+  assert.deepEqual([a.els['p2p-net-testnet'].attrs['aria-pressed'], ...banners()], ['true', false, false, false]);
+  assert.equal(a.els['p2p-state'].textContent, 'Live', 'no block 60,000 wait');
+  assert.equal(a.els['p2p-state'].className, 'pill green');
+  assert.ok(a.calls.fetch.some((f) => f.url === `${P2P_TEST}/offers`) && a.calls.fetch.some((f) => f.url === `${L1_TEST}/health`));
+  assert.deepEqual(a.els['p2p-sell-asset'].children.map((o) => [o.value, o.textContent]), [['USDT', 'tUSDT']]);
+
+  a.screen.signIn();
+  await a.until(() => a.view() === 'view-p2p-confirm', 'the confirm screen');
+  await a.click('pc-ok');
+  await a.until(() => a.screen.state.session, 'signed in');
+  assert.deepEqual(a.calls.actions.map((x) => [x.type, x.chainId]), [['anet_auth_wallet_proof', 'anet-testnet-1']]);
+  assert.ok(a.calls.fetch.some((f) => f.method === 'POST' && f.url === `${P2P_TEST}/wallet/session`));
+  await a.screen.network('mainnet');
+  assert.equal(a.screen.state.session, null, 'mainnet has its own sign-in');
+  await a.screen.network('testnet');
+  assert.equal(a.screen.state.session.token, 'p2pw_testnet', 'the testnet\'s waits in memory');
+
+  const b = await bootApp({ wallet: WALLET, storage, apiTest: testnetApi });
+  assert.deepEqual([b.els['p2p-net-testnet'].attrs['aria-pressed'], b.els['p2p-testnet'].hidden], ['true', false], 'the next start is on the testnet');
+});
+
+test('app: the testnet is live only while its API names the testnet, its pinned contract and tUSDT', async () => {
+  for (const [trading, pill] of [
+    [TESTNET_LIVE, 'Live'],
+    [{ ...TESTNET_LIVE, tokens: { USDT: '0xd87C0838a0bC87290FA1568687c3c657327d5575' } }, 'Live'],
+    [{ ...TESTNET_LIVE, tokens: { USDT: P.TOKENS.USDT } }, 'Not open yet'],
+    [{ ...TESTNET_LIVE, swap_contract: P.SWAP_CONTRACT }, 'Not open yet'],
+    [{ open: true, swap_contract: T.SWAP_CONTRACT }, 'Not open yet'], // names no network: mainnet's API
+  ]) {
+    const a = await bootApp({ storage: onTestnet(), apiTest: { 'GET /offers': { offers: [], trading } }, l1Test: { 'GET /health': { latest_block_height: 12 } } });
+    await a.screen.open('buy');
+    assert.equal(a.els['p2p-state'].textContent, pill, JSON.stringify(trading));
+  }
+});
+
+test('app: on the testnet Accept signs the lock for anet-testnet-1, names BNB Chain testnet, sends it to the testnet node and keeps the record there', async () => {
+  const trade = sellerTrade();
+  const lock = buyerLock({ token: T.TOKENS.USDT });
+  const storage = onTestnet();
+  const a = await bootApp({
+    lock, storage, l1Test: l1Node({ 'GET /sync/head': { chain_id: 'anet-testnet-1' }, 'GET /health': { latest_block_height: 12 } }),
+    apiTest: { 'GET /trades/mine': { trades: [trade] }, 'POST /trades/7/l1-lock': { trade: { ...trade, status: 'locked' } }, 'GET /offers': { offers: [], trading: TESTNET_LIVE } },
+  });
+  a.session();
+  a.screen.act('accept', trade, 'p2p');
+  await a.until(() => a.view() === 'view-p2p-confirm', 'the confirm screen');
+  assert.equal(a.els['pc-testnet'].hidden, false, 'the banner on the confirm screen');
+  assert.equal(a.rows()['You get'], '10.18 tUSDT');
+  await a.click('pc-ok');
+  await a.until(() => !a.els['pc-done'].hidden, 'done');
+  assert.equal(a.els['pc-info'].className, 'info ok', a.els['pc-info'].textContent);
+  assert.deepEqual(a.calls.actions.map((x) => [x.type, x.chainId, x.payload.counter.chain, x.payload.counter.contract, x.payload.expiry_height]), [['htlc_lock', 'anet-testnet-1', 'bnb-97', T.SWAP_CONTRACT, 85]]);
+  assert.deepEqual(a.calls.transfers.map((x) => x.chainId), ['anet-testnet-1']);
+  const posts = a.calls.fetch.filter((f) => f.method === 'POST' && !f.url.startsWith('https://rpc.')).map((f) => f.url);
+  assert.deepEqual(posts, [`${L1_TEST}/htlc/lock`, `${L1_TEST}/transactions`, `${P2P_TEST}/trades/7/l1-lock`]);
+  assert.ok(a.calls.chains.length && a.calls.chains.every((chain) => chain === 97), 'BNB Chain testnet reads only');
+  assert.equal(T.loadRecords(storage).trades[HASH].l1_lock_id, 'ab'.repeat(32), 'saved for the testnet\'s Recover');
+  assert.equal(P.loadRecords(storage).trades[HASH], undefined, 'not in mainnet\'s');
+});
+
+test('app: Get test tokens asks both faucets for this wallet\'s addresses, says what happened, and only on the testnet', async () => {
+  for (const [l1Answer, bscAnswer, info, said] of [
+    [[202, { tx_hash: 'ab'.repeat(32) }], { tx_hashes: ['0x1'], token_amount: '100', bnb_amount: '0.01' }, 'info ok', 'Test tokens sent. They arrive shortly.'],
+    [[429, { error: 'address_limit' }], [429, { error: 'limit' }], 'info', 'You already got test tokens. Try again tomorrow.'],
+    [[503, { error: 'unavailable' }], [503, {}], 'info err', 'The faucet is not available right now. Try again later.'],
+  ]) {
+    const a = await bootApp({ wallet: WALLET, evm: BUYER_EVM, storage: onTestnet(), faucet: { 'POST /faucet/testnet': l1Answer }, apiTest: { 'POST /faucet': bscAnswer } });
+    await a.screen.testTokens();
+    assert.deepEqual(a.posted('/faucet/testnet').map((f) => f.body), [{ address: WALLET }]);
+    assert.deepEqual(a.posted('/p2p-testnet/faucet').map((f) => f.body), [{ evm_address: BUYER_EVM }]);
+    assert.deepEqual([a.els['p2p-faucet-info'].className, a.els['p2p-faucet-info'].textContent], [info, said]);
+  }
+  const m = await bootApp({ wallet: WALLET, faucet: { 'POST /faucet/testnet': [202, {}] } });
+  await m.screen.testTokens();
+  assert.deepEqual(m.posted('/faucet/testnet'), [], 'no faucet on mainnet');
+});
+
+test('app: a testnet secret file is imported into the testnet\'s records, and Recover shows the testnet', async () => {
+  const a = await bootApp({ wallet: WALLET, l1Test: { 'GET /health': { latest_block_height: 12 } } });
+  a.el('p2p-import-text').value = JSON.stringify({ kind: 'anet-p2p-secret', network: 'testnet', hashlock: HASH, secret: SECRET, wallet: WALLET, contract: T.SWAP_CONTRACT, ants: '100000000' });
+  await a.click('p2p-import-btn');
+  await a.until(() => a.view() === 'view-p2p-recover', 'Recover');
+  assert.equal(T.recordsOf(a.storage, WALLET).length, 1);
+  assert.equal(P.recordsOf(a.storage, WALLET).length, 0);
+  assert.deepEqual([a.els['p2p-net-testnet'].attrs['aria-pressed'], a.els['p2p-recover-testnet'].hidden], ['true', false]);
 });

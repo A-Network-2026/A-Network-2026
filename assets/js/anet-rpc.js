@@ -44,6 +44,7 @@
     56: [proxy('bsc'), 'https://bsc-dataseed.binance.org', 'https://bsc-rpc.publicnode.com', 'https://bsc-dataseed1.defibit.io', 'https://bsc-dataseed1.ninicoin.io', 'https://1rpc.io/bnb', 'https://bsc.meowrpc.com'],
     1: [proxy('eth'), 'https://ethereum-rpc.publicnode.com', 'https://eth.drpc.org', 'https://1rpc.io/eth', 'https://eth.meowrpc.com', 'https://eth-mainnet.public.blastapi.io'],
     solana: [proxy('solana'), 'https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'],
+    97: [proxy('97'), 'https://bsc-testnet-rpc.publicnode.com'], // BNB Chain testnet: the P2P tab's Testnet
   };
   /* Only archive nodes without a block-range cap can scan millions of blocks of history. Public nodes
      cap eth_getLogs at 25 to 10,000 blocks or refuse archive data, so they are deliberately absent here. */

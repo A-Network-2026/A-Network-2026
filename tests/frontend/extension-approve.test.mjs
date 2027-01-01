@@ -151,6 +151,41 @@ test('only the pinned chain id is signed: a node that reports another one blocks
   assert.equal(fine.calls.signed[0].chainId, PINNED);
 });
 
+test('a site may name the public testnet (the P2P tab\'s Testnet): signed for anet-testnet-1 against its node, shown so; other chains are refused', async () => {
+  const TESTNET = 'anet-testnet-1';
+  const onTestnetNode = (w) => w.calls.fetch.length && w.calls.fetch.every((c) => c.url.startsWith('https://testnet.a-network.net/'));
+  const w = await open(request({ actionType: 'htlc_lock', payload: LOCK, chainId: TESTNET }, 'signAction'), { chainId: TESTNET });
+  assert.equal(w.rows().Chain, 'anet-testnet-1 (testnet: test ANET, no value)');
+  assert.equal(w.text('ap-desc'), 'https://shop.example asks you to sign this Layer 1 testnet action.');
+  assert.ok(onTestnetNode(w), 'the testnet node only');
+  await w.approve();
+  assert.deepEqual([w.calls.signed[0].chainId, w.calls.signed[0].payload], [TESTNET, LOCK]);
+
+  const t = await open(request({ to: PAYEE, amountAnts: 25000, broadcast: false, chainId: TESTNET }), { chainId: TESTNET, activity: () => 7 });
+  assert.match(t.text('ap-details'), /Chain: {2}anet-testnet-1 \(testnet: test ANET, no value\)/);
+  await t.approve();
+  assert.deepEqual([t.calls.signed[0].chainId, t.calls.signed[0].nonce, t.sent()], [TESTNET, 7, 0]);
+  assert.ok(onTestnetNode(t), 'its nonce from the testnet node');
+
+  // The node must report the testnet; a request that names any other chain signs nothing.
+  const lying = await open(request({ actionType: 'dex_swap', payload: {}, chainId: TESTNET }, 'signAction'));
+  assert.match(lying.text('ap-warning'), /reports chain "anet-private-mainnet-1", but this wallet only signs for anet-testnet-1/);
+  assert.equal(lying.els['ap-approve'].disabled, true);
+  for (const chainId of ['anet-private-mainnet-2', 'evil-chain-1', '', 97]) {
+    const bad = await open(request({ actionType: 'dex_swap', payload: {}, chainId }, 'signAction'));
+    assert.match(bad.text('ap-warning'), /signs only for anet-private-mainnet-1 or anet-testnet-1\. Nothing will be signed/, String(chainId));
+    assert.equal(bad.els['ap-approve'].disabled, true);
+    await bad.approve();
+    assert.equal(bad.calls.signed.length, 0);
+  }
+  // Naming mainnet, or nothing, is mainnet as before.
+  const main = await open(request({ actionType: 'dex_swap', payload: { a: 1, network_fee_ants: 25000 }, chainId: PINNED }, 'signAction'));
+  assert.equal(main.rows().Chain, PINNED);
+  assert.ok(main.calls.fetch.every((c) => c.url.startsWith('https://explorer.a-network.net/')));
+  await main.approve();
+  assert.equal(main.calls.signed[0].chainId, PINNED);
+});
+
 test('malformed transfer values are refused instead of signed', async () => {
   const bad = [
     { to: 'ANETX|1', amountAnts: 1 },

@@ -11,8 +11,9 @@ inside a WebView. Flutter adds only what a phone needs:
 - Screenshots and the app switcher preview are blocked (Android `FLAG_SECURE`, iOS privacy cover).
 - The wallet locks again after the auto-lock time when the app returns from the background.
 - POSTs go through the app, only to the addresses of `lib/bridge_policy.dart` (`walletPosts`): the Layer 1 nodes,
-  the RPC relay, the testnet faucet and the P2P market API (`https://api.a-network.net/p2p/`). The P2P wallet
-  session (`Bearer p2pw_…`) goes to the P2P API only. Reads (GET) stay in the WebView.
+  the RPC relay, the testnet faucet and the P2P market API (`https://api.a-network.net/p2p/`, and
+  `https://api.a-network.net/p2p-testnet/` for its Testnet). The P2P wallet session (`Bearer p2pw_…`) goes to those
+  P2P APIs only. Reads (GET) stay in the WebView.
 - **P2P market** (1.6.0, Trade → P2P market; the extension's `p2p.js` and `lib/p2p.js`, shown in the app only):
   Buy, Sell and My trades, signed in with the wallet's own key after a confirm screen; every signature or
   transaction has its confirm screen. Each trade is saved on the phone (the buyer's secret encrypted with the
@@ -20,7 +21,10 @@ inside a WebView. Flutter adds only what a phone needs:
   (`/p2p/offers`, `/p2p/wallet/challenge`, `/p2p/me`, `/p2p/trades/mine`) need the API to allow the page's origin
   (`Origin: null`, the bundled file:// page), preflight with `authorization` included. Its screens speak the
   user's language (20 languages, `lib/p2p-i18n*.js`, bundled by `tool/sync_web.mjs` from `popup.html`): the 🌐 picker
-  in the P2P header, the phone's language by default, the choice kept in the wallet's storage.
+  in the P2P header, the phone's language by default, the choice kept in the wallet's storage. A **Mainnet / Testnet**
+  switch (kept in the wallet's storage) practises the same trades with test tokens of no value (`anet-testnet-1`, BNB
+  Chain testnet), with a banner on every P2P screen, **Get test tokens**, and its own sign-in, records and Recover;
+  its GETs (`/p2p-testnet/…`) need the same `Origin: null` answers from the testnet API.
 
 Fees are identical to the extension: every ANET L1 send pays the 25,000 ANTS network fee plus the
 ANET Core Wallet fee (a second 25,000 ANTS transfer to `ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52`,

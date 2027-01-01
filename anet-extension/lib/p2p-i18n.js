@@ -47,6 +47,21 @@
     otherLangs: `Other languages`,
     langFailed: `This language could not be loaded. Try again.`,
 
+    /* ── Both: the testnet, to practise on (2 Jan 2027) ── */
+    mainnet: `Mainnet`,
+    testnet: `Testnet`,
+    aboutTestnet: `About the testnet`,
+    testnetBanner: `Testnet: practice only, tokens have no value`,
+    getTestTokens: `Get test tokens`,
+    tipNet1: `Try P2P with test tokens of no value: test ANET (L1) on the A Network testnet, tUSDT and tBNB on BNB Chain testnet. Every step is the same as on mainnet.`,
+    tipNet2: `Get test tokens: test ANET (L1) once a year per wallet, tUSDT and a little tBNB for fees once a day.`,
+    tipNet3: `Testnet offers, trades and records stay apart from mainnet. Your choice is remembered.`,
+    ftSending: `Sending test tokens…`,
+    ftSent: `Test tokens sent. They arrive shortly.`,
+    ftLimit: `You already got test tokens. Try again tomorrow.`,
+    ftDown: `The faucet is not available right now. Try again later.`,
+    errUpdateWallet: `Update ANET Core Wallet to use the testnet.`,
+
     /* ── Both: trades, as each side sees them ── */
     stWaitSeller: `Waiting for seller`,
     stBuyerPaid: `Buyer paid`,

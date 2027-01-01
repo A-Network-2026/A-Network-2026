@@ -16,6 +16,9 @@
  * Two ways in: an A Network account (AnetAuth), or ANET Core Wallet alone. The wallet signs anet_auth_wallet_proof
  * for a challenge of the P2P API and gets a wallet session (its token stays in this tab, sessionStorage); its BNB
  * Chain account, from the EVM provider, is the seller's payout address and the buyer's paying account.
+ * Mainnet or Testnet (the switch, remembered in this browser): the testnet runs the same trades with test tokens of no
+ * value, against its own API (api.a-network.net/p2p-testnet), Layer 1 node, BNB Chain testnet (97) contract and tokens,
+ * pinned here like mainnet's; ANET Core Wallet alone signs there, for the testnet's chain id.
  */
 (function (root) {
   'use strict';
@@ -52,10 +55,10 @@
   const ASSETS = ['USDT', 'WANET'];
   const LABEL = { USDT: 'USDT', USDC: 'USDC', WANET: 'wANET (BNB Chain)' };
   const ASSET_ICON = { USDT: 'assets/img/tokens/usdt.png', USDC: 'assets/img/tokens/usdc.png', WANET: 'assets/img/tokens/anet.png' };
-  const assetChipHtml = (a) => {
+  const assetChipHtml = (a, label = LABEL) => {
     const src = ASSET_ICON[a];
-    if (!src) return esc(LABEL[a] || a);
-    return `<span class="dex-tok-chip"><span class="tm-logo" style="width:16px;height:16px"><img src="${src}" width="16" height="16" alt=""><img class="tm-chain-badge" src="assets/img/chains/bnb.png" width="9" height="9" alt="BNB Chain"></span><span>${esc(LABEL[a] || a)}</span></span>`;
+    if (!src) return esc(label[a] || a);
+    return `<span class="dex-tok-chip"><span class="tm-logo" style="width:16px;height:16px"><img src="${src}" width="16" height="16" alt=""><img class="tm-chain-badge" src="assets/img/chains/bnb.png" width="9" height="9" alt="BNB Chain"></span><span>${esc(label[a] || a)}</span></span>`;
   };
   const SEL = {
     lock: '0x56764e14', claim: '0x84cc9dfb', refund: '0x7249fbb6', getLock: '0xd6f27b58', feeOf: '0xaf9e3a36',
@@ -63,6 +66,34 @@
   };
   const LOCKED_TOPIC = '0xf9b754496073b383de747c0af2dc6f65322f6aa6f55c39282298a74e52a94552';
   const SECRETS_KEY = 'anet:p2p:secrets';
+  const WALLET_KEY = 'anet:p2p:wallet-session';
+  const TESTNET_L1 = 'https://testnet.a-network.net';
+  // Mainnet, and the public testnet to practise on (test ANET (L1) on anet-testnet-1, tUSDT and tBNB on BNB Chain testnet,
+  // none of any value). Each pins its own Layer 1, P2P API, contract and tokens, and keeps its own sessions and secrets.
+  const NETWORKS = Object.freeze({
+    mainnet: Object.freeze({
+      id: 'mainnet', l1: L1, followers: L1_FOLLOWERS, chainId: 'anet-private-mainnet-1', api: P2P_API, aip5: AIP5_HEIGHT, bsc: 56,
+      swap: SWAP_CONTRACT, tokens: TOKENS, assets: ASSETS, label: LABEL, secretsKey: SECRETS_KEY, sessionKey: WALLET_KEY,
+      account: (wallet) => `${L1}/explorer/accounts/${encodeURIComponent(wallet)}`,
+    }),
+    testnet: Object.freeze({
+      // The testnet has no independent follower: its own node stands in (test tokens only). AIP-5 runs there from block 1.
+      id: 'testnet', l1: TESTNET_L1, followers: Object.freeze([TESTNET_L1]), chainId: 'anet-testnet-1', api: 'https://api.a-network.net/p2p-testnet', aip5: 0, bsc: 97,
+      // AnetAtomicSwap on BNB Chain testnet (the public testnet rehearsal of 28 December 2026) and its test USDT.
+      swap: '0x0313fd9a10eb3accf835dbe2c432e131e4a8251c',
+      tokens: Object.freeze({ USDT: '0xd87c0838a0bc87290fa1568687c3c657327d5575' }),
+      assets: Object.freeze(['USDT']), label: Object.freeze({ USDT: 'tUSDT' }),
+      secretsKey: 'anet:p2p:testnet:secrets', sessionKey: 'anet:p2p:testnet:wallet-session',
+      account: (wallet) => `scan.html?net=testnet#/address/${encodeURIComponent(wallet)}`,
+      // Test ANET (L1) once a year per wallet (the wallet's faucet); tUSDT and a little tBNB once a day.
+      faucets: Object.freeze({ l1: 'https://api.a-network.net/faucet/testnet', bsc: 'https://api.a-network.net/p2p-testnet/faucet' }),
+      // What a browser wallet that does not know BNB Chain testnet yet is asked to add (EIP-3085).
+      evmChain: Object.freeze({
+        chainId: '0x61', chainName: 'BNB Smart Chain Testnet', nativeCurrency: { name: 'tBNB', symbol: 'tBNB', decimals: 18 },
+        rpcUrls: ['https://bsc-testnet-rpc.publicnode.com'], blockExplorerUrls: ['https://testnet.bscscan.com'],
+      }),
+    }),
+  });
 
   /* ── Pure helpers (also used by tests/frontend/dex-p2p.test.mjs) ── */
 
@@ -144,50 +175,71 @@
     };
   }
 
-  /** The htlc_lock the seller signs; Layer 1 compares it field by field with the request body. */
-  function htlcPayload(seller, trade, height, contract) {
-    return {
-      route: 'htlc_lock',
-      wallet: seller,
-      recipient: trade.buyer_wallet,
-      amount_ants: String(trade.ants),
-      hashlock: trade.hashlock,
-      expiry_height: height + 1 + L1_WINDOW,
-      deadline: new Date((trade.bsc_timelock - DEADLINE_MARGIN_S) * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z'),
-      counter: { chain: 'bnb-56', contract, lock: `0x${trade.bsc_lock_id}`, trade: String(trade.id) },
-    };
-  }
-
   /** The lock's 32-byte ref: the buyer's L1 wallet (18 bytes) and the offer id (14 bytes); same rule as the backend. */
   const swapRef = (wallet, offerId) => `${String(wallet).slice(4).toLowerCase()}${BigInt(offerId).toString(16).padStart(28, '0')}`;
 
-  /**
-   * The BNB Chain timelock to lock `quote` with, once every field matches what this page knows itself: the
-   * pinned contract and token, the public offer's payout address, the payment computed here and the
-   * buyer's own wallet. A quote may move the timelock past 72 hours (the server's clock), never past 73.
-   */
-  function quoteTimelock(quote, offer, asset, ants, wallet, now) {
-    const units = payment(offer, asset, ants);
-    const expected = {
-      swap_contract: SWAP_CONTRACT,
-      offer_id: String(offer.id),
-      asset,
-      ants: String(ants),
-      token: TOKENS[asset],
-      recipient: offer.payout_address,
-      amount: units == null ? '' : String(units),
-      buyer_wallet: wallet,
-      ref: wallet ? `0x${swapRef(wallet, offer.id)}` : '',
-    };
-    for (const [field, value] of Object.entries(expected)) {
-      if (!value || String(quote[field] == null ? '' : quote[field]).toLowerCase() !== String(value).toLowerCase()) {
-        throw new Error(`The quote's ${field.replace('_', ' ')} does not match the offer. Nothing was sent.`);
-      }
+  /** The rules bound to a network: its BNB Chain, pinned contract and tokens. */
+  function rulesOf(net) {
+    /** The htlc_lock the seller signs; Layer 1 compares it field by field with the request body. */
+    function htlcPayload(seller, trade, height, contract) {
+      return {
+        route: 'htlc_lock',
+        wallet: seller,
+        recipient: trade.buyer_wallet,
+        amount_ants: String(trade.ants),
+        hashlock: trade.hashlock,
+        expiry_height: height + 1 + L1_WINDOW,
+        deadline: new Date((trade.bsc_timelock - DEADLINE_MARGIN_S) * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z'),
+        counter: { chain: `bnb-${net.bsc}`, contract, lock: `0x${trade.bsc_lock_id}`, trade: String(trade.id) },
+      };
     }
-    const timelock = Math.max(now + BSC_LOCK_S, Number(quote.min_timelock) + 600);
-    if (!(timelock <= now + MAX_LOCK_S)) throw new Error('The quote asks for a lock longer than 73 hours. Nothing was sent.');
-    return timelock;
+
+    /**
+     * The BNB Chain timelock to lock `quote` with, once every field matches what this page knows itself: the
+     * pinned contract and token, the public offer's payout address, the payment computed here and the
+     * buyer's own wallet. A quote may move the timelock past 72 hours (the server's clock), never past 73.
+     */
+    function quoteTimelock(quote, offer, asset, ants, wallet, now) {
+      const units = payment(offer, asset, ants);
+      const expected = {
+        swap_contract: net.swap,
+        offer_id: String(offer.id),
+        asset,
+        ants: String(ants),
+        token: net.tokens[asset],
+        recipient: offer.payout_address,
+        amount: units == null ? '' : String(units),
+        buyer_wallet: wallet,
+        ref: wallet ? `0x${swapRef(wallet, offer.id)}` : '',
+      };
+      for (const [field, value] of Object.entries(expected)) {
+        if (!value || String(quote[field] == null ? '' : quote[field]).toLowerCase() !== String(value).toLowerCase()) {
+          throw new Error(`The quote's ${field.replace('_', ' ')} does not match the offer. Nothing was sent.`);
+        }
+      }
+      const timelock = Math.max(now + BSC_LOCK_S, Number(quote.min_timelock) + 600);
+      if (!(timelock <= now + MAX_LOCK_S)) throw new Error('The quote asks for a lock longer than 73 hours. Nothing was sent.');
+      return timelock;
+    }
+
+    /**
+     * The seller's check of the buyer's lock as BNB Chain shows it (`lock` from the pinned contract): open,
+     * paying this trade's payout address its amount in its asset's token under its hash, with the accept
+     * window still open by the lock's own timelock, which it returns.
+     */
+    function acceptTimelock(trade, lock, now) {
+      if (!lock || lock.state !== 'open' || lock.recipient !== String(trade.payout_address).toLowerCase() || lock.hashlock !== trade.hashlock
+        || lock.amount !== BigInt(trade.token_amount) || !net.tokens[trade.asset] || lock.token !== net.tokens[trade.asset]) {
+        throw new Error('The buyer\'s BNB Chain lock is not open or does not match.');
+      }
+      if (lock.timelock - now < ACCEPT_WINDOW_S) throw new Error('Too little time is left on the buyer\'s lock; it refunds to the buyer.');
+      return lock.timelock;
+    }
+
+    return Object.freeze({ htlcPayload, quoteTimelock, acceptTimelock });
   }
+  const RULES = Object.freeze({ mainnet: rulesOf(NETWORKS.mainnet), testnet: rulesOf(NETWORKS.testnet) });
+  const { htlcPayload, quoteTimelock, acceptTimelock } = RULES.mainnet;
 
   /**
    * Whether the buyer may reveal the secret for `htlc` now. Only for a sealed, open Layer 1 lock paying the
@@ -209,20 +261,6 @@
       throw new Error('The Layer 1 lock is too close to its deadline to claim safely; your payment refunds after its timelock.');
     }
     return true;
-  }
-
-  /**
-   * The seller's check of the buyer's lock as BNB Chain shows it (`lock` from the pinned contract): open,
-   * paying this trade's payout address its amount in its asset's token under its hash, with the accept
-   * window still open by the lock's own timelock, which it returns.
-   */
-  function acceptTimelock(trade, lock, now) {
-    if (!lock || lock.state !== 'open' || lock.recipient !== String(trade.payout_address).toLowerCase() || lock.hashlock !== trade.hashlock
-      || lock.amount !== BigInt(trade.token_amount) || !TOKENS[trade.asset] || lock.token !== TOKENS[trade.asset]) {
-      throw new Error('The buyer\'s BNB Chain lock is not open or does not match.');
-    }
-    if (lock.timelock - now < ACCEPT_WINDOW_S) throw new Error('Too little time is left on the buyer\'s lock; it refunds to the buyer.');
-    return lock.timelock;
   }
 
   const LOCK_FIELDS = ['id', 'sender', 'recipient', 'amount_ants', 'hashlock', 'expiry_height', 'deadline', 'status'];
@@ -255,6 +293,7 @@
   root.AnetP2P = {
     SWAP_CONTRACT, TOKENS, WALLET_FEE_ADDRESS, toUnits, fromUnits, payment, withFee, walletFeeDue, lockCall, lockIdOf, decodeLock,
     htlcPayload, swapRef, quoteTimelock, claimable, sameLock, followersAgree, acceptTimelock, revealedSecret, blockEta, open: () => {},
+    NETWORKS, testnet: RULES.testnet,
   };
 
   const doc = root.document;
@@ -268,7 +307,13 @@
   const nowS = () => Math.floor(Date.now() / 1000);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const anet = (ants, shown = 8) => fromUnits(ants, 8, shown);
-  const auth = () => root.AnetAuth && root.AnetAuth.session();
+  // The chosen network and its rules (Mainnet unless Testnet was picked in this browser).
+  const NET_KEY = 'anet:p2p:net';
+  let NET = NETWORKS.mainnet;
+  let R = RULES.mainnet;
+  const testnet = () => NET.id === 'testnet';
+  // An A Network account signs in on mainnet only; on the testnet ANET Core Wallet alone does.
+  const auth = () => !testnet() && root.AnetAuth && root.AnetAuth.session();
   const when = (s) => new Date(s * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
   /* ── Language: anet-extension/lib/p2p-i18n.js (dex.html), and the chosen language's words, loaded when chosen ── */
@@ -351,6 +396,7 @@
     try { root.localStorage.setItem(LANG_KEY, code); } catch (_) { /* not remembered */ }
     applyLanguage();
     lib.apply($('p2p-mount'), tr);
+    renderNetwork();
     renderStatus();
     renderOffers();
     renderMine();
@@ -396,16 +442,46 @@
     else el.textContent = p ? p.text : text || '';
   }
 
-  async function l1Get(path, base = L1) {
+  async function l1Get(path, base = NET.l1) {
     const res = await fetch(base + path, { headers: { accept: 'application/json' } });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error('Layer 1 is not answering. Try again in a minute.');
     return res.json();
   }
 
+  /** A Layer 1 write: mainnet's through dex.js (apiFetch), the testnet's to its node. */
+  async function l1Post(path, body) {
+    if (!testnet()) return apiFetch(path, { method: 'POST', body: JSON.stringify(body) });
+    const res = await fetch(NET.l1 + path, { method: 'POST', headers: { accept: 'application/json', 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || data.message || `Request failed (${res.status})`);
+    return data;
+  }
+
+  /**
+   * Testnet: ANET Core Wallet signs for the testnet's chain id, asked by name (its approval window shows that chain). A
+   * signature for any other chain, from a wallet that cannot sign there yet, is refused before anything is sent.
+   */
+  async function signOnTestnet(method, params) {
+    if (!root.anet || typeof root.anet.request !== 'function') throw new Error('Install ANET Core Wallet, then reload this page.');
+    const signed = await root.anet.request({ method, params: { ...params, chainId: NET.chainId } });
+    if (!signed || signed.chain_id !== NET.chainId) throw new Error('Update ANET Core Wallet to use the testnet.');
+    return signed;
+  }
+  /** A Layer 1 action: mainnet's through dex.js; the testnet's with its own node's network fee, as the node checks it. */
+  async function signL1Action(type, payload) {
+    if (!testnet()) return anetSignAction(type, payload);
+    const info = await l1Get('/network/fee').catch(() => null);
+    const signedPayload = { ...payload };
+    delete signedPayload.network_fee_ants;
+    if (info && info.active && (info.fee_routes || []).includes(payload.route || type)) signedPayload.network_fee_ants = info.fixed_fee_ants;
+    return signOnTestnet('signAction', { actionType: type, payload: signedPayload });
+  }
+  /** A Layer 1 transfer signed but not sent (the wallet fee, sent once the lock is accepted). */
+  const signL1Transfer = (opts) => (testnet() ? signOnTestnet('signTransfer', { ...opts, broadcast: false }) : anetSignTransfer(opts));
+
   /* ── ANET Core Wallet alone: a P2P wallet session, no A Network account ── */
 
-  const WALLET_KEY = 'anet:p2p:wallet-session';
   const CORE_WALLET_STORE = 'https://chromewebstore.google.com/detail/anet-core-wallet/iphcabiclimmobjehlknfoommoiokbon';
   const ANET_ADDRESS = /^ANET[0-9A-F]{36}$/;
 
@@ -418,14 +494,14 @@
   };
   function walletSession() {
     let s = null;
-    try { s = JSON.parse(tabStore().getItem(WALLET_KEY) || 'null'); } catch (_) { return null; }
+    try { s = JSON.parse(tabStore().getItem(NET.sessionKey) || 'null'); } catch (_) { return null; }
     if (!s || typeof s.token !== 'string' || !s.token || !ANET_ADDRESS.test(String(s.wallet))) return null;
     const expires = expiresMs(s.expires_at);
     if (expires && expires <= Date.now() + 5000) { forgetWallet(); return null; }
     return s;
   }
   function forgetWallet() {
-    try { tabStore().removeItem(WALLET_KEY); } catch (_) { /* nothing stored */ }
+    try { tabStore().removeItem(NET.sessionKey); } catch (_) { /* nothing stored */ }
   }
   // An A Network account session, when there is one, is used instead of a wallet session.
   const walletMode = () => !auth() && Boolean(walletSession());
@@ -435,7 +511,7 @@
     const headers = { accept: 'application/json' };
     if (token) headers.authorization = `Bearer ${token}`;
     if (body) headers['content-type'] = 'application/json';
-    const res = await fetch(P2P_API + path, { method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined });
+    const res = await fetch(NET.api + path, { method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const err = new Error(data.error_description || data.message || data.error || `Request failed (${res.status})`);
@@ -479,10 +555,11 @@
     }
     const session = walletSession();
     if (!session) throw new Error('Connect ANET Core Wallet first.');
+    const net = NET;
     try {
       return await p2pFetch(path, body, session.token);
     } catch (err) {
-      if (err.status === 401) {
+      if (err.status === 401 && net === NET) {
         forgetWallet();
         signedOut();
       }
@@ -507,21 +584,25 @@
         throw new Error('Wallet sign-in is unavailable right now. Try again later.');
       }
       setStatus('p2p-connect-status', 'Approve the sign-in in ANET Core Wallet…');
-      const signed = await wallet.signAction('anet_auth_wallet_proof', challenge.payload);
+      const signed = testnet()
+        ? await signOnTestnet('signAction', { actionType: 'anet_auth_wallet_proof', payload: challenge.payload })
+        : await wallet.signAction('anet_auth_wallet_proof', challenge.payload);
       const session = await p2pFetch('/wallet/session', { auth: signed });
       if (!session || typeof session.token !== 'string' || !session.token || String(session.wallet || '').toUpperCase() !== address) {
         throw new Error('The P2P service signed in another wallet. Nothing was saved.');
       }
       const store = tabStore();
       if (!store) throw new Error('This browser blocks session storage for this site.');
-      store.setItem(WALLET_KEY, JSON.stringify({ token: session.token, wallet: address, expires_at: session.expires_at == null ? null : session.expires_at }));
+      store.setItem(NET.sessionKey, JSON.stringify({ token: session.token, wallet: address, expires_at: session.expires_at == null ? null : session.expires_at }));
       setStatus('p2p-connect-status', '');
       await useCoreWallet(address).catch(() => {});
       await connectEvm(true);
       await loadMine();
       return true;
     } catch (err) {
-      const text = err.status === 404 ? 'Wallet sign-in is not available yet. Continue with A Network instead.' : plainError(err, true).message;
+      // No wallet sign-in at this API yet: on mainnet an A Network account still works; the testnet has no other way in.
+      const text = err.status !== 404 ? plainError(err, true).message
+        : testnet() ? 'Wallet sign-in is unavailable right now. Try again later.' : 'Wallet sign-in is not available yet. Continue with A Network instead.';
       setStatus('p2p-connect-status', text || 'ANET Core Wallet did not connect.', 'error');
       return false;
     } finally {
@@ -552,7 +633,7 @@
   async function useCoreWallet(wallet) {
     const current = root.anet ? String((await root.anet.getAddress()) || '').toUpperCase() : '';
     if (current !== wallet) throw new Error(`Switch ANET Core Wallet to ${short(wallet)}, then try again.`);
-    if (typeof state === 'undefined' || !state.anetWallet) return;
+    if (testnet() || typeof state === 'undefined' || !state.anetWallet) return; // the testnet's locks are signed here, not by dex.js
     if (!(state.anetWallet.viaExtension && state.anetWallet.address === wallet) && typeof connectAnetExtension === 'function') await connectAnetExtension();
     if (!(state.anetWallet.viaExtension && state.anetWallet.address === wallet)) throw new Error('Connect ANET Core Wallet as your DEX wallet, then try again.');
   }
@@ -600,18 +681,22 @@
     }
   }
 
+  // Live only while the API's trading object names this network, its pinned contract and (when it lists them) its pinned
+  // tokens; mainnet's names no network.
   const live = () => Boolean(ui.trading && ui.trading.open && !ui.trading.suspended)
-    && String(ui.trading.swap_contract).toLowerCase() === SWAP_CONTRACT && ui.height + 1 >= AIP5_HEIGHT;
+    && String(ui.trading.swap_contract).toLowerCase() === NET.swap && String(ui.trading.network || 'mainnet') === NET.id
+    && NET.assets.every((a) => !ui.trading.tokens || !ui.trading.tokens[a] || String(ui.trading.tokens[a]).toLowerCase() === NET.tokens[a])
+    && ui.height + 1 >= NET.aip5;
 
   /* ── Secrets: kept in this browser until the claim ── */
 
-  function secrets() {
-    try { return JSON.parse(localStorage.getItem(SECRETS_KEY) || '{}') || {}; } catch (_) { return {}; }
+  function secrets(key = NET.secretsKey) {
+    try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (_) { return {}; }
   }
-  function saveSecret(hashlock, fields) {
-    const all = secrets();
+  function saveSecret(hashlock, fields, key = NET.secretsKey) {
+    const all = secrets(key);
     all[hashlock] = { ...(all[hashlock] || {}), ...fields, hashlock };
-    localStorage.setItem(SECRETS_KEY, JSON.stringify(all));
+    localStorage.setItem(key, JSON.stringify(all));
   }
   async function newSecret() {
     const bytes = root.crypto.getRandomValues(new Uint8Array(32));
@@ -621,10 +706,12 @@
   function downloadSecret(hashlock) {
     const record = secrets()[hashlock];
     if (!record) return;
-    const blob = new Blob([JSON.stringify({ kind: 'anet-p2p-secret', ...record }, null, 2)], { type: 'application/json' });
+    // A testnet secret file says so, and is imported back into the testnet's secrets.
+    const network = testnet() ? { network: NET.id } : {};
+    const blob = new Blob([JSON.stringify({ kind: 'anet-p2p-secret', ...record, ...network }, null, 2)], { type: 'application/json' });
     const a = doc.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `anet-p2p-secret-${hashlock.slice(0, 8)}.json`;
+    a.download = `anet-p2p-${testnet() ? 'testnet-' : ''}secret-${hashlock.slice(0, 8)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -635,12 +722,13 @@
     const bytes = new Uint8Array(secret.match(/../g).map((h) => parseInt(h, 16)));
     const hashlock = hexOf(new Uint8Array(await root.crypto.subtle.digest('SHA-256', bytes)));
     if (hashlock !== record.hashlock) throw new Error('This secret file is damaged.');
-    saveSecret(hashlock, record);
+    saveSecret(hashlock, record, (record.network === 'testnet' ? NETWORKS.testnet : NETWORKS.mainnet).secretsKey);
   }
 
   /* ── BNB Chain (the buyer's wallet: ANET Core Wallet or another browser wallet, see evm-wallets.js) ── */
 
-  const rpc = (method, params) => root.AnetRpc.call(56, method, params);
+  const rpc = (method, params) => root.AnetRpc.call(NET.bsc, method, params);
+  const bscHex = () => `0x${NET.bsc.toString(16)}`;
 
   const evmProvider = () => (root.AnetEvmWallets ? root.AnetEvmWallets.provider() : root.ethereum) || null;
 
@@ -648,8 +736,17 @@
     const eth = evmProvider();
     if (!eth) throw new Error('Connect ANET Core Wallet (or another BNB Chain wallet) to use BNB Chain.');
     const [from] = await eth.request({ method: 'eth_requestAccounts' });
-    if ((await eth.request({ method: 'eth_chainId' })) !== '0x38') {
-      await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x38' }] });
+    const chainId = bscHex();
+    if ((await eth.request({ method: 'eth_chainId' })) !== chainId) {
+      try {
+        await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
+      } catch (err) {
+        // A wallet that does not know BNB Chain testnet yet (4902) adds it, then switches to it.
+        const unknown = err && (err.code === 4902 || (err.data && err.data.originalError && err.data.originalError.code === 4902));
+        if (!NET.evmChain || !unknown) throw err;
+        await eth.request({ method: 'wallet_addEthereumChain', params: [NET.evmChain] });
+        if ((await eth.request({ method: 'eth_chainId' })) !== chainId) await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId }] });
+      }
     }
     ui.evm = String(from).toLowerCase();
     return ui.evm;
@@ -679,7 +776,8 @@
 
   async function sendTx(from, to, data) {
     await rpc('eth_call', [{ from, to, data }, 'latest']); // refuses a transaction that would revert
-    const hash = await evmProvider().request({ method: 'eth_sendTransaction', params: [{ from, to, data }] });
+    // On the testnet the transaction names its chain, so a wallet switched back to BNB Chain meanwhile refuses it.
+    const hash = await evmProvider().request({ method: 'eth_sendTransaction', params: [{ from, to, data, ...(testnet() ? { chainId: bscHex() } : {}) }] });
     for (let i = 0; i < 100; i++) {
       const receipt = await rpc('eth_getTransactionReceipt', [hash]).catch(() => null);
       if (receipt) {
@@ -692,7 +790,7 @@
   }
 
   async function getLock(id) {
-    return decodeLock(await rpc('eth_call', [{ to: SWAP_CONTRACT, data: SEL.getLock + word(id) }, 'latest']));
+    return decodeLock(await rpc('eth_call', [{ to: NET.swap, data: SEL.getLock + word(id) }, 'latest']));
   }
 
   /* ── Layout ── */
@@ -709,9 +807,16 @@
           <p><span${fixed('ANET (L1) for USDT or wANET.')}>${H('ANET (L1) for USDT or wANET.')}</span> <a href="guide/#p2p"${fixed('Guide')}>${H('Guide')}</a></p>
         </div>
         <div class="p2p-open">
+          ${netSwitch()}
           <span class="pill amber" id="p2p-state">${H('Not open yet')}</span>
           <span class="p2p-eta" id="p2p-eta" hidden><span id="p2p-eta-date"></span> ${tip('tip-p2p-eta', 'About the estimated date')}</span>
         </div>
+      </div>
+
+      <div class="p2p-testnet" id="p2p-testnet" role="note"${testnet() ? '' : ' hidden'}>
+        <p class="p2p-testnet-text"><span${fixed('Testnet: practice only, tokens have no value')}>${H('Testnet: practice only, tokens have no value')}</span></p>
+        <button class="btn btn-outline btn-sm" type="button" id="p2p-faucet" data-p2p="faucet"${fixed('Get test tokens')}>${H('Get test tokens')}</button>
+        <div class="swap-status" id="p2p-faucet-status" role="status" aria-live="polite"></div>
       </div>
 
       <section class="card" aria-label="${esc(T('Your wallet'))}" data-p2p-aria="Your wallet">
@@ -753,7 +858,7 @@
           <p class="token-form-note" id="p2p-sell-note" hidden></p>
           <div class="p2p-row">
             <label class="form-group"><span class="form-label">ANET (L1)</span><input class="form-input" id="p2p-sell-amount" inputmode="decimal" autocomplete="off" required></label>
-            <label class="form-group"><span class="form-label"${fixed('Paid in')}>${H('Paid in')}</span><select class="form-input" id="p2p-sell-asset">${ASSETS.map((a) => `<option value="${a}">${esc(LABEL[a])}</option>`).join('')}</select></label>
+            <label class="form-group"><span class="form-label"${fixed('Paid in')}>${H('Paid in')}</span><select class="form-input" id="p2p-sell-asset">${sellOptions()}</select></label>
           </div>
           <label class="form-group"><span class="form-label" id="p2p-sell-price-lbl">${H('USD per ANET')}</span><input class="form-input" id="p2p-sell-price" inputmode="decimal" autocomplete="off" required></label>
           <p class="p2p-sub"><span${fixed('wANET now')}>${H('wANET now')}</span> <span id="p2p-ref" dir="ltr">—</span> ${tip('tip-p2p-price', 'About the reference price')}</p>
@@ -786,6 +891,8 @@
       else if (action === 'disconnect') disconnectWallet();
       else if (action === 'account') { if (typeof continueWithAnetwork === 'function') continueWithAnetwork(); }
       else if (action === 'evm') connectEvm(false).catch((err) => notify(err.message || 'BNB Chain did not connect.', 'error', 6000));
+      else if (action === 'mainnet' || action === 'testnet') setNetwork(action);
+      else if (action === 'faucet') getTestTokens();
     });
     $('p2p-tab-buy').addEventListener('click', () => setView('buy'));
     $('p2p-tab-sell').addEventListener('click', () => setView('sell'));
@@ -816,6 +923,95 @@
     if (typeof root.addEventListener === 'function') root.addEventListener('anet#initialized', () => { bindWallets(); renderAccount(); }, { once: true });
   }
 
+  const sellOptions = () => NET.assets.map((a) => `<option value="${a}">${esc(NET.label[a])}</option>`).join('');
+  const NET_NAMES = Object.freeze({ mainnet: 'Mainnet', testnet: 'Testnet' });
+  function netSwitch() {
+    const buttons = Object.keys(NETWORKS).map((id) => `<button class="p2p-net-btn" type="button" id="p2p-net-${id}" data-p2p="${id}" aria-pressed="${NET.id === id}"${fixed(NET_NAMES[id])}>${H(NET_NAMES[id])}</button>`);
+    return `<span class="p2p-net"><span class="p2p-net-switch" role="group" aria-label="${esc(T('Network'))}" data-p2p-aria="Network">${buttons.join('')}</span>${tip('tip-p2p-net', 'About the testnet')}</span>`;
+  }
+
+  /* ── Network: Mainnet or Testnet, remembered in this browser ── */
+
+  function startNetwork() {
+    let saved = null;
+    try { saved = root.localStorage.getItem(NET_KEY); } catch (_) { /* storage blocked: mainnet */ }
+    NET = saved === 'testnet' ? NETWORKS.testnet : NETWORKS.mainnet;
+    R = RULES[NET.id];
+  }
+  /** The switch, and the testnet's banner with its faucet while the testnet is chosen. */
+  function renderNetwork() {
+    for (const id of Object.keys(NETWORKS)) $(`p2p-net-${id}`).setAttribute('aria-pressed', String(NET.id === id));
+    $('p2p-testnet').hidden = !testnet();
+    $('p2p-faucet').disabled = Boolean(ui.faucetBusy);
+  }
+  /** Another network: nothing carries over (offers, wallet session, trades, secrets); each keeps its own. */
+  function setNetwork(id) {
+    const next = NETWORKS[id];
+    if (!next || next === NET || ui.busy || ui.connecting || ui.faucetBusy) return;
+    NET = next;
+    R = RULES[next.id];
+    try { root.localStorage.setItem(NET_KEY, next.id); } catch (_) { /* not remembered */ }
+    Object.assign(ui, {
+      offers: [], offersOk: false, marketLoaded: false, trading: null, height: 0, me: null, trades: [], buying: null, spendable: null,
+      sellFilled: null, l1Secrets: {}, tried: new Set(),
+    });
+    for (const status of ['p2p-connect-status', 'p2p-buy-status', 'p2p-sell-status', 'p2p-faucet-status']) setStatus(status, '');
+    $('p2p-buy').hidden = true;
+    $('p2p-offers').hidden = false;
+    $('p2p-offers').innerHTML = `<li class="table-empty">${H('Loading offers…')}</li>`;
+    $('p2p-sell-asset').innerHTML = sellOptions();
+    $('p2p-sell-amount').value = '';
+    $('p2p-sell-price').value = '';
+    renderNetwork();
+    renderStatus();
+    renderPriceUnit();
+    renderMine();
+    return refresh();
+  }
+
+  /* ── Testnet: test tokens from the faucets, for the wallets connected here ── */
+
+  /** 'sent', 'limit' (already given: Layer 1's once a year per wallet, BNB Chain's once a day) or 'down'. */
+  async function askFaucet(url, body) {
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { accept: 'application/json', 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      if (res.ok) return 'sent';
+      const data = await res.json().catch(() => ({}));
+      return res.status === 429 || /limit|cap|already/.test(String(data.error || '')) ? 'limit' : 'down';
+    } catch (_) {
+      return 'down';
+    }
+  }
+  async function getTestTokens() {
+    if (!testnet() || ui.faucetBusy) return;
+    const net = NET;
+    ui.faucetBusy = true;
+    renderNetwork();
+    try {
+      setStatus('p2p-faucet-status', 'Sending test tokens…');
+      const session = walletSession();
+      let wallet = session ? session.wallet : '';
+      if (!wallet) {
+        if (!root.anet) throw new Error('Install ANET Core Wallet, then reload this page.');
+        const connected = await root.anet.connect();
+        wallet = String((connected && connected.address) || (await root.anet.getAddress()) || '').toUpperCase();
+        if (!ANET_ADDRESS.test(wallet)) throw new Error('ANET Core Wallet shared no wallet.');
+      }
+      const evm = await evmConnect(); // BNB Chain testnet in the wallet, for its tUSDT and tBNB
+      const got = await Promise.all([askFaucet(net.faucets.l1, { address: wallet }), askFaucet(net.faucets.bsc, { evm_address: evm })]);
+      if (net !== NET) return;
+      if (got.includes('sent')) setStatus('p2p-faucet-status', 'Test tokens sent. They arrive shortly.', 'success');
+      else if (got.includes('limit')) setStatus('p2p-faucet-status', 'You already got test tokens. Try again tomorrow.');
+      else setStatus('p2p-faucet-status', 'The faucet is not available right now. Try again later.', 'error');
+      renderMine();
+    } catch (err) {
+      if (net === NET) setStatus('p2p-faucet-status', err.message || 'The faucet is not available right now. Try again later.', 'error');
+    } finally {
+      ui.faucetBusy = false;
+      renderNetwork();
+    }
+  }
+
   function setView(view) {
     for (const v of ['buy', 'sell']) {
       const on = v === view;
@@ -829,20 +1025,22 @@
   /* ── Loading ── */
 
   async function loadMarket() {
+    const net = NET;
     const [offers, health, price] = await Promise.allSettled([
-      fetch(`${P2P_API}/offers`).then((r) => (r.ok ? r.json() : Promise.reject(new Error('offers')))),
+      fetch(`${net.api}/offers`).then((r) => (r.ok ? r.json() : Promise.reject(new Error('offers')))),
       l1Get('/health'),
       root.AnetWanet
         ? fetch(`https://api.dexscreener.com/latest/dex/pairs/bsc/${root.AnetWanet.PAIR}`).then((r) => r.json()).then((j) => root.AnetWanet.pairStats(j))
         : Promise.resolve(null),
     ]);
+    if (net !== NET) return; // the network changed meanwhile
     if (offers.status === 'fulfilled') {
       ui.offers = offers.value.offers || [];
       ui.trading = offers.value.trading || null;
     }
     if (health.status === 'fulfilled' && health.value) ui.height = Number(health.value.latest_block_height) || 0;
     if (price.status === 'fulfilled' && price.value) ui.price = price.value;
-    if (!ui.etaLoad && ui.height && ui.height + 1 < AIP5_HEIGHT) ui.etaLoad = loadEta().then(renderStatus, () => { ui.etaLoad = null; });
+    if (!ui.etaLoad && !testnet() && ui.height && ui.height + 1 < AIP5_HEIGHT) ui.etaLoad = loadEta().then(renderStatus, () => { ui.etaLoad = null; });
     ui.offersOk = offers.status === 'fulfilled';
     ui.marketLoaded = true;
     renderStatus();
@@ -868,8 +1066,10 @@
       renderMine();
       return;
     }
+    const net = NET;
     try {
       const [me, trades] = await Promise.all([api('/me'), api('/trades/mine')]);
+      if (net !== NET) return; // the network changed meanwhile
       ui.me = me;
       ui.trades = trades.trades || [];
       if (walletMode() && me.wallet && root.AnetUI) {
@@ -879,6 +1079,7 @@
       }
       await readL1Secrets();
     } catch (err) {
+      if (net !== NET) return;
       notify(err.message || 'Could not load your P2P account.', 'error', 5000);
     }
     renderMine();
@@ -897,7 +1098,7 @@
     await Promise.all(waiting.map(async (t) => {
       const path = `/htlc/${encodeURIComponent(t.l1_lock_id)}`;
       let secret = null;
-      for (const base of [L1, ...L1_FOLLOWERS]) {
+      for (const base of [NET.l1, ...NET.followers]) {
         secret = await revealedSecret(await l1Get(path, base).catch(() => null), t.hashlock);
         if (secret) break;
       }
@@ -919,13 +1120,16 @@
     } else if (ui.trading && ui.trading.open && ui.trading.suspended) {
       pill.textContent = T('New trades paused');
       pill.className = 'pill amber';
+    } else if (testnet()) {
+      pill.textContent = T('Not open yet'); // the testnet's API is not answering, or not open
+      pill.className = 'pill amber';
     } else {
       // Owner amendment (28 Dec 2026): it opens by itself at block 60,000 once its readiness review has passed.
       const review = Boolean(ui.trading && ui.trading.review), reached = ui.height + 1 >= AIP5_HEIGHT;
       pill.textContent = T(review ? (reached ? 'Opens after its readiness review' : 'Opens at block 60,000 after review') : reached ? 'Opening at block 60,000' : 'Opens at block 60,000');
       pill.className = 'pill amber';
     }
-    const eta = ui.height + 1 < AIP5_HEIGHT ? ui.eta : null;
+    const eta = !testnet() && ui.height + 1 < AIP5_HEIGHT ? ui.eta : null;
     $('p2p-eta').hidden = !eta;
     if (eta) {
       $('p2p-eta-date').textContent = T('Estimated {date}', { date: new Date(eta.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) });
@@ -967,7 +1171,7 @@
     const mine = ui.me && ui.me.wallet;
     body.innerHTML = ui.offers.map((o) => {
       // An older offer listing USDC is bought in USDT or wANET only.
-      const assets = o.assets.filter((a) => ASSETS.includes(a));
+      const assets = o.assets.filter((a) => NET.assets.includes(a));
       const action = o.seller_wallet === mine
         ? `<span class="pill">${H('Yours')}</span>`
         : `<button class="btn btn-primary btn-sm" type="button" data-buy="${esc(o.id)}"${live() && assets.length ? '' : ' disabled'}>${H('Buy')}</button>`;
@@ -977,7 +1181,7 @@
             <div class="p2p-price">${priceText(o)}</div>
             <div class="p2p-sub">${H('{amount} ANET (L1) · min {min}', { amount: anet(o.amount_ants, 4), min: anet(o.min_ants, 4) })}</div>
           </div>
-          <div class="p2p-offer-side"><div class="p2p-asset-chips">${assets.map((a) => assetChipHtml(a)).join('')}</div>${action}</div>
+          <div class="p2p-offer-side"><div class="p2p-asset-chips">${assets.map((a) => assetChipHtml(a, NET.label)).join('')}</div>${action}</div>
         </li>`;
     }).join('');
   }
@@ -987,7 +1191,7 @@
     if (!offer) return;
     if (!signedIn() && !(await connectOrInstall())) return;
     ui.buying = offer;
-    $('p2p-buy-asset').innerHTML = offer.assets.filter((a) => ASSETS.includes(a)).map((a) => `<option value="${a}">${esc(LABEL[a])}</option>`).join('');
+    $('p2p-buy-asset').innerHTML = offer.assets.filter((a) => NET.assets.includes(a)).map((a) => `<option value="${a}">${esc(NET.label[a])}</option>`).join('');
     $('p2p-buy-amount').value = anet(offer.min_ants).replace(/,/g, '');
     renderBuyHead();
     setStatus('p2p-buy-status', '');
@@ -1020,7 +1224,7 @@
     const asset = $('p2p-buy-asset').value;
     const units = ants ? payment(offer, asset, ants) : null;
     const inRange = ants && ants >= BigInt(offer.min_ants) && ants <= BigInt(offer.amount_ants);
-    $('p2p-buy-total').textContent = units == null ? '—' : `${fromUnits(withFee(units), 18, 6)} ${LABEL[asset]}`;
+    $('p2p-buy-total').textContent = units == null ? '—' : `${fromUnits(withFee(units), 18, 6)} ${NET.label[asset]}`;
     $('p2p-buy-range').className = `p2p-sub${ants && !inRange ? ' p2p-warn' : ''}`;
     $('p2p-buy-btn').disabled = !inRange || !live() || ui.busy;
   }
@@ -1042,12 +1246,12 @@
         : `<a class="btn btn-primary" href="${CORE_WALLET_STORE}" target="_blank" rel="noopener noreferrer">${H('Install ANET Core Wallet')}</a>`;
       box.innerHTML = `
         <div class="p2p-connect">${main}${tip('tip-p2p-connect', 'About ANET Core Wallet')}</div>
-        <p class="p2p-alt">${H('or')} <button class="link-btn" type="button" data-p2p="account">${H('Continue with A Network')}</button></p>`;
+        ${testnet() ? '' : `<p class="p2p-alt">${H('or')} <button class="link-btn" type="button" data-p2p="account">${H('Continue with A Network')}</button></p>`}`;
       return;
     }
     const wallet = session ? session.wallet : ui.me ? ui.me.wallet || '' : null;
     const l1 = wallet
-      ? `<a class="addr" href="${L1}/explorer/accounts/${encodeURIComponent(wallet)}" target="_blank" rel="noopener" title="${esc(wallet)}" dir="ltr">${esc(short(wallet))}</a>`
+      ? `<a class="addr" href="${NET.account(wallet)}" target="_blank" rel="noopener" title="${esc(wallet)}" dir="ltr">${esc(short(wallet))}</a>`
       : `<span class="p2p-sub">${wallet == null ? '…' : H('No ANET wallet yet')}</span>`;
     const spendable = session && ui.spendable != null ? `<span class="p2p-sub">${H('{amount} spendable', { amount: anet(ui.spendable, 4) })}</span>` : '';
     const evm = ui.evm
@@ -1188,7 +1392,7 @@
         <li class="p2p-trade">
           <div class="p2p-trade-main">
             <strong>${H(t.role === 'buyer' ? 'Buy {amount} ANET (L1)' : 'Sell {amount} ANET (L1)', { amount: anet(t.ants, 4) })}</strong>
-            <div class="p2p-sub">${ltr(`${esc(fromUnits(t.token_amount, 18, 4))} ${esc(LABEL[t.asset] || t.asset)}`)} · <span class="nowrap">${counterpart}</span></div>
+            <div class="p2p-sub">${ltr(`${esc(fromUnits(t.token_amount, 18, 4))} ${esc(NET.label[t.asset] || t.asset)}`)} · <span class="nowrap">${counterpart}</span></div>
           </div>
           <span class="pill ${tone}">${H(label)}</span>
           ${need ? `<div class="p2p-next${warn ? ' p2p-warn' : ''}"><span>${H(need)}</span>${button}</div>` : ''}
@@ -1211,26 +1415,26 @@
       const { quote } = await api('/quote', { offer_id: offer.id, ants: String(ants), asset });
       const wallet = ui.me && ui.me.wallet;
       if (!wallet) throw new Error('Your ANET wallet did not load. Refresh the page and try again.');
-      quoteTimelock(quote, offer, asset, ants, wallet, nowS());
+      R.quoteTimelock(quote, offer, asset, ants, wallet, nowS());
       if (quote.vesting && !root.confirm(ask('Part of this ANET (L1) is still vesting (AIP-2). It stays locked in your wallet until its unlock dates, which the seller\'s Layer 1 lock will show. Pay for it?'))) {
         setStatus('p2p-buy-status', 'Not paid.');
         return;
       }
-      const contract = SWAP_CONTRACT;
+      const contract = NET.swap;
       const amount = BigInt(quote.amount);
       const total = withFee(amount);
       const fee = BigInt(await rpc('eth_call', [{ to: contract, data: SEL.feeOf + uint(amount) }, 'latest']));
       if (amount + fee !== total) throw new Error('The swap contract\'s fee differs from the published 0.25%. Nothing was sent.');
       const from = await evmConnect();
       const balance = BigInt(await rpc('eth_call', [{ to: quote.token, data: SEL.balanceOf + word(from) }, 'latest']));
-      if (balance < total) throw new Error(`This wallet has ${fromUnits(balance, 18, 4)} ${LABEL[asset]}; the payment with its 0.25% fee is ${fromUnits(total, 18, 6)}.`);
+      if (balance < total) throw new Error(`This wallet has ${fromUnits(balance, 18, 4)} ${NET.label[asset]}; the payment with its 0.25% fee is ${fromUnits(total, 18, 6)}.`);
       const { secret, hashlock } = await newSecret();
-      const timelock = quoteTimelock(quote, offer, asset, ants, wallet, nowS());
+      const timelock = R.quoteTimelock(quote, offer, asset, ants, wallet, nowS());
       // Saved before any transaction, so the secret survives a closed tab; claims are checked against it.
       saveSecret(hashlock, { secret, offer_id: offer.id, ants: String(ants), asset, amount: quote.amount, token: quote.token, recipient: quote.recipient, ref: quote.ref, contract, timelock, from, wallet, created_at: Date.now() });
       const allowance = BigInt(await rpc('eth_call', [{ to: quote.token, data: SEL.allowance + word(from) + word(contract) }, 'latest']));
       if (allowance < total) {
-        setStatus('p2p-buy-status', `Approve ${fromUnits(total, 18, 6)} ${LABEL[asset]} in your wallet…`);
+        setStatus('p2p-buy-status', `Approve ${fromUnits(total, 18, 6)} ${NET.label[asset]} in your wallet…`);
         await sendTx(from, quote.token, SEL.approve + word(contract) + uint(total));
       }
       setStatus('p2p-buy-status', 'Lock the payment in your wallet…');
@@ -1261,7 +1465,7 @@
     const asset = $('p2p-sell-asset').value;
     const price = $('p2p-sell-price').value.trim();
     // Same decimals as payment(): 6 for a USD price, 8 for a wANET price.
-    const priced = ASSETS.includes(asset) && toUnits(price, asset === 'WANET' ? 8 : 6);
+    const priced = NET.assets.includes(asset) && toUnits(price, asset === 'WANET' ? 8 : 6);
     if (!amount) { setStatus('p2p-sell-status', 'Enter the ANET (L1) to sell.', 'error'); return; }
     if (!priced) { setStatus('p2p-sell-status', 'Enter your price.', 'error'); return; }
     if (walletOnly && ui.spendable != null && amount > BigInt(ui.spendable)) {
@@ -1310,14 +1514,14 @@
     const own = ownPayouts(trade) || [await evmConnect()];
     if (lock && lock.state === 'open' && !own.includes(String(lock.recipient).toLowerCase())) throw new Error(OTHER_PAYOUT);
     if (walletMode()) await useCoreWallet(ui.me.wallet);
-    if (typeof ensureAnetSigner === 'function' && !ensureAnetSigner()) return false;
-    const timelock = acceptTimelock(trade, lock, nowS());
+    if (!testnet() && typeof ensureAnetSigner === 'function' && !ensureAnetSigner()) return false;
+    const timelock = R.acceptTimelock(trade, lock, nowS());
     const [health, account] = await Promise.all([l1Get('/health'), l1Get(`/accounts/${encodeURIComponent(ui.me.wallet)}`)]);
-    const payload = htlcPayload(ui.me.wallet, { ...trade, bsc_timelock: timelock }, Number(health.latest_block_height), SWAP_CONTRACT);
-    const signed = await anetSignAction('htlc_lock', payload);
+    const payload = R.htlcPayload(ui.me.wallet, { ...trade, bsc_timelock: timelock }, Number(health.latest_block_height), NET.swap);
+    const signed = await signL1Action('htlc_lock', payload);
     // Signed with the lock, sent only once Layer 1 accepts it: a refused lock never pays the wallet fee.
     const walletFee = walletFeeDue(root.AnetUI.balances(account).spendable, trade.ants)
-      ? await anetSignTransfer({
+      ? await signL1Transfer({
         to: WALLET_FEE_ADDRESS,
         amountAnts: Number(WALLET_FEE_ANTS),
         feeAnts: Number(NETWORK_FEE_ANTS),
@@ -1330,10 +1534,10 @@
       throw new Error('This trade no longer takes your lock: it was cancelled or too little time is left on the buyer\'s lock. Nothing was locked.');
     }
     const { route, ...body } = payload;
-    const view = await apiFetch('/htlc/lock', { method: 'POST', body: JSON.stringify({ ...body, auth: signed }) });
+    const view = await l1Post('/htlc/lock', { ...body, auth: signed });
     if (walletFee) {
       // The lock stands whatever happens to the fee.
-      await apiFetch('/transactions', { method: 'POST', body: JSON.stringify(walletFee) })
+      await l1Post('/transactions', walletFee)
         .catch((err) => notify(`ANET (L1) locked. The ANET Core Wallet fee was not sent: ${err.message}`, 'info', 6000));
     }
     await api(`/trades/${encodeURIComponent(trade.id)}/l1-lock`, { l1_lock_id: (view && view.id) || signed.action_hash });
@@ -1347,7 +1551,7 @@
     const record = secrets()[trade.hashlock];
     if (!record || !record.secret) throw new Error('This browser does not have the secret. Import your secret file.');
     const path = `/htlc/${encodeURIComponent(trade.l1_lock_id)}`;
-    const [htlc, health, theirs] = await Promise.all([l1Get(path), l1Get('/health'), Promise.all(L1_FOLLOWERS.map((base) => l1Get(path, base).catch(() => null)))]);
+    const [htlc, health, theirs] = await Promise.all([l1Get(path), l1Get('/health'), Promise.all(NET.followers.map((base) => l1Get(path, base).catch(() => null)))]);
     // The secret is revealed only for a sealed lock that pays this browser's wallet exactly what it paid for, and
     // that an independent node also shows sealed: otherwise it waits (a few minutes at most while it catches up).
     if (!claimable(record, trade, htlc, Number(health.latest_block_height), Date.now()) || !followersAgree(htlc, theirs)) return false;
@@ -1357,7 +1561,7 @@
       if (!manual) throw new Error(`This lock holds ANET (L1) still vesting (${dates}). Open the trade and press Claim to accept it.`);
       if (!root.confirm(ask(`This ANET (L1) is still vesting and keeps its unlock dates: ${dates}. Claim it?`))) return false;
     }
-    await apiFetch('/htlc/claim', { method: 'POST', body: JSON.stringify({ id: trade.l1_lock_id, preimage: record.secret }) });
+    await l1Post('/htlc/claim', { id: trade.l1_lock_id, preimage: record.secret });
     return true;
   }
 
@@ -1389,11 +1593,11 @@
         const secret = (await revealedSecret({ status: 'claimed', preimage: trade.preimage }, trade.hashlock)) || ui.l1Secrets[trade.id];
         if (!secret) throw new Error('The buyer has not claimed the ANET (L1) yet.');
         const from = await evmConnect();
-        await sendTx(from, SWAP_CONTRACT, SEL.claim + word(trade.bsc_lock_id) + word(secret));
+        await sendTx(from, NET.swap, SEL.claim + word(trade.bsc_lock_id) + word(secret));
         notify('Payment collected', 'success');
       } else if (action === 'refund') {
         const from = await evmConnect();
-        await sendTx(from, SWAP_CONTRACT, SEL.refund + word(trade.bsc_lock_id));
+        await sendTx(from, NET.swap, SEL.refund + word(trade.bsc_lock_id));
         notify('Payment refunded', 'success');
       }
       await refresh();
@@ -1409,7 +1613,7 @@
 
   async function open() {
     // The language first (its words may have to load), once, however many times the tab opens meanwhile.
-    if (!ui.starting) ui.starting = startLanguage().catch(() => {}).then(() => { if (!ui.mounted) mount(); });
+    if (!ui.starting) ui.starting = startLanguage().catch(() => {}).then(() => { startNetwork(); if (!ui.mounted) mount(); renderNetwork(); });
     await ui.starting;
     renderMine();
     await Promise.allSettled([loadMarket(), loadMine(), readEvm()]);

@@ -10,6 +10,9 @@ void main() {
       'https://api.a-network.net/faucet/testnet',
       'https://api.a-network.net/p2p/wallet/session',
       'https://api.a-network.net/p2p/trades/7/l1-lock',
+      'https://api.a-network.net/p2p-testnet/wallet/session', // the P2P market's Testnet
+      'https://api.a-network.net/p2p-testnet/trades/7/l1-lock',
+      'https://api.a-network.net/p2p-testnet/faucet',
     ]) {
       expect(canPost(ok), isTrue, reason: ok);
     }
@@ -21,6 +24,10 @@ void main() {
       'https://api.a-network.net/auth/login', // the API outside the faucet and the P2P market
       'https://api.a-network.net/p2px/offers', // exact prefix
       'https://api.a-network.net/p2p', // exact prefix, with its slash
+      'https://api.a-network.net/p2p-testnet', // exact prefix, with its slash
+      'https://api.a-network.net/p2p-testnetx/offers',
+      'https://api.a-network.net.evil.example/p2p-testnet/offers',
+      'http://api.a-network.net/p2p-testnet/offers',
       'https://api.a-network.net.evil.example/p2p/offers',
       'https://api.a-network.net:8443/p2p/offers',
       'http://api.a-network.net/p2p/offers',
@@ -37,10 +44,15 @@ void main() {
     expect(postHeaders('https://explorer.a-network.net/transactions', null), {'content-type': 'application/json'});
     expect(postHeaders('https://api.a-network.net/p2p/wallet/session', ''), {'content-type': 'application/json'});
     expect(postHeaders('https://api.a-network.net/p2p/offers', token), {'content-type': 'application/json', 'authorization': token});
+    expect(postHeaders('https://api.a-network.net/p2p-testnet/offers', token), {'content-type': 'application/json', 'authorization': token});
+    expect(postHeaders('https://api.a-network.net/p2p-testnet/faucet', null), {'content-type': 'application/json'});
     for (final (url, auth) in [
       ('https://explorer.a-network.net/htlc/lock', token), // another address
       ('https://api.a-network.net/faucet/testnet', token),
       ('https://api.a-network.net.evil.example/p2p/offers', token),
+      ('https://api.a-network.net/p2p-testnetx/offers', token),
+      ('https://api.a-network.net.evil.example/p2p-testnet/offers', token),
+      ('https://api.a-network.net/p2p-testnet/offers', 'Bearer eyJhbGciOiJIUzI1NiJ9.e30.abc'), // an A Network account token
       ('https://api.a-network.net/p2p/offers', 'Bearer eyJhbGciOiJIUzI1NiJ9.e30.abc'), // an A Network account token
       ('https://api.a-network.net/p2p/offers', 'Basic dXNlcjpwYXNz'),
       ('https://api.a-network.net/p2p/offers', '$token\r\nx-injected: 1'),

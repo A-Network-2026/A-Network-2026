@@ -1689,7 +1689,8 @@ function updateEvmWalletUI() {
     btn.className = 'wallet-btn';
   } else {
     const chain = EVM_CHAINS[chainId];
-    const sym = chain ? chain.symbol : 'ETH';
+    // BNB Chain testnet (97), where the P2P tab's Testnet switches the wallet, is not in the chain list above.
+    const sym = chain ? chain.symbol : chainId === 97 ? 'tBNB' : 'ETH';
     btn.innerHTML = `<span class="dot"></span><span class="addr">${shortAddr(address)}</span><span style="color:var(--muted-2);">${balance != null ? fmt(balance, 4) + ' ' + sym : ''}</span>`;
     btn.className = 'wallet-btn connected';
   }

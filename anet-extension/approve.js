@@ -8,10 +8,31 @@
  */
 'use strict';
 
-const API_BASE = 'https://explorer.a-network.net';
 const ANTS_PER_ANET = 100000000;
-// Pinned: this wallet signs only for the A Network mainnet. What the node reports is checked against it, never adopted.
-const CHAIN_ID = 'anet-private-mainnet-1';
+// Pinned: this wallet signs for the A Network mainnet, or for its public testnet (test ANET, no value) when the site asks
+// for that chain by name (the P2P tab's Testnet). Any other chain is refused. What the node reports is checked against
+// it, never adopted. A signature names its chain, so a testnet one is never valid on mainnet.
+const NETWORKS = Object.freeze({
+  'anet-private-mainnet-1': 'https://explorer.a-network.net',
+  'anet-testnet-1': 'https://testnet.a-network.net',
+});
+let CHAIN_ID = 'anet-private-mainnet-1';
+let API_BASE = NETWORKS[CHAIN_ID];
+let chainError = ''; // the site asked for a chain this wallet does not sign for
+const onTestnet = () => CHAIN_ID === 'anet-testnet-1';
+const chainLabel = () => (onTestnet() ? `${CHAIN_ID} (testnet: test ANET, no value)` : CHAIN_ID);
+
+/** The chain a site's request names (signAction, signTransfer: params.chainId); mainnet when it names none. */
+function useRequestedChain(request) {
+  const asked = request && request.method !== 'connect' && request.params ? request.params.chainId : undefined;
+  if (asked == null) return;
+  if (!Object.prototype.hasOwnProperty.call(NETWORKS, String(asked))) {
+    chainError = `The site asks to sign for chain "${String(asked).slice(0, 60)}", but this wallet signs only for anet-private-mainnet-1 or anet-testnet-1. Nothing will be signed.`;
+    return;
+  }
+  CHAIN_ID = String(asked);
+  API_BASE = NETWORKS[CHAIN_ID];
+}
 
 const $ = (id) => document.getElementById(id);
 const W = () => window.AnetWallet;
@@ -114,6 +135,7 @@ const phishing = () => (window.AnetPhishing && pending ? window.AnetPhishing.che
 function blockedReason() {
   if (pending && phishing().level === 'block') return phishing().reason;
   if (!pending || pending.method === 'connect') return '';
+  if (chainError) return chainError;
   if (networkError) return networkError;
   if (pending.method === 'signAction' && !W().isValidActionType((pending.params || {}).actionType)) {
     return 'The action type is not valid (lowercase letters, digits and underscores), so nothing will be signed.';
@@ -149,8 +171,8 @@ function transferDetails(t, addr) {
     `Amount: ${anet} ANET (${t.amountAnts.toLocaleString('en-US')} ANTS)`,
     `Network fee: ${AnetNetworkFee.describe(t.feeAnts)}`,
     `Nonce:  ${nonce}`,
-    `Chain:  ${CHAIN_ID}`,
-    `Mode:   ${t.send ? 'SIGN & SEND: broadcast to the A Network L1' : 'SIGN ONLY: returned to the page, NOT sent by this wallet'}`,
+    `Chain:  ${chainLabel()}`,
+    `Mode:   ${t.send ? `SIGN & SEND: broadcast to the A Network ${onTestnet() ? 'testnet' : 'L1'}` : 'SIGN ONLY: returned to the page, NOT sent by this wallet'}`,
     '',
     'Payload (signed as given):',
     JSON.stringify(t.payload, null, 2),
@@ -187,7 +209,7 @@ function render() {
   } else if (method === 'signAction') {
     // In words first (lib/action-view.js), the exact signed data under Data.
     const view = actionView();
-    const rows = [...view.rows, ...(view.outflow.length ? [['Leaves your wallet', view.outflow.join('\n+ ')]] : []), ['Account', addr], ['Chain', CHAIN_ID]];
+    const rows = [...view.rows, ...(view.outflow.length ? [['Leaves your wallet', view.outflow.join('\n+ ')]] : []), ['Account', addr], ['Chain', chainLabel()]];
     const dl = $('ap-rows');
     dl.textContent = '';
     rows.forEach(([k, v]) => {
@@ -200,7 +222,7 @@ function render() {
     $('ap-raw').hidden = false;
     $('ap-raw-data').textContent = JSON.stringify(params.payload, null, 2);
     $('ap-title').textContent = view.title;
-    $('ap-desc').textContent = `${origin} asks you to sign this Layer 1 action.`;
+    $('ap-desc').textContent = `${origin} asks you to sign this Layer 1 ${onTestnet() ? 'testnet ' : ''}action.`;
     $('ap-approve').textContent = 'Sign';
     warning = view.warnings.join(' ');
   } else {
@@ -304,7 +326,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   pending = await chrome.runtime.sendMessage({ type: 'GET_PENDING', reqId });
   if (!pending) { $('ap-title').textContent = 'Request expired'; $('ap-desc').textContent = 'Please try again from the site.'; $('ap-approve').hidden = true; return; }
   if (pending.ns === 'evm') { window.AnetApproveEvm.start(pending, reqId); return; }
-  [FEE_INFO] = await Promise.all([AnetNetworkFee.load(), checkChainId()]);
+  useRequestedChain(pending);
+  [FEE_INFO] = await Promise.all([AnetNetworkFee.load(API_BASE), checkChainId()]);
   if (pending.method === 'signTransfer') await loadNextNonce();
   if (pending.method === 'signAction') await loadDecimals((pending.params || {}).payload);
   render();

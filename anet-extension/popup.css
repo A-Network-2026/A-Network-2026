@@ -337,6 +337,13 @@ body.privacy .private { filter: blur(7px); user-select: none; }
 .p2p-next span { flex: 1 1 140px; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
 .p2p-next.warn span { color: var(--red); font-weight: 600; }
 #p2p-secret-box { white-space: pre-wrap; word-break: break-all; font-size: 13px; }
+/* P2P on the testnet (2 Jan 2027): the Mainnet / Testnet switch, and the banner on every P2P screen while it is chosen */
+.p2p-net-row { display: flex; align-items: center; gap: 6px; }
+.p2p-net { display: inline-flex; gap: 2px; padding: 3px; background: var(--soft); border-radius: 12px; }
+.p2p-net .tab { flex: 0 0 auto; padding: 7px 14px; font-size: 14px; }
+#p2p-net-testnet.active { color: var(--amber); }
+.p2p-testnet { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0; }
+.p2p-testnet span { flex: 1 1 160px; min-width: 0; }
 
 /* P2P in the user's language (lib/p2p-i18n.js): the picker in the header, the English original under a safety message,
    and Arabic and Urdu right to left with amounts, addresses and symbols left to right */

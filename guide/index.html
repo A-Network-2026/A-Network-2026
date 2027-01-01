@@ -73,6 +73,7 @@
       </div>
       <ul class="chips guide-jump" aria-label="P2P by level">
         <li><a href="#p2p-first">First time</a></li>
+        <li><a href="#p2p-testnet">Testnet</a></li>
         <li><a href="#p2p-beginner">Beginner</a></li>
         <li><a href="#p2p-expert">Expert</a></li>
         <li><a href="#p2p-pro">Pro</a></li>
@@ -89,6 +90,18 @@
       <div class="fund-actions">
         <a class="btn btn-alt btn-sm" href="../dex.html#p2p">Open the P2P tab</a>
       </div>
+
+      <h3 class="guide-level" id="p2p-testnet">Try P2P on the testnet</h3>
+      <p class="guide-faq-title">Practice, step by step <button type="button" class="tip-btn" aria-label="About the testnet" aria-expanded="false" aria-controls="tip-p2p-testnet"></button></p>
+      <ol class="list">
+        <li><span class="step-num">1</span><span class="row-main"><span>Switch to Testnet</span><span class="row-sub">Top of the P2P tab · or the wallet app's P2P screen</span></span></li>
+        <li><span class="step-num">2</span><span class="row-main"><span>Get test tokens</span><span class="row-sub">Test ANET (L1), tUSDT and tBNB · no value</span></span></li>
+        <li><span class="step-num">3</span><span class="row-main"><span>Buy or sell</span><span class="row-sub">The same steps as on mainnet</span></span></li>
+        <li><span class="step-num">4</span><span class="row-main"><span>See it settle</span><span class="row-sub">My trades · AnetScan and BscScan testnet</span></span></li>
+      </ol>
+      <ul class="list">
+        <li><span class="row-main"><span>Test tokens</span><span class="row-sub">No value · faucet limits</span></span><button type="button" class="tip-btn" aria-label="About test tokens" aria-expanded="false" aria-controls="tip-p2p-faucet"></button></li>
+      </ul>
 
       <h3 class="guide-level" id="p2p-beginner">Beginner</h3>
       <p class="guide-faq-title">Buy, step by step <button type="button" class="tip-btn" aria-label="About buying" aria-expanded="false" aria-controls="tip-p2p-buy"></button></p>
@@ -584,6 +597,28 @@
       <li>A Network does not sell ANET (L1) and never holds the funds of a trade. Not investment advice: no price, amount or return is promised.</li>
     </ul>
     <p class="tip-links"><a href="../dex.html#p2p">P2P tab</a> · <a href="../whitepaper.html#p2p-market">White Paper, Section 22</a></p>
+  </div>
+
+  <div id="tip-p2p-testnet" class="tip" role="dialog" aria-labelledby="tip-p2p-testnet-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p2p-testnet-title">Try P2P on the testnet</h3>
+    <ul>
+      <li>The testnet runs the same P2P market with test tokens that have no value: test ANET (L1) on the A Network testnet (anet-testnet-1), tUSDT and tBNB on BNB Chain testnet. Nothing you do there touches mainnet.</li>
+      <li>Switch with Mainnet / Testnet at the top of the P2P tab, or of the P2P screen in the ANET Core Wallet app. A banner shows while you are on the testnet, and your choice is remembered.</li>
+      <li>Every step is the same as on mainnet: the buyer locks tUSDT, the seller locks test ANET (L1), the buyer claims, and the keeper pays the seller. Each step shows on AnetScan (testnet) and BscScan testnet.</li>
+      <li>Offers, trades, secret files and Recover are kept apart for each network. On the DEX page, ANET Core Wallet signs testnet steps for the testnet only (its approval shows anet-testnet-1); if it asks you to update, install the latest version.</li>
+    </ul>
+    <p class="tip-links"><a href="../dex.html#p2p">P2P tab</a> · <a href="../scan.html?net=testnet">AnetScan testnet</a> · <a href="https://testnet.bscscan.com/address/0x0313fD9A10Eb3ACCF835dBE2c432e131E4a8251C" target="_blank" rel="noopener noreferrer">Testnet contract ↗</a></p>
+  </div>
+
+  <div id="tip-p2p-faucet" class="tip" role="dialog" aria-labelledby="tip-p2p-faucet-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p2p-faucet-title">Test tokens</h3>
+    <ul>
+      <li>Get test tokens sends test ANET (L1) to your ANET wallet, once a year per wallet, and tUSDT with a little tBNB for fees to your BNB Chain account, once a day.</li>
+      <li>Your BNB Chain wallet is switched to BNB Chain testnet (chain 97); a wallet that does not know it is asked to add it first.</li>
+      <li>Test tokens have no value and cannot become mainnet ANET (L1), USDT or BNB.</li>
+    </ul>
   </div>
 
   <div id="tip-p2p-what" class="tip" role="dialog" aria-labelledby="tip-p2p-what-title" tabindex="-1" hidden>

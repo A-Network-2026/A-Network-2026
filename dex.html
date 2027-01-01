@@ -7,7 +7,7 @@
   <title>A Network DEX | Native Layer 1 Decentralized Exchange</title>
   <meta name="description" content="Trade on the A Network native Layer 1 DEX. Swap ANET, provide liquidity, and use one-way native-to-external bridge workflows under the v4.4 policy.">
   <meta name="theme-color" content="#ffffff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://explorer.a-network.net https://follower.a-network.net https://anet-private-mainnet.onrender.com https://api.a-network.net https://rpc.a-network.net https://bsc-dataseed.binance.org https://bsc-dataseed1.defibit.io https://bsc-dataseed1.ninicoin.io https://bsc-rpc.publicnode.com https://1rpc.io https://bsc.meowrpc.com https://ethereum-rpc.publicnode.com https://eth.drpc.org https://eth.meowrpc.com https://eth-mainnet.public.blastapi.io https://solana-rpc.publicnode.com https://api.mainnet-beta.solana.com https://lite-api.jup.ag https://api.dexscreener.com https://api.coingecko.com https://api.binance.com; frame-src https://widget.rango.exchange; manifest-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://explorer.a-network.net https://follower.a-network.net https://anet-private-mainnet.onrender.com https://testnet.a-network.net https://api.a-network.net https://rpc.a-network.net https://bsc-dataseed.binance.org https://bsc-dataseed1.defibit.io https://bsc-dataseed1.ninicoin.io https://bsc-rpc.publicnode.com https://bsc-testnet-rpc.publicnode.com https://1rpc.io https://bsc.meowrpc.com https://ethereum-rpc.publicnode.com https://eth.drpc.org https://eth.meowrpc.com https://eth-mainnet.public.blastapi.io https://solana-rpc.publicnode.com https://api.mainnet-beta.solana.com https://lite-api.jup.ag https://api.dexscreener.com https://api.coingecko.com https://api.binance.com; frame-src https://widget.rango.exchange; manifest-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network">
@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://explorer.a-network.net" crossorigin>
   <link rel="stylesheet" href="assets/css/anet-ui.css?v=20270101-phone">
   <script src="assets/js/theme-init.js?v=20261221"></script>
-  <link rel="stylesheet" href="assets/css/dex.css?v=20270101-i18n">
+  <link rel="stylesheet" href="assets/css/dex.css?v=20270102-testnet">
 </head>
 <body class="dex-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -1172,6 +1172,17 @@
     <p class="tip-links"><a href="p2p/" data-p2p-k="linkFacts">Facts and risks</a> · <a href="guide/#p2p" data-p2p-k="linkGuide">P2P guide</a> · <a href="whitepaper.html#p2p-market" data-p2p-k="linkWhitePaper">White Paper, Section 22</a></p>
   </div>
 
+  <div id="tip-p2p-net" class="tip p2p-tip" role="dialog" aria-labelledby="tip-p2p-net-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close" data-p2p-aria="Close">×</button>
+    <h3 id="tip-p2p-net-title" data-p2p-k="testnet">Testnet</h3>
+    <ul>
+      <li data-p2p-k="tipNet1">Try P2P with test tokens of no value: test ANET (L1) on the A Network testnet, tUSDT and tBNB on BNB Chain testnet. Every step is the same as on mainnet.</li>
+      <li data-p2p-k="tipNet2">Get test tokens: test ANET (L1) once a year per wallet, tUSDT and a little tBNB for fees once a day.</li>
+      <li data-p2p-k="tipNet3">Testnet offers, trades and records stay apart from mainnet. Your choice is remembered.</li>
+    </ul>
+    <p class="tip-links"><a href="guide/#p2p-testnet" data-p2p-k="linkGuide">P2P guide</a></p>
+  </div>
+
   <div id="tip-p2p-eta" class="tip p2p-tip" role="dialog" aria-labelledby="tip-p2p-eta-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close" data-p2p-aria="Close">×</button>
     <h3 id="tip-p2p-eta-title" data-p2p-k="tipEtaTitle">Estimated opening date</h3>
@@ -1298,12 +1309,12 @@
   <script src="assets/js/anet-ui.js?v=20261211-aip2"></script>
   <script src="assets/js/vendor/anet-crypto.bundle.js?v=20260628"></script>
   <script src="assets/js/vendor/anet-solana.bundle.js?v=20260706"></script>
-  <script src="assets/js/anet-rpc.js?v=20261216"></script>
+  <script src="assets/js/anet-rpc.js?v=20270102-testnet"></script>
   <script src="assets/js/app-download.js?v=20261104-app"></script>
   <script src="assets/js/anet-wallet.js?v=20261202-auth"></script>
   <script src="assets/js/anet-auth.js?v=20261215"></script>
   <script src="assets/js/evm-wallets.js?v=20261221-acw"></script>
-  <script src="assets/js/dex.js?v=20270101-phone"></script>
+  <script src="assets/js/dex.js?v=20270102-testnet"></script>
   <!-- TradingView Lightweight Charts™ (Apache-2.0, self-hosted — see assets/js/vendor/README-crypto.md) -->
   <script src="assets/js/vendor/lightweight-charts.standalone.production.js?v=5.2.1"></script>
   <script src="assets/js/dex-terminal.js?v=20270101-phone"></script>
@@ -1311,8 +1322,8 @@
   <script src="assets/js/dex-bridge.js?v=20270101-phone"></script>
   <script src="assets/js/dex-rango.js?v=20261204"></script>
   <script src="assets/js/wanet.js?v=20261221-acw"></script>
-  <script src="anet-extension/lib/p2p-i18n.js?v=20270101-i18n"></script>
-  <script src="assets/js/dex-p2p.js?v=20270101-i18n"></script>
+  <script src="anet-extension/lib/p2p-i18n.js?v=20270102-testnet"></script>
+  <script src="assets/js/dex-p2p.js?v=20270102-testnet"></script>
 
 </body>
 </html>
