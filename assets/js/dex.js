@@ -1769,7 +1769,7 @@ function rpcAdvancedHtml() {
   const rpc = escapeHtml(CHAIN_API);
   return `
     <details class="anet-advanced" style="margin-top:14px;">
-      <summary style="cursor:pointer;font-size:12px;color:var(--muted-2);">Advanced: RPC endpoint</summary>
+      <summary style="cursor:pointer;font-size:13px;color:var(--muted-2);">Advanced: RPC endpoint</summary>
       <div style="margin-top:10px;">
         <label class="form-label" for="anet-rpc-input">A Network L1 RPC URL</label>
         <input class="form-input" id="anet-rpc-input" type="text" spellcheck="false"
@@ -1778,7 +1778,7 @@ function rpcAdvancedHtml() {
           <button class="btn btn-outline btn-sm" type="button" data-click="useCustomRpc">Use this node</button>
           <button class="btn btn-ghost btn-sm" type="button" data-click="resetCustomRpc">Reset to default</button>
         </div>
-        <p style="font-size:11px;color:var(--muted-2);margin:8px 0 0;">
+        <p style="font-size:13px;color:var(--muted-2);margin:8px 0 0;">
           Point the DEX at the public RPC or another node this page's security policy (connect-src) lists. Page reloads on change.
         </p>
       </div>
@@ -1848,7 +1848,7 @@ function renderAnetWalletModal() {
         submitted until you approve it there; you can also reject it in the app.${Number.isFinite(expires) ? ` It expires at ${escapeHtml(new Date(expires).toLocaleTimeString())}.` : ''}
       </div>
       ${mobile ? `<a class="btn btn-primary btn-full" href="${escapeHtml(deepLink)}">Open the A Network app</a>` : ''}
-      <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted-2);"><span class="spinner"></span> Waiting for approval…</div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted-2);"><span class="spinner"></span> Waiting for approval…</div>
       <button class="btn btn-ghost btn-full" type="button" data-click="closeAnetWalletModal">Hide</button>`;
     return;
   }
@@ -1885,12 +1885,12 @@ function renderAnetWalletModal() {
     const fee = networkFeeText();
     const walletHtml = wallet
       ? `<strong style="font-size:13px;word-break:break-all;">${escapeHtml(wallet)}</strong>
-        <div style="margin-top:8px;font-size:12px;">Balance: <strong>${bal}</strong> · Sessions: <strong>${fmt(sessions, 0)}</strong></div>
+        <div style="margin-top:8px;font-size:13px;">Balance: <strong>${bal}</strong> · Sessions: <strong>${fmt(sessions, 0)}</strong></div>
         ${lockedAnetHtml(acct)}
-        <div style="margin-top:4px;font-size:12px;">${sessions >= 1000
+        <div style="margin-top:4px;font-size:13px;">${sessions >= 1000
           ? '✓ Eligible: 1,000+ verified sessions.'
           : `Native DEX swaps need <strong>1,000 verified sessions</strong> (${fmt(sessions, 0)} so far) until block 60,000; from then (ANET Core 0.10.0), any wallet’s unlocked ANET (L1). Sending unlocked ANET (L1) needs no sessions.`}</div>
-        <a href="${escapeHtml(CHAIN_API)}/explorer/accounts/${encodeURIComponent(wallet)}" target="_blank" rel="noopener" style="font-size:11.5px;">View on Explorer ↗</a>`
+        <a href="${escapeHtml(CHAIN_API)}/explorer/accounts/${encodeURIComponent(wallet)}" target="_blank" rel="noopener" style="font-size:13px;">View on Explorer ↗</a>`
       : 'This account has no ANET wallet yet. Create one in the A Network app, then continue with A Network again.';
     const proofHtml = !wallet ? '' : a.proven
       ? `<div class="success-box">✓ Wallet ownership verified. Transactions are signed by ${a.extensionMatch ? 'ANET Core Wallet' : 'the A Network app'}.</div>`
@@ -1901,7 +1901,7 @@ function renderAnetWalletModal() {
           <div class="info-box">Required once before your first transaction: ${a.extensionMatch ? 'your ANET Core Wallet' : 'the A Network app'} signs a one-time challenge.</div>`;
     body.innerHTML = `
       <div class="info-box">
-        <div style="font-size:11px;color:var(--muted-2);margin-bottom:4px;">Signed in${a.name ? ' as ' + escapeHtml(a.name) : ''} · account wallet</div>
+        <div style="font-size:13px;color:var(--muted-2);margin-bottom:4px;">Signed in${a.name ? ' as ' + escapeHtml(a.name) : ''} · account wallet</div>
         ${walletHtml}
       </div>
       ${proofHtml}
@@ -1920,11 +1920,11 @@ function renderAnetWalletModal() {
     const bal = state.anetWallet.balance != null ? fmt(parseFloat(ants2anet(state.anetWallet.balance)), 8) + ' ANET' : '—';
     body.innerHTML = `
       <div class="info-box" style="word-break:break-all;">
-        <div style="font-size:11px;color:var(--muted-2);margin-bottom:4px;">Your L1 address</div>
+        <div style="font-size:13px;color:var(--muted-2);margin-bottom:4px;">Your L1 address</div>
         <strong style="font-size:13px;">${escapeHtml(addr)}</strong>
-        <div style="margin-top:8px;font-size:12px;">Balance: <strong>${bal}</strong></div>
+        <div style="margin-top:8px;font-size:13px;">Balance: <strong>${bal}</strong></div>
         ${lockedAnetHtml(state.anetWallet.account)}
-        <a href="${escapeHtml(CHAIN_API)}/explorer/accounts/${encodeURIComponent(addr)}" target="_blank" rel="noopener" style="font-size:11.5px;">View on Explorer ↗</a>
+        <a href="${escapeHtml(CHAIN_API)}/explorer/accounts/${encodeURIComponent(addr)}" target="_blank" rel="noopener" style="font-size:13px;">View on Explorer ↗</a>
       </div>
       <div class="info-box">This wallet was saved in this browser by an earlier version of the DEX. To move it into ANET Core Wallet, use Show private key and import it in the extension.</div>
       <button class="btn btn-primary btn-full" type="button" data-click="lockAnetWallet" style="margin-top:12px;">Lock wallet</button>
@@ -1956,7 +1956,7 @@ function renderAnetWalletModal() {
     setTitle('UNLOCK SAVED WALLET');
     body.innerHTML = `
       <div class="info-box">
-        Wallet saved in this browser by an earlier version:<br><strong style="font-size:12.5px;word-break:break-all;">${escapeHtml(W.vaultAddress())}</strong>
+        Wallet saved in this browser by an earlier version:<br><strong style="font-size:13px;word-break:break-all;">${escapeHtml(W.vaultAddress())}</strong>
       </div>
       <div class="form-group" style="margin-top:12px;">
         <label class="form-label" for="anet-unlock-password">Password</label>
@@ -1977,7 +1977,7 @@ function renderAnetWalletModal() {
   const extConnected = !!(state.anetWallet.viaExtension && state.anetWallet.address);
   body.innerHTML = `
     ${extConnected ? `<div class="info-box">
-      Connected with ANET Core Wallet:<br><strong style="font-size:12.5px;word-break:break-all;">${escapeHtml(state.anetWallet.address)}</strong><br>
+      Connected with ANET Core Wallet:<br><strong style="font-size:13px;word-break:break-all;">${escapeHtml(state.anetWallet.address)}</strong><br>
       <button class="btn btn-ghost btn-sm" type="button" data-click="disconnectAnetWallet" style="margin-top:8px;">Disconnect</button>
     </div>` : ''}
     <button class="btn btn-primary btn-full" type="button" data-click="continueWithAnetwork">Continue with A Network</button>
@@ -1988,7 +1988,7 @@ function renderAnetWalletModal() {
     ${hasAnetExtension() && !extConnected ? `<button class="btn btn-outline btn-full" type="button" data-click="connectExtensionFromModal">Connect ANET Core Wallet</button>` : ''}
     <button class="btn btn-ghost btn-full" type="button" data-click="openWalletApp" data-arg="connect">Open the A Network app</button>
     ${hasVault && !unlocked ? `<div class="info-box">
-      Wallet saved in this browser by an earlier version:<br><strong style="font-size:12.5px;word-break:break-all;">${escapeHtml(W.vaultAddress())}</strong><br>
+      Wallet saved in this browser by an earlier version:<br><strong style="font-size:13px;word-break:break-all;">${escapeHtml(W.vaultAddress())}</strong><br>
       <button class="btn btn-ghost btn-sm" type="button" data-click="switchAnetWalletMode" data-arg="unlock" style="margin-top:8px;">Unlock saved wallet</button>
     </div>` : ''}
     <div class="warn-box">A Network never asks for your recovery phrase or private key on a website. Never paste them into any site.</div>
@@ -2041,7 +2041,7 @@ async function revealAnetPrivateKey() {
     const hex = await window.AnetWallet.revealPrivateKey(pw);
     if (out) {
       out.style.display = 'block';
-      out.innerHTML = `<div class="info-box" style="word-break:break-all;font-family:monospace;font-size:12px;">${escapeHtml(hex)}</div>`;
+      out.innerHTML = `<div class="info-box" style="word-break:break-all;font-family:monospace;font-size:13px;">${escapeHtml(hex)}</div>`;
     }
   } catch (e) {
     toast(e.message || 'Could not reveal key', 'error');
@@ -2176,7 +2176,7 @@ function renderLockedAnet() {
 function lockedAnetHtml(acct) {
   const locked = window.AnetUI.balances(acct).locked;
   return locked > 0
-    ? `<div style="margin-top:4px;font-size:12px;">Locked: <strong>${fmt(locked / ANTS_PER_ANET, 8)} ANET</strong> <button type="button" class="tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="tip-locked"></button></div>`
+    ? `<div style="margin-top:4px;font-size:13px;">Locked: <strong>${fmt(locked / ANTS_PER_ANET, 8)} ANET</strong> <button type="button" class="tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="tip-locked"></button></div>`
     : '';
 }
 
@@ -2731,15 +2731,15 @@ async function loadBridgeHistory() {
 
     tbody.innerHTML = swaps.map(s => `
       <tr>
-        <td class="mono" style="font-size:11px;">${escapeHtml(String(s.id))}</td>
+        <td class="mono" style="font-size:13px;">${escapeHtml(String(s.id))}</td>
         <td>${escapeHtml(s.tokenSymbol || 'BNB')} ${escapeHtml(s.grossAmountFormatted || s.grossAmount || '')}</td>
-        <td class="mono" style="font-size:10px;">${escapeHtml((s.anetRecipient || '').slice(0, 16))}…</td>
+        <td class="mono" style="font-size:13px;">${escapeHtml((s.anetRecipient || '').slice(0, 16))}…</td>
         <td>
-          <span class="pill" style="font-size:10px;background:${s.processed ? 'rgba(34,231,184,0.1)' : 'rgba(240,185,11,0.1)'};color:${s.processed ? '#188038' : '#F0B90B'};">
+          <span class="pill" style="font-size:13px;background:${s.processed ? 'rgba(34,231,184,0.1)' : 'rgba(240,185,11,0.1)'};color:${s.processed ? '#188038' : '#F0B90B'};">
             ${s.processed ? '✓ Credited' : 'Pending'}
           </span>
         </td>
-        <td class="mono" style="font-size:10px;">
+        <td class="mono" style="font-size:13px;">
           <a href="${escapeHtml(s.explorerUrl || '#')}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">
             ${escapeHtml((s.txHash || '').slice(0, 10))}…
           </a>
@@ -3396,12 +3396,12 @@ function renderPortfolioAssets() {
             <span>${escapeHtml(dexTokenDisplaySym(r.symbol))}</span>
             ${dexChainPillHtml('L1')}
           </div>
-          <div style="font-size:12px;color:var(--muted);margin-top:2px;">${escapeHtml(r.label)}</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:2px;">${escapeHtml(r.label)}</div>
         </div>
       </div>
       <div style="text-align:right;">
         <div class="mono" style="font-size:14.5px;font-weight:700;color:var(--text);">${fmt(r.amount, 6)}</div>
-        <button class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:11px;" data-click="setTab" data-arg="swap">Trade →</button>
+        <button class="btn btn-ghost btn-sm" style="padding:3px 8px;font-size:13px;" data-click="setTab" data-arg="swap">Trade →</button>
       </div>
     </div>`).join('');
 }
@@ -3474,7 +3474,7 @@ function renderPortfolioHistory() {
     const txShort       = item.tx_hash ? escapeHtml(item.tx_hash.slice(0, 10)) + '…' : '—';
     const txCell        = item.block_number != null
       ? `<a href="https://explorer.a-network.net/explorer/blocks/${item.block_number}" target="_blank" rel="noopener" style="color:var(--accent);">${txShort}</a>`
-      : `<span class="mono" style="font-size:10px;color:var(--muted-2);">${txShort}</span>`;
+      : `<span class="mono" style="font-size:13px;color:var(--muted-2);">${txShort}</span>`;
 
     // Plain ANET transfers show Sent/Received; DEX/app activity (which carries
     // its own amounts inside `description`, since units vary per token) shows
@@ -3489,12 +3489,12 @@ function renderPortfolioHistory() {
       <tr>
         <td>
           ${typeCell}
-          <div style="font-size:10.5px;color:var(--muted-2);margin-top:2px;">${escapeHtml(item.description || '')}</div>
+          <div style="font-size:13px;color:var(--muted-2);margin-top:2px;">${escapeHtml(item.description || '')}</div>
         </td>
         <td class="mono">${amountCell}</td>
-        <td class="mono" style="font-size:11px;">${counterpartyCell}</td>
-        <td><span class="pill ${confirmed ? 'green' : 'amber'}" style="font-size:10px;">${confirmed ? '✓ Confirmed' : 'Pending'}</span></td>
-        <td style="font-size:11px;color:var(--muted-2);">${item.created_at ? new Date(item.created_at).toLocaleString() : '—'}</td>
+        <td class="mono" style="font-size:13px;">${counterpartyCell}</td>
+        <td><span class="pill ${confirmed ? 'green' : 'amber'}" style="font-size:13px;">${confirmed ? '✓ Confirmed' : 'Pending'}</span></td>
+        <td style="font-size:13px;color:var(--muted-2);">${item.created_at ? new Date(item.created_at).toLocaleString() : '—'}</td>
         <td>${txCell}</td>
       </tr>`;
   }).join('');
@@ -3516,15 +3516,17 @@ function openTokenDropdown(side) {
   dropdown.classList.add('open');
   activeDropdown = side;
 
-  // position dropdown near button
-  const rect = refBtn.getBoundingClientRect();
-  const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-  dropdown.style.position = 'fixed';
-  dropdown.style.top = (rect.bottom + 6) + 'px';
-  dropdown.style.left = rect.left + 'px';
-  dropdown.style.zIndex = '601';
-
   renderTokenDropdownItems(side, '');
+
+  // Below the button, kept inside the screen on small phones (above it when there is no room below)
+  const rect = refBtn.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth;
+  const vh = window.innerHeight;
+  dropdown.style.position = 'fixed';
+  dropdown.style.zIndex = '601';
+  dropdown.style.left = Math.max(12, Math.min(rect.left, vw - dropdown.offsetWidth - 12)) + 'px';
+  const below = rect.bottom + 6;
+  dropdown.style.top = (below + dropdown.offsetHeight <= vh - 12 ? below : Math.max(12, rect.top - 6 - dropdown.offsetHeight)) + 'px';
   const searchInp = dropdown.querySelector('.token-search input');
   if (searchInp) { searchInp.value = ''; searchInp.focus(); }
 }
@@ -3847,7 +3849,7 @@ function renderLastTradesTable() {
       <td class="mono" style="color:${sideColor};font-weight:700;">${r.side}</td>
       <td class="mono">${r.price != null ? fmt(r.price, 6) : '—'}</td>
       <td class="mono">${fmt(r.amountToken, 4)} ${sym || ''}</td>
-      <td style="font-size:11.5px;color:var(--muted-2);">${formatRelativeTime(r.time)}</td>
+      <td style="font-size:13px;color:var(--muted-2);">${formatRelativeTime(r.time)}</td>
     </tr>`;
   }).join('');
 }
@@ -4113,11 +4115,11 @@ function renderDexChart(history) {
   const minValue = Math.max(0, rawMin - pad);
   const range = Math.max(1, maxValue - minValue);
 
-  const container = document.getElementById('dex-chart-container');
-  const rect = container?.getBoundingClientRect();
-  const width = Math.max(300, rect?.width || 600);
-  const height = 300;
-  const rightAxisWidth = 50;
+  // Drawn 1:1 in the box inside the container's border, so the 13px axis labels are never scaled down on phones.
+  const rect = svg.getBoundingClientRect();
+  const width = Math.max(200, rect.width || 600);
+  const height = rect.height || 300;
+  const rightAxisWidth = 76;
   const leftPad = 12;
   const topPad = 12;
   const bottomPad = 16;
@@ -4160,7 +4162,7 @@ function renderDexChart(history) {
   const rightAxisLabels = gridLevels
     .map((v) => {
       const y = valueToY(v);
-      return `<text class="dex-axis-text" x="${(width - 6).toFixed(2)}" y="${(y + 3).toFixed(2)}" text-anchor="end" font-size="10" fill="var(--muted)">${fmt(v, 6)}</text>`;
+      return `<text class="dex-axis-text" x="${(width - 6).toFixed(2)}" y="${(y + 3).toFixed(2)}" text-anchor="end" font-size="13" fill="var(--muted)">${fmt(v, 6)}</text>`;
     })
     .join('');
 
@@ -4883,7 +4885,7 @@ function renderMultiChainTab() {
     const tokens = CHAIN_TOKENS[cid] || [];
     const stables = tokens.filter(t => ['USDC','USDT','DAI','BUSD'].includes(t.symbol));
     const stableStr = stables.map(t =>
-      `<span class="pill" style="font-size:10px;padding:1px 6px;background:rgba(38,163,122,0.12);color:#26A17B;border-color:rgba(38,163,122,0.25);">${t.symbol}</span>`
+      `<span class="pill" style="font-size:13px;padding:1px 6px;background:rgba(38,163,122,0.12);color:#26A17B;border-color:rgba(38,163,122,0.25);">${t.symbol}</span>`
     ).join(' ');
     const nativeToken = tokens.find(t => t.native);
     const gasMap = { 1: 'High', 56: 'Low', 137: 'Very Low', 8453: 'Low',
@@ -4918,12 +4920,12 @@ function renderMultiChainTab() {
           `<span class="pill dex-tok-chip">${dexTokenLogoHtml(t.symbol, { size: 14, chain: null })} ${t.symbol}</span>`
         ).join(' ')}
       </td>
-      <td>${stableStr || '<span style="color:var(--muted-2);font-size:12px;">—</span>'}</td>
+      <td>${stableStr || '<span style="color:var(--muted-2);font-size:13px;">—</span>'}</td>
       <td>${wanet}</td>
-      <td style="color:${gasColor};font-size:12.5px;font-weight:600;">${gasLevel}</td>
-      <td style="color:var(--muted);font-size:12px;">${speedMap[cid] || '~3s'}</td>
+      <td style="color:${gasColor};font-size:13px;font-weight:600;">${gasLevel}</td>
+      <td style="color:var(--muted);font-size:13px;">${speedMap[cid] || '~3s'}</td>
       <td>
-        <button class="btn btn-ghost btn-sm" style="font-size:11px;padding:5px 10px;"
+        <button class="btn btn-ghost btn-sm" style="font-size:13px;padding:5px 10px;"
                 data-click="openBridgeChain" data-arg="${cid}">
           Select →
         </button>

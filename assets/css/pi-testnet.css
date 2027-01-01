@@ -6,7 +6,7 @@
 .payment-form { display: grid; gap: 12px; margin: 12px 0; }
 .payment-form label { display: grid; gap: 6px; }
 .action-row { margin: 4px 0 0; }
-.log { margin: 10px 0 0; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.5 var(--mono); color: var(--text); white-space: pre-wrap; word-break: break-word; background: var(--soft-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.log { margin: 10px 0 0; padding: 12px 14px; overflow-x: auto; font: 13px/1.5 var(--mono); color: var(--text); white-space: pre-wrap; word-break: break-word; background: var(--soft-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
 .log.error { color: var(--red); background: var(--red-soft); border-color: transparent; }
 .chips > li.status-pill { max-width: 100%; color: var(--blue-2); text-align: center; white-space: normal; background: var(--blue-soft); }
 .endpoints { margin: 8px 0 12px; padding-left: 20px; font-family: var(--mono); font-size: 13px; }

@@ -268,14 +268,114 @@
   const nowS = () => Math.floor(Date.now() / 1000);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const anet = (ants, shown = 8) => fromUnits(ants, 8, shown);
-  const notify = (m, t, d) => { if (typeof toast === 'function') toast(m, t, d); };
   const auth = () => root.AnetAuth && root.AnetAuth.session();
   const when = (s) => new Date(s * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const tip = (id, label) => `<button type="button" class="tip-btn" aria-label="${esc(label)}" aria-expanded="false" aria-controls="${id}"></button>`;
+
+  /* ── Language: anet-extension/lib/p2p-i18n.js (dex.html), and the chosen language's words, loaded when chosen ── */
+
+  const LANG_KEY = 'anet:p2p:lang';
+  const LANG_WAIT_MS = 8000;
+  const I18N = () => root.AnetP2PI18n || null;
+  let tr = null; // the chosen language's translator; null: English, without the dictionary
+  const fill = (s, params) => String(s).replace(/\{([a-zA-Z][a-zA-Z0-9]*)\}/g, (m, name) => (params && params[name] != null ? String(params[name]) : m));
+  /** Plain text in the chosen language: English `s` (a template with `params`, or a message already filled in). */
+  const T = (s, params) => (tr ? tr.text(s, params) : fill(s, params));
+  /** The same as HTML; a safety message keeps its English original under it. */
+  const H = (s, params) => (tr ? tr.html(s, params) : esc(fill(s, params)));
+  /** English markup of this page (a link in a sentence), translated. */
+  const HM = (html) => (tr ? tr.markup(html) : html);
+  /** A value written left to right (an amount and its symbol) in a right-to-left language: kept whole. */
+  const ltr = (html) => (tr && tr.rtl ? `<bdi dir="ltr">${html}</bdi>` : html);
+  /** What window.confirm() asks: a safety question keeps its English original. */
+  const ask = (m) => { const p = tr ? tr.parts(m) : null; return p ? (p.safe ? `${p.text}\n\n${p.english}` : p.text) : m; };
+  const notify = (m, t, d) => {
+    if (typeof toast !== 'function') return;
+    const p = tr ? tr.parts(m) : null;
+    toast(p ? p.text : m, t, d);
+    if (p && tr.lang !== 'en') dressToast(p);
+  };
+  // The toast dex.js has just shown: its language and direction, and the English original under a safety message.
+  function dressToast(p) {
+    const box = doc.getElementById('toast-container');
+    const last = box && box.lastElementChild;
+    if (!last || typeof last.setAttribute !== 'function') return;
+    last.setAttribute('lang', tr.lang);
+    last.setAttribute('dir', tr.dir);
+    const line = last.lastElementChild;
+    if (!p.safe || !line || typeof doc.createElement !== 'function') return;
+    const en = doc.createElement('span');
+    en.className = 'p2p-en';
+    en.setAttribute('lang', 'en');
+    en.setAttribute('dir', 'ltr');
+    en.textContent = p.english;
+    line.appendChild(en);
+  }
+  const tip = (id, label) => `<button type="button" class="tip-btn" aria-label="${esc(T(label))}" data-p2p-aria="${esc(label)}" aria-expanded="false" aria-controls="${id}"></button>`;
+  // A fixed label of the tab, translated again when the language changes.
+  const fixed = (s) => ` data-p2p-t="${esc(s)}"`;
+
+  /** Resolves true once `code`'s words are here (English needs none), false when they do not load in time. */
+  function loadLanguage(code) {
+    const lib = I18N();
+    if (!lib) return Promise.resolve(code === 'en');
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => resolve(false), LANG_WAIT_MS);
+      lib.load(code).then((ok) => { clearTimeout(timer); resolve(ok); }, () => { clearTimeout(timer); resolve(false); });
+    });
+  }
+  /** The saved language, else the device's when it is offered, else English. */
+  async function startLanguage() {
+    const lib = I18N();
+    if (!lib) return;
+    let saved = null;
+    try { saved = root.localStorage.getItem(LANG_KEY); } catch (_) { /* storage blocked: the device's language */ }
+    const nav = root.navigator || {};
+    const code = lib.pick(saved, nav.languages && nav.languages.length ? Array.from(nav.languages) : [nav.language]);
+    tr = lib.translator((await loadLanguage(code)) ? code : 'en');
+    applyLanguage();
+  }
+  /** The picker: loads the language, remembers it in this browser, and says everything again in it. */
+  async function changeLanguage(code) {
+    const lib = I18N();
+    const pick = $('p2p-lang');
+    if (!lib || !lib.has(code) || (tr && tr.lang === code)) return;
+    if (pick) pick.disabled = true;
+    const ok = await loadLanguage(code);
+    if (pick) pick.disabled = false;
+    if (!ok) {
+      if (pick) pick.value = tr ? tr.lang : 'en';
+      notify('This language could not be loaded. Try again.', 'error', 5000);
+      return;
+    }
+    tr = lib.translator(code);
+    try { root.localStorage.setItem(LANG_KEY, code); } catch (_) { /* not remembered */ }
+    applyLanguage();
+    lib.apply($('p2p-mount'), tr);
+    renderStatus();
+    renderOffers();
+    renderMine();
+    renderPriceUnit();
+    if (ui.buying) { renderBuyHead(); renderTotal(); }
+    for (const [id, [text, kind]] of Object.entries(shown)) setStatus(id, text, kind);
+  }
+  // The tab and its tips (dex.html) in the language, right to left for Arabic and Urdu.
+  function applyLanguage() {
+    const lib = I18N();
+    if (!lib || !tr) return;
+    lib.setLang($('tab-p2p'), tr);
+    if (typeof doc.querySelectorAll === 'function') doc.querySelectorAll('.p2p-tip').forEach((el) => { lib.apply(el, tr); lib.setLang(el, tr); });
+  }
+  function langPicker() {
+    const lib = I18N();
+    if (!lib) return '';
+    const current = tr ? tr.lang : 'en';
+    const options = lib.LANGS.map((l) => `<option value="${esc(l.code)}" lang="${esc(l.code)}"${l.code === current ? ' selected' : ''}>${esc(l.name)}</option>`).join('');
+    return `<span class="p2p-lang"><span class="p2p-globe" aria-hidden="true">🌐</span><select class="p2p-lang-select" id="p2p-lang" aria-label="${esc(T('Language'))}" data-p2p-aria="Language">${options}</select>${tip('tip-lang', 'Other languages')}</span>`;
+  }
 
   const ui = {
     mounted: false, offers: [], offersOk: false, marketLoaded: false, trading: null, height: 0, price: null, me: null, trades: [],
-    buying: null, busy: false, tried: new Set(), timer: null,
+    buying: null, busy: false, tried: new Set(), timer: null, starting: null,
     evm: null, // the BNB Chain account connected here: the seller's payout address, the buyer's paying account
     spendable: null, // wallet mode: the wallet's spendable ANTS on Layer 1
     connecting: false, sellFilled: null, anetBound: false, evmBound: false,
@@ -283,11 +383,17 @@
     l1Secrets: {}, // seller: trade id → the secret its Layer 1 lock published, before the API shows the claim
   };
 
+  // Each status line's message (English), said again when the language changes.
+  const shown = {};
   function setStatus(id, text, kind) {
     const el = $(id);
     if (!el) return;
+    if (text) shown[id] = [text, kind]; else delete shown[id];
     el.className = `swap-status${text ? ` show ${kind || 'loading'}` : ''}`;
-    el.textContent = text || '';
+    // A safety message keeps its English original under the translation.
+    const p = text && tr ? tr.parts(text) : null;
+    if (p && p.safe) el.innerHTML = tr.html(text);
+    else el.textContent = p ? p.text : text || '';
   }
 
   async function l1Get(path, base = L1) {
@@ -594,79 +700,84 @@
   function mount() {
     ui.mounted = true;
     $('p2p-mount').innerHTML = `
-      <div class="token-studio-heading">
-        <div>
-          <h2>P2P ${tip('tip-p2p', 'About P2P')}</h2>
-          <p>ANET (L1) for USDT or wANET. <a href="guide/#p2p">Guide</a></p>
+      <div class="token-studio-heading p2p-heading">
+        <div class="p2p-heading-main">
+          <div class="p2p-title">
+            <h2>P2P ${tip('tip-p2p', 'About P2P')}</h2>
+            ${langPicker()}
+          </div>
+          <p><span${fixed('ANET (L1) for USDT or wANET.')}>${H('ANET (L1) for USDT or wANET.')}</span> <a href="guide/#p2p"${fixed('Guide')}>${H('Guide')}</a></p>
         </div>
         <div class="p2p-open">
-          <span class="pill amber" id="p2p-state">Not open yet</span>
+          <span class="pill amber" id="p2p-state">${H('Not open yet')}</span>
           <span class="p2p-eta" id="p2p-eta" hidden><span id="p2p-eta-date"></span> ${tip('tip-p2p-eta', 'About the estimated date')}</span>
         </div>
       </div>
 
-      <section class="card" aria-label="Your wallet">
+      <section class="card" aria-label="${esc(T('Your wallet'))}" data-p2p-aria="Your wallet">
         <div class="card-body">
           <div id="p2p-account"></div>
           <div class="swap-status" id="p2p-connect-status" role="status" aria-live="polite"></div>
         </div>
       </section>
 
-      <div class="p2p-tabs" role="tablist" aria-label="Buy or sell">
-        <button class="mode-btn active" type="button" role="tab" id="p2p-tab-buy" aria-selected="true" aria-controls="p2p-view-buy">Buy</button>
-        <button class="mode-btn" type="button" role="tab" id="p2p-tab-sell" aria-selected="false" aria-controls="p2p-view-sell">Sell</button>
+      <div class="p2p-tabs" role="tablist" aria-label="${esc(T('Buy or sell'))}" data-p2p-aria="Buy or sell">
+        <button class="mode-btn active" type="button" role="tab" id="p2p-tab-buy" aria-selected="true" aria-controls="p2p-view-buy"${fixed('Buy')}>${H('Buy')}</button>
+        <button class="mode-btn" type="button" role="tab" id="p2p-tab-sell" aria-selected="false" aria-controls="p2p-view-sell"${fixed('Sell')}>${H('Sell')}</button>
       </div>
 
       <section class="card" id="p2p-view-buy" role="tabpanel" aria-labelledby="p2p-tab-buy">
         <div class="card-header">
-          <h2 class="card-title">Offers ${tip('tip-p2p-swap', 'How the swap settles')}</h2>
-          <button class="btn btn-ghost btn-sm" type="button" id="p2p-refresh" title="Refresh" aria-label="Refresh offers">↻</button>
+          <h2 class="card-title"><span${fixed('Offers')}>${H('Offers')}</span> ${tip('tip-p2p-swap', 'How the swap settles')}</h2>
+          <button class="btn btn-ghost btn-sm" type="button" id="p2p-refresh" title="${esc(T('Refresh'))}" aria-label="${esc(T('Refresh offers'))}" data-p2p-title="Refresh" data-p2p-aria="Refresh offers">↻</button>
         </div>
         <div class="card-body">
-          <ul class="p2p-list" id="p2p-offers"><li class="table-empty">Loading offers…</li></ul>
+          <ul class="p2p-list" id="p2p-offers"><li class="table-empty">${H('Loading offers…')}</li></ul>
           <form class="token-form" id="p2p-buy" hidden>
-            <div class="p2p-buy-head"><h3 class="card-title" id="p2p-buy-title">Buy</h3><button class="btn btn-ghost btn-sm" type="button" id="p2p-buy-close">Close</button></div>
+            <div class="p2p-buy-head"><h3 class="card-title" id="p2p-buy-title">${H('Buy')}</h3><button class="btn btn-ghost btn-sm" type="button" id="p2p-buy-close"${fixed('Close')}>${H('Close')}</button></div>
             <div class="p2p-row">
               <label class="form-group"><span class="form-label">ANET (L1)</span><input class="form-input" id="p2p-buy-amount" inputmode="decimal" autocomplete="off" required><span class="p2p-sub" id="p2p-buy-range"></span></label>
-              <label class="form-group"><span class="form-label">Pay with</span><select class="form-input" id="p2p-buy-asset"></select></label>
+              <label class="form-group"><span class="form-label"${fixed('Pay with')}>${H('Pay with')}</span><select class="form-input" id="p2p-buy-asset"></select></label>
             </div>
-            <p class="p2p-total">You pay <strong id="p2p-buy-total">—</strong> ${tip('tip-p2p-fee', 'About the P2P fee')}</p>
+            <p class="p2p-total"><span${fixed('You pay')}>${H('You pay')}</span> <strong id="p2p-buy-total" dir="ltr">—</strong> ${tip('tip-p2p-fee', 'About the P2P fee')}</p>
             <p class="p2p-sub" id="p2p-buy-from" hidden></p>
             <div class="swap-status" id="p2p-buy-status" role="status" aria-live="polite"></div>
-            <button class="btn btn-primary btn-full" type="submit" id="p2p-buy-btn">Lock payment</button>
+            <button class="btn btn-primary btn-full" type="submit" id="p2p-buy-btn"${fixed('Lock payment')}>${H('Lock payment')}</button>
           </form>
         </div>
       </section>
 
       <section class="card" id="p2p-view-sell" role="tabpanel" aria-labelledby="p2p-tab-sell" hidden>
-        <div class="card-header"><h2 class="card-title">Sell ANET (L1) ${tip('tip-p2p-sell', 'About selling')}</h2></div>
+        <div class="card-header"><h2 class="card-title"><span${fixed('Sell ANET (L1)')}>${H('Sell ANET (L1)')}</span> ${tip('tip-p2p-sell', 'About selling')}</h2></div>
         <form class="card-body token-form" id="p2p-sell">
           <p class="token-form-note" id="p2p-sell-note" hidden></p>
           <div class="p2p-row">
             <label class="form-group"><span class="form-label">ANET (L1)</span><input class="form-input" id="p2p-sell-amount" inputmode="decimal" autocomplete="off" required></label>
-            <label class="form-group"><span class="form-label">Paid in</span><select class="form-input" id="p2p-sell-asset">${ASSETS.map((a) => `<option value="${a}">${esc(LABEL[a])}</option>`).join('')}</select></label>
+            <label class="form-group"><span class="form-label"${fixed('Paid in')}>${H('Paid in')}</span><select class="form-input" id="p2p-sell-asset">${ASSETS.map((a) => `<option value="${a}">${esc(LABEL[a])}</option>`).join('')}</select></label>
           </div>
-          <label class="form-group"><span class="form-label" id="p2p-sell-price-lbl">USD per ANET</span><input class="form-input" id="p2p-sell-price" inputmode="decimal" autocomplete="off" required></label>
-          <p class="p2p-sub">wANET now <span id="p2p-ref">—</span> ${tip('tip-p2p-price', 'About the reference price')}</p>
+          <label class="form-group"><span class="form-label" id="p2p-sell-price-lbl">${H('USD per ANET')}</span><input class="form-input" id="p2p-sell-price" inputmode="decimal" autocomplete="off" required></label>
+          <p class="p2p-sub"><span${fixed('wANET now')}>${H('wANET now')}</span> <span id="p2p-ref" dir="ltr">—</span> ${tip('tip-p2p-price', 'About the reference price')}</p>
           <div class="form-group">
-            <span class="form-label">Paid to ${tip('tip-p2p-payout', 'About the payout account')}</span>
-            <select class="form-input" id="p2p-sell-payout" aria-label="Paid to" hidden></select>
+            <span class="form-label"><span${fixed('Paid to')}>${H('Paid to')}</span> ${tip('tip-p2p-payout', 'About the payout account')}</span>
+            <select class="form-input" id="p2p-sell-payout" aria-label="${esc(T('Paid to'))}" data-p2p-aria="Paid to" hidden></select>
             <div class="p2p-payto" id="p2p-sell-to"></div>
           </div>
           <div class="swap-status" id="p2p-sell-status" role="status" aria-live="polite"></div>
-          <button class="btn btn-primary btn-full" type="submit" id="p2p-sell-btn">Publish</button>
-          <button class="btn btn-outline btn-full" type="button" id="p2p-sell-close" hidden>Close my offer</button>
+          <button class="btn btn-primary btn-full" type="submit" id="p2p-sell-btn">${H('Publish')}</button>
+          <button class="btn btn-outline btn-full" type="button" id="p2p-sell-close"${fixed('Close my offer')} hidden>${H('Close my offer')}</button>
         </form>
       </section>
 
       <section class="card" id="p2p-trades-card" aria-labelledby="p2p-trades-title" hidden>
         <div class="card-header">
-          <h2 class="card-title" id="p2p-trades-title">My trades ${tip('tip-p2p-trades', 'About your trades')}</h2>
-          <label class="btn btn-ghost btn-sm p2p-import">Import secret<input type="file" id="p2p-import" accept="application/json" hidden></label>
+          <h2 class="card-title" id="p2p-trades-title"><span${fixed('My trades')}>${H('My trades')}</span> ${tip('tip-p2p-trades', 'About your trades')}</h2>
+          <label class="btn btn-ghost btn-sm p2p-import"><span${fixed('Import secret')}>${H('Import secret')}</span><input type="file" id="p2p-import" accept="application/json" hidden></label>
         </div>
         <div class="card-body"><ul class="p2p-trades" id="p2p-trades"></ul></div>
       </section>`;
 
+    const pick = $('p2p-lang');
+    if (pick && typeof pick.addEventListener === 'function') pick.addEventListener('change', () => changeLanguage(pick.value));
     $('p2p-mount').addEventListener('click', (e) => {
       const el = e.target.closest('[data-p2p]');
       if (!el) return;
@@ -803,23 +914,27 @@
   function renderStatus() {
     const pill = $('p2p-state');
     if (live()) {
-      pill.textContent = 'Live';
+      pill.textContent = T('Live');
       pill.className = 'pill live green';
     } else if (ui.trading && ui.trading.open && ui.trading.suspended) {
-      pill.textContent = 'New trades paused';
+      pill.textContent = T('New trades paused');
       pill.className = 'pill amber';
     } else {
       // Owner amendment (28 Dec 2026): it opens by itself at block 60,000 once its readiness review has passed.
       const review = Boolean(ui.trading && ui.trading.review), reached = ui.height + 1 >= AIP5_HEIGHT;
-      pill.textContent = review ? (reached ? 'Opens after its readiness review' : 'Opens at block 60,000 after review') : reached ? 'Opening at block 60,000' : 'Opens at block 60,000';
+      pill.textContent = T(review ? (reached ? 'Opens after its readiness review' : 'Opens at block 60,000 after review') : reached ? 'Opening at block 60,000' : 'Opens at block 60,000');
       pill.className = 'pill amber';
     }
     const eta = ui.height + 1 < AIP5_HEIGHT ? ui.eta : null;
     $('p2p-eta').hidden = !eta;
     if (eta) {
-      $('p2p-eta-date').textContent = `Estimated ${new Date(eta.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}`;
+      $('p2p-eta-date').textContent = T('Estimated {date}', { date: new Date(eta.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }) });
       const detail = $('p2p-eta-detail'); // in the tip, dex.html
-      if (detail) detail.textContent = `${eta.blocks.toLocaleString('en-US')} blocks to go × ${(eta.msPerBlock / 60000).toFixed(1)} minutes, the average block time of the last ${ETA_WINDOW.toLocaleString('en-US')} blocks.`;
+      if (detail) {
+        detail.textContent = T('{blocks} blocks to go × {minutes} minutes, the average block time of the last {window} blocks.', {
+          blocks: eta.blocks.toLocaleString('en-US'), minutes: (eta.msPerBlock / 60000).toFixed(1), window: ETA_WINDOW.toLocaleString('en-US'),
+        });
+      }
     }
     // Sellers type their own price: wANET's price is shown for comparison, never filled in as the price of native ANET.
     $('p2p-ref').textContent = ui.price && root.AnetWanet ? root.AnetWanet.fmtUsd(ui.price.priceUsd) : '—';
@@ -835,18 +950,18 @@
       const diff = (Number(offer.price_usd) / ui.price.priceUsd - 1) * 100;
       if (Number.isFinite(diff)) text += ` <span class="p2p-diff">${diff >= 0 ? '+' : '−'}${Math.abs(diff).toFixed(1)}%</span>`;
     }
-    return text;
+    return ltr(text);
   }
 
   function renderOffers() {
     const body = $('p2p-offers');
     if (!ui.marketLoaded) return;
     if (!ui.offersOk && !ui.offers.length) {
-      body.innerHTML = '<li class="table-empty">Offers are unavailable right now.</li>';
+      body.innerHTML = `<li class="table-empty">${H('Offers are unavailable right now.')}</li>`;
       return;
     }
     if (!ui.offers.length) {
-      body.innerHTML = '<li class="table-empty">No open offers yet.</li>';
+      body.innerHTML = `<li class="table-empty">${H('No open offers yet.')}</li>`;
       return;
     }
     const mine = ui.me && ui.me.wallet;
@@ -854,13 +969,13 @@
       // An older offer listing USDC is bought in USDT or wANET only.
       const assets = o.assets.filter((a) => ASSETS.includes(a));
       const action = o.seller_wallet === mine
-        ? '<span class="pill">Yours</span>'
-        : `<button class="btn btn-primary btn-sm" type="button" data-buy="${esc(o.id)}"${live() && assets.length ? '' : ' disabled'}>Buy</button>`;
+        ? `<span class="pill">${H('Yours')}</span>`
+        : `<button class="btn btn-primary btn-sm" type="button" data-buy="${esc(o.id)}"${live() && assets.length ? '' : ' disabled'}>${H('Buy')}</button>`;
       return `
         <li class="p2p-offer">
           <div class="p2p-offer-main">
             <div class="p2p-price">${priceText(o)}</div>
-            <div class="p2p-sub">${esc(anet(o.amount_ants, 4))} ANET (L1) · min ${esc(anet(o.min_ants, 4))}</div>
+            <div class="p2p-sub">${H('{amount} ANET (L1) · min {min}', { amount: anet(o.amount_ants, 4), min: anet(o.min_ants, 4) })}</div>
           </div>
           <div class="p2p-offer-side"><div class="p2p-asset-chips">${assets.map((a) => assetChipHtml(a)).join('')}</div>${action}</div>
         </li>`;
@@ -872,17 +987,24 @@
     if (!offer) return;
     if (!signedIn() && !(await connectOrInstall())) return;
     ui.buying = offer;
-    $('p2p-buy-title').textContent = `Buy from ${short(offer.seller_wallet)}`;
     $('p2p-buy-asset').innerHTML = offer.assets.filter((a) => ASSETS.includes(a)).map((a) => `<option value="${a}">${esc(LABEL[a])}</option>`).join('');
     $('p2p-buy-amount').value = anet(offer.min_ants).replace(/,/g, '');
-    $('p2p-buy-range').textContent = `${anet(offer.min_ants, 4)} to ${anet(offer.amount_ants, 4)}`;
-    $('p2p-buy-from').textContent = ui.evm ? `From ${short(ui.evm)} · BNB Chain` : '';
-    $('p2p-buy-from').hidden = !ui.evm;
+    renderBuyHead();
     setStatus('p2p-buy-status', '');
     $('p2p-offers').hidden = true;
     $('p2p-buy').hidden = false;
     renderTotal();
     $('p2p-buy-amount').focus();
+  }
+
+  // The offer being bought: its seller, its range and the paying account.
+  function renderBuyHead() {
+    const offer = ui.buying;
+    if (!offer) return;
+    $('p2p-buy-title').textContent = T('Buy from {seller}', { seller: short(offer.seller_wallet) });
+    $('p2p-buy-range').textContent = T('{min} to {max}', { min: anet(offer.min_ants, 4), max: anet(offer.amount_ants, 4) });
+    $('p2p-buy-from').textContent = ui.evm ? T('From {account} · BNB Chain', { account: short(ui.evm) }) : '';
+    $('p2p-buy-from').hidden = !ui.evm;
   }
 
   function closeBuy() {
@@ -916,33 +1038,33 @@
     const session = account ? null : walletSession();
     if (!account && !session) {
       const main = root.anet
-        ? `<button class="btn btn-primary" type="button" data-p2p="connect"${ui.connecting ? ' disabled' : ''}>Connect ANET Core Wallet</button>`
-        : `<a class="btn btn-primary" href="${CORE_WALLET_STORE}" target="_blank" rel="noopener noreferrer">Install ANET Core Wallet</a>`;
+        ? `<button class="btn btn-primary" type="button" data-p2p="connect"${ui.connecting ? ' disabled' : ''}>${H('Connect ANET Core Wallet')}</button>`
+        : `<a class="btn btn-primary" href="${CORE_WALLET_STORE}" target="_blank" rel="noopener noreferrer">${H('Install ANET Core Wallet')}</a>`;
       box.innerHTML = `
         <div class="p2p-connect">${main}${tip('tip-p2p-connect', 'About ANET Core Wallet')}</div>
-        <p class="p2p-alt">or <button class="link-btn" type="button" data-p2p="account">Continue with A Network</button></p>`;
+        <p class="p2p-alt">${H('or')} <button class="link-btn" type="button" data-p2p="account">${H('Continue with A Network')}</button></p>`;
       return;
     }
     const wallet = session ? session.wallet : ui.me ? ui.me.wallet || '' : null;
     const l1 = wallet
-      ? `<a class="addr" href="${L1}/explorer/accounts/${encodeURIComponent(wallet)}" target="_blank" rel="noopener" title="${esc(wallet)}">${esc(short(wallet))}</a>`
-      : `<span class="p2p-sub">${wallet == null ? '…' : 'No ANET wallet yet'}</span>`;
-    const spendable = session && ui.spendable != null ? `<span class="p2p-sub">${esc(anet(ui.spendable, 4))} spendable</span>` : '';
+      ? `<a class="addr" href="${L1}/explorer/accounts/${encodeURIComponent(wallet)}" target="_blank" rel="noopener" title="${esc(wallet)}" dir="ltr">${esc(short(wallet))}</a>`
+      : `<span class="p2p-sub">${wallet == null ? '…' : H('No ANET wallet yet')}</span>`;
+    const spendable = session && ui.spendable != null ? `<span class="p2p-sub">${H('{amount} spendable', { amount: anet(ui.spendable, 4) })}</span>` : '';
     const evm = ui.evm
-      ? `<span class="addr" title="${esc(ui.evm)}">${esc(short(ui.evm))}</span>`
-      : '<button class="btn btn-outline btn-sm" type="button" data-p2p="evm">Connect</button>';
+      ? `<span class="addr" title="${esc(ui.evm)}" dir="ltr">${esc(short(ui.evm))}</span>`
+      : `<button class="btn btn-outline btn-sm" type="button" data-p2p="evm">${H('Connect')}</button>`;
     box.innerHTML = `
       <div class="p2p-me">
         <dl class="p2p-me-rows">
           <div><dt>ANET (L1)</dt><dd>${l1}${spendable}</dd></div>
           <div><dt>BNB Chain</dt><dd>${evm}</dd></div>
         </dl>
-        ${session ? '<button class="btn btn-ghost btn-sm" type="button" data-p2p="disconnect">Disconnect</button>' : ''}
+        ${session ? `<button class="btn btn-ghost btn-sm" type="button" data-p2p="disconnect">${H('Disconnect')}</button>` : ''}
       </div>`;
   }
 
   function renderPriceUnit() {
-    $('p2p-sell-price-lbl').textContent = $('p2p-sell-asset').value === 'WANET' ? 'wANET per ANET' : 'USD per ANET';
+    $('p2p-sell-price-lbl').textContent = T($('p2p-sell-asset').value === 'WANET' ? 'wANET per ANET' : 'USD per ANET');
   }
 
   /** Fills the form once with the seller's live offer, to update it. */
@@ -966,11 +1088,11 @@
     const to = $('p2p-sell-to');
     const say = (html) => { note.innerHTML = html; note.hidden = !html; };
     $('p2p-sell-close').hidden = !(me && me.offer);
-    button.textContent = me && me.offer ? 'Update' : 'Publish';
+    button.textContent = T(me && me.offer ? 'Update' : 'Publish');
     if (!me) {
       payout.hidden = true;
       to.hidden = false;
-      to.innerHTML = `<span class="p2p-sub">${signedIn() ? '…' : 'Connect your wallet first'}</span>`;
+      to.innerHTML = `<span class="p2p-sub">${signedIn() ? '…' : H('Connect your wallet first')}</span>`;
       say('');
       button.disabled = false;
       return;
@@ -981,19 +1103,19 @@
     if (walletOnly) {
       // Shown, never typed: the BNB Chain account connected in this browser.
       to.innerHTML = ui.evm
-        ? `<span class="addr" title="${esc(ui.evm)}">${esc(short(ui.evm))}</span>`
-        : '<button class="btn btn-outline btn-sm" type="button" data-p2p="evm">Connect BNB Chain</button>';
+        ? `<span class="addr" title="${esc(ui.evm)}" dir="ltr">${esc(short(ui.evm))}</span>`
+        : `<button class="btn btn-outline btn-sm" type="button" data-p2p="evm">${H('Connect BNB Chain')}</button>`;
     } else {
       // Keeps the seller's choice across refreshes; else the offer's address, else the first linked wallet.
       const chosen = payout.value;
       payout.innerHTML = linked.length
         ? linked.map((a) => `<option value="${esc(a)}">${esc(short(a))}</option>`).join('')
-        : '<option value="">Link one in the Member Portal</option>';
+        : `<option value="">${H('Link one in the Member Portal')}</option>`;
       payout.value = linked.includes(chosen) ? chosen : me.offer && linked.includes(me.offer.payout_address) ? me.offer.payout_address : linked[0] || '';
     }
-    if (!me.can_sell) say(esc(!me.wallet ? 'Create your ANET wallet in the A Network app first.' : walletOnly ? 'No spendable ANET (L1) to sell.' : 'No ANET (L1) to sell yet.'));
-    else if (!walletOnly && !linked.length) say('Link a payout wallet in the <a href="/portal.html">Member Portal</a>.');
-    else if (me.offer) say(esc(`Your offer: ${anet(me.offer.amount_ants, 4)} ANET (L1) left`));
+    if (!me.can_sell) say(H(!me.wallet ? 'Create your ANET wallet in the A Network app first.' : walletOnly ? 'No spendable ANET (L1) to sell.' : 'No ANET (L1) to sell yet.'));
+    else if (!walletOnly && !linked.length) say(HM('Link a payout wallet in the <a href="/portal.html">Member Portal</a>.'));
+    else if (me.offer) say(H('Your offer: {amount} ANET (L1) left', { amount: anet(me.offer.amount_ants, 4) }));
     else say('');
     button.disabled = !me.can_sell || (!walletOnly && !linked.length);
     fillSell(me.offer);
@@ -1052,24 +1174,24 @@
       return;
     }
     if (!ui.trades.length) {
-      list.innerHTML = '<li class="table-empty">No trades yet.</li>';
+      list.innerHTML = `<li class="table-empty">${H('No trades yet.')}</li>`;
       return;
     }
     list.innerHTML = ui.trades.map((t) => {
       const [label, tone] = (STATUS[t.status] || {})[t.role] || [t.status, ''];
       const [need, action, text, warn] = nextStep(t);
-      const counterpart = t.role === 'buyer' ? `from ${short(t.seller_wallet)}` : `to ${short(t.buyer_wallet)}`;
+      const counterpart = t.role === 'buyer' ? H('from {wallet}', { wallet: short(t.seller_wallet) }) : H('to {wallet}', { wallet: short(t.buyer_wallet) });
       const button = action
-        ? `<button class="btn ${action === 'backup' ? 'btn-outline' : 'btn-primary'} btn-sm" type="button" data-act="${action}" data-id="${esc(t.id)}">${esc(text)}</button>`
+        ? `<button class="btn ${action === 'backup' ? 'btn-outline' : 'btn-primary'} btn-sm" type="button" data-act="${action}" data-id="${esc(t.id)}">${H(text)}</button>`
         : '';
       return `
         <li class="p2p-trade">
           <div class="p2p-trade-main">
-            <strong>${t.role === 'buyer' ? 'Buy' : 'Sell'} ${esc(anet(t.ants, 4))} ANET (L1)</strong>
-            <div class="p2p-sub">${esc(fromUnits(t.token_amount, 18, 4))} ${esc(LABEL[t.asset] || t.asset)} · <span class="nowrap">${esc(counterpart)}</span></div>
+            <strong>${H(t.role === 'buyer' ? 'Buy {amount} ANET (L1)' : 'Sell {amount} ANET (L1)', { amount: anet(t.ants, 4) })}</strong>
+            <div class="p2p-sub">${ltr(`${esc(fromUnits(t.token_amount, 18, 4))} ${esc(LABEL[t.asset] || t.asset)}`)} · <span class="nowrap">${counterpart}</span></div>
           </div>
-          <span class="pill ${tone}">${esc(label)}</span>
-          ${need ? `<div class="p2p-next${warn ? ' p2p-warn' : ''}"><span>${esc(need)}</span>${button}</div>` : ''}
+          <span class="pill ${tone}">${H(label)}</span>
+          ${need ? `<div class="p2p-next${warn ? ' p2p-warn' : ''}"><span>${H(need)}</span>${button}</div>` : ''}
         </li>`;
     }).join('');
   }
@@ -1090,7 +1212,7 @@
       const wallet = ui.me && ui.me.wallet;
       if (!wallet) throw new Error('Your ANET wallet did not load. Refresh the page and try again.');
       quoteTimelock(quote, offer, asset, ants, wallet, nowS());
-      if (quote.vesting && !root.confirm('Part of this ANET (L1) is still vesting (AIP-2). It stays locked in your wallet until its unlock dates, which the seller\'s Layer 1 lock will show. Pay for it?')) {
+      if (quote.vesting && !root.confirm(ask('Part of this ANET (L1) is still vesting (AIP-2). It stays locked in your wallet until its unlock dates, which the seller\'s Layer 1 lock will show. Pay for it?'))) {
         setStatus('p2p-buy-status', 'Not paid.');
         return;
       }
@@ -1233,7 +1355,7 @@
     if (unlocks.length) {
       const dates = unlocks.map((u) => `${anet(u.ants, 4)} on ${new Date(Number(u.unlock_ms)).toISOString().slice(0, 10)}`).join(', ');
       if (!manual) throw new Error(`This lock holds ANET (L1) still vesting (${dates}). Open the trade and press Claim to accept it.`);
-      if (!root.confirm(`This ANET (L1) is still vesting and keeps its unlock dates: ${dates}. Claim it?`)) return false;
+      if (!root.confirm(ask(`This ANET (L1) is still vesting and keeps its unlock dates: ${dates}. Claim it?`))) return false;
     }
     await apiFetch('/htlc/claim', { method: 'POST', body: JSON.stringify({ id: trade.l1_lock_id, preimage: record.secret }) });
     return true;
@@ -1286,7 +1408,9 @@
   /* ── Tab ── */
 
   async function open() {
-    if (!ui.mounted) mount();
+    // The language first (its words may have to load), once, however many times the tab opens meanwhile.
+    if (!ui.starting) ui.starting = startLanguage().catch(() => {}).then(() => { if (!ui.mounted) mount(); });
+    await ui.starting;
     renderMine();
     await Promise.allSettled([loadMarket(), loadMine(), readEvm()]);
     if (!ui.timer) {

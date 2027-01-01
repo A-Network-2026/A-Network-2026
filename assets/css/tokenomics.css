@@ -16,14 +16,14 @@
 .tok-donut .tok-track { stroke: var(--soft); }
 .tok-center { position: absolute; inset: 0; display: grid; place-content: center; gap: 2px; padding: 0 17%; text-align: center; pointer-events: none; }
 .tok-center b { font-size: 16px; font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.tok-center span { font-size: 12px; line-height: 1.25; color: var(--muted); }
+.tok-center span { font-size: 13px; line-height: 1.25; color: var(--muted); }
 .tok-legend { width: 100%; margin: 0; padding: 0; list-style: none; }
 .tok-legend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 6px 0; border-top: 1px solid var(--line); }
 .tok-legend li:first-child { border-top: 0; }
 .tok-swatch { width: 12px; height: 12px; background: var(--line-2); border-radius: 4px; }
 .tok-val { display: grid; justify-items: end; text-align: right; font-variant-numeric: tabular-nums; }
 .tok-val b { font-weight: 700; }
-.tok-val small { font-size: 12.5px; color: var(--muted); }
+.tok-val small { font-size: 13px; color: var(--muted); }
 .tok-zero { color: var(--muted); }
 .tok-zero .tok-swatch { background: none; border: 1.5px solid var(--line-2); }
 .tok-pair { display: grid; gap: 22px; margin-top: 14px; }
@@ -35,7 +35,7 @@
 .tok-kv tr:first-child > * { border-top: 0; }
 .tok-kv th { width: 46%; padding-right: 12px; font-weight: 500; color: var(--muted); text-align: left; }
 .tok-kv td { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
-.tok-kv td small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.tok-kv td small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
 .tok-kv .tok-sub th { padding-left: 18px; font-size: 14px; }
 .tok-kv .tok-na, .tok-na { font-weight: 500; color: var(--muted); }
 .tok-more { margin-top: 14px; border-top: 1px solid var(--line); }
@@ -44,7 +44,7 @@
 .tok-more .hint { margin: 10px 0 0; }
 .tok-total td { font-weight: 700; }
 .tok-links { margin-top: 10px; }
-.tok-links .row-sub { font-size: 12.5px; }
+.tok-links .row-sub { font-size: 13px; }
 
 /* ── Pending entitlements: informational, kept apart from the supply ── */
 .tok-pending { background: var(--soft-2); border-style: dashed; border-color: var(--line-2); box-shadow: none; }
@@ -56,7 +56,7 @@
 .tok-emission { margin: 0; }
 .tok-emission-chart { width: 100%; min-height: 240px; }
 .tok-emission-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-.tok-emission-chart text { font: 11px var(--font); fill: var(--muted); }
+.tok-emission-chart text { font: 13px var(--font); fill: var(--muted); }
 .tok-emission-chart .tok-cap-label { fill: var(--red); }
 .tok-emission-chart .tok-axis-c { fill: var(--green); }
 .tok-emission-chart .tok-now-label { font-weight: 650; fill: var(--amber); }

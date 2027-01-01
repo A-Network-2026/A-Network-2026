@@ -448,10 +448,11 @@
   function renderEmission() {
     const host = $('tk-emission-chart');
     const rows = emissionTable();
-    const W = Math.round(Math.min(Math.max(host.clientWidth || 640, 280), 960));
+    // Drawn 1:1 at the container's width, so the 13px labels are never scaled down on phones.
+    const W = Math.round(Math.min(Math.max(host.clientWidth || 640, 240), 960));
     const narrow = W < 520;
     const H = narrow ? 240 : 290;
-    const pad = { l: narrow ? 50 : 60, r: narrow ? 36 : 48, t: 8, b: 30 };
+    const pad = { l: 60, r: narrow ? 36 : 48, t: 8, b: 30 };
     const xMax = 80000000000;
     const X = (s) => pad.l + (Math.min(Number(s), xMax) / xMax) * (W - pad.l - pad.r);
     // Headroom above both lines keeps the top band free for the labels.

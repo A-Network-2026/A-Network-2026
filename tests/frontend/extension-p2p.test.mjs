@@ -202,8 +202,10 @@ const P2P = 'https://api.a-network.net/p2p';
 const USDT_AMOUNT = 10_180_000_000_000_000_000n;
 const json = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
 const tick = () => new Promise((resolve) => setImmediate(resolve));
+const P2P_VIEWS = ['view-p2p', 'view-p2p-confirm', 'view-p2p-secret', 'view-p2p-recover']; // popup.html's .view.p2p
 
-async function bootApp({ wallet = SELLER, evm = SELLER_EVM, api = {}, l1 = {}, follower = {}, lock = null, apiDown = false, app = true, storage = memoryStorage(), allowance = 10n ** 24n, receipt = { status: '0x1', logs: [] } } = {}) {
+// `i18n`: popup.html's lib/p2p-i18n.js with the language files `langs`, the phone's languages and a choice saved before.
+async function bootApp({ wallet = SELLER, evm = SELLER_EVM, api = {}, l1 = {}, follower = {}, lock = null, apiDown = false, app = true, storage = memoryStorage(), allowance = 10n ** 24n, receipt = { status: '0x1', logs: [] }, i18n = null } = {}) {
   const els = {};
   let n = 0;
   const element = (id) => (els[id] ||= {
@@ -212,7 +214,8 @@ async function bootApp({ wallet = SELLER, evm = SELLER_EVM, api = {}, l1 = {}, f
     set textContent(v) { this.text = String(v); this.children = []; },
     addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); },
     appendChild(c) { this.children.push(c); }, append(...c) { this.children.push(...c); },
-    setAttribute() {}, getAttribute() { return null; }, classList: { toggle() {}, add() {}, remove() {} },
+    attrs: {}, setAttribute(name, value) { this.attrs[name] = String(value); }, getAttribute(name) { return name in this.attrs ? this.attrs[name] : null; },
+    classList: { toggle() {}, add() {}, remove() {} },
   });
   const calls = { fetch: [], actions: [], transfers: [], signedTx: [], savedAtBroadcast: [] };
   const ready = [];
@@ -263,10 +266,11 @@ async function bootApp({ wallet = SELLER, evm = SELLER_EVM, api = {}, l1 = {}, f
   const pick = (keys) => Object.fromEntries((Array.isArray(keys) ? keys : [keys]).filter((k) => k in local).map((k) => [k, local[k]]));
   const ctx = vm.createContext({
     document: {
-      getElementById: element, querySelectorAll: () => [], createElement: (tag) => Object.assign(element(`new-${n++}`), { tagName: tag.toUpperCase() }),
+      getElementById: element, querySelectorAll: (sel) => (i18n && sel === '.view.p2p' ? P2P_VIEWS.map(element) : []), createElement: (tag) => Object.assign(element(`new-${n++}`), { tagName: tag.toUpperCase() }),
       createElementNS: (_ns, tag) => element(`${tag}-${n++}`), addEventListener: (type, fn) => { if (type === 'DOMContentLoaded') ready.push(fn); },
     },
-    fetch, console, Promise, URL, TextEncoder, TextDecoder, crypto: globalThis.crypto, localStorage: storage, navigator: { clipboard: { writeText: async () => {} } },
+    fetch, console, Promise, URL, TextEncoder, TextDecoder, crypto: globalThis.crypto, localStorage: storage,
+    navigator: { clipboard: { writeText: async () => {} }, ...(i18n ? { languages: i18n.languages || [], language: (i18n.languages || [])[0] } : {}) },
     setTimeout: (fn, ms) => { const t = setTimeout(fn, Math.min(ms, 2)); t.unref(); return t; }, clearTimeout, confirm: () => true,
     chrome: { runtime: { sendMessage: async () => ({}) }, storage: { local: { get: async (k) => pick(k), set: async (o) => { Object.assign(local, o); } } } },
   });
@@ -275,7 +279,9 @@ async function bootApp({ wallet = SELLER, evm = SELLER_EVM, api = {}, l1 = {}, f
   ctx.AnetKeyring = keyring;
   if (app) ctx.AnetApp = { bio: async () => ({ enabled: false }) };
   element('trade-p2p').hidden = true;
-  for (const file of ['lib/network-fee.js', 'lib/wallet-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/p2p.js', 'lib/evm-history.js', 'lib/prices.js', 'popup.js', 'p2p.js']) {
+  if (i18n && i18n.saved) storage.setItem('anet:p2p:lang', i18n.saved);
+  const words = i18n ? ['lib/p2p-i18n.js', ...(i18n.langs || []).map((code) => `lib/p2p-i18n-${code}.js`)] : [];
+  for (const file of ['lib/network-fee.js', 'lib/wallet-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/p2p.js', ...words, 'lib/evm-history.js', 'lib/prices.js', 'popup.js', 'p2p.js']) {
     vm.runInContext(read(`anet-extension/${file}`), ctx, { filename: file });
   }
   for (const fn of ready) await fn(); // DOMContentLoaded: popup.js, then p2p.js
@@ -502,4 +508,69 @@ test('app: Sell publishes spendable ANET only, paid to the wallet\'s own BNB Cha
   await a.click('pc-ok');
   await a.until(() => !a.els['pc-done'].hidden, 'done');
   assert.deepEqual(a.posted('/p2p/offers').map((f) => f.body), [{ amount_ants: '100000000', min_ants: '100000000', price_usd: '10.18', price_wanet: null, assets: ['USDT'], payout_address: SELLER_EVM }]);
+});
+
+/* ── The P2P screens in the user's language (lib/p2p-i18n.js and its language files, as popup.html loads them) ── */
+
+test('app: the P2P screens speak the phone\'s language, right to left in Arabic; the picker\'s choice is kept in the wallet\'s storage', async () => {
+  const views = (a) => P2P_VIEWS.map((id) => [a.els[id].attrs.lang, a.els[id].attrs.dir]);
+  const a = await bootApp({ i18n: { langs: ['ar', 'ru'], languages: ['ar-EG', 'en-US'] } });
+  assert.deepEqual(views(a), P2P_VIEWS.map(() => ['ar', 'rtl']));
+  assert.equal(a.els['p2p-lang'].value, 'ar');
+  assert.equal(a.el('p2p-lang-box').hidden, false);
+  assert.equal(a.storage.getItem('anet:p2p:lang'), null, 'the phone\'s language is not saved as a choice');
+
+  a.els['p2p-lang'].value = 'ru';
+  for (const fn of a.els['p2p-lang'].listeners.change) await fn({});
+  assert.equal(a.storage.getItem('anet:p2p:lang'), 'ru');
+  assert.deepEqual(views(a), P2P_VIEWS.map(() => ['ru', 'ltr']));
+
+  // The saved choice wins over the phone's language; a language not offered is English.
+  const saved = await bootApp({ i18n: { langs: ['ar', 'ru'], languages: ['ar'], saved: 'ru' } });
+  assert.deepEqual(views(saved), P2P_VIEWS.map(() => ['ru', 'ltr']));
+  const de = await bootApp({ i18n: { langs: ['ru'], languages: ['de-DE'] } });
+  assert.deepEqual(views(de), P2P_VIEWS.map(() => ['en', 'ltr']));
+  // Without the dictionary: English, and no picker.
+  const none = await bootApp();
+  assert.equal(none.els['p2p-lang-box'].hidden, true);
+});
+
+test('app: in Arabic the payout check is unchanged: the warning translated with its English original under it, nothing signed', async () => {
+  const trade = sellerTrade();
+  const a = await bootApp({ lock: buyerLock({ recipient: BUYER_EVM }), l1: l1Node(), api: { 'GET /trades/mine': { trades: [trade] } }, i18n: { langs: ['ar'], languages: ['ar'] } });
+  a.session();
+  a.screen.act('accept', trade, 'p2p');
+  await a.until(() => a.els['p2p-trades-info'].textContent, 'an answer');
+  const info = a.els['p2p-trades-info'];
+  assert.equal(info.text, 'هذه الصفقة تدفع إلى عنوان آخر. لا توافق عليها.');
+  const [en] = info.children;
+  assert.deepEqual([en.className, en.attrs.lang, en.attrs.dir, en.textContent], ['p2p-en', 'en', 'ltr', 'This trade pays another address. Do not approve it.']);
+  assert.notEqual(a.view(), 'view-p2p-confirm', 'nothing to confirm');
+  assert.deepEqual([a.calls.actions, a.calls.transfers, a.posted('/htlc/lock')], [[], [], []]);
+});
+
+test('app: in Russian the confirm screen says what is signed, with its English original, and signs only after Confirm', async () => {
+  const trade = sellerTrade();
+  const a = await bootApp({
+    lock: buyerLock(), l1: l1Node(), i18n: { langs: ['ru'], languages: ['ru-RU'] },
+    api: { 'GET /trades/mine': { trades: [trade] }, 'POST /trades/7/l1-lock': { trade: { ...trade, status: 'locked' } } },
+  });
+  const w = a.ctx.AnetP2PI18n.words('ru');
+  a.session();
+  a.screen.act('accept', trade, 'p2p');
+  await a.until(() => a.view() === 'view-p2p-confirm', 'the confirm screen');
+  assert.equal(a.els['pc-title'].textContent, w.cLockAnetTitle);
+  assert.equal(a.els['pc-note'].text, w.cLockAnetNote);
+  assert.equal(a.els['pc-note'].children[0].textContent, 'The buyer claims it with the swap secret, which then pays you on BNB Chain. If not claimed, it comes back to you.');
+  const rows = a.rows();
+  assert.equal(rows[w.rYouLock], '1 ANET (L1)');
+  assert.equal(rows[w.paidTo], `0x56f460…002ed0\n${w.vYours}`);
+  assert.equal(rows[w.rClaimBy], w.vBlock.replace('{block}', '60,073'));
+  assert.deepEqual([a.calls.actions, a.posted('/htlc/lock')], [[], []], 'nothing signed or sent before Confirm');
+  await a.click('pc-ok');
+  await a.until(() => !a.els['pc-done'].hidden, 'done');
+  assert.equal(a.els['pc-info'].className, 'info ok', a.els['pc-info'].textContent);
+  assert.deepEqual(a.calls.actions.map((x) => [x.type, x.payload.amount_ants, x.payload.recipient]), [['htlc_lock', '100000000', WALLET]]);
+  const order = a.calls.fetch.filter((f) => f.method === 'POST' && !f.url.startsWith('https://rpc.')).map((f) => f.url.replace(/^https:\/\/[^/]+/, ''));
+  assert.deepEqual(order, ['/htlc/lock', '/transactions', '/p2p/trades/7/l1-lock'], 'the same steps as in English');
 });

@@ -337,3 +337,13 @@ body.privacy .private { filter: blur(7px); user-select: none; }
 .p2p-next span { flex: 1 1 140px; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
 .p2p-next.warn span { color: var(--red); font-weight: 600; }
 #p2p-secret-box { white-space: pre-wrap; word-break: break-all; font-size: 13px; }
+
+/* P2P in the user's language (lib/p2p-i18n.js): the picker in the header, the English original under a safety message,
+   and Arabic and Urdu right to left with amounts, addresses and symbols left to right */
+.p2p-lang { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-size: 14px; }
+.p2p-lang select { width: auto; field-sizing: content; max-width: 150px; padding: 7px 10px; font-size: 14px; font-weight: 600; color: var(--text); background: var(--soft); border-color: transparent; border-radius: 999px; cursor: pointer; }
+.p2p-en { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; line-height: 1.4; opacity: 0.85; }
+.p2p[dir="rtl"] .tip, .p2p[dir="rtl"] .p2p-en { text-align: right; }
+.p2p[dir="rtl"] .btn.back { padding-left: 4px; padding-right: 0; }
+.p2p[dir="rtl"] .rows dd { text-align: left; unicode-bidi: plaintext; }
+.p2p[dir="rtl"] #p2p-secret-box, .p2p[dir="rtl"] #p2p-import-text { direction: ltr; text-align: left; }

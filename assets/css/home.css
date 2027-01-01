@@ -80,7 +80,7 @@
 .home-actions > .btn:first-child { grid-column: 1 / -1; }
 .addr-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; font-size: 14px; }
 .addr-row .row-label { font-size: 13px; }
-.addr-row code { min-width: 0; font-size: 12.5px; color: var(--text); }
+.addr-row code { min-width: 0; font-size: 13px; color: var(--text); }
 .token-card .addr-row { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .addr-row a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; }
 
@@ -165,12 +165,12 @@
 .ants-hover-head .avatar { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; padding: 6px; background: var(--blue-soft); border-radius: 50%; }
 .ants-hover-head .avatar svg { display: block; width: 100%; height: 100%; }
 .ants-hover-head .title { font-size: 14px; line-height: 1.3; font-weight: 700; }
-.ants-hover-head .sub { font-size: 12px; line-height: 1.3; color: var(--muted); }
+.ants-hover-head .sub { font-size: 13px; line-height: 1.3; color: var(--muted); }
 .ants-hover-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .ants-hover-stat { padding: 6px 10px; background: var(--soft-2); border-radius: var(--radius-xs); }
-.ants-hover-stat small { display: block; font-size: 12px; color: var(--label); }
+.ants-hover-stat small { display: block; font-size: 13px; color: var(--label); }
 .ants-hover-stat strong { display: block; font-size: 15px; font-weight: 700; color: var(--blue-2); font-variant-numeric: tabular-nums; }
-.ants-hover-card p { display: none; margin: 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.ants-hover-card p { display: none; margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
 
 .ants-map-kpi { min-width: 0; padding: 14px 16px; background: var(--soft-2); border: 1px solid var(--line); border-radius: var(--radius-md); }
 .ants-map-total { grid-area: total; }
@@ -179,7 +179,7 @@
 .home .ants-map-kpi h3 { font-size: 14px; font-weight: 600; color: var(--label); letter-spacing: 0; }
 .ants-total { margin-top: 2px; font-size: 34px; line-height: 1.15; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .ants-map-kpi .tiny { margin-top: 4px; font-size: 13px; color: var(--muted); }
-.ants-updated-at { display: block; margin-top: 4px; font-size: 12.5px; color: var(--label); }
+.ants-updated-at { display: block; margin-top: 4px; font-size: 13px; color: var(--label); }
 .home .ants-map-detail h3 { font-size: 16px; font-weight: 700; color: var(--text); }
 #antsDetailMeta { margin-top: 4px; font-size: 13px; color: var(--label); overflow-wrap: anywhere; }
 #antsDetailBody { margin-top: 6px; font-size: 14px; color: var(--muted); }
@@ -212,7 +212,7 @@
 .milestone strong { display: block; }
 .milestone .tip-btn { margin: -10px -8px -10px 0; color: currentColor; opacity: 0.8; }
 .layers .row-main { justify-items: start; gap: 4px; }
-.layers .chip { min-height: 24px; padding: 2px 10px; font-size: 12.5px; white-space: normal; }
+.layers .chip { min-height: 24px; padding: 2px 10px; font-size: 13px; white-space: normal; }
 .road { margin: 0; padding: 0; list-style: none; }
 .road li { position: relative; display: grid; gap: 1px; padding: 0 0 18px 34px; }
 .road li::before { content: ""; position: absolute; top: 3px; left: 4px; width: 16px; height: 16px; background: var(--panel); border: 2px solid var(--line-2); border-radius: 50%; }
@@ -220,7 +220,7 @@
 .road li:last-child { padding-bottom: 0; }
 .road li:last-child::after { display: none; }
 .road li.is-active::before { background: var(--green); border-color: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
-.road-label { font-size: 12.5px; font-weight: 600; color: var(--label); }
+.road-label { font-size: 13px; font-weight: 600; color: var(--label); }
 .road li.is-active .road-label { color: var(--green); }
 .road-title { font-size: 15px; font-weight: 650; }
 .compare { display: grid; gap: 10px; margin-top: 12px; }

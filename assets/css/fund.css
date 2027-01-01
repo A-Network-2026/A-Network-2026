@@ -2,7 +2,7 @@
 .fund { max-width: 720px; }
 .fund .card { margin-top: 16px; }
 .fund-form input[type="text"] { margin-bottom: 12px; }
-.fund-check { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-weight: 500; cursor: pointer; }
+.fund-check { display: flex; align-items: center; gap: 10px; min-height: 40px; margin: -10px 0 6px; font-weight: 500; cursor: pointer; } /* 40px tap target, same spacing */
 .fund-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
 .fund-center { text-align: center; }
 .fund-good { color: var(--green); }
@@ -20,8 +20,8 @@ pre.fund-mono { white-space: pre-wrap; }
 .fund-actions .btn { flex: 1 1 auto; }
 .fund-status { margin-top: 12px; }
 .fund-more, .fund-faq { margin-top: 12px; border-top: 1px solid var(--line); }
-.fund-more > summary, .fund-faq > summary { padding: 14px 0 0; font-weight: 600; cursor: pointer; }
-.fund-more[open] > summary { margin-bottom: 12px; }
+.fund-more > summary, .fund-faq > summary { margin-bottom: -2px; padding: 14px 0 2px; font-weight: 600; cursor: pointer; } /* 40px tap target */
+.fund-more[open] > summary { margin-bottom: 10px; }
 .fund-more input { margin-bottom: 10px; }
 .fund-faq > p { margin: 8px 0 0; color: var(--muted); }
 .fund-faq:first-of-type { border-top: 0; }

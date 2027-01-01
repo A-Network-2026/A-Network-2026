@@ -2,7 +2,7 @@
 .pqc .page-hero h1 { max-width: 22ch; margin-inline: auto; }
 .pqc-index { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0; list-style: none; }
 .pqc-index a {
-  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 10px; border-radius: 999px;
   border: 1px solid var(--line-2); color: var(--text); font-size: 13px; text-decoration: none; background: var(--panel);
 }
 .pqc-index a:hover, .pqc-index a:focus-visible { border-color: var(--blue); color: var(--blue); }
@@ -120,7 +120,7 @@
 
 .pqc-faq details { border-top: 1px solid var(--line); padding: 10px 0; }
 .pqc-faq details:first-of-type { border-top: 0; }
-.pqc-faq summary { display: flex; justify-content: space-between; gap: 12px; cursor: pointer; font-weight: 600; list-style: none; }
+.pqc-faq summary { display: flex; justify-content: space-between; gap: 12px; margin: -8px 0; padding: 8px 0; cursor: pointer; font-weight: 600; list-style: none; } /* 40px tap target */
 .pqc-faq summary::-webkit-details-marker { display: none; }
 .pqc-faq summary::after { content: "+"; content: "+" / ""; color: var(--muted); font-weight: 400; font-size: 20px; line-height: 1; }
 .pqc-faq details[open] summary::after { content: "\2212"; content: "\2212" / ""; }

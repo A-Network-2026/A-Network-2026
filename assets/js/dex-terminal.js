@@ -823,7 +823,7 @@
     $('tm-chart-tooltip')?.remove();
     const chart = L.createChart(host, {
       autoSize: true,
-      layout: { background: { type: 'solid', color: c.bg }, textColor: c.muted, fontFamily: "'Roboto Mono', monospace", fontSize: 11, attributionLogo: true },
+      layout: { background: { type: 'solid', color: c.bg }, textColor: c.muted, fontFamily: "'Roboto Mono', monospace", fontSize: 13, attributionLogo: true },
       grid: { vertLines: { color: c.line }, horzLines: { color: c.line } },
       rightPriceScale: { borderColor: c.line, scaleMargins: { top: 0.08, bottom: 0.24 } },
       timeScale: { borderColor: c.line, timeVisible: true, secondsVisible: false, rightOffset: 5, barSpacing: 8, minBarSpacing: 2 },

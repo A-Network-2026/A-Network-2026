@@ -18,7 +18,7 @@
 .mk-card { position: relative; }
 .mk-card .zoom { position: relative; z-index: 1; }
 .mk-price { margin: 2px 0 0; font-size: 15px; font-weight: 700; color: var(--blue-2); font-variant-numeric: tabular-nums; }
-.mk-pending { margin: 2px 0 0; font-size: 12.5px; color: var(--amber); }
+.mk-pending { margin: 2px 0 0; font-size: 13px; color: var(--amber); }
 
 .mk-mine { margin-top: 6px; }
 .mk-mine .ng-grid:empty { display: none; }

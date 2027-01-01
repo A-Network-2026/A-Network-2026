@@ -104,6 +104,7 @@ a:hover { text-decoration: underline; }
 :focus-visible { outline: 3px solid rgba(47, 107, 255, 0.45); outline-offset: 2px; }
 img { max-width: 100%; }
 code, .mono { font-family: var(--mono); overflow-wrap: anywhere; }
+sup, sub { font-size: max(13px, 0.83em); line-height: 0; }
 .num { font-variant-numeric: tabular-nums; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .muted { color: var(--muted); }
@@ -239,6 +240,10 @@ code, .mono { font-family: var(--mono); overflow-wrap: anywhere; }
 .chip.bad, .chips > li.bad { color: var(--red); background: var(--red-soft); }
 .chip.plain, .chips > li.plain { color: var(--muted); background: var(--soft); }
 .chip.live::before, .chips > li.live::before { content: ""; width: 7px; height: 7px; background: currentColor; border-radius: 50%; }
+/* A chip that is a link: the whole chip is the link, with a 40px tap target */
+.chips > li > a:only-child { display: flex; align-items: center; min-height: 40px; margin: -9px -12px; padding: 0 12px; }
+/* A stand-alone text link with a 40px tap target: the padding widens the hit area, the margins keep the layout */
+.tap-link { padding: 13px 10px; margin: -13px -10px; }
 
 /* ── Cards (.ui-card is the same card for pages whose older stylesheet still styles .card) ── */
 .card, .ui-card {
@@ -278,7 +283,7 @@ code, .mono { font-family: var(--mono); overflow-wrap: anywhere; }
   place-items: center;
   width: 20px;
   height: 20px;
-  font: 700 12px/1 var(--font);
+  font: 700 13px/1 var(--font);
   border: 1.7px solid currentColor;
   border-radius: 50%;
 }
@@ -317,14 +322,14 @@ code, .mono { font-family: var(--mono); overflow-wrap: anywhere; }
 }
 .tip-close {
   position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 32px;
-  height: 32px;
-  padding: 0;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  padding: 4px; /* a 40px hit area around the 32px circle */
   font: 400 22px/1 var(--font);
   color: var(--muted);
-  background: var(--soft);
+  background: var(--soft) content-box;
   border: 0;
   border-radius: 50%;
   cursor: pointer;
@@ -408,7 +413,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 .data-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .data-table th {
   padding: 10px 14px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--label);
   text-align: left;
@@ -440,7 +445,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
 html.viewer-open { overflow: hidden; }
 .viewer { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--soft-2); }
 .viewer-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px; }
-.viewer-title { min-width: 0; margin: 0; overflow: hidden; font-size: 16px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.viewer-title { min-width: 0; margin: 0; font-size: 16px; font-weight: 650; overflow-wrap: anywhere; } /* the whole name and ID, also on phones */
 .viewer-stage { position: relative; flex: 1 1 auto; overflow: hidden; touch-action: none; cursor: zoom-in; -webkit-user-select: none; user-select: none; }
 .viewer-stage.zoomed { cursor: grab; }
 .viewer-stage.dragging { cursor: grabbing; }
@@ -455,7 +460,7 @@ html.viewer-open { overflow: hidden; }
 .footer-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
 .footer-groups nav { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .footer-title { margin: 0 0 4px; font-size: 13px; font-weight: 650; color: var(--text); }
-.footer-groups nav a { display: inline-flex; align-items: center; min-height: 38px; color: var(--muted); }
+.footer-groups nav a { display: inline-flex; align-items: center; min-width: 40px; min-height: 40px; color: var(--muted); }
 .footer-groups nav a:hover { color: var(--text); }
 .site-footer .app-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .footer-note, .footer-page-note { margin: 14px 0 0; font-size: 13px; color: var(--label); }
@@ -463,8 +468,8 @@ html.viewer-open { overflow: hidden; }
 
 /* App store badges; complete here so they render the same with or without assets/js/app-download.js */
 .site-footer .app-badge { display: inline-flex; flex-direction: column; justify-content: center; min-width: 136px; height: 42px; padding: 0 14px 0 12px; color: var(--text); font-family: var(--font); line-height: 1.1; white-space: nowrap; text-decoration: none; background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; }
-.site-footer .app-badge small { font-size: 9.5px; letter-spacing: 0.3px; text-transform: uppercase; color: var(--label); }
-.site-footer .app-badge b { font-size: 14px; font-weight: 600; color: inherit; }
+.site-footer .app-badge small { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--label); }
+.site-footer .app-badge b { font-size: 15px; font-weight: 600; color: inherit; }
 .site-footer .app-badge:hover, .site-footer .app-badge:focus-visible { border-color: var(--blue); background: var(--blue-soft); }
 
 /* ── Popovers instead of bottom sheets once there is room ── */
@@ -481,7 +486,7 @@ html.viewer-open { overflow: hidden; }
     box-shadow: var(--shadow-pop);
   }
   .tip::before { display: none; }
-  .tip-close { top: 10px; right: 10px; }
+  .tip-close { top: 6px; right: 6px; }
 }
 
 /* ── Tablet ── */

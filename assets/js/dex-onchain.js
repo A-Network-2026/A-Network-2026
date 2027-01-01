@@ -542,7 +542,7 @@
                 <input class="amount-input" id="oc-from-amount" type="number" placeholder="0.00" min="0" step="any" inputmode="decimal" aria-label="Amount to pay">
               </div>
               <div class="token-balance-row">
-                <span id="oc-from-balance" style="font-size:12px;color:var(--muted-2);">—</span>
+                <span id="oc-from-balance" style="font-size:13px;color:var(--muted-2);">—</span>
                 <span class="balance-max" id="oc-max-btn">MAX</span>
               </div>
             </div>
@@ -560,7 +560,7 @@
             </div>
 
             <div class="slippage-row" style="padding-top:4px;">
-              <label style="font-size:12px;color:var(--muted);">Slippage</label>
+              <label style="font-size:13px;color:var(--muted);">Slippage</label>
               <div class="slippage-btns" id="oc-slip-btns">
                 <button class="slip-btn" data-slip="0.5">0.5%</button>
                 <button class="slip-btn active" data-slip="2">2%</button>
@@ -589,7 +589,7 @@
                   <span class="oc-token-fixed">${tokenLogoHtml('ANET', 18)} ANET</span>
                   <input class="amount-input" id="oc-liq-anet" type="number" placeholder="0.00" min="0" step="any" inputmode="decimal" aria-label="ANET amount">
                 </div>
-                <div class="token-balance-row"><span id="oc-liq-anet-bal" style="font-size:12px;color:var(--muted-2);">—</span><span class="balance-max" id="oc-liq-anet-max">MAX</span></div>
+                <div class="token-balance-row"><span id="oc-liq-anet-bal" style="font-size:13px;color:var(--muted-2);">—</span><span class="balance-max" id="oc-liq-anet-max">MAX</span></div>
               </div>
               <div class="token-field">
                 <div class="token-field-label">BNB REQUIRED (auto, at pool ratio)</div>
@@ -597,16 +597,16 @@
                   <span class="oc-token-fixed">${tokenLogoHtml('BNB', 18)} BNB</span>
                   <div class="amount-input" id="oc-liq-bnb" style="text-align:right;color:var(--accent-2);min-height:36px;display:flex;align-items:center;justify-content:flex-end;">—</div>
                 </div>
-                <div class="token-balance-row"><span id="oc-liq-bnb-bal" style="font-size:12px;color:var(--muted-2);">—</span></div>
+                <div class="token-balance-row"><span id="oc-liq-bnb-bal" style="font-size:13px;color:var(--muted-2);">—</span></div>
               </div>
               <div class="price-info" id="oc-liq-info" style="display:none;flex-direction:column;gap:6px;"></div>
               <button class="btn btn-primary btn-full" id="oc-liq-add-btn" disabled style="padding:14px;font-size:15px;">Enter ANET amount</button>
             </div>
 
             <div id="oc-liq-remove" style="display:none;">
-              <div class="info-box" id="oc-liq-lp" style="font-size:12.5px;">Your LP balance: <b>—</b></div>
+              <div class="info-box" id="oc-liq-lp" style="font-size:13px;">Your LP balance: <b>—</b></div>
               <div class="slippage-row" style="padding-top:4px;">
-                <label style="font-size:12px;color:var(--muted);">Amount to remove</label>
+                <label style="font-size:13px;color:var(--muted);">Amount to remove</label>
                 <div class="slippage-btns" id="oc-liq-pct">
                   <button class="slip-btn" data-pct="25">25%</button>
                   <button class="slip-btn" data-pct="50">50%</button>
@@ -618,17 +618,17 @@
               <button class="btn btn-outline btn-full" id="oc-liq-remove-btn" disabled style="padding:14px;font-size:15px;">Remove Liquidity</button>
             </div>
 
-            <div class="info-box" style="font-size:11.5px;color:var(--muted-2);">
+            <div class="info-box" style="font-size:13px;color:var(--muted-2);">
               You provide liquidity to the real PancakeSwap V2 ANET/BNB pool and receive LP tokens that earn the 0.25% pool trading fee. Withdraw anytime. No interface fee on liquidity.
             </div>
           </div>
 
           <div class="swap-status" id="oc-status"></div>
-          <div class="info-box" id="oc-receipt" style="display:none;font-size:12px;line-height:1.5;"></div>
+          <div class="info-box" id="oc-receipt" style="display:none;font-size:13px;line-height:1.5;"></div>
           <button class="btn btn-outline btn-full" id="oc-connect-btn" style="padding:12px;">Connect Wallet</button>
           <div id="oc-sol-setup" style="display:none;"></div>
 
-          <div class="info-box" style="text-align:center;font-size:11.5px;color:var(--muted-2);">
+          <div class="info-box" style="text-align:center;font-size:13px;color:var(--muted-2);">
             Self-custody · swaps settle on PancakeSwap / Uniswap / Jupiter from your wallet · <span id="oc-fee-footer">${FEE.pct}%</span> interface fee → treasury.<br>
             Not investment advice · trade at your own risk · DYOR. Restricted where required by law.
           </div>
@@ -1615,7 +1615,7 @@
     for (const t of SOL_TOKENS) { const a = await treasuryFeeAccount(t.mint); if (!a?.exists) missing.push(t.symbol); }
     if (!missing.length) return;
     el.style.display = '';
-    el.innerHTML = `<div class="info-box" style="font-size:12px;">Treasury wallet detected. Fee accounts missing for <b>${esc(missing.join(', '))}</b>. Jupiter cannot deposit fees until they exist.
+    el.innerHTML = `<div class="info-box" style="font-size:13px;">Treasury wallet detected. Fee accounts missing for <b>${esc(missing.join(', '))}</b>. Jupiter cannot deposit fees until they exist.
       <button class="btn btn-outline btn-sm" id="oc-sol-setup-btn" style="margin-left:8px;">Initialize fee accounts</button></div>`;
     $('oc-sol-setup-btn').addEventListener('click', async () => {
       const b = $('oc-sol-setup-btn'); b.disabled = true;

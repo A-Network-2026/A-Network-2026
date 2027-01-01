@@ -12,7 +12,8 @@
 .w5-blocks .table-scroll { margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad); }
 .w5-blocks .data-table { min-width: 680px; }
 .kicker { font-weight: 700; white-space: nowrap; }
-.data-table td.mono { max-width: 220px; overflow: hidden; font-size: 13px; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.data-table td.mono { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.data-table td.mono:nth-child(2) { min-width: 280px; white-space: normal; overflow-wrap: anywhere; } /* the whole 64-character hash, on two lines */
 .links .tile { font-size: 15px; }
 #w5-actions-title + .tip-btn { margin-top: -7px; }
 

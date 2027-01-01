@@ -14,10 +14,10 @@
 .data-table tbody tr:hover { background: var(--soft-2); }
 .table-scroll { margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad); }
 .rank { display: inline-block; min-width: 28px; color: var(--label); font-variant-numeric: tabular-nums; }
-.detail-button { min-height: 32px; padding: 0; font: inherit; font-weight: 600; color: var(--blue-2); background: none; border: 0; cursor: pointer; }
+.detail-button { min-height: 40px; margin: -4px 0; padding: 0; font: inherit; font-weight: 600; color: var(--blue-2); background: none; border: 0; cursor: pointer; }
 .detail-button:hover { text-decoration: underline; }
 .miner-name { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--text); white-space: nowrap; }
-.status { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px; font-size: 12.5px; font-weight: 600; color: var(--muted); background: var(--soft); border-radius: 999px; }
+.status { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px; font-size: 13px; font-weight: 600; color: var(--muted); background: var(--soft); border-radius: 999px; }
 .status.active { color: var(--green); background: var(--green-soft); }
 .sessions, .date, .progress-label { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .date, .progress-label { color: var(--muted); }

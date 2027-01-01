@@ -259,7 +259,7 @@
   function renderChecks() {
     const el = $('por-checks'); if (!el) return;
     el.innerHTML = st.checks.map(c => `<div class="card por-check ${c.ok === true ? 'ok' : c.ok === false ? 'fail' : 'pending'}">
-        <div class="por-check-head"><span class="por-check-icon">${c.ok === true ? '✓' : c.ok === false ? '✕' : '?'}</span><b>${esc(c.label)}</b>${c.ok == null ? '<span class="pill" style="font-size:10px;margin-left:auto">unavailable</span>' : ''}</div>
+        <div class="por-check-head"><span class="por-check-icon">${c.ok === true ? '✓' : c.ok === false ? '✕' : '?'}</span><b>${esc(c.label)}</b>${c.ok == null ? '<span class="pill" style="font-size:13px;margin-left:auto">unavailable</span>' : ''}</div>
         <div class="por-check-detail">${c.detail || ''}</div></div>`).join('');
     const passing = st.checks.filter(c => c.ok === true).length, total = st.checks.filter(c => c.ok !== null).length;
     const s = $('por-stat-checks'); if (s) s.textContent = `${passing} / ${total}`;
@@ -414,7 +414,7 @@
           <div class="por-ledger-token-head">${logo(token.symbol)} <b>${esc(token.symbol)}</b><span class="tm-mono">${fmtNum(amt, 4)} ${esc(token.symbol)}${usd != null ? ` · ${fmtUsd(usd)} at today's price` : ''}</span><span class="tm-muted">${transfers.length} inbound transfers · ${senders.length} senders</span></div>
           <div class="por-sender-head"><span>Sender</span><span>Transfers</span><span>Amount</span><span>Last seen</span></div>
           ${senders.slice(0, 8).map(s => `<div class="por-sender-row tm-mono"><span>${link(`https://bscscan.com/address/${s.sender}`, short(s.sender))}${s.label ? `<small>${esc(s.label)}</small>` : ''}</span><span>${s.count}</span><span>${fmtNum(fromUnits(s.total, token.decimals), 4)}</span><span>${link(`https://bscscan.com/block/${s.lastBlock}`, '#' + s.lastBlock)}</span></div>`).join('')}
-          ${senders.length > 8 ? `<div class="tm-muted" style="font-size:11px;padding:6px 4px">+ ${senders.length - 8} more senders</div>` : ''}
+          ${senders.length > 8 ? `<div class="tm-muted" style="font-size:13px;padding:6px 4px">+ ${senders.length - 8} more senders</div>` : ''}
         </div>`;
       });
       el.innerHTML = `<div class="por-ledger-summary"><div><span>Lifetime inbound (tokens, since vault deploy block ${PUB.vaultDeployBlock.toLocaleString()})</span><b>${fmtUsd(totalUsd)}</b></div><div><span>Inbound transfers</span><b>${totalCount}</b></div><div><span>Current token holdings</span><b>${fmtUsd((st.data.evmBsc || []).reduce((a, r) => a + (r.usd || 0), 0))}</b></div></div>

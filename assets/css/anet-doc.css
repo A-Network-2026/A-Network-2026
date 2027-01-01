@@ -1,7 +1,7 @@
 /* A Network documents: policies, terms, support and account deletion pages, on top of assets/css/anet-ui.css.
    Same tokens, cards and notices as the dApp pages; a narrower column and longer line height for reading.
    Markup: <main class="page doc"> <section class="hero"> (version line, h1, intro, .notice) then .card sections. */
-.doc { max-width: 820px; }
+.doc { max-width: 820px; overflow-wrap: break-word; } /* long addresses wrap on phones */
 .doc .hero { position: relative; isolation: isolate; padding: 24px 0 6px; }
 .doc .hero::before {
   content: "";

@@ -13,7 +13,10 @@ zoom viewer used by the portal, the gallery and profiles. Explanations live behi
 in the page. Light and dark: `assets/js/theme-init.js`, loaded in every page's `<head>` (on the sealed
 whitepaper pages by `anet-ui.js`), applies the saved or system theme to `<html data-theme>` and adds the switch
 to the app bar; the dark tokens are in `anet-ui.css`, and the choice (`anet-theme`) is shared with the wallet
-site (tests in `tests/frontend/theme.test.mjs`).
+site (tests in `tests/frontend/theme.test.mjs`). On phones (checked at 320 to 430px and 768px, light and dark) no
+visible text is under 13px and tap targets are at least 40px: `.tap-link` (anet-ui.css) gives a stand-alone text link
+its 40px hit area without moving it, a link that is the whole content of a `.chips` item fills the chip, and wide
+tables, code blocks and charts scroll sideways inside their card rather than shrinking their labels.
 
 - `index.html` — Main website
 - `dex.html` — DEX: on-chain **Trade** terminal (BNB Chain / Ethereum / Solana) + native Layer 1 AMM tabs; a **Cross-chain** tab (`assets/js/dex-rango.js`) embeds the Rango Exchange widget in a sandboxed frame with the 0.875% interface fee as Rango affiliate fee to the EVM Reserve Treasury, hidden until a production Rango API key and affiliate code are set (tests in `tests/frontend/dex-rango.test.mjs`)

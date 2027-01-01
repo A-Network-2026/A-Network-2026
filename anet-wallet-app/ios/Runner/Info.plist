@@ -67,5 +67,28 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>fil</string>
+		<string>hi</string>
+		<string>ur</string>
+		<string>bn</string>
+		<string>id</string>
+		<string>ms</string>
+		<string>vi</string>
+		<string>th</string>
+		<string>zh-Hans</string>
+		<string>ko</string>
+		<string>ja</string>
+		<string>ar</string>
+		<string>tr</string>
+		<string>ru</string>
+		<string>es</string>
+		<string>pt</string>
+		<string>fr</string>
+		<string>sw</string>
+		<string>pcm</string>
+	</array>
 </dict>
 </plist>

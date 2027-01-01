@@ -8,6 +8,9 @@
  *    phone's check when "Confirm sends with biometrics" is on). Nothing is approved automatically.
  *  - Each trade's essentials stay on this device (lib/p2p.js records; the buyer's secret sealed with the wallet's
  *    password-derived key, lib/keyring.js sealText), so Recover claims, collects or refunds from the chains alone.
+ *  - Its words are in the user's language (lib/p2p-i18n.js), picked in the P2P screen's header and kept in the wallet's
+ *    storage; English stays in the code and is the fallback. Messages stay English until shown, and a safety message
+ *    (do or do not approve, the secret, what a confirmation signs) shows its English original under the translation.
  * Uses popup.js: $, show, toast, toggleTip, shortAddr, tiny, currentView, ACCOUNT_CHANGED, W, K, EVM, APP, bioConfirmed,
  * nextActionNonce, txLink, openTrade.
  */
@@ -25,9 +28,33 @@
   const assetOf = (token) => Object.keys(P.TOKENS).find((a) => P.TOKENS[a] === String(token).toLowerCase()) || '';
   const when = (s) => new Date(s * 1000).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   const contract = () => `AnetAtomicSwap\n${tiny(P.SWAP_CONTRACT)}`;
-  const yours = (address) => `${shortAddr(String(address))}\nyours`;
+  const yours = (address) => `${shortAddr(String(address))}\n${T('yours')}`;
   const keepOpen = () => Promise.resolve(K().touch()).catch(() => {}); // a trade in progress keeps the wallet open
   const wallet = () => W().currentAddress();
+
+  /* ── Language (lib/p2p-i18n.js): English until another is picked ── */
+
+  const I18N = window.AnetP2PI18n || null;
+  let tr = null; // the chosen language's translator; null: English
+  const fill = (s, params) => String(s).replace(/\{([a-zA-Z][a-zA-Z0-9]*)\}/g, (m, name) => (params && params[name] != null ? String(params[name]) : m));
+  /** Text in the chosen language: English `s` (a template with `params`, or a message already filled in). */
+  const T = (s, params) => (tr ? tr.text(s, params) : fill(s, params));
+  /** An amount and its symbol, or an address, kept left to right and whole in Arabic and Urdu. */
+  const ltr = (s) => (tr && tr.rtl ? `\u2066${s}\u2069` : s);
+  /** Puts message `s` in `node`, translated; a safety message keeps its English original under it. */
+  function put(node, s, params) {
+    const p = tr ? tr.parts(s, params) : { text: fill(s, params), safe: false };
+    node.textContent = p.text;
+    if (p.safe) {
+      const en = document.createElement('small');
+      en.className = 'p2p-en';
+      en.setAttribute('lang', 'en');
+      en.setAttribute('dir', 'ltr');
+      en.textContent = p.english;
+      node.appendChild(en);
+    }
+    return node;
+  }
 
   const ui = {
     tab: 'buy', wallet: '', offers: [], offersOk: false, trading: null, height: 0, me: null, trades: [], spendable: null,
@@ -199,24 +226,27 @@
   function fillRows(dl, rows) {
     dl.textContent = '';
     rows.forEach(([k, v, cls]) => {
-      const dt = document.createElement('dt'); dt.textContent = k;
+      const dt = document.createElement('dt'); dt.textContent = T(k);
       const dd = document.createElement('dd'); dd.textContent = v;
       if (cls) { dt.className = cls; dd.className = cls; }
       dl.append(dt, dd);
     });
   }
-  /** Shows the step and resolves true on Confirm (after the phone's check when that is on), false on Cancel. */
+  /**
+   * Shows the step and resolves true on Confirm (after the phone's check when that is on), false on Cancel. `title`
+   * comes translated; the note, the warning, the row names and the button in English.
+   */
   function confirmStep({ title, note, rows, warn, button = 'Confirm' }) {
     if (answer) answer(false);
     $('pc-title').textContent = title;
-    $('pc-note').textContent = note || '';
+    put($('pc-note'), note || '');
     $('pc-note').hidden = !note;
     fillRows($('pc-rows'), rows);
-    $('pc-warn').textContent = warn || '';
+    put($('pc-warn'), warn || '');
     $('pc-warn').hidden = !warn;
     $('pc-info').textContent = '';
     $('pc-info').className = 'info';
-    $('pc-ok').textContent = button;
+    $('pc-ok').textContent = T(button);
     $('pc-ok').disabled = false;
     $('pc-cancel').disabled = false;
     $('pc-buttons').hidden = false;
@@ -231,7 +261,7 @@
     if (!(await bioConfirmed())) {
       $('pc-ok').disabled = false;
       $('pc-cancel').disabled = false;
-      toast('Not confirmed. Nothing was signed.', 'err');
+      toast(T('Not confirmed. Nothing was signed.'), 'err');
       return;
     }
     const resolve = answer;
@@ -247,16 +277,22 @@
   // Progress and results: on the confirm screen once one was shown, else under the form (`el`).
   let infoEl = 'pc-info';
   const onConfirm = () => currentView === 'view-p2p-confirm';
+  // A transaction's link (popup.js), its words in the language.
+  function link(hash) {
+    const a = txLink(BSC, hash);
+    const chain = EVM().CHAINS && EVM().CHAINS[BSC];
+    if (tr && tr.lang !== 'en' && chain) a.textContent = T('{hash} on {explorer}', { hash: `${hash.slice(0, 18)}…`, explorer: chain.explorerName });
+    return a;
+  }
   function say(text, hash) {
     const info = $(onConfirm() ? 'pc-info' : infoEl);
     info.className = 'info';
-    info.textContent = text;
-    if (hash) { info.append(' '); info.appendChild(txLink(BSC, hash)); }
+    put(info, text);
+    if (hash) { info.append(' '); info.appendChild(link(hash)); }
   }
   function line(text, hash) {
-    const p = document.createElement('p');
-    p.textContent = hash ? `${text} ` : text;
-    if (hash) p.appendChild(txLink(BSC, hash));
+    const p = put(document.createElement('p'), text);
+    if (hash) { p.append(' '); p.appendChild(link(hash)); }
     $('pc-info').appendChild(p);
   }
   function finish(text, hash) {
@@ -271,13 +307,13 @@
     if (onConfirm()) {
       const info = $('pc-info');
       info.className = 'info err';
-      info.textContent = message;
+      put(info, message);
       $('pc-buttons').hidden = true;
       $('pc-done').hidden = false;
     } else {
       const info = $(infoEl);
       info.className = 'info err';
-      info.textContent = message;
+      put(info, message);
     }
   }
   // Back to where the step started (P2P or Recover), unless the wallet locked meanwhile.
@@ -317,9 +353,9 @@
     // Signed for the P2P client only, whatever the server sent: such a proof opens no A Network account.
     const payload = { route: 'anet_auth_wallet_proof', challenge: code, client_id: 'a-network-p2p' };
     const ok = await confirmStep({
-      title: 'Sign in to the P2P market',
+      title: T('Sign in to the P2P market'),
       note: 'Proves this wallet is yours to api.a-network.net. Nothing moves.',
-      rows: [['Account', yours(address)], ['BNB Chain', yours(K().evmAddress())], ['Moves funds', 'No'], ['Session', '12 hours']],
+      rows: [['Account', yours(address)], ['BNB Chain', yours(K().evmAddress())], ['Moves funds', T('No')], ['Session', T('12 hours')]],
       button: 'Sign in',
     });
     if (!ok) return false;
@@ -368,7 +404,7 @@
     } catch (err) {
       const info = $('p2p-trades-info');
       info.className = 'info err';
-      info.textContent = err.message;
+      put(info, err.message);
     }
     renderMine();
   }
@@ -437,16 +473,16 @@
   }
   function empty(list, text) {
     list.textContent = '';
-    list.appendChild(el('p', 'empty', text));
+    list.appendChild(put(el('p', 'empty'), text));
   }
 
   function renderState() {
     const pill = $('p2p-state');
     const [text, tone] = live() ? ['Live', 'green'] : ui.trading && ui.trading.open && ui.trading.suspended ? ['Paused', 'amber']
       : !ui.offersOk ? ['Offline', 'red'] : ['Opens at block 60,000', 'amber'];
-    pill.textContent = text;
+    pill.textContent = T(text);
     pill.className = `pill ${tone}`;
-    $('p2p-height').textContent = ui.height ? `Layer 1 is at block ${ui.height.toLocaleString('en-US')}.` : '';
+    $('p2p-height').textContent = ui.height ? T('Layer 1 is at block {height}.', { height: ui.height.toLocaleString('en-US') }) : '';
   }
 
   function priceText(o) {
@@ -465,12 +501,16 @@
       const assets = (o.assets || []).filter((a) => P.ASSETS.includes(a)); // an older offer listing USDC sells for USDT or wANET only
       const row = el('div', 'asset-row p2p-offer');
       const text = el('span', 'tok-text');
-      text.append(el('b', '', `${priceText(o)} per ANET`), el('small', '', `${anet(o.amount_ants, 4)} ANET · min ${anet(o.min_ants, 4)}`), el('small', '', assets.map((a) => P.LABEL[a]).join(' · ')));
+      text.append(
+        el('b', '', T('{price} per ANET', { price: priceText(o) })),
+        el('small', '', T('{amount} ANET · min {min}', { amount: anet(o.amount_ants, 4), min: anet(o.min_ants, 4) })),
+        el('small', '', ltr(assets.map((a) => P.LABEL[a]).join(' · '))),
+      );
       row.appendChild(text);
       if (o.seller_wallet === wallet()) {
-        row.appendChild(el('span', 'pill', 'Yours'));
+        row.appendChild(el('span', 'pill', T('Yours')));
       } else {
-        const buy = el('button', 'btn small primary', 'Buy');
+        const buy = el('button', 'btn small primary', T('Buy'));
         buy.type = 'button';
         buy.disabled = !live() || !assets.length;
         buy.addEventListener('click', () => startBuy(o));
@@ -482,16 +522,22 @@
 
   function startBuy(o) {
     ui.buying = o;
-    $('p2p-buy-title').textContent = `Buy from ${shortAddr(o.seller_wallet)}`;
     const pick = $('p2p-buy-asset');
     pick.textContent = '';
     (o.assets || []).filter((a) => P.ASSETS.includes(a)).forEach((a) => { const opt = el('option', '', P.LABEL[a]); opt.value = a; pick.appendChild(opt); });
     $('p2p-buy-amount').value = anet(o.min_ants).replace(/,/g, '');
-    $('p2p-buy-range').textContent = `${anet(o.min_ants, 4)} to ${anet(o.amount_ants, 4)} ANET`;
+    renderBuyHead();
     $('p2p-buy-info').textContent = '';
     $('p2p-offers').hidden = true;
     $('p2p-buy').hidden = false;
     renderTotal();
+  }
+  // The offer being bought: its seller and its range.
+  function renderBuyHead() {
+    const o = ui.buying;
+    if (!o) return;
+    $('p2p-buy-title').textContent = T('Buy from {seller}', { seller: shortAddr(o.seller_wallet) });
+    $('p2p-buy-range').textContent = T('{min} to {max} ANET', { min: anet(o.min_ants, 4), max: anet(o.amount_ants, 4) });
   }
   function closeBuy() {
     ui.buying = null;
@@ -523,17 +569,17 @@
     const evm = K().evmAddress();
     $('p2p-sell-to').textContent = evm ? shortAddr(evm.toLowerCase()) : '—';
     $('p2p-sell-to').title = evm || '';
-    $('p2p-sell-have').textContent = ui.spendable == null ? '' : `Spendable: ${anet(ui.spendable, 4)} ANET`;
-    $('p2p-sell-price-lbl').textContent = $('p2p-sell-asset').value === 'WANET' ? 'Price (wANET per ANET)' : 'Price (USD per ANET)';
+    $('p2p-sell-have').textContent = ui.spendable == null ? '' : T('Spendable: {amount} ANET', { amount: anet(ui.spendable, 4) });
+    $('p2p-sell-price-lbl').textContent = T($('p2p-sell-asset').value === 'WANET' ? 'Price (wANET per ANET)' : 'Price (USD per ANET)');
     const offer = me && me.offer;
     $('p2p-sell-offer').hidden = !offer;
-    $('p2p-sell-offer').textContent = offer ? `Your offer: ${anet(offer.amount_ants, 4)} ANET left` : '';
+    $('p2p-sell-offer').textContent = offer ? T('Your offer: {amount} ANET left', { amount: anet(offer.amount_ants, 4) }) : '';
     $('p2p-sell-close').hidden = !offer;
-    $('p2p-sell-btn').textContent = offer ? 'Update' : 'Publish';
+    $('p2p-sell-btn').textContent = T(offer ? 'Update' : 'Publish');
     $('p2p-sell-btn').disabled = Boolean(me && !me.can_sell);
     if (me && !me.can_sell && !$('p2p-sell-info').textContent) {
       $('p2p-sell-info').className = 'info';
-      $('p2p-sell-info').textContent = 'No spendable ANET (L1) to sell.';
+      put($('p2p-sell-info'), 'No spendable ANET (L1) to sell.');
     }
   }
 
@@ -541,13 +587,14 @@
     const row = el('div', 'p2p-trade');
     const top = el('div', 'p2p-trade-top');
     top.append(el('b', '', title));
-    if (pill) top.append(el('span', `pill ${pill[1] || ''}`, pill[0]));
+    if (pill) top.append(el('span', `pill ${pill[1] || ''}`, T(pill[0])));
     row.append(top, el('small', '', sub));
     if (step.text) {
       const next = el('div', `p2p-next${step.warn ? ' warn' : ''}`);
-      next.append(el('span', '', step.at ? `${step.text} ${when(step.at)}` : step.text));
+      // lib/p2p.js says it in English; a date (`at`) ends the text ("Refund from" …).
+      next.append(step.at ? put(el('span'), `${step.text} {date}`, { date: when(step.at) }) : put(el('span'), step.text));
       if (step.action) {
-        const btn = el('button', `btn small${step.action === 'backup' ? ' ghost' : ' primary'}`, step.button);
+        const btn = el('button', `btn small${step.action === 'backup' ? ' ghost' : ' primary'}`, T(step.button));
         btn.type = 'button';
         btn.addEventListener('click', onAct);
         next.append(btn);
@@ -567,8 +614,8 @@
       const rec = recordOf(t.hashlock);
       const step = P.nextStep(t, { own: K().evmAddress(), hasSecret: Boolean(rec && rec.secret), l1Secret: ui.l1Secrets[t.id], now: nowS() });
       const pill = (P.STATUS[t.status] || {})[t.role] || [t.status, ''];
-      const sub = `${tokens(t.token_amount, t.asset, 4)} · ${buyer ? 'from' : 'to'} ${shortAddr(buyer ? t.seller_wallet : t.buyer_wallet)}`;
-      list.appendChild(tradeRow(`${buyer ? 'Buy' : 'Sell'} ${anet(t.ants, 4)} ANET`, sub, pill, step, () => act(step.action, t, 'p2p')));
+      const sub = `${ltr(tokens(t.token_amount, t.asset, 4))} · ${T(buyer ? 'from {wallet}' : 'to {wallet}', { wallet: shortAddr(buyer ? t.seller_wallet : t.buyer_wallet) })}`;
+      list.appendChild(tradeRow(T(buyer ? 'Buy {amount} ANET' : 'Sell {amount} ANET', { amount: anet(t.ants, 4) }), sub, pill, step, () => act(step.action, t, 'p2p')));
     });
   }
 
@@ -620,9 +667,9 @@
     if (approval) {
       const tx = await prepareBsc(quote.token, P.calls.approve(P.SWAP_CONTRACT, total));
       const ok = await confirmStep({
-        title: `Approve ${P.LABEL[asset]}`,
+        title: T('Approve {token}', { token: P.LABEL[asset] }),
         note: 'Step 1 of 2: lets the swap contract take exactly this payment. The lock follows.',
-        rows: [['Network', 'BNB Chain'], ['Allowance', tokens(total, asset)], ['Spender', contract()], ['Network fee', `≈ ${bnb(tx.prep.feeWei)} (max)`]],
+        rows: [['Network', 'BNB Chain'], ['Allowance', tokens(total, asset)], ['Spender', contract()], ['Network fee', T('≈ {fee} (max)', { fee: bnb(tx.prep.feeWei) })]],
         button: 'Approve',
       });
       if (!ok) return back();
@@ -637,12 +684,12 @@
     const timelock = P.quoteTimelock(quote, o, asset, ants, address, reviewed);
     const tx = await prepareBsc(P.SWAP_CONTRACT, P.lockCall(quote, hashlock, timelock));
     const ok = await confirmStep({
-      title: 'Lock payment',
+      title: T('Lock payment'),
       note: `${approval ? 'Step 2 of 2. ' : ''}Held for the seller until you claim the ANET (L1); if the seller does not lock it, Refund returns it.`,
       rows: [
         ['You get', `${anet(ants)} ANET (L1)`], ['You pay', tokens(total, asset)], ['P2P fee', `${tokens(total - amount, asset)}\n0.25 %`],
-        ['Seller', shortAddr(o.seller_wallet)], ['Paid to', shortAddr(quote.recipient)], ['Refund', `from ${when(timelock)}`],
-        ['Contract', contract()], ['Network fee', `≈ ${bnb(tx.prep.feeWei)} (max)`],
+        ['Seller', shortAddr(o.seller_wallet)], ['Paid to', shortAddr(quote.recipient)], ['Refund', T('from {date}', { date: when(timelock) })],
+        ['Contract', contract()], ['Network fee', T('≈ {fee} (max)', { fee: bnb(tx.prep.feeWei) })],
       ],
       warn: quote.vesting ? 'Part of this ANET (L1) is still vesting (AIP-2): it stays locked in your wallet until its unlock dates, which the seller\'s lock shows.' : '',
       button: 'Lock payment',
@@ -705,12 +752,12 @@
     const min = 100000000n > amount ? amount : 100000000n; // 1 ANET (L1) per trade, or the whole offer when smaller
     const update = Boolean(ui.me && ui.me.offer);
     const ok = await confirmStep({
-      title: update ? 'Update offer' : 'Publish offer',
+      title: T(update ? 'Update offer' : 'Publish offer'),
       note: 'Buyers see it in Buy. You lock ANET (L1) only for a buyer who has paid.',
       rows: [
-        ['You sell', `${anet(amount)} ANET (L1)`], ['Price', asset === 'WANET' ? `${price} wANET per ANET` : `$${price} per ANET`],
-        ['Paid in', `${P.LABEL[asset]}\nBNB Chain`], ['Paid to', yours(payout)], ['Per trade', `from ${anet(min, 4)} ANET`],
-        ['Fees', '0.00075 ANET\nper trade'],
+        ['You sell', `${anet(amount)} ANET (L1)`], ['Price', T('{price} per ANET', { price: asset === 'WANET' ? `${price} wANET` : `$${price}` })],
+        ['Paid in', `${P.LABEL[asset]}\nBNB Chain`], ['Paid to', yours(payout)], ['Per trade', T('from {amount} ANET', { amount: anet(min, 4) })],
+        ['Fees', `0.00075 ANET\n${T('per trade')}`],
       ],
       button: update ? 'Update' : 'Publish',
     });
@@ -727,7 +774,9 @@
   async function closeOffer() {
     const offer = ui.me && ui.me.offer;
     if (!offer) return;
-    const ok = await confirmStep({ title: 'Close offer', rows: [['Offer', `${anet(offer.amount_ants, 4)} ANET left`], ['Trades started', 'still settle']], button: 'Close offer' });
+    const ok = await confirmStep({
+      title: T('Close offer'), rows: [['Offer', T('{amount} ANET left', { amount: anet(offer.amount_ants, 4) })], ['Trades started', T('still settle')]], button: 'Close offer',
+    });
     if (!ok) return back();
     say('Closing…');
     await api('/offers/close', {});
@@ -752,13 +801,13 @@
     const feeDue = P.walletFeeDue(AnetVesting.balances(account || {}).spendable, t.ants);
     const fees = lockFee + (feeDue ? P.WALLET_FEE_ANTS + P.NETWORK_FEE_ANTS : 0n);
     const ok = await confirmStep({
-      title: 'Lock ANET for the buyer',
+      title: T('Lock ANET for the buyer'),
       note: 'The buyer claims it with the swap secret, which then pays you on BNB Chain. If not claimed, it comes back to you.',
       rows: [
         ['You lock', `${anet(t.ants)} ANET (L1)`], ['Buyer', shortAddr(t.buyer_wallet)], ['You get', tokens(t.token_amount, t.asset)],
-        ['Paid to', yours(own.toLowerCase())], ['Claim by', `block ${payload.expiry_height.toLocaleString('en-US')}`],
-        ['Refund', `from block ${payload.expiry_height.toLocaleString('en-US')}`],
-        ['Network fee', feeDue ? `${anet(lockFee + P.NETWORK_FEE_ANTS)} ANET\n2 transfers` : `${anet(lockFee)} ANET`],
+        ['Paid to', yours(own.toLowerCase())], ['Claim by', T('block {block}', { block: payload.expiry_height.toLocaleString('en-US') })],
+        ['Refund', T('from block {block}', { block: payload.expiry_height.toLocaleString('en-US') })],
+        ['Network fee', feeDue ? `${anet(lockFee + P.NETWORK_FEE_ANTS)} ANET\n${T('2 transfers')}` : `${anet(lockFee)} ANET`],
         ...(feeDue ? [['Wallet fee', `${anet(P.WALLET_FEE_ANTS)} ANET`]] : []),
         ['Total', `${anet(BigInt(t.ants) + fees)} ANET`, 'total'],
       ],
@@ -836,11 +885,12 @@
       throw new Error('The seller\'s lock is not sealed on Layer 1 yet. Try again in a minute.');
     }
     const unlocks = Array.isArray(htlc.unlocks) ? htlc.unlocks : [];
+    const dates = unlocks.map((u) => `${anet(u.ants, 4)} ANET on ${new Date(Number(u.unlock_ms)).toISOString().slice(0, 10)}`).join(', ');
     const ok = await confirmStep({
-      title: 'Claim ANET',
+      title: T('Claim ANET'),
       note: 'Reveals your secret on Layer 1; with it the seller is paid on BNB Chain.',
-      rows: [['You get', `${anet(htlc.amount_ants)} ANET (L1)`], ['From', shortAddr(htlc.sender)], ['To', yours(htlc.recipient)], ['Network fee', 'None']],
-      warn: unlocks.length ? `Still vesting, it keeps its unlock dates: ${unlocks.map((u) => `${anet(u.ants, 4)} ANET on ${new Date(Number(u.unlock_ms)).toISOString().slice(0, 10)}`).join(', ')}.` : '',
+      rows: [['You get', `${anet(htlc.amount_ants)} ANET (L1)`], ['From', shortAddr(htlc.sender)], ['To', yours(htlc.recipient)], ['Network fee', T('None')]],
+      warn: unlocks.length ? `Still vesting, it keeps its unlock dates: ${dates}.` : '',
       button: 'Claim',
     });
     if (!ok) return back();
@@ -861,7 +911,7 @@
     const asset = assetOf(lock.token);
     const tx = await prepareBsc(P.SWAP_CONTRACT, P.calls.claim(t.bsc_lock_id, secret));
     const ok = await confirmStep({
-      title: 'Collect payment',
+      title: T('Collect payment'),
       note: 'Sends the secret the buyer published to the swap contract, which pays the trade\'s address.',
       rows: [['You get', tokens(lock.amount, asset)], ['Paid to', shortAddr(lock.recipient)], ['Contract', contract()], ['Network fee', `≈ ${bnb(tx.prep.feeWei)} (max)`]],
       button: 'Collect',
@@ -881,7 +931,7 @@
     const asset = assetOf(lock.token);
     const tx = await prepareBsc(P.SWAP_CONTRACT, P.calls.refund(t.bsc_lock_id));
     const ok = await confirmStep({
-      title: 'Refund payment',
+      title: T('Refund payment'),
       note: 'The swap contract returns the payment with its fee to the address that paid.',
       rows: [['You get back', tokens(P.withFee(lock.amount), asset)], ['To', shortAddr(lock.sender)], ['Contract', contract()], ['Network fee', `≈ ${bnb(tx.prep.feeWei)} (max)`]],
       button: 'Refund',
@@ -902,9 +952,9 @@
     const height = await tipHeight();
     if (height + 1 < Number(htlc.expiry_height)) throw new Error(`Refund from block ${Number(htlc.expiry_height).toLocaleString('en-US')}.`);
     const ok = await confirmStep({
-      title: 'Refund ANET',
+      title: T('Refund ANET'),
       note: 'Nobody claimed this lock before its expiry block: Layer 1 returns it to you.',
-      rows: [['You get back', `${anet(htlc.amount_ants)} ANET (L1)`], ['To', yours(htlc.sender)], ['Network fee', 'None']],
+      rows: [['You get back', `${anet(htlc.amount_ants)} ANET (L1)`], ['To', yours(htlc.sender)], ['Network fee', T('None')]],
       button: 'Refund',
     });
     if (!ok) return back();
@@ -920,7 +970,7 @@
     $('p2p-secret-box').className = 'key-box blurred';
     $('p2p-secret-reveal').hidden = false;
     $('p2p-secret-copy').disabled = true;
-    $('p2p-secret-copy').onclick = () => { navigator.clipboard.writeText(text); toast('Secret copied', 'ok'); };
+    $('p2p-secret-copy').onclick = () => { navigator.clipboard.writeText(text); toast(T('Secret copied'), 'ok'); };
     toggleTip('tip-p2p-secret', false);
     show('view-p2p-secret');
   }
@@ -957,8 +1007,8 @@
       const step = height ? P.recoveryStep(rec, { l1, bsc, height, nowMs: Date.now(), hasSecret: Boolean(rec.secret), l1Secret }) : { text: 'Layer 1 is not answering. Try again in a minute.' };
       const t = { ...P.recordTrade(rec), l1_lock_id: (l1 && l1.id) || rec.l1_lock_id || null, preimage: l1Secret };
       const buyer = rec.role === 'buyer';
-      const sub = `${rec.amount ? tokens(rec.amount, rec.asset, 4) : P.LABEL[rec.asset] || ''} · ${buyer ? 'from' : 'to'} ${shortAddr(rec.counterparty || '')}`;
-      const title = `${buyer ? 'Buy' : 'Sell'} ${anet(rec.ants || 0, 4)} ANET`;
+      const sub = `${ltr(rec.amount ? tokens(rec.amount, rec.asset, 4) : P.LABEL[rec.asset] || '')} · ${T(buyer ? 'from {wallet}' : 'to {wallet}', { wallet: shortAddr(rec.counterparty || '') })}`;
+      const title = T(buyer ? 'Buy {amount} ANET' : 'Sell {amount} ANET', { amount: anet(rec.ants || 0, 4) });
       return tradeRow(title, sub, null, step, () => (step.action === 'refund-l1'
         ? (ui.back = 'recover', run('p2p-recover-info', () => refundL1(rec)))
         : act(step.action, t, 'recover')));
@@ -977,14 +1027,48 @@
     save(file.hashlock, { ...fields, role: 'buyer', wallet: address, secret: await K().sealText(secret) }, paid);
     $('p2p-import-text').value = '';
     $('p2p-import').hidden = true;
-    toast('Secret imported', 'ok');
+    toast(T('Secret imported'), 'ok');
     await openRecover();
+  }
+
+  /* ── Language: the picker in the P2P screen's header ── */
+
+  /** The P2P screens in `code` (English when its words are not here), right to left for Arabic and Urdu. */
+  function useLanguage(code) {
+    if (!I18N) return;
+    tr = I18N.translator(code);
+    const pick = $('p2p-lang');
+    if (!pick.options || !pick.options.length) {
+      I18N.LANGS.forEach((l) => { const opt = el('option', '', l.name); opt.value = l.code; opt.setAttribute('lang', l.code); pick.appendChild(opt); });
+    }
+    pick.value = tr.lang;
+    document.querySelectorAll('.view.p2p').forEach((view) => { I18N.apply(view, tr); I18N.setLang(view, tr); });
+  }
+  /** The saved choice (the wallet's storage), else the phone's language when it is offered, else English. */
+  function startLanguage() {
+    if (!I18N) return;
+    let saved = null;
+    try { saved = store().getItem(I18N.KEY); } catch (_) { /* nothing saved */ }
+    const nav = window.navigator || {};
+    useLanguage(I18N.pick(saved, nav.languages && nav.languages.length ? Array.from(nav.languages) : [nav.language]));
+  }
+  function changeLanguage(code) {
+    if (!I18N || !I18N.has(code) || (tr && tr.lang === code)) return;
+    useLanguage(code);
+    try { store().setItem(I18N.KEY, tr.lang); } catch (_) { /* not remembered */ }
+    renderState();
+    renderOffers();
+    renderBuyHead();
+    renderMine();
   }
 
   /* ── Wiring: the app only ── */
 
   function init() {
     if (!APP() || !P) return; // the Chrome extension keeps its link to the DEX page
+    startLanguage();
+    if (I18N) $('p2p-lang').addEventListener('change', () => changeLanguage($('p2p-lang').value));
+    else $('p2p-lang-box').hidden = true;
     $('trade-p2p').hidden = false;
     $('trade-p2p-web').hidden = true;
     $('tip-trade-where').textContent = 'Swap and the P2P market run in this wallet. The DEX and the chart open in your browser.';
@@ -1026,5 +1110,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', init);
-  window.AnetP2PScreen = { open: openP2P, openRecover, refresh, signIn: () => run('p2p-signin-info', signIn), act, state: ui };
+  window.AnetP2PScreen = { open: openP2P, openRecover, refresh, signIn: () => run('p2p-signin-info', signIn), act, state: ui, language: changeLanguage };
 })();

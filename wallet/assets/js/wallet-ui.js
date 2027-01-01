@@ -162,7 +162,7 @@
 
   global.addEventListener('resize', () => {
     placeTip();
-    if (menuOpen() && global.matchMedia('(min-width: 720px)').matches) setMenu(false);
+    if (menuOpen() && global.matchMedia('(min-width: 900px)').matches) setMenu(false); // the bar shows the links (wallet.css)
   });
   global.addEventListener('scroll', placeTip, { passive: true });
 

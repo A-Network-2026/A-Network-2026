@@ -18,7 +18,9 @@ inside a WebView. Flutter adds only what a phone needs:
   transaction has its confirm screen. Each trade is saved on the phone (the buyer's secret encrypted with the
   password), and **Recover** claims, collects or refunds from Layer 1 and BNB Chain without the P2P API. Its GETs
   (`/p2p/offers`, `/p2p/wallet/challenge`, `/p2p/me`, `/p2p/trades/mine`) need the API to allow the page's origin
-  (`Origin: null`, the bundled file:// page), preflight with `authorization` included.
+  (`Origin: null`, the bundled file:// page), preflight with `authorization` included. Its screens speak the
+  user's language (20 languages, `lib/p2p-i18n*.js`, bundled by `tool/sync_web.mjs` from `popup.html`): the 🌐 picker
+  in the P2P header, the phone's language by default, the choice kept in the wallet's storage.
 
 Fees are identical to the extension: every ANET L1 send pays the 25,000 ANTS network fee plus the
 ANET Core Wallet fee (a second 25,000 ANTS transfer to `ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52`,

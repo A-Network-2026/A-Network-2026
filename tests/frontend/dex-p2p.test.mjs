@@ -176,13 +176,17 @@ function coreWallet(proofs = [], address = SELLER) {
 }
 
 // `account: false` is a visitor without an A Network session; `core` is window.anet (ANET Core Wallet), if installed.
-function loadPage({ trades = [], htlcs = {}, apiContract = CONTRACT, offers = [], wallet = SELLER, quote = null, height = 60_010, blocks = {}, trading = null, account = true, core = null }) {
+// `i18n`: dex.html's anet-extension/lib/p2p-i18n.js with the language files already loaded (`langs`), the device's
+// languages (`languages`) and a choice saved in this browser (`saved`); without it the page has no dictionary.
+function loadPage({ trades = [], htlcs = {}, apiContract = CONTRACT, offers = [], wallet = SELLER, quote = null, height = 60_010, blocks = {}, trading = null, account = true, core = null, i18n = null }) {
   const els = new Map();
   const el = (id) => {
     if (!els.has(id)) {
       els.set(id, {
-        id, innerHTML: '', textContent: '', value: '', hidden: false, disabled: false, className: '', handlers: {},
+        id, innerHTML: '', textContent: '', value: '', hidden: false, disabled: false, className: '', handlers: {}, attrs: {},
         addEventListener(type, fn) { (this.handlers[type] ||= []).push(fn); },
+        setAttribute(name, value) { this.attrs[name] = String(value); },
+        getAttribute(name) { return name in this.attrs ? this.attrs[name] : null; },
         focus() {},
       });
     }
@@ -260,7 +264,15 @@ function loadPage({ trades = [], htlcs = {}, apiContract = CONTRACT, offers = []
   };
   if (core) page.anet = core;
   page.window = page;
+  if (i18n) {
+    page.navigator = { languages: i18n.languages || [], language: (i18n.languages || [])[0] };
+    if (i18n.saved) store.set('anet:p2p:lang', i18n.saved);
+  }
   vm.createContext(page);
+  if (i18n) {
+    vm.runInContext(read('anet-extension/lib/p2p-i18n.js'), page, { filename: 'p2p-i18n.js' });
+    for (const code of i18n.langs || []) vm.runInContext(read(`anet-extension/lib/p2p-i18n-${code}.js`), page, { filename: `p2p-i18n-${code}.js` });
+  }
   vm.runInContext(read('assets/js/dex-p2p.js'), page, { filename: 'dex-p2p.js' });
   const settle = async () => { for (let i = 0; i < 50; i++) await new Promise((r) => setImmediate(r)); };
   const click = async (act, id) => {
@@ -284,7 +296,13 @@ function loadPage({ trades = [], htlcs = {}, apiContract = CONTRACT, offers = []
     await settle();
   };
   const records = () => JSON.parse(store.get('anet:p2p:secrets') || '{}');
-  return { page, el, log, click, buy, tap, submit, records, store, tab, open: async () => { await page.AnetP2P.open(); await settle(); } };
+  // The 🌐 picker in the tab's header, set to `code`.
+  const pickLanguage = async (code) => {
+    el('p2p-lang').value = code;
+    for (const fn of el('p2p-lang').handlers.change || []) fn({ target: el('p2p-lang') });
+    await settle();
+  };
+  return { page, el, log, click, buy, tap, submit, records, store, tab, pickLanguage, open: async () => { await page.AnetP2P.open(); await settle(); } };
 }
 
 test('page: the seller\'s lock uses the pinned contract and the chain\'s timelock, and is not posted once the trade was cancelled meanwhile', async () => {
@@ -644,4 +662,92 @@ test('every (i) on the P2P tab opens a tip that dex.html holds', () => {
   const ids = [...read('assets/js/dex-p2p.js').matchAll(/tip\('(tip-[\w-]+)'/g)].map((m) => m[1]);
   assert.ok(ids.length >= 9, `tips found (${ids.length})`);
   for (const id of ids) assert.ok(html.includes(`id="${id}"`), id);
+});
+
+/* ── The P2P tab in the visitor's language (anet-extension/lib/p2p-i18n.js and its language files) ── */
+
+test('page: P2P speaks the device\'s language when offered, else English; a saved choice wins; the 🌐 picker remembers a new one', async () => {
+  // The device's first offered language: Russian.
+  const ru = loadPage({ apiContract: P.SWAP_CONTRACT, i18n: { langs: ['ru', 'ar'], languages: ['ru-RU', 'en-US'] } });
+  await ru.open();
+  assert.deepEqual([ru.el('tab-p2p').attrs.lang, ru.el('tab-p2p').attrs.dir], ['ru', 'ltr']);
+  assert.equal(ru.el('p2p-state').textContent, 'Работает');
+  assert.match(ru.el('p2p-mount').innerHTML, /<select class="p2p-lang-select" id="p2p-lang"[^>]*>/);
+  assert.match(ru.el('p2p-mount').innerHTML, /<option value="ru" lang="ru" selected>Русский<\/option>/);
+  assert.equal(ru.store.get('anet:p2p:lang'), undefined, 'the device\'s language is not saved as a choice');
+
+  // The picker: Arabic, right to left, remembered in this browser.
+  await ru.pickLanguage('ar');
+  assert.equal(ru.store.get('anet:p2p:lang'), 'ar');
+  assert.deepEqual([ru.el('tab-p2p').attrs.lang, ru.el('tab-p2p').attrs.dir], ['ar', 'rtl']);
+  assert.equal(ru.el('p2p-state').textContent, 'مباشر');
+
+  // A language whose file does not load: an error in the current language, the picker back on it, nothing saved.
+  await ru.pickLanguage('ja');
+  assert.deepEqual(ru.log.toasts.at(-1), ['error', 'تعذّر تحميل هذه اللغة. حاول مرة أخرى.']);
+  assert.deepEqual([ru.el('p2p-lang').value, ru.store.get('anet:p2p:lang'), ru.el('tab-p2p').attrs.lang], ['ar', 'ar', 'ar']);
+
+  // The saved choice wins over the device's language.
+  const saved = loadPage({ i18n: { langs: ['ru', 'fil'], languages: ['ru-RU'], saved: 'fil' } });
+  await saved.open();
+  assert.deepEqual([saved.el('tab-p2p').attrs.lang, saved.el('tab-p2p').attrs.dir], ['fil', 'ltr']);
+  assert.match(saved.el('p2p-mount').innerHTML, /<option value="fil" lang="fil" selected>/);
+
+  // A device language that is not offered (German): English, the words of before.
+  const de = loadPage({ apiContract: P.SWAP_CONTRACT, i18n: { langs: ['ru'], languages: ['de-DE', 'de'] } });
+  await de.open();
+  assert.deepEqual([de.el('tab-p2p').attrs.lang, de.el('tab-p2p').attrs.dir], ['en', 'ltr']);
+  assert.equal(de.el('p2p-state').textContent, 'Live');
+  assert.match(de.el('p2p-mount').innerHTML, /<option value="en" lang="en" selected>English<\/option>/);
+
+  // Without the dictionary (it did not load): English, and no picker.
+  const none = loadPage({ apiContract: P.SWAP_CONTRACT });
+  await none.open();
+  assert.equal(none.el('p2p-state').textContent, 'Live');
+  assert.doesNotMatch(none.el('p2p-mount').innerHTML, /p2p-lang-select/);
+});
+
+test('page: in another language the seller\'s payout check is unchanged: the warning translated, its English original kept, nothing signed', async () => {
+  const ATTACKER = '0x9999999999999999999999999999999999999999';
+  const hashlock = 'cd'.repeat(32);
+  const onChain = Math.floor(Date.now() / 1000) + 50 * 3600;
+  const trade = {
+    id: '11', offer_id: '5', role: 'seller', seller_wallet: SELLER, payout_address: ATTACKER, buyer_wallet: WALLET, buyer_evm: BUYER_EVM, asset: 'USDT',
+    token_amount: '10180000000000000000', ants: '100000000', hashlock, bsc_lock_id: 'ef'.repeat(32), bsc_timelock: onChain + 22 * 3600, l1_lock_id: null, status: 'paid',
+  };
+  const translated = {
+    fil: 'Ang trade na ito ay nagbabayad sa ibang address. Huwag itong aprubahan.',
+    ar: 'هذه الصفقة تدفع إلى عنوان آخر. لا توافق عليها.',
+  };
+  for (const [code, text] of Object.entries(translated)) {
+    const w = loadPage({ account: false, core: coreWallet(), trades: [trade], i18n: { langs: [code], languages: [code] } });
+    w.page.getLockResult = swap.encodeFunctionResult('getLock', [BUYER_EVM, ATTACKER, USDT, trade.token_amount, `0x${hashlock}`, onChain, `0x${'ab'.repeat(32)}`, 1]);
+    await w.open();
+    await w.tap('connect');
+    const html = w.el('p2p-trades').innerHTML;
+    assert.ok(html.includes(text), `${code}: the warning in the language`);
+    assert.ok(html.includes(`<span class="p2p-en" lang="en" dir="ltr">${OTHER_PAYOUT}</span>`), `${code}: and in English under it`);
+    assert.doesNotMatch(html, /data-act="accept"/, code);
+    await w.click('accept', '11');
+    assert.deepEqual([w.log.signed, w.log.apiFetch], [[], []], `${code}: no htlc_lock signature is requested`);
+    assert.equal(w.log.toasts.at(-1)[1], text, code);
+  }
+});
+
+test('page: in another language a quote that does not match the offer still sends nothing, and says why in that language', async () => {
+  const offer = { id: '3', seller_wallet: SELLER, payout_address: SELLER_EVM, amount_ants: '1000000000', min_ants: '100000000', price_usd: '10.18', price_wanet: null, assets: ['USDT'], sessions: 0 };
+  const quote = {
+    offer_id: '3', ants: '100000000', asset: 'USDT', swap_contract: P.SWAP_CONTRACT, token: P.TOKENS.USDT, amount: '10180000000000000000', recipient: BUYER_EVM,
+    ref: `0x${WALLET.slice(4).toLowerCase()}${'3'.padStart(28, '0')}`, buyer_wallet: WALLET, vesting: false, min_timelock: Math.floor(Date.now() / 1000) + 60 * 3600,
+  };
+  const t = loadPage({ offers: [offer], wallet: WALLET, apiContract: P.SWAP_CONTRACT, quote, i18n: { langs: ['ru'], languages: ['ru'] } });
+  t.page.rpcAnswer = (call) => {
+    if (call.data.startsWith('0xaf9e3a36')) return `0x${(BigInt(quote.amount) * 25n / 10000n).toString(16).padStart(64, '0')}`;
+    if (call.data.startsWith('0x70a08231') || call.data.startsWith('0xdd62ed3e')) return `0x${'ff'.repeat(32)}`;
+    return null;
+  };
+  await t.open();
+  await t.buy('3', '1', 'USDT');
+  assert.equal(t.el('p2p-buy-status').textContent, 'Поле «получатель» котировки не совпадает с предложением. Ничего не отправлено.');
+  assert.deepEqual([t.log.sent, t.records()], [[], {}]);
 });

@@ -59,8 +59,8 @@
         #anet-site-ai.open .ai-panel { display: flex; }
         #anet-site-ai .ai-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 8px 12px 16px; border-bottom: 1px solid #dadce0; }
         #anet-site-ai .ai-title { margin: 0; font-size: 16px; font-weight: 500; color: #202124; line-height: 1.3; }
-        #anet-site-ai .ai-sub { margin: 2px 0 0; font-size: 12px; color: #5f6368; line-height: 1.3; }
-        #anet-site-ai .ai-icon-btn { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: #5f6368; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        #anet-site-ai .ai-sub { margin: 2px 0 0; font-size: 13px; color: #5f6368; line-height: 1.3; }
+        #anet-site-ai .ai-icon-btn { width: 40px; height: 40px; margin: -2px 0; border: 0; border-radius: 50%; background: transparent; color: #5f6368; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
         #anet-site-ai .ai-icon-btn:hover { background: #f1f3f4; }
         #anet-site-ai .ai-icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
         #anet-site-ai .ai-feed { flex: 1; min-height: 0; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
@@ -68,7 +68,7 @@
         #anet-site-ai .ai-msg.assistant { align-self: flex-start; background: #f1f3f4; color: #202124; }
         #anet-site-ai .ai-msg.user { align-self: flex-end; background: #e8f0fe; color: #174ea6; }
         #anet-site-ai .ai-msg.system { align-self: stretch; max-width: 100%; background: #fef7e0; color: #5f4b00; font-size: 13px; }
-        #anet-site-ai .ai-source { display: block; margin-top: 6px; font-size: 12px; color: #5f6368; }
+        #anet-site-ai .ai-source { display: block; margin-top: 6px; font-size: 13px; color: #5f6368; }
         #anet-site-ai .ai-source a { color: #1a73e8; text-decoration: none; }
         #anet-site-ai .ai-source a:hover { text-decoration: underline; }
         #anet-site-ai .ai-input-wrap { display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 16px; border-top: 1px solid #dadce0; }

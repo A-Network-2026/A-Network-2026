@@ -258,8 +258,8 @@
               </div>
               <div class="br-wallet-box">
                 <div class="form-label">TO · BNB CHAIN WALLET</div>
-                <input class="form-input" id="br-recipient" type="text" placeholder="0x… (auto-filled from your EVM wallet)" autocomplete="off" spellcheck="false" style="font-family:'Roboto Mono',monospace;font-size:12px">
-                <button class="btn btn-ghost btn-sm" id="br-use-evm" type="button" style="margin-top:6px;font-size:11px">Use connected EVM wallet</button>
+                <input class="form-input" id="br-recipient" type="text" placeholder="0x… (auto-filled from your EVM wallet)" autocomplete="off" spellcheck="false" style="font-family:'Roboto Mono',monospace;font-size:13px">
+                <button class="btn btn-ghost btn-sm" id="br-use-evm" type="button" style="margin-top:6px;font-size:13px">Use connected EVM wallet</button>
               </div>
             </div>
 
@@ -269,7 +269,7 @@
                 <span class="oc-token-fixed">${logo('ANET', { size: 18 })} ANET</span>
                 <input class="amount-input" id="br-amount" type="number" placeholder="0.00" min="0" step="any" inputmode="decimal" aria-label="Amount to export">
               </div>
-              <div class="token-balance-row"><span id="br-max-note" style="font-size:12px;color:var(--muted-2)">—</span><span class="balance-max" id="br-max">MAX</span></div>
+              <div class="token-balance-row"><span id="br-max-note" style="font-size:13px;color:var(--muted-2)">—</span><span class="balance-max" id="br-max">MAX</span></div>
             </div>
 
             <div class="price-info" id="br-summary" style="display:none;flex-direction:column;gap:6px"></div>
@@ -277,12 +277,12 @@
             <button class="btn btn-primary btn-full" id="br-submit" style="padding:14px;font-size:15px" disabled>Export to BNB Chain</button>
             <div class="swap-status" id="br-status"></div>
 
-            <div class="info-box" style="font-size:11.5px;color:var(--muted-2)">
+            <div class="info-box" style="font-size:13px;color:var(--muted-2)">
               One-way bridge: native ANET leaves L1 and the same amount of wANET is released from the BNB Chain vault by its M-of-N signer set (relayer fee, if any, is deducted on the BNB side). wANET can never be redeemed back into native L1 ANET. Validator fee ${fmtAnet(FEE_ANTS, 5)} ANET · per-tx cap ${PER_TX_CAP_ANET.toLocaleString()} ANET · release deadline ${RELEASE_DEADLINE_H}h.
             </div>
 
             <div>
-              <div class="tm-panel-head" style="padding:0 0 8px;border:0"><span>YOUR EXPORTS</span><button class="btn btn-ghost btn-sm" id="br-history-refresh" type="button" style="font-size:11px">Refresh</button></div>
+              <div class="tm-panel-head" style="padding:0 0 8px;border:0"><span>YOUR EXPORTS</span><button class="btn btn-ghost btn-sm" id="br-history-refresh" type="button" style="font-size:13px">Refresh</button></div>
               <div id="br-history"><div class="tm-empty">Connect your ANET wallet to see export history.</div></div>
             </div>
           </div>
@@ -313,7 +313,7 @@
               <div class="br-route-row"><span class="br-route-row-l">${logo('ANET', { size: 18 })} ANET L1 → ${logo('ANET', { size: 18, chain: 56 })} wANET · BNB Chain</span><span class="pill green" id="br-route-pill">—</span></div>
               <div class="br-route-row muted"><span class="br-route-row-l">${logo('BNB', { size: 18 })} ${logo('ETH', { size: 18 })} ${logo('SOL', { size: 18 })} Any chain → ANET L1</span><span class="pill">Disabled · one-way policy</span></div>
               <div class="br-route-row muted"><span class="br-route-row-l">${logo('ETH', { size: 18 })} ${logo('SOL', { size: 18 })} ANET L1 → Ethereum / Solana</span><span class="pill">Not deployed</span></div>
-              <p style="margin:4px 0 0;font-size:11.5px;color:var(--muted)">Other spokes require the audited mint-burn portal (see docs/PRODUCTION_LAUNCH.md) and are not offered here.</p>
+              <p style="margin:4px 0 0;font-size:13px;color:var(--muted)">Other spokes require the audited mint-burn portal (see docs/PRODUCTION_LAUNCH.md) and are not offered here.</p>
             </div>
           </div>
         </div>
@@ -336,7 +336,7 @@
     renderForm(); renderGate(); renderVault();
   }
 
-  const step = (n, title, body) => `<div style="display:flex;gap:12px;align-items:flex-start"><div class="br-step">${n}</div><div><div style="font-size:13px;font-weight:700;margin-bottom:2px">${title}</div><div style="font-size:12px;color:var(--muted)">${body}</div></div></div>`;
+  const step = (n, title, body) => `<div style="display:flex;gap:12px;align-items:flex-start"><div class="br-step">${n}</div><div><div style="font-size:13px;font-weight:700;margin-bottom:2px">${title}</div><div style="font-size:13px;color:var(--muted)">${body}</div></div></div>`;
 
   function renderBadge() {
     const label = br.gate === 'live' ? 'Live' : br.gate === 'gated' ? 'Gated' : br.gate === 'checking' ? 'Export' : 'Offline';
@@ -356,13 +356,13 @@
     } else if (br.gate === 'gated') {
       pill.className = 'pill amber'; pill.textContent = 'Gated';
       note.style.display = '';
-      note.innerHTML = `<strong>Export is switched off on the L1 node.</strong> The node operator enables <code>ANET_BRIDGE_BURN_ENABLED</code> after the vault canary release succeeds (see contracts/AUDIT_BRIDGE_2026-05-24.md §3.3). Everything else (the BNB Chain vault, the signer flow and this page) is ready; the form unlocks automatically once the switch is on. <button class="btn btn-ghost btn-sm" id="br-recheck" type="button" style="font-size:11px;margin-left:6px">Check again</button>`;
+      note.innerHTML = `<strong>Export is switched off on the L1 node.</strong> The node operator enables <code>ANET_BRIDGE_BURN_ENABLED</code> after the vault canary release succeeds (see contracts/AUDIT_BRIDGE_2026-05-24.md §3.3). Everything else (the BNB Chain vault, the signer flow and this page) is ready; the form unlocks automatically once the switch is on. <button class="btn btn-ghost btn-sm" id="br-recheck" type="button" style="font-size:13px;margin-left:6px">Check again</button>`;
       $('br-recheck')?.addEventListener('click', probeGate);
       if (routePill) { routePill.className = 'pill amber'; routePill.textContent = 'Gated'; }
     } else if (br.gate === 'unreachable') {
       pill.className = 'pill'; pill.textContent = 'Offline';
       note.style.display = '';
-      note.innerHTML = `<strong>Cannot reach the A Network L1 API</strong> (${esc(br.gateDetail)}). <button class="btn btn-ghost btn-sm" id="br-recheck" type="button" style="font-size:11px;margin-left:6px">Retry</button>`;
+      note.innerHTML = `<strong>Cannot reach the A Network L1 API</strong> (${esc(br.gateDetail)}). <button class="btn btn-ghost btn-sm" id="br-recheck" type="button" style="font-size:13px;margin-left:6px">Retry</button>`;
       $('br-recheck')?.addEventListener('click', probeGate);
       if (routePill) { routePill.className = 'pill'; routePill.textContent = 'Offline'; }
     } else { pill.className = 'pill'; pill.textContent = 'Checking…'; }
@@ -426,7 +426,7 @@
         <span class="tm-mono">#${esc(String(r.burn_id))}</span>
         <span class="tm-mono">${fmtAnet(r.ants, 4)} ANET</span>
         <span class="tm-mono">${esc(short(r.bsc_recipient || ''))}</span>
-        <span><span class="pill ${m.cls}" style="font-size:10px">${esc(m.label)}</span></span>
+        <span><span class="pill ${m.cls}" style="font-size:13px">${esc(m.label)}</span></span>
         <span>${r.bsc_tx_hash ? `<a href="https://bscscan.com/tx/${esc(r.bsc_tx_hash)}" target="_blank" rel="noopener">${esc(short(r.bsc_tx_hash))} ↗</a>` : '<span class="tm-muted">—</span>'}</span>
       </div>`;
     }).join('');
