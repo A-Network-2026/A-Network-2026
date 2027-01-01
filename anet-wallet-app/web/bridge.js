@@ -8,8 +8,9 @@
  *    closes, so a cold start is always locked); chrome.storage.onChanged; chrome.runtime.getManifest;
  *  - localStorage (the password-encrypted keystore and settings), persisted by the app instead of the
  *    WebView's own storage.
- * POSTs to Layer 1, the RPC relay and the testnet faucet go through the app, because those servers allow
- * cross-origin calls only from A Network websites and the extension;
+ * POSTs to Layer 1, the RPC relay, the testnet faucet and the P2P market (api.a-network.net/p2p, with the P2P wallet
+ * session's bearer token) go through the app, because those servers allow cross-origin calls only from A Network
+ * websites and the extension; reads (GET) stay in the WebView;
  * links open in the browser; the clipboard is the app's.
  */
 (function () {
@@ -22,6 +23,15 @@
     pending.set(id, { resolve, reject });
     window.AnetNative.postMessage(JSON.stringify({ id, op, args: args === undefined ? null : args }));
   });
+
+  // A request header, from a plain object (any case) or a Headers object.
+  const headerOf = (options, name) => {
+    const h = options && options.headers;
+    if (!h) return '';
+    if (typeof h.get === 'function') return h.get(name) || '';
+    const key = Object.keys(h).find((k) => k.toLowerCase() === name);
+    return key ? String(h[key]) : '';
+  };
 
   const listeners = [];
   const emit = (changes, area) => listeners.forEach((fn) => { try { fn(changes, area); } catch (_) {} });
@@ -127,8 +137,12 @@
     window.fetch = async (input, options) => {
       const url = String(typeof input === 'string' ? input : (input && input.url) || '');
       const method = String((options && options.method) || 'GET').toUpperCase();
-      if (method === 'POST' && /^https:\/\/((explorer|testnet|rpc)\.a-network\.net\/|api\.a-network\.net\/faucet\/)/.test(url)) {
-        const r = await call('post', { url, body: String((options && options.body) || '') });
+      if (method === 'POST' && /^https:\/\/((explorer|testnet|rpc)\.a-network\.net\/|api\.a-network\.net\/(faucet|p2p)\/)/.test(url)) {
+        const args = { url, body: String((options && options.body) || '') };
+        // The P2P wallet session goes to the P2P API only; the app checks it again (bridge_policy.dart postHeaders).
+        const authorization = headerOf(options, 'authorization');
+        if (authorization && url.startsWith('https://api.a-network.net/p2p/')) args.authorization = authorization;
+        const r = await call('post', args);
         return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json' } });
       }
       return webFetch(input, options);

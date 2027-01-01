@@ -1,13 +1,18 @@
 // What the wallet page in the WebView may ask the app to do. Kept apart from main.dart so it is unit-tested.
 
 /// Where the wallet posts through the app: the Layer 1 nodes (mainnet, and the testnet once test networks are
-/// shown), the RPC relay for the other networks, and the testnet faucet.
+/// shown), the RPC relay for the other networks, the testnet faucet and the P2P market.
 const walletPosts = [
   'https://explorer.a-network.net/',
   'https://testnet.a-network.net/',
   'https://rpc.a-network.net/rpc/',
   'https://api.a-network.net/faucet/',
+  p2pApi,
 ];
+
+/// The P2P market's API: the only address the app sends the page's P2P wallet session to.
+const p2pApi = 'https://api.a-network.net/p2p/';
+final _p2pSession = RegExp(r'^Bearer p2pw_[A-Za-z0-9_-]{20,128}$');
 
 /// chrome.storage.local and localStorage of the wallet page.
 const walletStores = {'local', 'ls'};
@@ -17,6 +22,17 @@ bool canPost(String url) {
   final uri = Uri.tryParse(url);
   if (uri == null || uri.scheme != 'https' || uri.userInfo.isNotEmpty || uri.hasPort) return false;
   return walletPosts.any((prefix) => url.startsWith(prefix) && uri.host == Uri.parse(prefix).host);
+}
+
+/// The headers of a POST the app makes for the page: JSON, plus the P2P wallet session (`Bearer p2pw_…`) for the P2P
+/// API only. Any other credential, or one for another address, is refused.
+Map<String, String> postHeaders(String url, String? authorization) {
+  const json = {'content-type': 'application/json'};
+  if (authorization == null || authorization.isEmpty) return json;
+  if (!canPost(url) || !url.startsWith(p2pApi) || !_p2pSession.hasMatch(authorization)) {
+    throw ArgumentError('the wallet sends no credentials to $url');
+  }
+  return {...json, 'authorization': authorization};
 }
 
 /// The wallet page itself (bundled files) loads inside the WebView; nothing else does.

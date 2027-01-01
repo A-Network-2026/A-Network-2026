@@ -121,6 +121,22 @@ test('Layer 1 POSTs go through the app; reads and other chains stay in the WebVi
   assert.equal(app.web.at(-1).url, 'https://api.a-network.net/auth/login');
 });
 
+test('P2P market writes go through the app with the P2P wallet session; its reads stay in the WebView', async () => {
+  const app = await boot();
+  const token = 'Bearer p2pw_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_abcde';
+  await app.ctx.fetch('https://api.a-network.net/p2p/offers', { method: 'POST', headers: { Authorization: token, 'content-type': 'application/json' }, body: '{"amount_ants":"100000000"}' });
+  assert.deepEqual(app.native.at(-1).args, { url: 'https://api.a-network.net/p2p/offers', body: '{"amount_ants":"100000000"}', authorization: token });
+  await app.ctx.fetch('https://api.a-network.net/p2p/wallet/session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"auth":{}}' });
+  assert.deepEqual(app.native.at(-1).args, { url: 'https://api.a-network.net/p2p/wallet/session', body: '{"auth":{}}' }, 'no token before sign-in');
+  // The token never goes to another address through the app (the app refuses one too: bridge_policy.dart).
+  await app.ctx.fetch(`${L1}/htlc/claim`, { method: 'POST', headers: new Headers({ authorization: token }), body: '{}' });
+  assert.deepEqual(app.native.at(-1).args, { url: `${L1}/htlc/claim`, body: '{}' });
+  const posts = app.native.filter((m) => m.op === 'post').length;
+  await app.ctx.fetch('https://api.a-network.net/p2p/trades/mine', { headers: { authorization: token } });
+  assert.deepEqual(app.web.at(-1), { url: 'https://api.a-network.net/p2p/trades/mine', method: 'GET' });
+  assert.equal(app.native.filter((m) => m.op === 'post').length, posts);
+});
+
 test('the page speaks of this device, not a browser, and links the app privacy policy', async () => {
   const app = await boot();
   assert.equal(app.forget.textContent, 'Remove wallet from this device');

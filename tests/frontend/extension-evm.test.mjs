@@ -262,6 +262,24 @@ test('EIP-1559: the signed transaction equals an independent RLP + secp256k1 (li
   await assert.rejects(K.signTransaction({ type: 2, chainId: 250, nonce: 0, gasLimit: 21000n, to: '0x' + tx.to }), /Unsupported chain/);
 });
 
+test('a P2P secret is sealed with the wallet\'s password-derived key like the phrase, and opens only while unlocked', async () => {
+  const { K } = keyringPage();
+  await K.importSecret(ABANDON, PASSWORD);
+  const secret = '11'.repeat(32);
+  const sealed = plain(await K.sealText(secret));
+  assert.match(sealed.iv, /^[0-9a-f]{24}$/);
+  assert.ok(!JSON.stringify(sealed).includes(secret), 'stored encrypted only');
+  assert.equal(await K.openText(sealed), secret);
+  assert.notEqual(plain(await K.sealText(secret)).iv, sealed.iv, 'a fresh IV each time');
+  await K.lock();
+  await assert.rejects(K.openText(sealed), /locked/);
+  await K.unlock(PASSWORD);
+  assert.equal(await K.openText(sealed), secret, 'the same password opens it again');
+  const other = keyringPage();
+  await other.K.importSecret(KEY, PASSWORD);
+  await assert.rejects(other.K.openText(sealed), /Incorrect password/, 'another wallet (another salt) cannot open it');
+});
+
 /* ── the service worker: EIP-1193 routing and permissions ──────────────────── */
 const EVM_ADDR = '0x9858EfFD232B4033E47d90003D41EC34EcaEda94';
 const OTHER = '0x' + '11'.repeat(20);

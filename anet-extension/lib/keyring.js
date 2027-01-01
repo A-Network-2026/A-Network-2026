@@ -536,6 +536,22 @@
       delete types.EIP712Domain;
       return api.signer().signTypedData(data.domain, types, data.message);
     },
+    /**
+     * Seals `text` with the unlocked session's password-derived key (AES-256-GCM, a fresh IV), as the recovery phrase is
+     * sealed: the P2P buyer's secrets (p2p.js). Only an unlocked wallet seals or opens.
+     */
+    async sealText(text) {
+      const bits = await sessionBits();
+      try { return await seal(bits, new TextEncoder().encode(String(text))); } finally { wipe(bits); }
+    },
+    async openText(sealed) {
+      if (!sealed || typeof sealed.iv !== 'string' || typeof sealed.ciphertext !== 'string') throw new Error('Nothing sealed here.');
+      const bits = await sessionBits();
+      try {
+        const bytes = await open(bits, sealed.iv, sealed.ciphertext);
+        try { return new TextDecoder().decode(bytes); } finally { wipe(bytes); }
+      } finally { wipe(bits); }
+    },
   };
 
   if (W() && W().onLock) W().onLock(() => { evm = null; source = ''; current = ''; });

@@ -314,3 +314,26 @@ body.privacy .private { filter: blur(7px); user-select: none; }
 .alloc-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
 .alloc-bar { height: 8px; border-radius: 4px; background: var(--blue); }
 .pf-acct { display: flex; justify-content: space-between; margin: 14px 2px 6px; font-size: 15px; }
+
+/* P2P market (the Android and iOS app, p2p.js): the wallet's rows and tabs; text of 13 px and up; rows wrap at 320 px */
+.p2p .pill, .p2p .tip-btn { font-size: 13px; }
+.p2p .pill.green { color: var(--green); background: var(--green-soft); }
+.p2p .pill.amber { color: var(--amber); background: var(--amber-soft); }
+.p2p .pill.red { color: var(--red); background: var(--red-soft); }
+.p2p-head, .p2p-list-head, .p2p-trade-top, .p2p-next { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.p2p-head h3 { flex: 1; min-width: 0; }
+.p2p-signin { display: flex; flex-direction: column; gap: 8px; }
+.p2p-signin .muted, .p2p-list-head .fine { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0; }
+.p2p-offer .tok-text b { white-space: normal; overflow-wrap: anywhere; }
+.p2p .btn.small { margin-top: 0; flex: 0 0 auto; }
+.p2p-form { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; }
+.p2p-form-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.p2p-form-head b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p2p-payto { display: inline-flex; gap: 6px; min-width: 0; }
+.p2p-trade { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; }
+.p2p-trade + .p2p-trade, .asset-list > .empty + .p2p-trade { border-top: 1px solid var(--line); }
+.p2p-trade b { font-size: 15px; }
+.p2p-trade small { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.p2p-next span { flex: 1 1 140px; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+.p2p-next.warn span { color: var(--red); font-weight: 600; }
+#p2p-secret-box { white-space: pre-wrap; word-break: break-all; font-size: 13px; }

@@ -43,7 +43,7 @@
 
   <main id="main" class="page doc">
     <section class="hero">
-      <p class="muted">Last updated: December 29, 2026</p>
+      <p class="muted">Last updated: January 1, 2027</p>
       <h1>ANET Core Wallet Privacy Policy</h1>
       <p>ANET Core Wallet (until version 1.2.4: ANET Wallet) is a self-custody browser wallet for A Network Layer 1, BNB Smart Chain and Ethereum. Your private key and recovery phrase never leave your browser, and A Network does not collect personal information through the extension. Sections 1 to 4 describe the browser extension; section 5 describes the Android and iOS app. The main <a href="privacy.html">A Network Privacy Policy</a> covers the A Network mining app, website and services.</p>
     </section>
@@ -96,6 +96,7 @@
         <li>The key derived from your password is kept only in the app's memory while the wallet is unlocked. Auto-lock, Lock and closing the app clear it. Android blocks screenshots of the app, and both systems hide it in the app switcher.</li>
         <li>From app version 1.5.0, optional <strong>biometric unlock</strong>: your wallet password is kept in separate secure storage that the phone opens only after your fingerprint or face, or your screen lock (PIN, pattern or password; on iPhone, Face ID, Touch ID or the passcode). The phone does the check; the app never receives biometric data. Turning it off deletes that copy of the password.</li>
         <li>The app sends the same data as the extension to the same networks (section 2). It does not connect to websites, so section 3 does not apply. Links such as AnetScan open in your browser.</li>
+        <li>From app version 1.6.0, the <strong>P2P market</strong> (Trade → P2P market), only when you use it: to sign in, the app sends your ANET address with a proof signed by your wallet to A Network's P2P service (api.a-network.net/p2p), which gives a 12-hour session kept only in the app's memory. The offers you publish (amount, price and your BNB Chain address, which buyers pay), the quotes you ask for and the trades you start are kept by that service and are public on Layer 1 and BNB Chain like every lock. Each trade's details, and as a buyer its swap secret encrypted with your password, stay on your phone so that Recover can finish the trade from the chains alone.</li>
         <li><strong>Remove wallet</strong> in the app erases its data from the phone. Deleting the app does the same on Android; on iOS the system keeps Keychain data after an app is deleted, so use Remove wallet first if you want the encrypted wallet gone from the iPhone.</li>
         <li>No analytics, no advertising and no tracking, as in section 4.</li>
       </ul>

@@ -330,14 +330,141 @@
       <button class="btn link back" id="trade-back">← Back</button>
       <h3>Trade <button type="button" class="tip-btn" data-tip="tip-trade" aria-label="About Trade" aria-expanded="false"></button></h3>
       <div class="tip" id="tip-trade" hidden>
-        <p>Swap runs in this wallet. The P2P market and the DEX open on a-network.net, where this wallet connects; every step comes back here for your approval before anything is signed.</p>
+        <p id="tip-trade-where">Swap runs in this wallet. The P2P market and the DEX open on a-network.net, where this wallet connects; every step comes back here for your approval before anything is signed.</p>
         <p>The P2P market opens at Layer 1 block 60,000 once its readiness review has passed: sellers set their own prices, each trade is an atomic swap (both sides complete or both are refunded) and the buyer pays a 0.25 % fee. Prices are set by sellers. Not investment advice.</p>
       </div>
       <div class="asset-list">
         <button class="asset-row act trade-row" id="trade-swap"><span class="tok act-ico out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V5"/><path d="M3.5 8.5L7 5l3.5 3.5"/><path d="M17 4v15"/><path d="M13.5 15.5L17 19l3.5-3.5"/></svg></span><span class="tok-text"><b>Swap</b><small id="trade-swap-sub">In this wallet</small></span></button>
-        <a class="asset-row act" href="https://a-network.net/dex.html#p2p" target="_blank" rel="noopener"><span class="tok act-ico out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></svg></span><span class="tok-text"><b>P2P market</b><small>ANET (L1) for USDT, USDC or wANET</small></span></a>
+        <button class="asset-row act trade-row" id="trade-p2p" hidden><span class="tok act-ico out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></svg></span><span class="tok-text"><b>P2P market</b><small>In this wallet · ANET (L1) for USDT or wANET</small></span></button>
+        <a class="asset-row act" id="trade-p2p-web" href="https://a-network.net/dex.html#p2p" target="_blank" rel="noopener"><span class="tok act-ico out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></svg></span><span class="tok-text"><b>P2P market</b><small>ANET (L1) for USDT, USDC or wANET</small></span></a>
         <a class="asset-row act" href="https://a-network.net/dex.html" target="_blank" rel="noopener"><span class="tok act-ico out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7"/><path d="M12 8.5v7"/></svg></span><span class="tok-text"><b>DEX</b><small>Pools, liquidity and ANRC-20 tokens</small></span></a>
         <a class="asset-row act" href="https://www.geckoterminal.com/bsc/pools/0xb90071e377a31a6ea2cfdebe19a4d5226c420b6b" target="_blank" rel="noopener"><span class="tok act-ico out"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17l6-6 4 4 7-7"/><path d="M14.5 8h6v6"/></svg></span><span class="tok-text"><b>Chart</b><small>wANET / WBNB · GeckoTerminal</small></span></a>
+      </div>
+    </section>
+
+    <!-- P2P: mined ANET (L1) for USDT or wANET on BNB Chain, in the Android and iOS app (p2p.js, lib/p2p.js) -->
+    <section id="view-p2p" class="view p2p" hidden>
+      <button class="btn link back" id="p2p-back">← Back</button>
+      <div class="p2p-head">
+        <h3>P2P <button type="button" class="tip-btn" data-tip="tip-p2p" aria-label="About P2P" aria-expanded="false"></button></h3>
+        <span class="pill" id="p2p-state">…</span>
+        <button class="icon-btn" id="p2p-refresh" title="Refresh" aria-label="Refresh">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+        </button>
+      </div>
+      <div class="tip" id="tip-p2p" hidden>
+        <p>Mined ANET (L1) for USDT or wANET on BNB Chain. Each trade is an atomic swap: both sides complete, or both get their funds back. Sellers set their prices. Not investment advice.</p>
+        <p>Opens at Layer 1 block 60,000 after its readiness review. <span id="p2p-height"></span></p>
+        <p>Offers come from api.a-network.net. Every payment and lock is on chain, signed in this wallet after you confirm. Recover (My trades) finishes a trade from the chains alone.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="P2P">
+        <button class="tab active" id="p2p-tab-buy" role="tab" aria-selected="true">Buy</button>
+        <button class="tab" id="p2p-tab-sell" role="tab" aria-selected="false">Sell</button>
+        <button class="tab" id="p2p-tab-trades" role="tab" aria-selected="false">My trades</button>
+      </div>
+      <div class="p2p-signin" id="p2p-signin" hidden>
+        <p class="muted">Sign in with this wallet to sell and see your trades. <button type="button" class="tip-btn" data-tip="tip-p2p-signin" aria-label="About signing in" aria-expanded="false"></button></p>
+        <div class="tip" id="tip-p2p-signin" hidden><p>The wallet signs a proof that this address is yours for the P2P service (api.a-network.net/p2p). No account, no funds moved. It lasts 12 hours, or until the wallet locks.</p></div>
+        <div class="info" id="p2p-signin-info"></div>
+        <button class="btn primary" id="p2p-signin-btn">Sign in</button>
+      </div>
+
+      <div class="pane" id="p2p-pane-buy">
+        <div class="asset-list" id="p2p-offers"></div>
+        <div class="p2p-form" id="p2p-buy" hidden>
+          <div class="p2p-form-head"><b id="p2p-buy-title">Buy</b><button type="button" class="btn link" id="p2p-buy-close">Close</button></div>
+          <label for="p2p-buy-amount">Amount (ANET)</label>
+          <input type="text" id="p2p-buy-amount" inputmode="decimal" autocomplete="off" spellcheck="false">
+          <p class="fine" id="p2p-buy-range"></p>
+          <label for="p2p-buy-asset">Pay with</label>
+          <select id="p2p-buy-asset"></select>
+          <div class="fee-line"><span>You pay <b id="p2p-buy-total">—</b></span><button type="button" class="tip-btn" data-tip="tip-p2p-fee" aria-label="About the payment" aria-expanded="false"></button></div>
+          <div class="tip" id="tip-p2p-fee" hidden>
+            <p>The seller's price plus the P2P fee of 0.25 %, locked in the swap contract AnetAtomicSwap (0x674b…63a5) on BNB Chain. The fee is kept only when the trade completes; a refund returns all of it.</p>
+            <p>Paid from this wallet's BNB Chain address, which also pays the network fee in BNB. The seller has 36 hours to lock the ANET (L1) for you; if not, Refund returns your payment after 72 hours.</p>
+          </div>
+          <div class="info" id="p2p-buy-info"></div>
+          <button class="btn primary" id="p2p-buy-btn">Review</button>
+        </div>
+      </div>
+
+      <div class="pane" id="p2p-pane-sell" hidden>
+        <p class="fine" id="p2p-sell-have"></p>
+        <label for="p2p-sell-amount">Amount (ANET)</label>
+        <input type="text" id="p2p-sell-amount" inputmode="decimal" autocomplete="off" spellcheck="false">
+        <label for="p2p-sell-asset">Paid in</label>
+        <select id="p2p-sell-asset"><option value="USDT">USDT</option><option value="WANET">wANET</option></select>
+        <label for="p2p-sell-price" id="p2p-sell-price-lbl">Price (USD per ANET)</label>
+        <input type="text" id="p2p-sell-price" inputmode="decimal" autocomplete="off" spellcheck="false">
+        <div class="fee-line"><span class="p2p-payto">Paid to <b class="addr" id="p2p-sell-to">—</b></span><button type="button" class="tip-btn" data-tip="tip-p2p-payout" aria-label="About the payout address" aria-expanded="false"></button></div>
+        <div class="tip" id="tip-p2p-payout" hidden>
+          <p>Buyers pay this wallet's own BNB Chain address. It is not typed and cannot be changed here, and the wallet locks ANET (L1) only for a payment to it.</p>
+          <p>You sell spendable ANET (L1) only. For each trade you lock the ANET when the buyer has paid; that lock pays the network fee (0.00025 ANET) and is followed by the ANET Core Wallet fee (0.00025 ANET, with its own network fee).</p>
+        </div>
+        <p class="fine" id="p2p-sell-offer" hidden></p>
+        <div class="info" id="p2p-sell-info"></div>
+        <button class="btn primary" id="p2p-sell-btn">Publish</button>
+        <button class="btn ghost" id="p2p-sell-close" hidden>Close offer</button>
+      </div>
+
+      <div class="pane" id="p2p-pane-trades" hidden>
+        <div class="p2p-list-head">
+          <span class="fine">Next step for each trade <button type="button" class="tip-btn" data-tip="tip-p2p-trades" aria-label="About your trades" aria-expanded="false"></button></span>
+          <button class="btn small" id="p2p-recover-btn">Recover</button>
+        </div>
+        <div class="tip" id="tip-p2p-trades" hidden>
+          <p>Buyer: Save secret keeps a copy of the secret that claims your ANET (L1). Claim once the seller's lock is on Layer 1. If the seller does not lock, Refund returns your payment after 72 hours.</p>
+          <p>Seller: Accept locks the ANET (L1) for a buyer who paid you. Collect takes your payment with the secret the buyer's claim published; A Network's keeper usually does it for you.</p>
+        </div>
+        <div class="asset-list" id="p2p-trades"></div>
+        <div class="info" id="p2p-trades-info"></div>
+      </div>
+    </section>
+
+    <!-- P2P: what will be signed or sent, before it is -->
+    <section id="view-p2p-confirm" class="view p2p" hidden>
+      <h3 id="pc-title"></h3>
+      <p class="muted" id="pc-note" hidden></p>
+      <dl class="rows" id="pc-rows"></dl>
+      <p class="note warn" id="pc-warn" hidden></p>
+      <div class="info" id="pc-info"></div>
+      <div class="btn-row" id="pc-buttons">
+        <button class="btn" id="pc-cancel">Cancel</button>
+        <button class="btn primary" id="pc-ok">Confirm</button>
+      </div>
+      <button class="btn primary" id="pc-done" hidden>Done</button>
+    </section>
+
+    <!-- P2P: the buyer's secret, to finish the trade on another device -->
+    <section id="view-p2p-secret" class="view p2p" hidden>
+      <button class="btn link back" id="p2p-secret-back">← Back</button>
+      <h3>Save secret <button type="button" class="tip-btn" data-tip="tip-p2p-secret" aria-label="About the secret" aria-expanded="false"></button></h3>
+      <div class="tip" id="tip-p2p-secret" hidden>
+        <p>This wallet keeps the secret, encrypted with your password, and Claim uses it. A copy lets you claim from another device: Import secret in Recover, or on the DEX page.</p>
+        <p>Keep it private until you have claimed: with it the seller could be paid before locking your ANET (L1).</p>
+      </div>
+      <div class="secret">
+        <div class="key-box blurred" id="p2p-secret-box"></div>
+        <button type="button" class="reveal" id="p2p-secret-reveal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><b>Reveal</b><span>Make sure no one is watching your screen.</span></button>
+      </div>
+      <button class="btn ghost" id="p2p-secret-copy" disabled>Copy</button>
+    </section>
+
+    <!-- P2P: the trades saved on this device, finished from Layer 1 and BNB Chain alone -->
+    <section id="view-p2p-recover" class="view p2p" hidden>
+      <button class="btn link back" id="p2p-recover-back">← Back</button>
+      <h3>Recover <button type="button" class="tip-btn" data-tip="tip-p2p-recover" aria-label="About Recover" aria-expanded="false"></button></h3>
+      <div class="tip" id="tip-p2p-recover" hidden>
+        <p>The trades saved in this wallet. Each step reads the locks from Layer 1 (explorer.a-network.net and its followers) and BNB Chain, and works without the P2P service.</p>
+        <p>Claim: your ANET (L1), with your secret. Collect: your payment, with the secret the buyer's claim published. Refund: your payment after its 72 hours, or your ANET (L1) from its lock's expiry block.</p>
+      </div>
+      <div class="asset-list" id="p2p-recover-list"></div>
+      <div class="info" id="p2p-recover-info"></div>
+      <button class="btn ghost" id="p2p-import-open">Import secret</button>
+      <div class="p2p-form" id="p2p-import" hidden>
+        <label for="p2p-import-text">Secret file</label>
+        <textarea id="p2p-import-text" rows="4" autocomplete="off" spellcheck="false" placeholder='{"kind": "anet-p2p-secret", …}'></textarea>
+        <button class="btn primary" id="p2p-import-btn">Import</button>
       </div>
     </section>
 
@@ -551,6 +678,7 @@
   <script src="lib/evm-core.js"></script>
   <script src="lib/user-tokens.js"></script>
   <script src="lib/anet-l1.js"></script>
+  <script src="lib/p2p.js"></script>
   <script src="lib/evm-history.js"></script>
   <script src="lib/swap.js"></script>
   <script src="lib/kyber.js"></script>
@@ -559,5 +687,6 @@
   <script src="lib/portfolio.js"></script>
   <script src="lib/keyring.js"></script>
   <script src="popup.js"></script>
+  <script src="p2p.js"></script>
 </body>
 </html>

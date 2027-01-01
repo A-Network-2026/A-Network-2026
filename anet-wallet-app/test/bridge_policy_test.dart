@@ -2,12 +2,14 @@ import 'package:anet_core_wallet/bridge_policy.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('the page posts only to the Layer 1 nodes, the RPC relay and the faucet, over HTTPS', () {
+  test('the page posts only to the Layer 1 nodes, the RPC relay, the faucet and the P2P market, over HTTPS', () {
     for (final ok in [
       'https://explorer.a-network.net/transactions',
       'https://testnet.a-network.net/htlc/lock',
       'https://rpc.a-network.net/rpc/56',
       'https://api.a-network.net/faucet/testnet',
+      'https://api.a-network.net/p2p/wallet/session',
+      'https://api.a-network.net/p2p/trades/7/l1-lock',
     ]) {
       expect(canPost(ok), isTrue, reason: ok);
     }
@@ -16,12 +18,34 @@ void main() {
       'https://explorer.a-network.net.evil.example/transactions', // another host
       'https://explorer.a-network.net@evil.example/transactions', // user info
       'https://explorer.a-network.net:8443/transactions', // another port
-      'https://api.a-network.net/auth/login', // the API outside the faucet
+      'https://api.a-network.net/auth/login', // the API outside the faucet and the P2P market
+      'https://api.a-network.net/p2px/offers', // exact prefix
+      'https://api.a-network.net/p2p', // exact prefix, with its slash
+      'https://api.a-network.net.evil.example/p2p/offers',
+      'https://api.a-network.net:8443/p2p/offers',
+      'http://api.a-network.net/p2p/offers',
       'https://rpc.a-network.net/admin',
       'file:///etc/hosts',
       '',
     ]) {
       expect(canPost(bad), isFalse, reason: bad);
+    }
+  });
+
+  test('the P2P wallet session goes to the P2P API only, and no other credential goes anywhere', () {
+    const token = 'Bearer p2pw_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_abcde';
+    expect(postHeaders('https://explorer.a-network.net/transactions', null), {'content-type': 'application/json'});
+    expect(postHeaders('https://api.a-network.net/p2p/wallet/session', ''), {'content-type': 'application/json'});
+    expect(postHeaders('https://api.a-network.net/p2p/offers', token), {'content-type': 'application/json', 'authorization': token});
+    for (final (url, auth) in [
+      ('https://explorer.a-network.net/htlc/lock', token), // another address
+      ('https://api.a-network.net/faucet/testnet', token),
+      ('https://api.a-network.net.evil.example/p2p/offers', token),
+      ('https://api.a-network.net/p2p/offers', 'Bearer eyJhbGciOiJIUzI1NiJ9.e30.abc'), // an A Network account token
+      ('https://api.a-network.net/p2p/offers', 'Basic dXNlcjpwYXNz'),
+      ('https://api.a-network.net/p2p/offers', '$token\r\nx-injected: 1'),
+    ]) {
+      expect(() => postHeaders(url, auth), throwsArgumentError, reason: '$url $auth');
     }
   });
 

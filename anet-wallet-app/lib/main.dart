@@ -1,6 +1,7 @@
 // ANET Core Wallet for Android and iOS: the browser extension's tested wallet page (assets/web, copied from
 // anet-extension by tool/sync_web.mjs) in a WebView, with the app providing storage in Android Keystore / iOS
-// Keychain, Layer 1 POSTs, the clipboard and links (web/bridge.js is the page's side).
+// Keychain, the POSTs of bridge_policy.dart (Layer 1, the RPC relay, the faucet, the P2P market), the clipboard and links
+// (web/bridge.js is the page's side).
 import 'dart:async';
 import 'dart:convert';
 
@@ -149,7 +150,7 @@ class _WalletPageState extends State<WalletPage> with WidgetsBindingObserver {
         final a = args as Map<String, dynamic>;
         final url = a['url'] as String;
         if (!canPost(url)) throw ArgumentError('the wallet does not post to $url');
-        final res = await http.post(Uri.parse(url), headers: {'content-type': 'application/json'}, body: a['body'] as String);
+        final res = await http.post(Uri.parse(url), headers: postHeaders(url, a['authorization'] as String?), body: a['body'] as String);
         return {'status': res.statusCode, 'body': res.body};
     }
     throw ArgumentError('unknown operation $op');

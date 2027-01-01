@@ -58,6 +58,12 @@ phrase or private key.
   so and signs nothing for a wallet below 1,000 sessions.
 - **Trade** (1.7.0, replaces Buy) — Swap in the wallet, the DEX P2P market (`a-network.net/dex.html#p2p`), the
   DEX and the wANET chart (GeckoTerminal), as links: nothing is read from them.
+- **P2P market in the Android and iOS app** (app 1.6.0; `p2p.js`, `lib/p2p.js`; hidden in the extension, which keeps
+  the link above) — Buy, Sell, My trades and Recover with the DEX page's rules (`assets/js/dex-p2p.js`, tested side by
+  side): pinned AnetAtomicSwap and tokens, quotes checked against the public offer, a Layer 1 lock only for a payment
+  to the wallet's own BNB Chain address, the secret revealed only for the saved payment's lock that a follower shows
+  the same, the ANET Core Wallet fee after an accepted lock. Records in `localStorage` `anet:p2p:trades:v1`, the
+  buyer's secret sealed with the password-derived key (`lib/keyring.js` `sealText`).
 - **Activity** — Layer 1 transfers, token transfers and swaps from `/accounts/:address/activity`, each linked
   to AnetScan (its testnet pages on the testnet). On the EVM networks (1.8.0) the account's history from A Network's
   RPC (`POST https://rpc.a-network.net/rpc/multichain`: the Ankr Advanced API's `ankr_getTransactionsByAddress` and
@@ -396,6 +402,8 @@ Security fixes from the December 2026 audit.
 | `lib/evm-core.js` | Chains, fixed RPCs, method allowlist, request checks, decoding |
 | `lib/swap.js` | Swap on BNB Smart Chain: the pinned fee router, quotes, paths, calldata, exact approvals |
 | `lib/kyber.js` | Swap on the KyberSwap networks: quotes with the A Network fee, built transactions checked against the pinned router, exact approvals |
+| `p2p.js` | P2P market screens (the app only): Buy, Sell, My trades, Recover, the confirm screen |
+| `lib/p2p.js` | P2P rules (the DEX page's `dex-p2p.js` checks) and the trade records of Recover |
 | `lib/evm-history.js` | The EVM transactions this wallet sent (on this device) and the network's history from A Network's RPC, merged for Activity |
 | `icons/chain-<id>.svg`, `icons/chain.svg` | Network logos (BNB Smart Chain, Ethereum), and the generic one for the others |
 | `vendor/ethers-6.17.0.umd.min.js` | Vendored ethers (MIT, `vendor/LICENSE-ethers.md`) |
