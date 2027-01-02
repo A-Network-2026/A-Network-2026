@@ -180,8 +180,9 @@ async function initAntsBubbleMap() {
     const size = Math.round(42 + seededRandom(seed * 1.7) * 20);
     const x = Math.round(20 + seededRandom(seed * 2.1) * 930);
     const y = Math.round(18 + seededRandom(seed * 2.9) * 500);
-    const zoneName = zones[i % zones.length];
     const zoneInfo = zoneMeta[i % zoneMeta.length];
+    // With live data a bubble carries its country's name; without it, the decorative zone name and no number.
+    const zoneName = zoneInfo.fromLive ? zoneInfo.zoneName : zones[i % zones.length];
     // A bubble shows its country's real verified-user count from /stats/countries; no live row, no number.
     const value = zoneInfo.fromLive ? zoneInfo.users : 0;
     const id = `${zoneName.toLowerCase().replace(/\s+/g, '-')}-${i + 1}`;
@@ -331,7 +332,6 @@ async function initAntsBubbleMap() {
   }
 
   function showHoverCard(selected) {
-    const connections = linkEls.filter((line) => line.dataset.a === selected.id || line.dataset.b === selected.id).length;
     hoverCard.innerHTML = `
       <div class="ants-hover-head">
         <span class="avatar">${generateAntSvg(selected.colorIndex)}</span>
@@ -342,7 +342,6 @@ async function initAntsBubbleMap() {
       </div>
       <div class="ants-hover-grid">
         <div class="ants-hover-stat"><small>Verified users</small><strong>${selected.value ? Number(selected.value).toLocaleString() : '—'}</strong></div>
-        <div class="ants-hover-stat"><small>Live links</small><strong>${connections.toLocaleString()}</strong></div>
       </div>
       <p>${escapeHtml(selected.inside)}</p>
     `;
