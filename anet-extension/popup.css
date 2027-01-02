@@ -378,3 +378,20 @@ body.privacy .private { filter: blur(7px); user-select: none; }
 .icon-btn.star:hover, .icon-btn.star[aria-pressed="true"] { color: var(--amber); }
 input.row-check { flex: 0 0 auto; width: 20px; height: 20px; margin: 0 4px; padding: 0; accent-color: var(--blue); cursor: pointer; }
 input.row-check:disabled { cursor: default; opacity: 0.6; }
+/* P2P offers: seller and record, price, available and limit, payment token, Buy (the DEX page's list on a phone). */
+.p2p-offer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 14px; }
+.p2p-offer + .p2p-offer, .asset-list > .empty + .p2p-offer { border-top: 1px solid var(--line); }
+.p2p-o-seller, .p2p-o-price, .p2p-o-lines { grid-column: 1 / -1; }
+.p2p-o-seller { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.p2p-avatar { display: inline-grid; flex: none; place-items: center; width: 34px; height: 34px; font-size: 13px; font-weight: 750; color: #fff; text-transform: uppercase; border-radius: 50%; background: #3d5fc4; }
+.p2p-avatar.h1 { background: #b03a64; } .p2p-avatar.h2 { background: #2f8a4c; } .p2p-avatar.h3 { background: #8a5a1c; }
+.p2p-avatar.h4 { background: #6a44b8; } .p2p-avatar.h5 { background: #1f7f8c; } .p2p-avatar.h6 { background: #a3442a; } .p2p-avatar.h7 { background: #4f6b2a; }
+.p2p-o-who { display: flex; flex-direction: column; min-width: 0; }
+.p2p-o-who b { overflow: hidden; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.p2p-o-who small { font-size: 13px; color: var(--muted); }
+.p2p-o-price { font-size: 18px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.p2p-o-lines { display: flex; flex-direction: column; gap: 2px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.p2p-o-lines small { font-size: 13px; color: var(--muted); }
+.p2p-o-pay { min-width: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.p2p-offer .btn.p2p-o-buy { min-width: 88px; color: #fff; background: var(--green); }
+:root[data-theme="dark"] .p2p-offer .btn.p2p-o-buy { color: #04231a; }

@@ -524,20 +524,30 @@
     if (!ui.offersOk && !ui.offers.length) return empty(list, 'Offers are unavailable right now.');
     if (!ui.offers.length) return empty(list, 'No open offers yet.');
     list.textContent = '';
+    const count = (n) => Number(n).toLocaleString('en-US');
     ui.offers.forEach((o) => {
       const assets = (o.assets || []).filter((a) => P.ASSETS.includes(a)); // an older offer listing USDC sells for USDT or wANET only
-      const row = el('div', 'asset-row p2p-offer');
-      const text = el('span', 'tok-text');
-      text.append(
-        el('b', '', T('{price} per ANET', { price: priceText(o) })),
-        el('small', '', T('{amount} ANET · min {min}', { amount: anet(o.amount_ants, 4), min: anet(o.min_ants, 4) })),
-        el('small', '', ltr(assets.map((a) => P.LABEL[a]).join(' · '))),
+      const row = el('div', 'p2p-offer');
+      // The seller: a mark from the wallet's last two characters, its address and its record from the API (completed
+      // trades only when the API could count them).
+      const seller = String(o.seller_wallet || '');
+      const mark = el('span', `p2p-avatar h${(parseInt(seller.slice(-6), 16) || 0) % 8}`, seller.slice(-2));
+      mark.setAttribute('aria-hidden', 'true');
+      const who = el('span', 'p2p-o-who');
+      const record = [o.trades == null ? '' : T('Trades done: {count}', { count: count(o.trades) }), T('Sessions: {count}', { count: count(o.sessions || 0) })];
+      who.append(el('b', '', shortAddr(seller)), el('small', '', record.filter(Boolean).join(' · ')));
+      const top = el('div', 'p2p-o-seller');
+      top.append(mark, who);
+      const lines = el('div', 'p2p-o-lines');
+      lines.append(
+        el('span', '', `${T('Available')} ${ltr(`${anet(o.amount_ants, 4)} ANET`)}`),
+        el('small', '', `${T('Limit')} ${T('{min} to {max} ANET', { min: anet(o.min_ants, 4), max: anet(o.amount_ants, 4) })}`),
       );
-      row.appendChild(text);
+      row.append(top, el('b', 'p2p-o-price', T('{price} per ANET', { price: priceText(o) })), lines, el('span', 'p2p-o-pay', ltr(assets.map((a) => P.LABEL[a]).join(' · '))));
       if (o.seller_wallet === wallet()) {
         row.appendChild(el('span', 'pill', T('Yours')));
       } else {
-        const buy = el('button', 'btn small primary', T('Buy'));
+        const buy = el('button', 'btn small p2p-o-buy', T('Buy'));
         buy.type = 'button';
         buy.disabled = !live() || !assets.length;
         buy.addEventListener('click', () => startBuy(o));
