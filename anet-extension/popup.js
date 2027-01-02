@@ -385,7 +385,8 @@ function renderAccount() {
   toggleTip('evm-tip', false);
   $('test-pill').hidden = !testNetwork();
   $('names-link').hidden = isEvm() || isTestnet();
-  $('nav-trade').hidden = testNetwork(); // test networks have no market: their coins have no value
+  // Test networks have no market (their coins have no value), except ANET Testnet's P2P practice market in the app.
+  $('nav-trade').hidden = testNetwork() && !p2pPractice();
   $('nav-swap').hidden = !canSwap(); // Layer 1 pools, BNB Smart Chain and the KyberSwap networks
   $('nav-faucet').hidden = !isTestnet();
   $('import-token-btn').hidden = false;
@@ -1114,7 +1115,12 @@ function useL1(id) {
 }
 
 /* ── Trade: Swap here; the P2P market, the DEX and the chart on their own pages ── */
+// On ANET Testnet the app's Trade opens the P2P practice market (Testnet) directly.
+function p2pPractice() {
+  return isTestnet() && Boolean(APP() && window.AnetP2PScreen);
+}
 function openTrade() {
+  if (p2pPractice()) return window.AnetP2PScreen.practice();
   $('trade-swap').hidden = !canSwap();
   $('trade-swap-sub').textContent = !isEvm() ? 'In this wallet · Layer 1 pools' : evmSwapKind() === 'kyber' ? `In this wallet · KyberSwap on ${evmChain().name}` : `In this wallet · ${evmChain().name}`;
   toggleTip('tip-trade', false);

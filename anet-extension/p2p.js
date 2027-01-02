@@ -1076,9 +1076,22 @@
   }
   async function setNetwork(network) {
     if (ui.busy || !['mainnet', 'testnet'].includes(network) || network === P.NETWORK) return;
-    useNetwork(network, true);
-    for (const id of ['p2p-faucet-info', 'p2p-signin-info', 'p2p-buy-info', 'p2p-sell-info', 'p2p-trades-info']) { $(id).textContent = ''; $(id).className = 'info'; }
+    switchNetwork(network, true);
     await openP2P(ui.tab);
+  }
+  function switchNetwork(network, remember) {
+    useNetwork(network, remember);
+    for (const id of ['p2p-faucet-info', 'p2p-signin-info', 'p2p-buy-info', 'p2p-sell-info', 'p2p-trades-info']) { $(id).textContent = ''; $(id).className = 'info'; }
+  }
+  /** The network chosen in the P2P screen (the wallet's storage): mainnet unless it says testnet. */
+  function savedNetwork() {
+    try { return store().getItem(ROOT.NETWORK_KEY) === 'testnet' ? 'testnet' : 'mainnet'; } catch (_) { return 'mainnet'; }
+  }
+  /** Opens P2P on `network` (ANET Testnet's Trade: the Testnet) without changing the choice saved in the P2P screen. */
+  async function openOn(network) {
+    if (ui.busy) return;
+    if (network !== P.NETWORK) switchNetwork(network, false);
+    await openP2P('buy');
   }
 
   /** 'sent', 'limit' (already given: Layer 1's once a year per wallet, BNB Chain's once a day) or 'down'. */
@@ -1141,9 +1154,7 @@
   function init() {
     if (!APP() || !P) return; // the Chrome extension keeps its link to the DEX page
     startLanguage();
-    let saved = null;
-    try { saved = store().getItem(ROOT.NETWORK_KEY); } catch (_) { /* nothing saved: mainnet */ }
-    useNetwork(saved === 'testnet' ? 'testnet' : 'mainnet');
+    useNetwork(savedNetwork());
     ['mainnet', 'testnet'].forEach((network) => $(`p2p-net-${network}`).addEventListener('click', () => setNetwork(network)));
     $('p2p-faucet').addEventListener('click', () => run('p2p-faucet-info', getTestTokens));
     if (I18N) $('p2p-lang').addEventListener('change', () => changeLanguage($('p2p-lang').value));
@@ -1151,8 +1162,8 @@
     $('trade-p2p').hidden = false;
     $('trade-p2p-web').hidden = true;
     $('tip-trade-where').textContent = 'Swap and the P2P market run in this wallet. The DEX and the chart open in your browser.';
-    $('trade-p2p').addEventListener('click', () => openP2P('buy'));
-    $('p2p-back').addEventListener('click', openTrade);
+    $('trade-p2p').addEventListener('click', () => openOn(savedNetwork()));
+    $('p2p-back').addEventListener('click', () => (p2pPractice() ? openDashboard() : openTrade()));
     $('p2p-refresh').addEventListener('click', refresh);
     ['buy', 'sell', 'trades'].forEach((tab) => $(`p2p-tab-${tab}`).addEventListener('click', () => { setTab(tab); if (tab !== 'buy') loadMine(); }));
     $('p2p-signin-btn').addEventListener('click', () => run('p2p-signin-info', async () => {
@@ -1192,6 +1203,8 @@
   document.addEventListener('DOMContentLoaded', init);
   window.AnetP2PScreen = {
     open: openP2P, openRecover, refresh, signIn: () => run('p2p-signin-info', signIn), act, state: ui, language: changeLanguage, network: setNetwork,
+    // From ANET Testnet's Trade: straight to the P2P market on its Testnet.
+    practice: () => openOn('testnet'),
     testTokens: () => run('p2p-faucet-info', getTestTokens),
   };
 })();
