@@ -242,10 +242,12 @@
       <h3>Confirm send</h3>
       <p class="note warn" id="sc-test" hidden>Testnet · test assets have no value</p>
       <div class="sc-hero">
+        <span class="tok sc-logo" id="sc-logo" aria-hidden="true"></span>
         <div class="sc-amount" id="sc-amount"></div>
         <div class="sc-to" id="sc-to"></div>
       </div>
       <dl class="rows" id="sc-rows"></dl>
+      <p class="info err" id="sc-gas" role="alert" hidden></p>
       <div class="info err" id="sc-poison" hidden>
         <p id="sc-poison-text"></p>
         <label class="check"><input type="checkbox" id="sc-poison-ack"> I checked every character</label>
@@ -767,6 +769,7 @@
   <script src="lib/vesting.js"></script>
   <script src="vendor/ethers-6.17.0.umd.min.js"></script>
   <script src="lib/evm-core.js"></script>
+  <script src="lib/registry.js"></script>
   <script src="lib/user-tokens.js"></script>
   <script src="lib/anet-l1.js"></script>
   <script src="lib/p2p.js"></script>

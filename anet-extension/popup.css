@@ -194,6 +194,7 @@ button.asset-row { width: 100%; border: 0; background: none; font: inherit; text
 .fee-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; font-size: 14px; color: var(--muted); background: var(--soft-2); border: 1px solid var(--line); border-radius: 14px; }
 .fee-line b { color: var(--text); }
 .sc-hero { text-align: center; padding: 18px 12px; border-radius: 20px; background: var(--soft-2); border: 1px solid var(--line); }
+.sc-logo { display: block; margin: 0 auto 8px; }
 .sc-amount { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .sc-to { margin-top: 2px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 

@@ -104,7 +104,7 @@ async function boot({ chainId = PINNED, head, account = { ants_balance: 90000000
   ctx.AnetWallet = signer;
   if (app) ctx.AnetApp = app; // the Android/iOS app's bridge (anet-wallet-app/web/bridge.js)
   if (keyring) ctx.AnetKeyring = keyring;
-  for (const file of ['lib/network-fee.js', 'lib/wallet-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'lib/prices.js', 'lib/assets.js', 'popup.js']) vm.runInContext(read(`anet-extension/${file}`), ctx, { filename: file });
+  for (const file of ['lib/network-fee.js', 'lib/wallet-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/registry.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'lib/prices.js', 'lib/assets.js', 'popup.js']) vm.runInContext(read(`anet-extension/${file}`), ctx, { filename: file });
   ready(); // DOMContentLoaded: what the popup does when it opens
   await new Promise((resolve) => setImmediate(resolve));
   // Review (the confirm screen), then Confirm & Send.
@@ -132,9 +132,11 @@ test('Send shows the transfer, both network fees, the wallet fee and the total, 
     Network: 'A Network Layer 1',
     To: PAYEE,
     Amount: '1.5 ANET',
+    'Recipient gets': '1.5 ANET',
     'Network fee': '0.0005 ANET\n2 transfers',
     'ANET Core Wallet fee': '0.00025 ANET',
     Total: '1.50075 ANET',
+    'Spendable ANET': '5 ANET',
   });
   assert.deepEqual(p.calls.signed, [
     { to: PAYEE, amountAnts: 150000000, nonce: 42, feeAnts: 25000, chainId: PINNED },
@@ -203,9 +205,11 @@ test('an ANRC-20 Send signs anrc20_transfer with its network fee, then pays the 
     Network: 'A Network Layer 1',
     To: PAYEE,
     Amount: '1.5 TUSD',
+    'Recipient gets': '1.5 TUSD',
     'Network fee': '0.0005 ANET\ntoken transfer + fee transfer',
     'ANET Core Wallet fee': '0.00025 ANET',
     'Fees total': '0.00075 ANET',
+    'Spendable ANET': '5 ANET\npays the fees',
   });
   assert.deepEqual(p.calls.actions, [{
     type: 'anrc20_transfer',
@@ -652,6 +656,29 @@ test('Manage assets: hidden, pinned, the sort and Hide zero balances are kept an
   assert.deepEqual(plain(storage['acw:asset-prefs']), { hidden: [], pinned: [], pinnedNets: [], disabledNets: [], sort: 'value' });
   assert.equal(storage['acw:hide-zero'], true, 'the default: zero balances hidden');
   assert.ok(storage['acw:balances'] && storage['acw:tokens'] === undefined, 'nothing else touched');
+});
+
+test('gas assistant: a token Send without the network\'s coin for its fee names what is missing and how to get it, and cannot be confirmed', async () => {
+  const USDT = '0x55d398326f99059fF775485246999027B3197955';
+  const sendUsdt = async (native) => {
+    const p = await allNetworks({ held: { 56: { native, [USDT.toLowerCase()]: 5n * E18 } }, storage: { popupNet: '56', evmChainId: 56 } });
+    await p.ctx.openSend();
+    p.el('send-asset').value = USDT;
+    p.el('send-to').value = '0x' + '34'.repeat(20);
+    p.el('send-amount').value = '1';
+    await p.ctx.doSend();
+    return p;
+  };
+  const empty = await sendUsdt(0n);
+  assert.equal(empty.rows()['Recipient gets'], '1 USDT');
+  assert.equal(empty.rows()['BNB for fees'], '0 BNB available');
+  assert.equal(empty.el('sc-gas').hidden, false);
+  assert.match(empty.el('sc-gas').textContent, /^Not enough BNB for the network fee: this needs about 0\.000021 BNB; you have 0\. BNB pays the network fees on BNB Smart Chain, whatever asset you send\./);
+  assert.equal(empty.el('sc-ok').disabled, true, 'nothing can be signed');
+  const funded = await sendUsdt(E18);
+  assert.equal(funded.el('sc-gas').hidden, true);
+  assert.equal(funded.el('sc-ok').disabled, false);
+  assert.equal(funded.rows()['BNB for fees'], '1 BNB available');
 });
 
 test('from All Networks an action takes the network of what is picked, never the one left open; a test network\'s confirm says so', async () => {

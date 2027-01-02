@@ -671,12 +671,9 @@ function drawEvm() {
   el.hidden = !el.textContent;
 }
 
-// The official logos (A Network's own; the others as the DEX shows them, assets/img/tokens).
-const TOKEN_LOGOS = {
-  ANET: 'icons/icon-128.png', WANET: 'icons/icon-128.png', BNB: 'icons/tokens/bnb.png', TBNB: 'icons/tokens/bnb.png', ETH: 'icons/tokens/eth.png',
-  USDT: 'icons/tokens/usdt.png', USDC: 'icons/tokens/usdc.png', POL: 'icons/tokens/pol.svg', AVAX: 'icons/tokens/avax.svg', SEI: 'icons/tokens/sei.svg', MON: 'icons/chain-143.svg',
-};
-const tokenLogo = (symbol) => TOKEN_LOGOS[String(symbol || '').replace(/^test\s+/i, '').toUpperCase()] || '';
+// An asset's official logo (lib/registry.js): only for a network's own coin or a token the wallet lists, by its network
+// and contract; an imported or ANRC-20 token shows its initials whatever symbol it uses. `id`: { l1, native, chainId, address }.
+const assetLogo = (id) => (id && window.AnetRegistry ? AnetRegistry.logo(id) : '');
 // A token without a logo: its first letters on a color of its own.
 function initials(el, symbol) {
   const s = String(symbol || '?');
@@ -686,11 +683,20 @@ function initials(el, symbol) {
   el.style.background = `hsl(${hue} 75% 55% / 0.16)`;
   el.style.color = `hsl(${hue} 70% 50%)`;
 }
+// The asset a Send or Swap picker shows: on Layer 1 ANET or an ANRC-20 token; on an EVM network its coin or a token by
+// contract (Send: the option's value; Swap: its place in the swap's assets).
+function pickerAsset(id, opt) {
+  if (!isEvm()) return { l1: true, native: (id === 'send-asset' ? opt.value : l1SwapSyms[Number(opt.value)]) === 'ANET' };
+  const chainId = evmChain().id;
+  if (id === 'send-asset') return { chainId, native: opt.value === 'native', address: opt.value === 'native' ? null : opt.value };
+  const a = swapAssets()[Number(opt.value)];
+  return a ? { chainId, native: !a.address, address: a.address } : null;
+}
 // The token pickers (Swap, Send) show the chosen token's logo.
 function pickLogos() {
   ['swap-from', 'swap-to', 'send-asset'].forEach((id) => {
     const sel = $(id), img = $(`${id}-logo`), opt = sel.selectedOptions && sel.selectedOptions[0];
-    const src = opt ? tokenLogo(opt.textContent) : '';
+    const src = opt ? assetLogo(pickerAsset(id, opt)) : '';
     img.hidden = !src || sel.hidden;
     if (src) img.src = src;
   });
@@ -698,7 +704,7 @@ function pickLogos() {
 
 // One row of a token list (the Tokens tab unless `list`): logo (a token carries the badge of its network, `badge`
 // its chain id, or 'anet' for Layer 1), name, network and amount. Returns the amount.
-function tokenRow({ symbol, name, sub, amount, badge, asset }, list = $('asset-list')) {
+function tokenRow({ symbol, name, sub, amount, badge, asset, id }, list = $('asset-list')) {
   const row = document.createElement('div'); row.className = 'asset-row';
   if (asset) { // a dashboard token: tap for its price, chart and details, on its own network (`asset.net`)
     const open = () => {
@@ -708,7 +714,7 @@ function tokenRow({ symbol, name, sub, amount, badge, asset }, list = $('asset-l
     tapRow(row, open);
   }
   const icon = document.createElement('span'); icon.className = 'tok';
-  const logo = tokenLogo(symbol);
+  const logo = assetLogo(id || asset);
   if (logo) { const img = document.createElement('img'); img.src = logo; img.alt = ''; icon.appendChild(img); } else initials(icon, symbol);
   if (badge) { const b = document.createElement('img'); b.className = 'badge'; b.alt = ''; chainIcon(b, badge === 'anet' ? null : badge); icon.appendChild(b); }
   const text = document.createElement('span'); text.className = 'tok-text';
@@ -759,12 +765,12 @@ async function readHoldings() {
       tasks.push(async () => {
         const tokens = chainTokens(chain), listed = chain.tokens.map((t) => t.address.toLowerCase());
         const r = await EVM().readBalances(chain.id, a.evm, tokens, { multicall: await multicallOn(chain.id) });
-        const held = (symbol, v, decimals, priced) => {
+        const held = (symbol, v, decimals, priced, token) => {
           if (v == null) { failed += 1; return; }
-          out.push({ account: a.name, network: chain.name, chainId: chain.id, address: a.evm, symbol, priced, amount: EVM().formatUnits(v, decimals, decimals).replace(/,/g, '') });
+          out.push({ account: a.name, network: chain.name, chainId: chain.id, address: a.evm, token, symbol, priced, amount: EVM().formatUnits(v, decimals, decimals).replace(/,/g, '') });
         };
-        held(chain.symbol, r.native, 18, true);
-        tokens.forEach((t, i) => held(t.symbol, r.tokens[i], t.decimals, listed.includes(t.address.toLowerCase())));
+        held(chain.symbol, r.native, 18, true, null);
+        tokens.forEach((t, i) => held(t.symbol, r.tokens[i], t.decimals, listed.includes(t.address.toLowerCase()), t.address));
       });
     }
   }
@@ -802,7 +808,8 @@ async function openPortfolio(force) {
     const list = document.createElement('div'); list.className = 'asset-list'; box.appendChild(list);
     for (const r of acct.rows) {
       const sub = r.symbol === 'ANET' && r.locked > 0 ? `${r.network} · ${fmt(r.spendable / ANTS_PER_ANET, 8)} spendable, ${fmt(r.locked / ANTS_PER_ANET, 8)} vesting` : r.network;
-      const amt = tokenRow({ symbol: r.symbol, name: r.symbol, sub, amount: Number(r.amount) < 0.000001 ? '< 0.000001' : fmt(Number(r.amount), 6), badge: r.chainId }, list);
+      const id = r.chainId ? { chainId: r.chainId, native: !r.token, address: r.token } : { l1: true, native: r.symbol === 'ANET' };
+      const amt = tokenRow({ symbol: r.symbol, name: r.symbol, sub, amount: Number(r.amount) < 0.000001 ? '< 0.000001' : fmt(Number(r.amount), 6), badge: r.chainId, id }, list);
       amt.usdEl.textContent = r.usd != null ? PX().fmtUsd(r.usd) : r.symbol === 'ANET' ? 'No verified price' : 'No price';
       amt.usdEl.hidden = false;
     }
@@ -826,7 +833,7 @@ async function openApprovals() {
   for (const a of items) {
     const chain = EVM().CHAINS[a.chainId];
     if (!chain) continue;
-    const amt = tokenRow({ symbol: a.symbol || 'Token', name: a.symbol || shortAddr(a.token), sub: `${chain.name} · ${spenderLabel(a)}`, amount: '…', badge: a.chainId }, list);
+    const amt = tokenRow({ symbol: a.symbol || 'Token', name: a.symbol || shortAddr(a.token), sub: `${chain.name} · ${spenderLabel(a)}`, amount: '…', badge: a.chainId, id: { chainId: a.chainId, address: a.token } }, list);
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn small'; btn.textContent = 'Revoke'; btn.hidden = true;
     btn.addEventListener('click', () => revokeApproval(a, btn, amt));
     amt.right.appendChild(btn);
@@ -874,7 +881,7 @@ let assetOpen = null;
 async function openAsset(a) {
   assetOpen = a;
   const logo = $('asset-logo'); logo.textContent = ''; logo.className = 'tok';
-  const src = tokenLogo(a.symbol);
+  const src = assetLogo(a);
   if (src) { const img = document.createElement('img'); img.src = src; img.alt = ''; logo.appendChild(img); } else initials(logo, a.symbol);
   $('asset-name').textContent = a.name;
   $('asset-net').textContent = a.l1 ? l1Name() : EVM().CHAINS[a.chainId] ? EVM().networkLabel(EVM().CHAINS[a.chainId]) : '';
@@ -1426,7 +1433,7 @@ function startAction(kind) {
   if (kind === 'send') {
     const rows = AnetAssets.valued(nets.flatMap((v) => netRows(v, dataOn(v))), priceFor);
     AnetAssets.sorted(AnetAssets.visible(rows, prefs).filter((r) => r.amount > 0), prefs, nets).forEach((r) => {
-      const amt = tokenRow({ symbol: r.symbol, name: r.name, sub: r.sub, amount: rowAmount(r), badge: r.chainId || (r.l1 && !r.native ? 'anet' : null) }, r.test ? test : main);
+      const amt = tokenRow({ symbol: r.symbol, name: r.name, sub: r.sub, amount: rowAmount(r), badge: r.chainId || (r.l1 && !r.native ? 'anet' : null), id: r }, r.test ? test : main);
       tapRow(amt.row, () => sendAsset(r));
     });
     if (!main.children.length && !test.children.length) {
@@ -1804,9 +1811,14 @@ async function reviewSendEvm() {
   const btn = $('send-btn'); btn.disabled = true; btn.textContent = 'Checking…';
   try {
     const prep = await EVM().prepareTx(chain.id, tx);
-    if (prep.request.gasLimit == null) throw new Error(`This transfer would fail: ${prep.estimateError}`);
+    if (prep.request.gasLimit == null) {
+      // A node refuses to estimate a transfer the balance cannot pay for: say which currency is missing and where to get it.
+      if (/insufficient funds/i.test(prep.estimateError)) throw new Error(`Not enough ${chain.symbol} for this send and its network fee. ${AnetRegistry.gasHelp(chain.id)}`);
+      throw new Error(`This transfer would fail: ${prep.estimateError}`);
+    }
     const sym = token ? token.symbol : chain.symbol;
-    sendPlan = { kind: 'evm', chain, token, to, sym, amountText: EVM().formatUnits(amount, token ? token.decimals : 18, 8), prep, sender: from };
+    const gas = AnetRegistry.gasCheck({ balance: prep.balanceWei, fee: prep.feeWei, value: token ? 0n : amount });
+    sendPlan = { kind: 'evm', chain, token, to, sym, amountText: EVM().formatUnits(amount, token ? token.decimals : 18, 8), prep, gas, sender: from };
     showSendConfirm();
   } catch (e) {
     sendError(e.message || 'Send failed');
@@ -1830,7 +1842,7 @@ async function reviewSendAnet() {
     if (plan.total > spendable) {
       throw new Error(`Not enough spendable ANET. With fees this send needs ${anetText(plan.total)}; you have ${anetText(spendable)}.`);
     }
-    sendPlan = { kind: 'anet', ...l1Here(), target, amountAnts, fee, plan };
+    sendPlan = { kind: 'anet', ...l1Here(), target, amountAnts, fee, plan, spendable };
     showSendConfirm();
   } catch (e) {
     sendError(e.message || 'Send failed');
@@ -1853,8 +1865,8 @@ async function reviewSendToken(symbol) {
     FEE_INFO = await AnetNetworkFee.load(API_BASE);
     const fee = AnetNetworkFee.transferFeeAnts(FEE_INFO);
     const plan = AnetWalletFee.plan(W().currentAddress(), 0, fee);
-    await checkTokenSend(symbol, amount, plan, decimals);
-    sendPlan = { kind: 'token', ...l1Here(), target, symbol, decimals, amount, fee, plan };
+    const spendable = await checkTokenSend(symbol, amount, plan, decimals);
+    sendPlan = { kind: 'token', ...l1Here(), target, symbol, decimals, amount, fee, plan, spendable };
     showSendConfirm();
   } catch (e) {
     sendError(e.message || 'Send failed');
@@ -1866,7 +1878,15 @@ async function checkTokenSend(symbol, amount, plan, decimals) {
   const addr = W().currentAddress();
   const [units, spendable] = await Promise.all([tokenUnitsNow(addr, symbol), spendableAnts(addr)]);
   if (BigInt(amount) > units) throw new Error(`Not enough ${symbol}: you have ${AnetL1.fromUnits(units, decimals)}.`);
-  if (plan.total > spendable) throw new Error(`Not enough spendable ANET for the fees: they need ${anetText(plan.total)}; you have ${anetText(spendable)}.`);
+  if (plan.total > spendable) throw new Error(`Not enough spendable ANET for the fees: they need ${anetText(plan.total)}; you have ${anetText(spendable)}. ${AnetRegistry.gasHelp(isTestnet() ? 'anet-test' : 'anet')}`);
+  return spendable;
+}
+
+// " (≈ $0.02)" for `wei` of `chain`'s coin at its verified market price; nothing on a test network or without a current price.
+function feeUsd(chain, wei) {
+  const price = !chain.testnet && PX() && PRICES ? PX().priceOf(PRICES, chain.symbol) : null;
+  if (!price || price.usd == null || price.stale) return '';
+  return ` (≈ ${PX().fmtUsd(Number(EVM().formatUnits(wei, 18, 18).replace(/,/g, '')) * price.usd)})`;
 }
 
 function showSendConfirm() {
@@ -1879,9 +1899,11 @@ function showSendConfirm() {
       ['Network', l1Name()],
       ['To', p.target.name ? `${p.target.name}\n${p.target.to}` : p.target.to],
       ['Amount', anetText(p.amountAnts)],
+      ['Recipient gets', anetText(p.amountAnts)],
       ['Network fee', p.plan.walletFee ? `${anetText(p.plan.networkFees)}\n2 transfers` : anetText(p.plan.networkFees)],
       ...(p.plan.walletFee ? [['ANET Core Wallet fee', anetText(p.plan.walletFee)]] : []),
       ['Total', anetText(p.plan.total), 'total'],
+      ['Spendable ANET', anetText(p.spendable)],
     ];
   } else if (p.kind === 'token') {
     const amount = `${AnetL1.fromUnits(p.amount, p.decimals)} ${p.symbol}`;
@@ -1891,9 +1913,11 @@ function showSendConfirm() {
       ['Network', l1Name()],
       ['To', p.target.name ? `${p.target.name}\n${p.target.to}` : p.target.to],
       ['Amount', amount],
+      ['Recipient gets', amount],
       ['Network fee', p.plan.walletFee ? `${anetText(p.plan.networkFees)}\ntoken transfer + fee transfer` : anetText(p.plan.networkFees)],
       ...(p.plan.walletFee ? [['ANET Core Wallet fee', anetText(p.plan.walletFee)]] : []),
       ['Fees total', anetText(p.plan.total), 'total'],
+      ['Spendable ANET', `${anetText(p.spendable)}\npays the fees`],
     ];
   } else {
     $('sc-amount').textContent = `${p.amountText} ${p.sym}`;
@@ -1903,9 +1927,23 @@ function showSendConfirm() {
       ['Asset', p.token ? `${p.sym} · token\n${p.token.address}` : `${p.sym} · native coin`],
       ['To', p.to],
       ['Amount', `${p.amountText} ${p.sym}`],
-      ['Network fee', `≈ ${EVM().formatUnits(p.prep.feeWei, 18, 8)} ${p.chain.symbol}\nat most`],
+      ['Recipient gets', `${p.amountText} ${p.sym}`],
+      ['Network fee', `≈ ${EVM().formatUnits(p.prep.feeWei, 18, 8)} ${p.chain.symbol}${feeUsd(p.chain, p.prep.feeWei)}\nat most`],
+      [`${p.chain.symbol} for fees`, `${EVM().formatUnits(p.prep.balanceWei, 18, 8)} ${p.chain.symbol} available`],
     ];
   }
+  // The asset's logo with its network's badge; an unverified token shows its initials.
+  const logo = $('sc-logo'); logo.textContent = ''; logo.className = 'tok sc-logo'; logo.style.background = ''; logo.style.color = '';
+  const id = p.kind === 'evm' ? { chainId: p.chain.id, native: !p.token, address: p.token && p.token.address } : { l1: true, native: p.kind === 'anet' };
+  const src = assetLogo(id);
+  if (src) { const img = document.createElement('img'); img.src = src; img.alt = ''; logo.appendChild(img); } else initials(logo, p.kind === 'token' ? p.symbol : p.sym || 'ANET');
+  const badge = document.createElement('img'); badge.className = 'badge'; badge.alt = ''; chainIcon(badge, p.kind === 'evm' ? p.chain.id : null); logo.appendChild(badge);
+  // Gas assistant: the fee is paid in the network's own coin; without enough of it nothing can be sent.
+  const short = p.kind === 'evm' && p.gas && !p.gas.enough;
+  $('sc-gas').hidden = !short;
+  $('sc-gas').textContent = short
+    ? `Not enough ${p.chain.symbol} for the network fee: this needs about ${EVM().formatUnits(p.gas.need, 18, 8)} ${p.chain.symbol}; you have ${EVM().formatUnits(p.prep.balanceWei, 18, 8)}. ${AnetRegistry.gasHelp(p.chain.id)}`
+    : '';
   // A test network says so above the amount: test assets have no value.
   $('sc-test').hidden = !(p.kind === 'evm' ? p.chain.testnet : p.chainId === AnetL1.NETWORKS['anet-test'].chainId);
   const dl = $('sc-rows');
@@ -1924,7 +1962,7 @@ function showSendConfirm() {
   $('sc-poison-ack').checked = false;
   $('sc-poison-text').textContent = similar ? `Look-alike address: it starts and ends like ${similar}, which you used before, but it is different.` : '';
   $('sc-buttons').hidden = false;
-  $('sc-ok').disabled = !!similar; $('sc-cancel').disabled = false;
+  $('sc-ok').disabled = !!similar || short; $('sc-cancel').disabled = false;
   $('sc-done').hidden = true;
   show('view-send-confirm');
 }
@@ -2906,7 +2944,7 @@ function drawManage() {
   list.textContent = '';
   rows.forEach((r, i) => {
     if (r.test && !(i && rows[i - 1].test)) { const h = document.createElement('p'); h.className = 'list-head'; h.textContent = 'Test networks · no value'; list.appendChild(h); }
-    const amt = tokenRow({ symbol: r.symbol, name: r.name, sub: r.sub, amount: '', badge: r.chainId || (r.l1 && !r.native ? 'anet' : null) }, list);
+    const amt = tokenRow({ symbol: r.symbol, name: r.name, sub: r.sub, amount: '', badge: r.chainId || (r.l1 && !r.native ? 'anet' : null), id: r }, list);
     const pinned = prefs.pinned.includes(r.key), where = `${r.symbol} on ${netName(r.net)}`;
     amt.row.classList.add('manage-row');
     amt.right.append(starButton(`${pinned ? 'Unpin' : 'Pin'} ${where}`, pinned, () => pinAsset(r.key, !pinned)),
