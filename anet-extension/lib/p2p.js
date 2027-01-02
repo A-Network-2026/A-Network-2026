@@ -304,6 +304,7 @@
         if (!own || String(t.payout_address).toLowerCase() !== String(own).toLowerCase()) return { text: OTHER_PAYOUT, warn: true };
         return t.bsc_timelock - now >= ACCEPT_WINDOW_S ? { text: 'Lock the ANET for the buyer', action: 'accept', button: 'Accept' } : { text: 'Too late to accept' };
       }
+      if (t.status === 'claimed' && t.keeper_tx) return { text: 'Payment collected.' }; // the keeper claimed it for the seller
       if (t.status === 'claimed' || (t.status === 'locked' && l1Secret)) return { text: 'Collect your payment', action: 'collect', button: 'Collect' };
       return {};
     }

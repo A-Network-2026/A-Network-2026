@@ -1382,6 +1382,7 @@
       if (own && !own.includes(String(t.payout_address).toLowerCase())) return [OTHER_PAYOUT, '', '', true];
       return t.bsc_timelock - nowS() >= ACCEPT_WINDOW_S ? ['Approve the lock in your wallet', 'accept', 'Accept'] : ['Too late to accept'];
     }
+    if (t.status === 'claimed' && t.keeper_tx) return ['Payment collected']; // the keeper claimed it for the seller
     if (t.status === 'claimed' || (t.status === 'locked' && ui.l1Secrets[t.id])) return ['Collect your payment', 'collect', 'Collect'];
     return [];
   }
@@ -1610,6 +1611,10 @@
         // The secret from the API's claimed trade or straight from Layer 1, checked against the trade's hash.
         const secret = (await revealedSecret({ status: 'claimed', preimage: trade.preimage }, trade.hashlock)) || ui.l1Secrets[trade.id];
         if (!secret) throw new Error('The buyer has not claimed the ANET (L1) yet.');
+        // Never a transaction that would revert: the keeper may have collected it for you already.
+        const lock = await getLock(trade.bsc_lock_id);
+        if (lock && lock.state === 'claimed') { notify('Payment collected', 'success'); await refresh(); return; }
+        if (!lock || lock.state !== 'open') throw new Error('The buyer\'s payment is not open on BNB Chain.');
         const from = await evmConnect();
         await sendTx(from, NET.swap, SEL.claim + word(trade.bsc_lock_id) + word(secret));
         notify('Payment collected', 'success');

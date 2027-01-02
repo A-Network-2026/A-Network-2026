@@ -413,6 +413,7 @@ test('page: the seller collects with the secret read from Layer 1 before the API
   const t = loadPage({ trades: [trade], htlcs: { ['56'.repeat(32)]: { id: '56'.repeat(32), status: 'claimed', preimage: secret } } });
   await t.open();
   assert.match(t.el('p2p-trades').innerHTML, /data-act="collect"/);
+  t.page.getLockResult = swap.encodeFunctionResult('getLock', [BUYER_EVM, SELLER_EVM, USDT, trade.token_amount, `0x${trade.hashlock}`, trade.bsc_timelock, `0x${'ab'.repeat(32)}`, 1]); // still open
   await t.click('collect', '8');
   assert.deepEqual(t.log.sent.map(({ to, data }) => [to, data]), [[P.SWAP_CONTRACT, `0x84cc9dfb${'ef'.repeat(32)}${secret}`]]);
 });
@@ -445,8 +446,28 @@ test('page: with the producer down, the seller collects with the secret the foll
     return viaApi(url);
   };
   await t.open();
+  t.page.getLockResult = swap.encodeFunctionResult('getLock', [BUYER_EVM, SELLER_EVM, USDT, trade.token_amount, `0x${trade.hashlock}`, trade.bsc_timelock, `0x${'ab'.repeat(32)}`, 1]); // still open
   await t.click('collect', '8');
   assert.deepEqual(t.log.sent.map(({ to, data }) => [to, data]), [[P.SWAP_CONTRACT, `0x84cc9dfb${'ef'.repeat(32)}${secret}`]]);
+});
+
+test('page: once the keeper collected for the seller there is no Collect, and a late Collect sends nothing', async () => {
+  const secret = '13'.repeat(32);
+  const trade = {
+    id: '8', offer_id: '3', role: 'seller', seller_wallet: SELLER, payout_address: SELLER_EVM, buyer_wallet: WALLET, buyer_evm: BUYER_EVM, asset: 'USDT',
+    token_amount: '10180000000000000000', ants: '100000000', hashlock: sha256(secret), bsc_lock_id: 'ef'.repeat(32),
+    bsc_timelock: Math.floor(Date.now() / 1000) + 40 * 3600, l1_lock_id: '58'.repeat(32), status: 'claimed', preimage: secret, keeper_tx: `0x${'cd'.repeat(32)}`,
+  };
+  const t = loadPage({ trades: [trade] });
+  await t.open();
+  assert.doesNotMatch(t.el('p2p-trades').innerHTML, /data-act="collect"/);
+  assert.match(t.el('p2p-trades').innerHTML, /Payment collected/);
+  // Before the API shows the keeper's claim, Collect reads the lock first: already claimed, so nothing is sent.
+  const late = loadPage({ trades: [{ ...trade, keeper_tx: null }] });
+  late.page.getLockResult = swap.encodeFunctionResult('getLock', [BUYER_EVM, SELLER_EVM, USDT, trade.token_amount, `0x${trade.hashlock}`, trade.bsc_timelock, `0x${'ab'.repeat(32)}`, 2]);
+  await late.open();
+  await late.click('collect', '8');
+  assert.deepEqual(late.log.sent, []);
 });
 
 test('page: the buyer pays only a quote that matches the public offer, and saves its own wallet for the claim', async () => {
