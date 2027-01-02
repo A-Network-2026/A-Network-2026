@@ -430,4 +430,12 @@ AnetP2PI18n.add('vi', {
   readingChains: `Đang đọc dữ liệu chuỗi…`,
   errSecretOther: `Mã bí mật này thuộc về một ví khác. Hãy chuyển sang tài khoản đó, rồi nhập.`,
   txOn: `{hash} trên {explorer}`,
+  available: `Khả dụng`,
+  limit: `Giới hạn`,
+  allAssets: `Tất cả`,
+  sortBy: `Sắp xếp`,
+  newest: `Mới nhất`,
+  tradesDone: `Giao dịch hoàn tất: {count}`,
+  sessionsCount: `Phiên: {count}`,
+  noMatch: `Không có lệnh bán nào phù hợp.`,
 });

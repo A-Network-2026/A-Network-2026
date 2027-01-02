@@ -430,4 +430,12 @@ AnetP2PI18n.add('ko', {
   readingChains: `체인 데이터를 읽는 중…`,
   errSecretOther: `이 시크릿은 다른 지갑의 것입니다. 그 계정으로 전환한 뒤 가져오세요.`,
   txOn: `{explorer}의 {hash}`,
+  available: `가능 수량`,
+  limit: `한도`,
+  allAssets: `전체`,
+  sortBy: `정렬`,
+  newest: `최신순`,
+  tradesDone: `완료된 거래: {count}`,
+  sessionsCount: `세션: {count}`,
+  noMatch: `조건에 맞는 오퍼가 없습니다.`,
 });

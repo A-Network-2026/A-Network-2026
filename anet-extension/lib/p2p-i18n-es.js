@@ -430,4 +430,12 @@ AnetP2PI18n.add('es', {
   readingChains: `Leyendo las cadenas…`,
   errSecretOther: `Este secreto es de otra billetera. Cambia a esa cuenta y luego impórtalo.`,
   txOn: `{hash} en {explorer}`,
+  available: `Disponible`,
+  limit: `Límite`,
+  allAssets: `Todos`,
+  sortBy: `Ordenar por`,
+  newest: `Más recientes`,
+  tradesDone: `Operaciones completadas: {count}`,
+  sessionsCount: `Sesiones: {count}`,
+  noMatch: `Ninguna oferta coincide.`,
 });

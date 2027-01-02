@@ -430,4 +430,12 @@ AnetP2PI18n.add('ru', {
   readingChains: `Читаем данные сетей…`,
   errSecretOther: `Этот секрет от другого кошелька. Переключитесь на тот аккаунт, затем импортируйте его.`,
   txOn: `{hash} в {explorer}`,
+  available: `Доступно`,
+  limit: `Лимит`,
+  allAssets: `Все`,
+  sortBy: `Сортировка`,
+  newest: `Новые`,
+  tradesDone: `Завершено сделок: {count}`,
+  sessionsCount: `Сессий: {count}`,
+  noMatch: `Нет подходящих предложений.`,
 });

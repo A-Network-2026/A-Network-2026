@@ -2200,6 +2200,7 @@ function setTab(name) {
   if (name === 'cashout')     initCashoutTab();
   if (name === 'portfolio')   refreshPortfolio();
   if (name === 'tokens')      renderAnrc20TokenStudio();
+  if (name === 'prices' && window.AnetMarkets) window.AnetMarkets.open();
   if (name === 'p2p' && window.AnetP2P) window.AnetP2P.open();
 }
 

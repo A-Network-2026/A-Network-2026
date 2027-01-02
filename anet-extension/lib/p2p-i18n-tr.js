@@ -430,4 +430,12 @@ AnetP2PI18n.add('tr', {
   readingChains: `Zincirler okunuyor…`,
   errSecretOther: `Bu gizli kod başka bir cüzdana ait. O hesaba geçin, sonra içe aktarın.`,
   txOn: `{explorer} üzerinde {hash}`,
+  available: `Mevcut`,
+  limit: `Limit`,
+  allAssets: `Tümü`,
+  sortBy: `Sırala`,
+  newest: `En yeni`,
+  tradesDone: `Tamamlanan işlem: {count}`,
+  sessionsCount: `Oturum: {count}`,
+  noMatch: `Eşleşen teklif yok.`,
 });

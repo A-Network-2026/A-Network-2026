@@ -430,4 +430,12 @@ AnetP2PI18n.add('ms', {
   readingChains: `Membaca data chain…`,
   errSecretOther: `Rahsia ini untuk dompet lain. Tukar kepada akaun itu, kemudian importnya.`,
   txOn: `{hash} di {explorer}`,
+  available: `Tersedia`,
+  limit: `Had`,
+  allAssets: `Semua`,
+  sortBy: `Isih`,
+  newest: `Terbaharu`,
+  tradesDone: `Dagangan selesai: {count}`,
+  sessionsCount: `Sesi: {count}`,
+  noMatch: `Tiada tawaran yang sepadan.`,
 });

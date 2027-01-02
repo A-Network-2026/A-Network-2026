@@ -430,4 +430,12 @@ AnetP2PI18n.add('hi', {
   readingChains: `चेन पढ़ी जा रही हैं…`,
   errSecretOther: `यह सीक्रेट किसी दूसरे वॉलेट का है। उस खाते पर जाएँ, फिर इसे इम्पोर्ट करें।`,
   txOn: `{explorer} पर {hash}`,
+  available: `उपलब्ध`,
+  limit: `सीमा`,
+  allAssets: `सभी`,
+  sortBy: `क्रमबद्ध करें`,
+  newest: `सबसे नए`,
+  tradesDone: `पूरे हुए ट्रेड: {count}`,
+  sessionsCount: `सेशन: {count}`,
+  noMatch: `कोई ऑफ़र मेल नहीं खाता।`,
 });

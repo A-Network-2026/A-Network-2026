@@ -430,4 +430,12 @@ AnetP2PI18n.add('pt', {
   readingChains: `Lendo as cadeias…`,
   errSecretOther: `Este segredo é de outra carteira. Mude para essa conta e depois importe.`,
   txOn: `{hash} em {explorer}`,
+  available: `Disponível`,
+  limit: `Limite`,
+  allAssets: `Todos`,
+  sortBy: `Ordenar por`,
+  newest: `Mais recentes`,
+  tradesDone: `Negociações concluídas: {count}`,
+  sessionsCount: `Sessões: {count}`,
+  noMatch: `Nenhuma oferta corresponde.`,
 });

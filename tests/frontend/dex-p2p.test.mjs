@@ -431,6 +431,38 @@ test('page: new trades offer USDT and wANET only (USDC is upgradeable by its iss
   assert.doesNotMatch(t.el('p2p-buy-asset').innerHTML, /USDC/, 'an older offer listing USDC is bought in USDT or wANET');
 });
 
+test('page: the offers list keeps what an amount and a payment token allow, in the chosen order, with each seller\'s record', async () => {
+  const OTHER = 'ANET7F77E000F955530033FFE33B2E94D05A9586';
+  const offer = (id, fields) => ({ payout_address: SELLER_EVM, price_wanet: null, assets: ['USDT'], sessions: 0, ...fields, id });
+  const offers = [ // as the API orders them: the lowest USD price first
+    offer('1', { seller_wallet: SELLER, price_usd: '10', amount_ants: '100000000', min_ants: '10000000', trades: 3, sessions: 1200, created_at: '2027-01-01T00:00:00Z' }),
+    offer('2', { seller_wallet: OTHER, price_usd: '12', price_wanet: '0.9', assets: ['USDT', 'WANET'], amount_ants: '500000000', min_ants: '200000000', trades: null, created_at: '2027-01-02T00:00:00Z' }),
+  ];
+  const t = loadPage({ offers, wallet: WALLET });
+  await t.open();
+  const ids = () => [...t.el('p2p-offers').innerHTML.matchAll(/data-buy="(\d+)"/g)].map((m) => m[1]);
+  const set = (id, value) => { for (const fn of t.el(id).handlers[id === 'p2p-f-amount' ? 'input' : 'change']) fn({ target: { value } }); };
+  assert.deepEqual(ids(), ['1', '2']);
+  const html = t.el('p2p-offers').innerHTML;
+  assert.match(html, /Trades done: 3 · Sessions: 1,200/, 'the API\'s record');
+  assert.match(html, /Sessions: 0<\/span>/, 'no trade count when the API could not read it, never a guessed 0');
+  assert.doesNotMatch(html, /Trades done: 0/);
+  set('p2p-f-amount', '3'); // within offer 2's limits only
+  assert.deepEqual(ids(), ['2']);
+  set('p2p-f-amount', '9');
+  assert.match(t.el('p2p-offers').innerHTML, /No offers match\./);
+  set('p2p-f-amount', '');
+  set('p2p-f-asset', 'WANET');
+  assert.deepEqual(ids(), ['2']);
+  set('p2p-f-asset', '');
+  set('p2p-f-sort', 'amount');
+  assert.deepEqual(ids(), ['2', '1']);
+  set('p2p-f-sort', 'new');
+  assert.deepEqual(ids(), ['2', '1']);
+  set('p2p-f-sort', 'price');
+  assert.deepEqual(ids(), ['1', '2']);
+});
+
 test('page: with the producer down, the seller collects with the secret the follower shows sealed', async () => {
   const secret = '12'.repeat(32);
   const trade = {

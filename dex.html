@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://explorer.a-network.net" crossorigin>
   <link rel="stylesheet" href="assets/css/anet-ui.css?v=20270101-phone">
   <script src="assets/js/theme-init.js?v=20261221"></script>
-  <link rel="stylesheet" href="assets/css/dex.css?v=20270102-testnet">
+  <link rel="stylesheet" href="assets/css/dex.css?v=20270102-markets">
 </head>
 <body class="dex-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -104,7 +104,8 @@
 
     <!-- Tabs -->
     <div class="dex-tabs" role="tablist" aria-label="DEX sections">
-      <button class="tab-btn active" role="tab" data-tab="trade" data-click="setTab" data-arg="trade" aria-selected="true" aria-controls="tab-trade">Trade</button>
+      <button class="tab-btn active" role="tab" data-tab="prices" data-click="setTab" data-arg="prices" aria-selected="true" aria-controls="tab-prices">Markets</button>
+      <button class="tab-btn" role="tab" data-tab="trade" data-click="setTab" data-arg="trade" aria-selected="false" aria-controls="tab-trade">Trade</button>
       <button class="tab-btn" role="tab" data-tab="crosschain" data-click="setTab" data-arg="crosschain" aria-selected="false" aria-controls="tab-crosschain" hidden>Cross-chain</button>
       <button class="tab-btn" role="tab" data-tab="markets" data-click="setTab" data-arg="markets" aria-selected="false" aria-controls="tab-markets">L1 Markets</button>
       <button class="tab-btn" role="tab" data-tab="swap" data-click="setTab" data-arg="swap" aria-selected="false" aria-controls="tab-swap">L1 Swap</button>
@@ -116,10 +117,68 @@
       <button class="tab-btn" role="tab" data-tab="cashout" data-click="setTab" data-arg="cashout" aria-selected="false" aria-controls="tab-cashout">Cash out <span class="tab-badge">Closed</span></button>
     </div>
 
+    <!-- ════ TAB: MARKETS (verified prices of what the DEX trades; assets/js/dex-markets.js, live-facts.js) ════ -->
+    <div class="tab-panel active" id="tab-prices" role="tabpanel">
+      <div class="mk-cards">
+        <section class="card mk-card" aria-labelledby="mk-pop-title">
+          <h2 class="mk-card-title" id="mk-pop-title">Popular</h2>
+          <ul class="mk-pop" id="mk-popular"><li class="mk-muted">Loading prices…</li></ul>
+        </section>
+        <section class="card mk-card" aria-labelledby="mk-l1-title">
+          <div class="mk-card-head">
+            <h2 class="mk-card-title" id="mk-l1-title">A Network</h2>
+            <a class="mk-card-link" href="investors/">Investors</a>
+          </div>
+          <dl class="mk-facts">
+            <div><dt>Layer 1 block</dt><dd data-live="height">…</dd></div>
+            <div><dt>ANET issued</dt><dd data-live="issued">…</dd></div>
+            <div><dt>wANET circulating</dt><dd data-live="wanetCirculating">…</dd></div>
+            <div><dt>wANET pool liquidity</dt><dd id="mk-wanet-liq">…</dd></div>
+          </dl>
+        </section>
+        <section class="card mk-card" aria-labelledby="mk-p2p-title">
+          <div class="mk-card-head">
+            <h2 class="mk-card-title" id="mk-p2p-title">P2P market</h2>
+            <button type="button" class="tip-btn" aria-label="About the P2P market" aria-expanded="false" aria-controls="tip-p2p"></button>
+          </div>
+          <p class="mk-big" data-live="p2p">…</p>
+          <p class="mk-muted" data-live="p2p-sub"></p>
+          <button class="btn btn-primary btn-sm mk-card-btn" type="button" data-click="setTab" data-arg="p2p">Open P2P</button>
+        </section>
+      </div>
+
+      <div class="mk-bar">
+        <div class="mk-cats" role="group" aria-label="Show">
+          <button class="mk-cat" type="button" data-mk-cat="all" aria-pressed="true">All</button>
+          <button class="mk-cat" type="button" data-mk-cat="fav" aria-pressed="false">Favorites</button>
+          <button class="mk-cat" type="button" data-mk-cat="anet" aria-pressed="false">A Network</button>
+          <button class="mk-cat" type="button" data-mk-cat="stable" aria-pressed="false">Stablecoins</button>
+        </div>
+        <label class="market-search-wrap mk-search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+          <input id="mk-search" type="search" placeholder="Search" autocomplete="off" aria-label="Search assets">
+        </label>
+      </div>
+
+      <section class="card mk-list" role="table" aria-label="Markets">
+        <div class="mk-row mk-head" role="row">
+          <div class="mk-c mk-c-star" role="columnheader"><span class="mk-sr">Favorite</span></div>
+          <div class="mk-c mk-c-name" role="columnheader" aria-sort="none"><button class="mk-sort" type="button" data-mk-sort="name">Name</button></div>
+          <div class="mk-c mk-c-price" role="columnheader" aria-sort="none"><button class="mk-sort" type="button" data-mk-sort="price">Price</button></div>
+          <div class="mk-c mk-c-chg" role="columnheader" aria-sort="none"><button class="mk-sort" type="button" data-mk-sort="change">24h change</button></div>
+          <div class="mk-c mk-c-spark" role="columnheader">Last 24h</div>
+          <div class="mk-c mk-c-range" role="columnheader">24h range</div>
+          <div class="mk-c mk-c-act" role="columnheader">Action</div>
+        </div>
+        <div role="rowgroup" id="mk-rows"><div class="mk-row mk-empty" role="row"><div class="mk-c" role="cell">Loading prices…</div></div></div>
+      </section>
+      <p class="mk-note"><span id="mk-updated">Loading prices…</span> <button type="button" class="tip-btn" aria-label="About these prices" aria-expanded="false" aria-controls="tip-markets"></button></p>
+    </div><!-- /tab-prices -->
+
     <!-- ════ TAB: TRADE (self-custody terminal: BNB Chain / Ethereum / Solana) ════
          Layout + market data: assets/js/dex-terminal.js · wallets, order ticket and the
          interface-fee engine: assets/js/dex-onchain.js -->
-    <div class="tab-panel active" id="tab-trade" role="tabpanel">
+    <div class="tab-panel" id="tab-trade" role="tabpanel">
       <div id="onchain-trade-mount"></div>
     </div>
 
@@ -840,6 +899,7 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-dex-title">About the DEX</h3>
     <ul>
+      <li><strong>Markets</strong> lists what the DEX trades, with verified prices. Its Trade button opens the Trade tab on that market.</li>
       <li><strong>L1 Markets, L1 Swap, Liquidity and Tokens</strong> run on the native A Network Layer 1 AMM. Every action is signed in your wallet and recorded in a block (about 2-second settlement).</li>
       <li><strong>Trade</strong> is a self-custody terminal: swaps settle on PancakeSwap (BNB Chain), Uniswap (Ethereum) or Jupiter (Solana) from your own wallet, with a 0.875% interface fee (0.87% on Solana) paid to the A Network treasury. ANET here is <strong>wANET</strong>, the BEP-20 token on BNB Chain, not native L1 ANET.</li>
       <li><strong>Total cost on BNB Chain:</strong> the 0.875% A Network fee, plus PancakeSwap V2's 0.25% LP fee per hop (about 1.123% in all for one hop, about 1.370% token to token via WBNB), plus price impact and BNB gas. The ticket shows the fee, the route and the price impact before you confirm.</li>
@@ -848,6 +908,18 @@
       <li>A Network never holds your funds.</li>
     </ul>
     <p class="tip-links"><a href="whitepaper.html" target="_blank" rel="noopener">Whitepaper</a> · <a href="reserves.html" target="_blank" rel="noopener">Proof of reserves</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a></p>
+  </div>
+  <div id="tip-markets" class="tip" role="dialog" aria-labelledby="tip-markets-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-markets-title">About these prices</h3>
+    <ul>
+      <li><strong>Source:</strong> A Network's market data API (api.a-network.net/market), which reads CoinGecko, Binance and DexScreener and caches them. These are the prices ANET Core Wallet shows. They refresh every minute while this tab is open.</li>
+      <li><strong>wANET</strong> is priced from its PancakeSwap pool on BNB Chain (wANET/WBNB). That pool is small, so its price can move a lot on one trade.</li>
+      <li><strong>ANET (Layer 1)</strong> has no verified market price yet: no native trades have completed. It never takes wANET's price. It can be bought on the P2P market from block 60,000.</li>
+      <li><strong>Last 24h and 24h range</strong> come from the same source's price history. If a source stops answering, its last price stays, marked as delayed. After 30 minutes it shows as unavailable. Nothing is estimated.</li>
+      <li><strong>Trade</strong> opens the self-custody terminal on that market. wANET, BNB, BTC (as BTCB), USDT and USDC trade on BNB Chain; ETH on Ethereum; SOL on Solana. The 0.875% interface fee applies (0.87% on Solana).</li>
+      <li>Test network coins have no value and are not listed. Prices are information only, not investment advice.</li>
+    </ul>
   </div>
 
   <div id="tip-last-trades" class="tip" role="dialog" aria-labelledby="tip-last-trades-title" tabindex="-1" hidden>
@@ -1173,16 +1245,18 @@
   <script src="assets/js/anet-wallet.js?v=20261202-auth"></script>
   <script src="assets/js/anet-auth.js?v=20261215"></script>
   <script src="assets/js/evm-wallets.js?v=20261221-acw"></script>
-  <script src="assets/js/dex.js?v=20270102-testnet"></script>
+  <script src="assets/js/dex.js?v=20270102-markets"></script>
   <!-- TradingView Lightweight Charts™ (Apache-2.0, self-hosted — see assets/js/vendor/README-crypto.md) -->
   <script src="assets/js/vendor/lightweight-charts.standalone.production.js?v=5.2.1"></script>
   <script src="assets/js/dex-terminal.js?v=20270101-phone"></script>
-  <script src="assets/js/dex-onchain.js?v=20270101-phone"></script>
+  <script src="assets/js/dex-onchain.js?v=20270102-markets"></script>
+  <script src="assets/js/live-facts.js?v=20270102"></script>
+  <script src="assets/js/dex-markets.js?v=20270102-markets"></script>
   <script src="assets/js/dex-bridge.js?v=20270102-closed"></script>
   <script src="assets/js/dex-rango.js?v=20261204"></script>
   <script src="assets/js/wanet.js?v=20261221-acw"></script>
-  <script src="anet-extension/lib/p2p-i18n.js?v=20270102-testnet"></script>
-  <script src="assets/js/dex-p2p.js?v=20270102-testnet"></script>
+  <script src="anet-extension/lib/p2p-i18n.js?v=20270102-markets"></script>
+  <script src="assets/js/dex-p2p.js?v=20270102-markets"></script>
 
 </body>
 </html>

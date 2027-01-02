@@ -430,4 +430,12 @@ AnetP2PI18n.add('zh-Hans', {
   readingChains: `正在读取链上数据…`,
   errSecretOther: `此密钥属于另一个钱包。请切换到那个账户，然后再导入。`,
   txOn: `{explorer} 上的 {hash}`,
+  available: `可用`,
+  limit: `限额`,
+  allAssets: `全部`,
+  sortBy: `排序`,
+  newest: `最新`,
+  tradesDone: `已完成交易：{count}`,
+  sessionsCount: `会话：{count}`,
+  noMatch: `没有匹配的挂单。`,
 });

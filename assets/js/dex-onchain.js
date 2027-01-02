@@ -157,10 +157,9 @@
   const ANTS_PER_ANET = 100_000_000;
 
   /* CoinGecko ids for USD price of majors. */
-  const CG_IDS = {
-    ETH: 'ethereum', BNB: 'binancecoin', SOL: 'solana', BTC: 'bitcoin',
-    WBTC: 'wrapped-bitcoin', BTCB: 'bitcoin', USDT: 'tether', USDC: 'usd-coin',
-    MATIC: 'matic-network', AVAX: 'avalanche-2',
+  // Each major's entry in api.a-network.net/market/prices (wrapped bitcoin is priced as bitcoin).
+  const MARKET_KEYS = {
+    ETH: 'ETH', BNB: 'BNB', SOL: 'SOL', BTC: 'BTC', WBTC: 'BTC', BTCB: 'BTC', USDT: 'USDT', USDC: 'USDC', AVAX: 'AVAX',
   };
 
   /* ── Small helpers (reuse dex.js globals when available) ──────────── */
@@ -383,15 +382,18 @@
     } catch (e) { /* keep last good price */ }
   }
 
+  // Majors from A Network's market data API (CoinGecko, else Binance, cached server-side; the Markets tab's prices), so
+  // visitors' browsers never poll CoinGecko themselves (its free limit answers 429, without CORS headers).
   async function pollMajors() {
     try {
-      const ids = [...new Set(Object.values(CG_IDS))].join(',');
-      const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true`);
-      const data = await res.json();
-      for (const [sym, id] of Object.entries(CG_IDS)) {
-        if (data[id]?.usd != null) prices.usd[sym] = data[id].usd;
-        if (data[id]?.usd_24h_change != null) prices.change24h[sym] = data[id].usd_24h_change;
-        if (data[id]?.usd_24h_vol != null) prices.vol24h[sym] = data[id].usd_24h_vol;
+      const res = await fetch('https://api.a-network.net/market/prices');
+      const assets = ((await res.json()) || {}).assets || {};
+      for (const [sym, key] of Object.entries(MARKET_KEYS)) {
+        const a = assets[key];
+        if (!a || a.usd == null) continue;
+        prices.usd[sym] = a.usd;
+        if (a.change_24h_pct != null) prices.change24h[sym] = a.change_24h_pct;
+        if (a.volume_24h_usd != null) prices.vol24h[sym] = a.volume_24h_usd;
       }
       if (prices.usd.ANET != null) prices.usd.ANTS = prices.usd.ANET / ANTS_PER_ANET;
     } catch (e) { /* keep last good */ }

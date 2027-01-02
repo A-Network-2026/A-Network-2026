@@ -482,6 +482,15 @@
     readingChains: `Reading the chains…`,
     errSecretOther: `This secret is for another wallet. Switch to that account, then import it.`,
     txOn: `{hash} on {explorer}`,
+    // The offers list: its filters and each seller's record (2 Jan 2027).
+    available: `Available`,
+    limit: `Limit`,
+    allAssets: `All`,
+    sortBy: `Sort by`,
+    newest: `Newest`,
+    tradesDone: `Trades done: {count}`,
+    sessionsCount: `Sessions: {count}`,
+    noMatch: `No offers match.`,
   });
 
   // Shown with the English original under the translation: do or do not approve, the secret file, what a confirmation

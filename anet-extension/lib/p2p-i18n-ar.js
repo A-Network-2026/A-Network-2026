@@ -430,4 +430,12 @@ AnetP2PI18n.add('ar', {
   readingChains: `جارٍ قراءة السلاسل…`,
   errSecretOther: `هذا السر لمحفظة أخرى. انتقل إلى ذلك الحساب، ثم استورده.`,
   txOn: `{hash} على {explorer}`,
+  available: `المتاح`,
+  limit: `الحد`,
+  allAssets: `الكل`,
+  sortBy: `الترتيب حسب`,
+  newest: `الأحدث`,
+  tradesDone: `صفقات مكتملة: {count}`,
+  sessionsCount: `جلسات: {count}`,
+  noMatch: `لا توجد عروض مطابقة.`,
 });

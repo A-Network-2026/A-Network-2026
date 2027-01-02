@@ -430,4 +430,12 @@ AnetP2PI18n.add('fil', {
   readingChains: `Binabasa ang mga chain…`,
   errSecretOther: `Para sa ibang wallet ang secret na ito. Lumipat sa account na iyon, pagkatapos ay i-import ito.`,
   txOn: `{hash} sa {explorer}`,
+  available: `Magagamit`,
+  limit: `Limitasyon`,
+  allAssets: `Lahat`,
+  sortBy: `Ayusin ayon sa`,
+  newest: `Pinakabago`,
+  tradesDone: `Tapos na trade: {count}`,
+  sessionsCount: `Mga session: {count}`,
+  noMatch: `Walang tugmang offer.`,
 });

@@ -430,4 +430,12 @@ AnetP2PI18n.add('pcm', {
   readingChains: `Dey read the chains…`,
   errSecretOther: `Dis secret na for another wallet. Switch go that account, then import am.`,
   txOn: `{hash} for {explorer}`,
+  available: `Available`,
+  limit: `Limit`,
+  allAssets: `All`,
+  sortBy: `Arrange am by`,
+  newest: `Newest`,
+  tradesDone: `Trades wey don finish: {count}`,
+  sessionsCount: `Sessions: {count}`,
+  noMatch: `No offer match.`,
 });

@@ -430,4 +430,12 @@ AnetP2PI18n.add('ja', {
   readingChains: `チェーンを読み取っています…`,
   errSecretOther: `このシークレットは別のウォレット用です。そのアカウントに切り替えてから読み込んでください。`,
   txOn: `{explorer} の {hash}`,
+  available: `利用可能`,
+  limit: `上下限`,
+  allAssets: `すべて`,
+  sortBy: `並べ替え`,
+  newest: `新しい順`,
+  tradesDone: `完了した取引: {count}`,
+  sessionsCount: `セッション: {count}`,
+  noMatch: `条件に合うオファーはありません。`,
 });

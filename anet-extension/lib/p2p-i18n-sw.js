@@ -430,4 +430,12 @@ AnetP2PI18n.add('sw', {
   readingChains: `Inasoma minyororo…`,
   errSecretOther: `Siri hii ni ya pochi nyingine. Badilisha uende kwenye akaunti hiyo, kisha uilete.`,
   txOn: `{hash} kwenye {explorer}`,
+  available: `Inapatikana`,
+  limit: `Kikomo`,
+  allAssets: `Zote`,
+  sortBy: `Panga kwa`,
+  newest: `Mpya zaidi`,
+  tradesDone: `Biashara zilizokamilika: {count}`,
+  sessionsCount: `Vipindi: {count}`,
+  noMatch: `Hakuna ofa inayolingana.`,
 });

@@ -430,4 +430,12 @@ AnetP2PI18n.add('ur', {
   readingChains: `چینز پڑھی جا رہی ہیں…`,
   errSecretOther: `یہ سیکرٹ کسی دوسرے والیٹ کا ہے۔ اس اکاؤنٹ پر جائیں، پھر اسے امپورٹ کریں۔`,
   txOn: `{explorer} پر {hash}`,
+  available: `دستیاب`,
+  limit: `حد`,
+  allAssets: `سب`,
+  sortBy: `ترتیب دیں`,
+  newest: `سب سے نئی`,
+  tradesDone: `مکمل ٹریڈز: {count}`,
+  sessionsCount: `سیشنز: {count}`,
+  noMatch: `کوئی آفر مطابقت نہیں رکھتی۔`,
 });

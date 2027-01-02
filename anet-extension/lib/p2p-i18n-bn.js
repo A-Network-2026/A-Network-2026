@@ -430,4 +430,12 @@ AnetP2PI18n.add('bn', {
   readingChains: `চেইন পড়া হচ্ছে…`,
   errSecretOther: `এই সিক্রেটটি অন্য ওয়ালেটের। সেই অ্যাকাউন্টে যান, তারপর এটি ইমপোর্ট করুন।`,
   txOn: `{explorer}-এ {hash}`,
+  available: `উপলব্ধ`,
+  limit: `সীমা`,
+  allAssets: `সব`,
+  sortBy: `সাজান`,
+  newest: `সবচেয়ে নতুন`,
+  tradesDone: `সম্পন্ন ট্রেড: {count}`,
+  sessionsCount: `সেশন: {count}`,
+  noMatch: `কোনো অফার মেলেনি।`,
 });

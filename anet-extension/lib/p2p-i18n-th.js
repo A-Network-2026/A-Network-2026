@@ -430,4 +430,12 @@ AnetP2PI18n.add('th', {
   readingChains: `กำลังอ่านข้อมูลจากเชน…`,
   errSecretOther: `รหัสลับนี้เป็นของวอลเล็ตอื่น สลับไปที่บัญชีนั้นแล้วนำเข้า`,
   txOn: `{hash} บน {explorer}`,
+  available: `จำนวนที่มี`,
+  limit: `ขีดจำกัด`,
+  allAssets: `ทั้งหมด`,
+  sortBy: `เรียงตาม`,
+  newest: `ใหม่ล่าสุด`,
+  tradesDone: `การซื้อขายที่เสร็จสิ้น: {count}`,
+  sessionsCount: `เซสชัน: {count}`,
+  noMatch: `ไม่มีข้อเสนอที่ตรงกัน`,
 });
