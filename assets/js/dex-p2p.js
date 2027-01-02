@@ -81,8 +81,8 @@
       id: 'testnet', l1: TESTNET_L1, followers: Object.freeze([TESTNET_L1]), chainId: 'anet-testnet-1', api: 'https://api.a-network.net/p2p-testnet', aip5: 0, bsc: 97,
       // AnetAtomicSwap on BNB Chain testnet (the public testnet rehearsal of 28 December 2026) and its test USDT.
       swap: '0x0313fd9a10eb3accf835dbe2c432e131e4a8251c',
-      tokens: Object.freeze({ USDT: '0xd87c0838a0bc87290fa1568687c3c657327d5575' }),
-      assets: Object.freeze(['USDT']), label: Object.freeze({ USDT: 'tUSDT' }),
+      tokens: Object.freeze({ USDT: '0xd87c0838a0bc87290fa1568687c3c657327d5575', WANET: '0xad5779b97baea8d8998aac4d1d633d9d64020485' }),
+      assets: Object.freeze(['USDT', 'WANET']), label: Object.freeze({ USDT: 'tUSDT', WANET: 'twANET' }),
       secretsKey: 'anet:p2p:testnet:secrets', sessionKey: 'anet:p2p:testnet:wallet-session',
       account: (wallet) => `scan.html?net=testnet#/address/${encodeURIComponent(wallet)}`,
       // Test ANET (L1) once a year per wallet (the wallet's faucet); tUSDT and a little tBNB once a day.

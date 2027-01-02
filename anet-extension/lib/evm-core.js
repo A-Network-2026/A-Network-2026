@@ -46,9 +46,10 @@
       [USDC('0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238')], true),
     chain(84532, 'Base Sepolia', 'ETH', 'https://sepolia.basescan.org', 'BaseScan Sepolia', true, ['https://sepolia.base.org'],
       [USDC('0x036CbD53842c5426634e7929541eC2318f3dCF7e')], true),
-    // Its tUSDT is the test token of the P2P market's Testnet (the wallet's P2P screen); it has no value.
+    // Its tUSDT and twANET are the test tokens of the P2P market's Testnet (the wallet's P2P screen); they have no value.
     chain(97, 'BNB Smart Chain Testnet', 'tBNB', 'https://testnet.bscscan.com', 'BscScan Testnet', false, ['https://bsc-testnet-rpc.publicnode.com'],
-      [{ symbol: 'tUSDT', address: '0xd87C0838a0bC87290FA1568687c3c657327d5575', decimals: 18 }], true),
+      [{ symbol: 'tUSDT', address: '0xd87C0838a0bC87290FA1568687c3c657327d5575', decimals: 18 },
+        { symbol: 'twANET', address: '0xAd5779B97BaEA8D8998aaC4d1D633D9D64020485', decimals: 18 }], true),
     chain(421614, 'Arbitrum Sepolia', 'ETH', 'https://sepolia.arbiscan.io', 'Arbiscan Sepolia', true, ['https://sepolia-rollup.arbitrum.io/rpc'],
       [USDC('0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d')], true),
     chain(11155420, 'OP Sepolia', 'ETH', 'https://sepolia-optimism.etherscan.io', 'OP Sepolia Etherscan', true, ['https://sepolia.optimism.io'],

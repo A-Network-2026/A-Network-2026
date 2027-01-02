@@ -47,11 +47,11 @@
       P2P_API: 'https://api.a-network.net/p2p-testnet',
       AIP5_HEIGHT: 0, // AIP-5 runs there from block 1: the market is open
       BSC: 97,
-      // AnetAtomicSwap on BNB Chain testnet (the public testnet rehearsal of 28 December 2026) and its test USDT (tUSDT).
+      // AnetAtomicSwap on BNB Chain testnet (the public testnet rehearsal of 28 December 2026) and its test tokens: test USDT (tUSDT) and test wANET (twANET).
       SWAP_CONTRACT: '0x0313fd9a10eb3accf835dbe2c432e131e4a8251c',
-      TOKENS: Object.freeze({ USDT: '0xd87c0838a0bc87290fa1568687c3c657327d5575' }),
-      ASSETS: Object.freeze(['USDT']),
-      LABEL: Object.freeze({ USDT: 'tUSDT' }),
+      TOKENS: Object.freeze({ USDT: '0xd87c0838a0bc87290fa1568687c3c657327d5575', WANET: '0xad5779b97baea8d8998aac4d1d633d9d64020485' }),
+      ASSETS: Object.freeze(['USDT', 'WANET']),
+      LABEL: Object.freeze({ USDT: 'tUSDT', WANET: 'twANET' }),
       RECORDS_KEY: 'anet:p2p:testnet:trades:v1', // kept apart from mainnet's, and so is Recover
       // Test ANET (L1) once a year per wallet (the wallet's faucet); tUSDT and a little tBNB once a day.
       FAUCET_L1: 'https://api.a-network.net/faucet/testnet',

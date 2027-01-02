@@ -473,7 +473,7 @@
   }
 
   async function refresh() {
-    await Promise.allSettled([loadMarket(), loadMine(), loadSpendable()]);
+    await Promise.allSettled([loadMarket(), loadMine(), loadSpendable(), showTestBalances()]);
   }
 
   /* ── Rendering (text only: nothing from the API is read as HTML) ── */
@@ -1069,6 +1069,7 @@
       $(`p2p-net-${id}`).setAttribute('aria-pressed', String(P.NETWORK === id));
     }
     // The banner on every P2P screen while the testnet is chosen.
+    $('p2p-test-bal').hidden = true;
     for (const id of ['p2p-testnet', 'pc-testnet', 'p2p-recover-testnet']) $(id).hidden = !testnet();
     $('p2p-sell-asset').textContent = '';
     P.ASSETS.forEach((a) => { const opt = el('option', '', P.LABEL[a]); opt.value = a; $('p2p-sell-asset').appendChild(opt); });
@@ -1105,7 +1106,19 @@
       return 'down';
     }
   }
-  /** Testnet: test ANET (L1) for this wallet's address, tUSDT and a little tBNB for its BNB Chain address. */
+  /** Testnet: this wallet's tUSDT, twANET and tBNB on BNB Chain testnet, under the Get test tokens button. */
+  async function showTestBalances() {
+    if (!testnet()) return;
+    const rules = P, from = K().evmAddress();
+    const big = (call) => call.then((hex) => BigInt(hex)).catch(() => null);
+    const [usdt, wanet, wei] = await Promise.all([big(bscCall(P.TOKENS.USDT, P.calls.balanceOf(from))),
+      big(bscCall(P.TOKENS.WANET, P.calls.balanceOf(from))), big(EVM().rpc(P.BSC, 'eth_getBalance', [from, 'latest']))]);
+    if (rules !== P) return;
+    const shown = [[usdt, (v) => tokens(v, 'USDT', 2)], [wanet, (v) => tokens(v, 'WANET', 2)], [wei, bnb]].filter(([v]) => v != null).map(([v, f]) => f(v));
+    $('p2p-test-bal').textContent = shown.join(' · ');
+    $('p2p-test-bal').hidden = !shown.length;
+  }
+  /** Testnet: test ANET (L1) for this wallet's address, 1,000 tUSDT, 100 twANET and a little tBNB for its BNB Chain address. */
   async function getTestTokens() {
     if (!testnet()) return;
     const rules = P;
@@ -1116,6 +1129,7 @@
     const info = $('p2p-faucet-info');
     info.className = got.includes('sent') ? 'info ok' : 'info';
     put(info, got.includes('sent') ? 'Test tokens sent. They arrive shortly.' : 'You already got test tokens. Try again tomorrow.');
+    if (got.includes('sent')) setTimeout(() => showTestBalances().catch(() => {}), 12000);
   }
 
   /* ── Language: the picker in the P2P screen's header ── */

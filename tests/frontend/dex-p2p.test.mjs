@@ -788,7 +788,7 @@ const settled = async () => { for (let i = 0; i < 50; i++) await new Promise((r)
 
 test('testnet: its own pinned contract and tUSDT, the same quote and lock checks, and its lock names BNB Chain testnet; mainnet unchanged', () => {
   const T = P.testnet;
-  assert.deepEqual([TESTNET.swap, { ...TESTNET.tokens }, [...TESTNET.assets]], ['0x0313fd9a10eb3accf835dbe2c432e131e4a8251c', { USDT: '0xd87c0838a0bc87290fa1568687c3c657327d5575' }, ['USDT']]);
+  assert.deepEqual([TESTNET.swap, { ...TESTNET.tokens }, [...TESTNET.assets]], ['0x0313fd9a10eb3accf835dbe2c432e131e4a8251c', { USDT: '0xd87c0838a0bc87290fa1568687c3c657327d5575', WANET: '0xad5779b97baea8d8998aac4d1d633d9d64020485' }, ['USDT', 'WANET']]);
   assert.deepEqual([TESTNET.api, TESTNET.l1, TESTNET.chainId, TESTNET.bsc, TESTNET.aip5], ['https://api.a-network.net/p2p-testnet', 'https://testnet.a-network.net', 'anet-testnet-1', 97, 0]);
   const M = P.NETWORKS.mainnet;
   assert.deepEqual([M.swap, M.tokens, M.api, M.l1, M.chainId, M.bsc, M.aip5, M.secretsKey, M.sessionKey],
@@ -830,7 +830,7 @@ test('page: Mainnet unless Testnet was chosen in this browser; the choice is rem
   assert.match(t.el('p2p-mount').innerHTML, /Testnet: practice only, tokens have no value/);
   assert.ok(t.log.fetch.some(([, url]) => url === `${P2P_TEST}/offers`) && t.log.fetch.some(([, url]) => url === 'https://testnet.a-network.net/health'));
   assert.doesNotMatch(t.el('p2p-account').innerHTML, /Continue with A Network/, 'ANET Core Wallet alone on the testnet');
-  assert.equal(t.el('p2p-sell-asset').innerHTML, '<option value="USDT">tUSDT</option>');
+  assert.equal(t.el('p2p-sell-asset').innerHTML, '<option value="USDT">tUSDT</option><option value="WANET">twANET</option>');
 
   const again = loadPage({ account: false, core: coreWallet(), net: 'testnet' });
   await again.open();

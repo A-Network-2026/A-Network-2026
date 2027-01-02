@@ -634,7 +634,7 @@ test('app: Mainnet unless Testnet is chosen; the testnet has its banner on every
   assert.equal(a.els['p2p-state'].textContent, 'Live', 'no block 60,000 wait');
   assert.equal(a.els['p2p-state'].className, 'pill green');
   assert.ok(a.calls.fetch.some((f) => f.url === `${P2P_TEST}/offers`) && a.calls.fetch.some((f) => f.url === `${L1_TEST}/health`));
-  assert.deepEqual(a.els['p2p-sell-asset'].children.map((o) => [o.value, o.textContent]), [['USDT', 'tUSDT']]);
+  assert.deepEqual(a.els['p2p-sell-asset'].children.map((o) => [o.value, o.textContent]), [['USDT', 'tUSDT'], ['WANET', 'twANET']]);
 
   a.screen.signIn();
   await a.until(() => a.view() === 'view-p2p-confirm', 'the confirm screen');
