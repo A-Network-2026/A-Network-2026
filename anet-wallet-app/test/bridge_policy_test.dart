@@ -39,14 +39,17 @@ void main() {
     }
   });
 
-  test('the P2P wallet session goes to the P2P API only, and no other credential goes anywhere', () {
+  test('each P2P wallet session goes to its own P2P API only, and no other credential goes anywhere', () {
     const token = 'Bearer p2pw_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_abcde';
+    const testToken = 'Bearer p2ptw_AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_abcde';
     expect(postHeaders('https://explorer.a-network.net/transactions', null), {'content-type': 'application/json'});
     expect(postHeaders('https://api.a-network.net/p2p/wallet/session', ''), {'content-type': 'application/json'});
     expect(postHeaders('https://api.a-network.net/p2p/offers', token), {'content-type': 'application/json', 'authorization': token});
-    expect(postHeaders('https://api.a-network.net/p2p-testnet/offers', token), {'content-type': 'application/json', 'authorization': token});
+    expect(postHeaders('https://api.a-network.net/p2p-testnet/offers', testToken), {'content-type': 'application/json', 'authorization': testToken});
     expect(postHeaders('https://api.a-network.net/p2p-testnet/faucet', null), {'content-type': 'application/json'});
     for (final (url, auth) in [
+      ('https://api.a-network.net/p2p-testnet/offers', token), // the market's session, to the Testnet
+      ('https://api.a-network.net/p2p/offers', testToken), // the Testnet's session, to the market
       ('https://explorer.a-network.net/htlc/lock', token), // another address
       ('https://api.a-network.net/faucet/testnet', token),
       ('https://api.a-network.net.evil.example/p2p/offers', token),
