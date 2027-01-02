@@ -116,13 +116,14 @@
       <ol class="list">
         <li><span class="step-num">1</span><span class="row-main"><span>Connect ANET Core Wallet</span><span class="row-sub">One approval · no account needed</span></span></li>
         <li><span class="step-num">2</span><span class="row-main"><span>Have USDT or wANET</span><span class="row-sub">On BNB Chain, plus a little BNB</span></span></li>
-        <li><span class="step-num">3</span><span class="row-main"><span>Choose an offer</span><span class="row-sub">The total shows the 0.25% fee</span></span></li>
+        <li><span class="step-num">3</span><span class="row-main"><span>Choose an offer</span><span class="row-sub">Filter by amount or token · the total shows the 0.25% fee</span></span></li>
         <li><span class="step-num">4</span><span class="row-main"><span>Lock the payment</span><span class="row-sub">72 hours · save the secret file</span></span></li>
         <li><span class="step-num">5</span><span class="row-main"><span>Claim your ANET (L1)</span><span class="row-sub">When the seller locks it · the page claims</span></span></li>
       </ol>
       <ul class="list">
         <li><span class="row-main"><span>What you can buy</span><span class="row-sub">Unlocked: anyone · vesting: 1,000 sessions</span></span><button type="button" class="tip-btn" aria-label="About what you can buy" aria-expanded="false" aria-controls="tip-p2p-who"></button></li>
         <li><span class="row-main"><span>Your secret file</span><span class="row-sub">Buyers only · keep the backup</span></span><button type="button" class="tip-btn" aria-label="About the secret file" aria-expanded="false" aria-controls="tip-p2p-secret"></button></li>
+        <li><span class="row-main"><span>A seller's record</span><span class="row-sub">Trades done and sessions · from the P2P API</span></span><button type="button" class="tip-btn" aria-label="About a seller's record" aria-expanded="false" aria-controls="tip-p2p-record"></button></li>
       </ul>
 
       <h3 class="guide-level" id="p2p-expert">Expert</h3>
@@ -379,10 +380,11 @@
         <button type="button" class="tip-btn" aria-label="About the DEX and wANET" aria-expanded="false" aria-controls="tip-expert"></button>
       </div>
       <ol class="list">
-        <li><span class="step-num">1</span><span class="row-main"><span>Swap on Layer 1</span><span class="row-sub">ANET ⇄ wANET, 0.30% to liquidity providers</span></span></li>
-        <li><span class="step-num">2</span><span class="row-main"><span>Add liquidity</span><span class="row-sub">Earn the pool fee</span></span></li>
-        <li><span class="step-num">3</span><span class="row-main"><span>Use wANET</span><span class="row-sub">BNB Chain, PancakeSwap</span></span></li>
-        <li><span class="step-num">4</span><span class="row-main"><span>Create a token</span><span class="row-sub">ANRC-20, after 1,000 sessions</span></span></li>
+        <li><span class="step-num">1</span><span class="row-main"><span>See the markets</span><span class="row-sub">DEX Markets tab · verified prices, Trade</span></span></li>
+        <li><span class="step-num">2</span><span class="row-main"><span>Swap on Layer 1</span><span class="row-sub">ANET ⇄ wANET, 0.30% to liquidity providers</span></span></li>
+        <li><span class="step-num">3</span><span class="row-main"><span>Add liquidity</span><span class="row-sub">Earn the pool fee</span></span></li>
+        <li><span class="step-num">4</span><span class="row-main"><span>Use wANET</span><span class="row-sub">BNB Chain, PancakeSwap</span></span></li>
+        <li><span class="step-num">5</span><span class="row-main"><span>Create a token</span><span class="row-sub">ANRC-20, after 1,000 sessions</span></span></li>
       </ol>
       <div class="fund-actions">
         <a class="btn btn-alt btn-sm" href="../dex.html">DEX</a>
@@ -561,6 +563,7 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-expert-title">DEX and wANET</h3>
     <ul>
+      <li>The DEX opens on Markets: what it trades, with the verified USD price, 24-hour change, last 24 hours and 24-hour range of each (A Network's market data API: CoinGecko, Binance, DexScreener). Star assets to keep them under Favorites. Trade opens the Trade tab on that market. ANET (Layer 1) shows no price, because no verified one exists yet, and its button opens P2P.</li>
       <li>Layer 1 swaps run on the A Network AMM, signed in your wallet and sealed in a block within seconds. The 0.30% pool fee goes entirely to liquidity providers; there is no platform fee.</li>
       <li>Today the native DEX needs a wallet with 1,000 sessions. From block 60,000 (AIP-7, approved by the owner on 19 December 2026) it takes the unlocked ANET (L1) of any wallet; coins still vesting stay out of it.</li>
       <li>Adding liquidity puts ANET and the paired token into a pool at the current ratio. You get LP units, and the pool fee accrues to them.</li>
@@ -721,11 +724,20 @@
     <ol>
       <li><strong>Continue with A Network</strong> on the P2P tab, in your browser (the app has no trading). Sign in with your A Network account, created free in the app: the ANET (L1) you buy goes to its Mainnet Wallet. No sessions are needed to buy unlocked ANET (L1).</li>
       <li><strong>Connect BNB / ETH:</strong> ANET Core Wallet or another browser wallet, holding USDT or wANET (BNB Chain) and a little BNB for gas.</li>
-      <li><strong>Choose an offer</strong> and press Buy. Enter the ANET (L1) amount, between the offer's minimum and what is left, and the asset. The page shows the total with the 0.25% fee. A trade pays at least 1 USDT or 0.1 wANET.</li>
+      <li><strong>Choose an offer</strong> and press Buy. To narrow the list, type the ANET (L1) amount you want (only offers whose limits fit it stay), pick USDT or wANET, or sort by price, available amount or newest. Enter the ANET (L1) amount, between the offer's minimum and what is left, and the asset. The page shows the total with the 0.25% fee. A trade pays at least 1 USDT or 0.1 wANET.</li>
       <li><strong>Lock the payment.</strong> The page checks the quote against the public offer and the contract's fee. Your wallet then asks you to approve the exact total, if needed, and to lock it for 72 hours. Save the secret file the page downloads.</li>
       <li><strong>Claim your ANET (L1).</strong> The seller has 36 hours to lock it for you; My trades then shows Ready to claim. While the P2P tab is open it claims for you, or press Claim ANET (L1). Claim soon: the seller's lock waits 72 Layer 1 blocks, about 5 hours at the recent pace. Your claim reveals the secret, which pays the seller.</li>
     </ol>
     <p>If the seller does not lock, or you do not claim in time, your payment comes back after the 72 hours, fee included. On another computer, use Import secret in My trades.</p>
+  </div>
+  <div id="tip-p2p-record" class="tip" role="dialog" aria-labelledby="tip-p2p-record-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-p2p-record-title">A seller's record</h3>
+    <ul>
+      <li><strong>Trades done:</strong> the seller wallet's completed trades on that market (mainnet or testnet), as seller or buyer: the seller was paid and the buyer's Layer 1 claim is sealed. The P2P API counts them (api.a-network.net/p2p/offers) from its own trade records. If the API cannot count them, the number is left out rather than shown as 0.</li>
+      <li><strong>Sessions:</strong> the sessions sealed on Layer 1 for the seller's wallet when the offer was posted.</li>
+      <li>A record helps you choose, but it is not a guarantee. Every trade is an atomic swap either way: you get the ANET (L1), or your payment comes back after 72 hours, fee included.</li>
+    </ul>
   </div>
 
   <div id="tip-p2p-who" class="tip" role="dialog" aria-labelledby="tip-p2p-who-title" tabindex="-1" hidden>
