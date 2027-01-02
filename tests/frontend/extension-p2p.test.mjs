@@ -473,12 +473,10 @@ test('app: Buy pays only a quote that matches the public offer, and seals the se
       assert.deepEqual([a.calls.signedTx, P.recordsOf(a.storage, WALLET).length], [[], 0]);
       continue;
     }
-    await a.until(() => a.view() === 'view-p2p-confirm', 'the confirm screen');
-    const rows = a.rows();
-    assert.deepEqual([rows['You get'], rows['You pay'], rows['P2P fee'], rows.Seller, rows['Paid to']], ['1 ANET (L1)', '10.20545 USDT', '0.02545 USDT\n0.25 %', 'ANET0F4B…0FCA44', '0x56f460…002ed0']);
-    assert.deepEqual(a.calls.signedTx, [], 'nothing signed before Confirm');
-    await a.click('pc-ok');
+    // One tap: Buy approves and locks the payment the buy form showed; its progress screen has no confirm buttons.
+    await a.until(() => a.view() === 'view-p2p-confirm', 'the progress screen');
     await a.until(() => !a.els['pc-done'].hidden, 'done');
+    assert.equal(a.els['pc-buttons'].hidden, true, 'no confirm buttons');
     const [rec] = P.recordsOf(a.storage, WALLET);
     const secret = Buffer.from(rec.secret.ciphertext, 'hex').toString();
     assert.equal(sha256(secret), rec.hashlock, 'the sealed secret opens the hash');

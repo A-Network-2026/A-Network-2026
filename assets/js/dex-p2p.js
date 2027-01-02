@@ -847,7 +847,7 @@
             <p class="p2p-total"><span${fixed('You pay')}>${H('You pay')}</span> <strong id="p2p-buy-total" dir="ltr">—</strong> ${tip('tip-p2p-fee', 'About the P2P fee')}</p>
             <p class="p2p-sub" id="p2p-buy-from" hidden></p>
             <div class="swap-status" id="p2p-buy-status" role="status" aria-live="polite"></div>
-            <button class="btn btn-primary btn-full" type="submit" id="p2p-buy-btn"${fixed('Lock payment')}>${H('Lock payment')}</button>
+            <button class="btn btn-primary btn-full" type="submit" id="p2p-buy-btn"${fixed('Buy')}>${H('Buy')}</button>
           </form>
         </div>
       </section>
@@ -982,6 +982,23 @@
       return 'down';
     }
   }
+  /** Testnet: a buyer short of `need` of `token` or of tBNB for fees gets its test tokens first (once a day), then goes on. */
+  async function ensureTestFunds(from, token, need) {
+    const enough = async () => {
+      const [units, wei] = await Promise.all([rpc('eth_call', [{ to: token, data: SEL.balanceOf + word(from) }, 'latest']), rpc('eth_getBalance', [from, 'latest'])]);
+      return BigInt(units) >= need && BigInt(wei) >= 2n * 10n ** 14n; // 0.0002 tBNB: an approval and a lock
+    };
+    if (await enough()) return;
+    setStatus('p2p-buy-status', 'Sending test tokens…');
+    const got = await askFaucet(NET.faucets.bsc, { evm_address: from });
+    if (got === 'down') throw new Error('The faucet is not available right now. Try again later.');
+    for (let i = 0; i < 30; i++) {
+      await sleep(3000);
+      if (await enough()) return;
+    }
+    throw new Error(got === 'limit' ? 'You already got test tokens. Try again tomorrow.' : 'Test tokens sent. They arrive shortly.');
+  }
+
   async function getTestTokens() {
     if (!testnet() || ui.faucetBusy) return;
     const net = NET;
@@ -1426,6 +1443,7 @@
       const fee = BigInt(await rpc('eth_call', [{ to: contract, data: SEL.feeOf + uint(amount) }, 'latest']));
       if (amount + fee !== total) throw new Error('The swap contract\'s fee differs from the published 0.25%. Nothing was sent.');
       const from = await evmConnect();
+      if (testnet()) await ensureTestFunds(from, quote.token, total);
       const balance = BigInt(await rpc('eth_call', [{ to: quote.token, data: SEL.balanceOf + word(from) }, 'latest']));
       if (balance < total) throw new Error(`This wallet has ${fromUnits(balance, 18, 4)} ${NET.label[asset]}; the payment with its 0.25% fee is ${fromUnits(total, 18, 6)}.`);
       const { secret, hashlock } = await newSecret();

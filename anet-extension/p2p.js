@@ -158,6 +158,7 @@
   }
 
   const bscCall = (to, data) => EVM().rpc(P.BSC, 'eth_call', [{ to, data }, 'latest']);
+  const TEST_FEE_WEI = 2n * 10n ** 14n; // 0.0002 tBNB: an approval and a lock at BNB Chain testnet's price
   async function getLock(id) {
     return P.decodeLock(await bscCall(P.SWAP_CONTRACT, P.calls.getLock(id)));
   }
@@ -258,6 +259,19 @@
     $('pc-done').hidden = true;
     show('view-p2p-confirm');
     return new Promise((resolve) => { answer = resolve; });
+  }
+  /** The screen of a one-tap step: its title, then its progress and result (say, finish); no rows, no buttons. */
+  function progressView(title) {
+    if (answer) answer(false);
+    $('pc-title').textContent = title;
+    $('pc-note').hidden = true;
+    fillRows($('pc-rows'), []);
+    $('pc-warn').hidden = true;
+    $('pc-info').textContent = '';
+    $('pc-info').className = 'info';
+    $('pc-buttons').hidden = true;
+    $('pc-done').hidden = true;
+    show('view-p2p-confirm');
   }
   async function confirmed() {
     if (!answer) return;
@@ -673,19 +687,32 @@
     const total = P.withFee(amount);
     const fee = BigInt(await bscCall(P.SWAP_CONTRACT, P.calls.feeOf(amount)));
     if (amount + fee !== total) throw new Error('The swap contract\'s fee differs from the published 0.25%. Nothing was sent.');
+    if (testnet()) await ensureTestFunds(quote.token, total, from);
     const balance = BigInt(await bscCall(quote.token, P.calls.balanceOf(from)));
     if (balance < total) throw new Error(`This wallet has ${tokens(balance, asset, 4)} on BNB Chain; the payment with its 0.25% fee is ${tokens(total, asset)}.`);
     const allowance = BigInt(await bscCall(quote.token, P.calls.allowance(from, P.SWAP_CONTRACT)));
     const approval = allowance < total;
-    if (approval) {
-      const tx = await prepareBsc(quote.token, P.calls.approve(P.SWAP_CONTRACT, total));
+    // One tap: the buy form showed the seller's price and the total. Vesting ANET (L1), which stays locked until its
+    // dates, is confirmed once more with the payment's details; any other purchase goes straight on, after the
+    // phone's own check when that is on.
+    if (quote.vesting) {
       const ok = await confirmStep({
-        title: T('Approve {token}', { token: P.LABEL[asset] }),
-        note: 'Step 1 of 2: lets the swap contract take exactly this payment. The lock follows.',
-        rows: [['Network', testnet() ? `BNB Chain\n${T('Testnet')}` : 'BNB Chain'], ['Allowance', tokens(total, asset)], ['Spender', contract()], ['Network fee', T('≈ {fee} (max)', { fee: bnb(tx.prep.feeWei) })]],
-        button: 'Approve',
+        title: T('Lock payment'),
+        note: 'Held for the seller until you claim the ANET (L1); if the seller does not lock it, Refund returns it.',
+        rows: [
+          ['You get', `${anet(ants)} ANET (L1)`], ['You pay', tokens(total, asset)], ['P2P fee', `${tokens(total - amount, asset)}\n0.25 %`],
+          ['Seller', shortAddr(o.seller_wallet)], ['Paid to', shortAddr(quote.recipient)], ['Contract', contract()],
+        ],
+        warn: 'Part of this ANET (L1) is still vesting (AIP-2): it stays locked in your wallet until its unlock dates, which the seller\'s lock shows.',
+        button: 'Lock payment',
       });
       if (!ok) return back();
+    } else {
+      progressView(T('Buy {amount} ANET', { amount: anet(ants, 4) }));
+      if (!(await bioConfirmed())) throw new Error('Not confirmed. Nothing was signed.');
+    }
+    if (approval) {
+      const tx = await prepareBsc(quote.token, P.calls.approve(P.SWAP_CONTRACT, total));
       say('Signing on this device…');
       const hash = await sendBsc(tx, { title: 'Approve', detail: `${tokens(total, asset)} for the P2P swap contract` });
       if (window.AnetApprovals) AnetApprovals.record({ chainId: P.BSC, token: quote.token, spender: P.SWAP_CONTRACT, owner: from, symbol: P.LABEL[asset], origin: 'ANET Core Wallet P2P' }).catch(() => {});
@@ -696,18 +723,6 @@
     const reviewed = nowS();
     const timelock = P.quoteTimelock(quote, o, asset, ants, address, reviewed);
     const tx = await prepareBsc(P.SWAP_CONTRACT, P.lockCall(quote, hashlock, timelock));
-    const ok = await confirmStep({
-      title: T('Lock payment'),
-      note: `${approval ? 'Step 2 of 2. ' : ''}Held for the seller until you claim the ANET (L1); if the seller does not lock it, Refund returns it.`,
-      rows: [
-        ['You get', `${anet(ants)} ANET (L1)`], ['You pay', tokens(total, asset)], ['P2P fee', `${tokens(total - amount, asset)}\n0.25 %`],
-        ['Seller', shortAddr(o.seller_wallet)], ['Paid to', shortAddr(quote.recipient)], ['Refund', T('from {date}', { date: when(timelock) })],
-        ['Contract', contract()], ['Network fee', T('≈ {fee} (max)', { fee: bnb(tx.prep.feeWei) })],
-      ],
-      warn: quote.vesting ? 'Part of this ANET (L1) is still vesting (AIP-2): it stays locked in your wallet until its unlock dates, which the seller\'s lock shows.' : '',
-      button: 'Lock payment',
-    });
-    if (!ok) return back();
     if (nowS() - reviewed > 600) throw new Error('This quote is too old. Nothing was sent: review the purchase again.');
     say('Signing on this device…');
     // Saved before the transaction, so the secret survives a closed app; the claim is checked against this record.
@@ -1106,6 +1121,24 @@
       return 'down';
     }
   }
+  /** Testnet: a buyer short of `need` of `token` or of tBNB for fees gets its test tokens first (once a day), then goes on. */
+  async function ensureTestFunds(token, need, from) {
+    const enough = async () => {
+      const [units, wei] = await Promise.all([bscCall(token, P.calls.balanceOf(from)), EVM().rpc(P.BSC, 'eth_getBalance', [from, 'latest'])]);
+      return BigInt(units) >= need && BigInt(wei) >= TEST_FEE_WEI;
+    };
+    if (await enough()) return;
+    say('Sending test tokens…');
+    const got = await askFaucet(P.FAUCET_BSC, { evm_address: String(from).toLowerCase() });
+    if (got === 'down') throw new Error('The faucet is not available right now. Try again later.');
+    for (let i = 0; i < 30; i++) {
+      keepOpen();
+      await sleep(3000);
+      if (await enough()) { showTestBalances().catch(() => {}); return; }
+    }
+    throw new Error(got === 'limit' ? 'You already got test tokens. Try again tomorrow.' : 'Test tokens sent. They arrive shortly.');
+  }
+
   /** Testnet: this wallet's tUSDT, twANET and tBNB on BNB Chain testnet, under the Get test tokens button. */
   async function showTestBalances() {
     if (!testnet()) return;

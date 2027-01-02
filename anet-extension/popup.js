@@ -388,7 +388,7 @@ function renderAccount() {
   // Test networks have no market (their coins have no value), except ANET Testnet's P2P practice market in the app.
   $('nav-trade').hidden = testNetwork() && !p2pPractice();
   $('nav-swap').hidden = !canSwap(); // Layer 1 pools, BNB Smart Chain and the KyberSwap networks
-  $('nav-faucet').hidden = !isTestnet();
+  $('nav-faucet').hidden = !(isTestnet() || (isEvm() && evmChain().id === 97)); // ANET Testnet and BNB Smart Chain Testnet
   $('import-token-btn').hidden = false;
 }
 
@@ -2441,6 +2441,8 @@ async function setShowTestnets(on, box) {
 
 /* ── faucet: test ANET from api.a-network.net for any ANET address, once a year each ── */
 const FAUCET = 'https://api.a-network.net/faucet/testnet';
+// The P2P Testnet's faucet on BNB Chain testnet: tUSDT, twANET and tBNB for fees, once a day per address.
+const BSC_FAUCET = 'https://api.a-network.net/p2p-testnet/faucet';
 const FAUCET_ERRORS = {
   invalid_address: 'Enter a valid ANET address.',
   daily_cap: "Today's test ANET is all given out. Try again tomorrow (00:00 UTC).",
@@ -2483,6 +2485,17 @@ function faucetResult(status, body) {
   return { ok: false, text: f.message ? String(f.message).slice(0, 200) : 'The faucet is not working right now. Try again later.' };
 }
 
+// The BNB Chain testnet claim, in words (null when it is not worth a line).
+function bscFaucetResult(status, body) {
+  const f = body && typeof body === 'object' ? body : {};
+  if (status === 202) {
+    const bnb = f.bnb_amount && f.bnb_amount !== '0' ? ` and ${f.bnb_amount} tBNB for fees` : '';
+    return `1,000 tUSDT, 100 twANET${bnb} sent to your BNB Chain testnet address.`;
+  }
+  if (f.error === 'address_limit') return 'Your BNB Chain test tokens come once a day: try again tomorrow.';
+  return f.message ? String(f.message).slice(0, 200) : null;
+}
+
 async function claimFaucet() {
   const address = $('faucet-addr').value.replace(/\s+/g, '').toUpperCase(), info = $('faucet-info'), btn = $('faucet-claim');
   info.className = 'info err';
@@ -2490,12 +2503,20 @@ async function claimFaucet() {
   btn.disabled = true;
   info.className = 'info'; info.textContent = 'Asking the faucet…';
   let r;
+  // One tap, both testnets: test ANET (and TUSDT) on Layer 1, tUSDT, twANET and tBNB on BNB Chain testnet.
+  let evm = '';
+  try { evm = String(K().evmAddress() || '').toLowerCase(); } catch (_) { /* no BNB Chain address: Layer 1 only */ }
+  const bsc = /^0x[0-9a-f]{40}$/.test(evm)
+    ? fetch(BSC_FAUCET, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ evm_address: evm }) })
+      .then(async (res) => bscFaucetResult(res.status, await res.json().catch(() => null)), () => null)
+    : Promise.resolve(null);
   try {
     const res = await fetch(FAUCET, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ address }) });
     r = faucetResult(res.status, await res.json().catch(() => null));
   } catch (_) { r = { ok: false, text: 'The faucet could not be reached. Check your connection and try again.' }; }
-  info.className = r.ok ? 'info ok' : 'info err';
-  info.textContent = r.text;
+  const bscText = await bsc;
+  info.className = r.ok || (bscText && /^1,000/.test(bscText)) ? 'info ok' : 'info err';
+  info.textContent = bscText ? `${r.text} ${bscText}` : r.text;
   if (r.hash) {
     const hash = r.hash.replace(/^0x/, '').toLowerCase(), link = document.createElement('a');
     link.href = `${AnetL1.NETWORKS['anet-test'].scan}#/tx/${hash}`; link.target = '_blank'; link.rel = 'noopener';

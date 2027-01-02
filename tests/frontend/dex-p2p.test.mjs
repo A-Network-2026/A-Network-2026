@@ -258,6 +258,7 @@ function loadPage({ trades = [], htlcs = {}, apiContract = CONTRACT, offers = []
         log.rpc.push([method, params[0]]);
         log.chains.push(chain);
         if (method === 'eth_getTransactionReceipt') return { status: '0x1', logs: page.receiptLogs || [] };
+        if (method === 'eth_getBalance') return `0x${(10n ** 18n).toString(16)}`; // 1 tBNB for fees
         if (page.rpcAnswer) { const answer = page.rpcAnswer(params[0]); if (answer) return answer; }
         return page.getLockResult && params[0].data.startsWith('0xd6f27b58') ? page.getLockResult : '0x';
       },
