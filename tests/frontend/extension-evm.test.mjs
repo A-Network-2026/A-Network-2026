@@ -628,6 +628,15 @@ test('personal_sign shows readable text; a locked wallet asks for the password f
   assert.equal(w.calls.messages[0].result, '0xsig');
 });
 
+test('the approval window names a test network as one, in its header and in its rows', async () => {
+  const w = await approvalWindow({ ns: 'evm', method: 'eth_sendTransaction', chainId: 97, origin: DEX, params: { tx: { from: EVM_ADDR, to: SPENDER, value: '0x1', data: '0x' } } });
+  assert.deepEqual([w.els['ap-chain'].textContent, w.els['ap-chain'].className], ['BNB Smart Chain Testnet', 'pill test']);
+  assert.equal(w.rows().Network, 'BNB Smart Chain Testnet');
+  assert.match(w.rows()['Network fee'], /tBNB/);
+  const main = await approvalWindow({ ns: 'evm', method: 'personal_sign', chainId: 1, origin: DEX, params: { message: '0x68656c6c6f' } });
+  assert.deepEqual([main.els['ap-chain'].textContent, main.els['ap-chain'].className], ['Ethereum', 'pill']);
+});
+
 test('accounts: the approval window signs only with the account the request was made for', async () => {
   const hex = '0x' + Buffer.from('Sign in to A Network DEX').toString('hex');
   const w = await approvalWindow({ ns: 'evm', method: 'personal_sign', chainId: 1, origin: DEX, params: { message: hex }, account: OTHER });

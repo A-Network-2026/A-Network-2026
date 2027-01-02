@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ANET Core Wallet",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Self-custody wallet for A Network Layer 1 and 11 EVM networks. Keys stay encrypted on your device.",
   "minimum_chrome_version": "111",
   "icons": {

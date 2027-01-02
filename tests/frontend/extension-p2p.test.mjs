@@ -286,7 +286,7 @@ async function bootApp({ wallet = SELLER, evm = SELLER_EVM, api = {}, l1 = {}, f
   element('trade-p2p').hidden = true;
   if (i18n && i18n.saved) storage.setItem('anet:p2p:lang', i18n.saved);
   const words = i18n ? ['lib/p2p-i18n.js', ...(i18n.langs || []).map((code) => `lib/p2p-i18n-${code}.js`)] : [];
-  for (const file of ['lib/network-fee.js', 'lib/wallet-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/p2p.js', ...words, 'lib/evm-history.js', 'lib/prices.js', 'popup.js', 'p2p.js']) {
+  for (const file of ['lib/network-fee.js', 'lib/wallet-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/p2p.js', ...words, 'lib/evm-history.js', 'lib/prices.js', 'lib/assets.js', 'popup.js', 'p2p.js']) {
     vm.runInContext(read(`anet-extension/${file}`), ctx, { filename: file });
   }
   for (const fn of ready) await fn(); // DOMContentLoaded: popup.js, then p2p.js

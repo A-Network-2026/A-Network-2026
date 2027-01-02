@@ -26,6 +26,10 @@ inside a WebView. Flutter adds only what a phone needs:
   Chain testnet), with a banner on every P2P screen, **Get test tokens**, and its own sign-in, records and Recover;
   its GETs (`/p2p-testnet/…`) need the same `Origin: null` answers from the testnet API.
 
+- **All Networks** (1.7.0, the extension's 1.12.0): the wallet opens on every network's assets in one list, with
+  Manage assets and the test networks apart. The balances it keeps (`acw:balances`) are saved with the rest of the
+  page's `chrome.storage.local` in the Keychain / Keystore, once per refresh, not once per network.
+
 Fees are identical to the extension: every ANET L1 send pays the 25,000 ANTS network fee plus the
 ANET Core Wallet fee (a second 25,000 ANTS transfer to `ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52`,
 which pays its own 25,000 ANTS network fee). See https://a-network.net/wallet/fees.html.

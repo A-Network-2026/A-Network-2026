@@ -52,7 +52,7 @@
     <section class="page-hero" aria-labelledby="page-title">
       <div class="blob" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v8.5h8.5A8.5 8.5 0 1 1 12 3.5z"/><path d="M15 3.8A8.5 8.5 0 0 1 20.2 9H15z"/></svg></div>
       <h1 id="page-title">Portfolio</h1>
-      <p class="lead">See your ANET (L1) balance: spendable, locked and tokens. <button type="button" class="tip-btn" aria-label="About the portfolio" aria-expanded="false" aria-controls="tip-pf-lead"></button></p>
+      <p class="lead">See every network’s balances in one list: ANET (L1), spendable and locked, and your coins and tokens. <button type="button" class="tip-btn" aria-label="About the portfolio" aria-expanded="false" aria-controls="tip-pf-lead"></button></p>
       <p class="avail-row"><span class="avail avail-live">Live</span> <button type="button" class="tip-btn" aria-label="Why Portfolio is Live" aria-expanded="false" aria-controls="tip-pf-live"></button></p><div class="cta"><a class="btn" href="download.html">Download a wallet</a><a class="btn btn-alt" href="networks.html">Supported networks</a></div>
     </section>
 
@@ -74,9 +74,9 @@
         <button type="button" class="tip-btn" aria-label="About token balances" aria-expanded="false" aria-controls="tip-p3"></button>
       </li>
       <li class="svc">
-        <div class="svc-main"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6.5" width="17" height="11" rx="2.2"/><circle cx="12" cy="12" r="2.6"/></svg></span><span class="svc-text"><span class="row-title">USD estimate</span><span class="row-sub">Rough, and for the BNB Chain token</span></span></div>
+        <div class="svc-main"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="6.5" width="17" height="11" rx="2.2"/><circle cx="12" cy="12" r="2.6"/></svg></span><span class="svc-text"><span class="row-title">USD value</span><span class="row-sub">Verified market prices only</span></span></div>
         <span class="avail avail-live">Live</span>
-        <button type="button" class="tip-btn" aria-label="About the USD estimate" aria-expanded="false" aria-controls="tip-p4"></button>
+        <button type="button" class="tip-btn" aria-label="About the USD value" aria-expanded="false" aria-controls="tip-p4"></button>
       </li>
       <li class="svc">
         <div class="svc-main"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></span><span class="svc-text"><span class="row-title">Watch-only addresses</span><span class="row-sub">ANET Core</span></span></div>
@@ -89,9 +89,9 @@
         <button type="button" class="tip-btn" aria-label="About the explorer" aria-expanded="false" aria-controls="tip-p6"></button>
       </li>
       <li class="svc">
-        <a class="svc-main" href="networks.html"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></svg></span><span class="svc-text"><span class="row-title">One view across networks</span><span class="row-sub">Not yet supported</span></span></a>
-        <span class="avail avail-planned">Planned</span>
-        <button type="button" class="tip-btn" aria-label="About a cross-network view" aria-expanded="false" aria-controls="tip-p7"></button>
+        <a class="svc-main" href="networks.html"><span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5S9.6 5.9 12 3.5z"/></svg></span><span class="svc-text"><span class="row-title">All Networks</span><span class="row-sub">Every network’s assets in one list</span></span></a>
+        <span class="avail avail-live">Live</span>
+        <button type="button" class="tip-btn" aria-label="About All Networks" aria-expanded="false" aria-controls="tip-p7"></button>
       </li>
     </ul></section>
     </div>
@@ -149,12 +149,12 @@
   <div id="tip-pf-lead" class="tip" role="dialog" aria-labelledby="tip-pf-lead-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-pf-lead-title">About the portfolio</h3>
-    <ul><li>The wallet software shows balances read from Layer 1. This site shows no balances and asks for no address.</li><li>ANET (L1) and its ANRC-20 tokens are covered here. ANET Core Wallet also shows BNB, ETH and wANET, one network at a time. A combined view across networks is planned.</li></ul>
+    <ul><li>The wallet software shows balances read from the networks. This site shows no balances and asks for no address.</li><li>ANET Core Wallet 1.12.0 opens on All Networks: ANET (L1), its ANRC-20 tokens and the coins and tokens of every EVM network you keep on, in one list. Pick a network to see it alone.</li></ul>
   </div>
   <div id="tip-pf-live" class="tip" role="dialog" aria-labelledby="tip-pf-live-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-pf-live-title">Why Portfolio is Live</h3>
-    <ul><li>ANET Core Wallet shows total, spendable and locked ANET and token balances today, and ANET Core shows balances and the vesting schedule.</li><li>Scope: ANET (L1). ANET Core Wallet also shows BNB, ETH and wANET.</li></ul>
+    <ul><li>ANET Core Wallet shows spendable and locked ANET, ANET in open P2P locks and the balances of every wallet network today, and ANET Core shows balances and the vesting schedule.</li><li>Scope: ANET (L1) and the EVM networks of ANET Core Wallet. Test networks, when shown, are listed apart and have no value.</li></ul>
   </div>
   <div id="tip-p1" class="tip" role="dialog" aria-labelledby="tip-p1-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -164,7 +164,7 @@
   <div id="tip-p2" class="tip" role="dialog" aria-labelledby="tip-p2-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-p2-title">Locked ANET</h3>
-    <ul><li>Activated mining rewards stay locked until their unlock dates. The extension shows a Locked line and the next unlock.</li><li>Locked ANET cannot be swapped, but can move to a wallet with 1,000 sessions.</li></ul>
+    <ul><li>Activated mining rewards stay locked until their unlock dates. The extension shows a Locked line and the next unlock.</li><li>Locked ANET cannot be swapped, but can move to a wallet with 1,000 sessions.</li><li>ANET you locked for an open P2P trade shows on its own line, In P2P locks, until the trade is claimed or refunded.</li></ul>
   </div>
   <div id="tip-p3" class="tip" role="dialog" aria-labelledby="tip-p3-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -173,8 +173,8 @@
   </div>
   <div id="tip-p4" class="tip" role="dialog" aria-labelledby="tip-p4-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-p4-title">About the USD estimate</h3>
-    <ul><li>The extension’s estimate multiplies your ANET balance by DexScreener’s price of the BNB Chain token wANET.</li><li>Native ANET (L1) and wANET (BNB Chain) are different assets, and nothing makes their prices equal, so treat it as a rough reference only.</li></ul>
+    <h3 id="tip-p4-title">About the USD value</h3>
+    <ul><li>ANET Core Wallet shows a US dollar value only for an asset with a verified market price from A Network’s market data, and its total adds only those, on mainnets.</li><li>ANET (L1) has no verified market price yet: it is shown apart and never counted as zero. wANET on BNB Smart Chain is a different asset, and its price is never used for ANET (L1).</li><li>Test networks, imported tokens and ANRC-20 tokens are never counted.</li></ul>
   </div>
   <div id="tip-p5" class="tip" role="dialog" aria-labelledby="tip-p5-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -188,8 +188,8 @@
   </div>
   <div id="tip-p7" class="tip" role="dialog" aria-labelledby="tip-p7-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-p7-title">Cross-network view</h3>
-    <ul><li>ANET Core Wallet shows BNB, ETH and wANET on BNB Smart Chain and Ethereum, one network at a time. The DEX shows the balance of a connected wallet (ANET Core Wallet, or Phantom for Solana) for swaps. A combined view is planned.</li></ul>
+    <h3 id="tip-p7-title">All Networks</h3>
+    <ul><li>ANET Core Wallet 1.12.0 opens on All Networks: each asset with its network’s badge, its amount and its value, under the total of verified prices. Pick a network in the selector to see it alone; one tap brings All Networks back.</li><li>With Show test networks, test assets are listed apart, marked as test assets, and never counted.</li><li>Manage assets: search, hide or pin an asset, hide zero balances, sort, and pin or turn off networks. A network turned off is not read. These choices stay on your device.</li></ul>
   </div>
 
   <script src="assets/js/wallet-ui.js?v=20270101-phone"></script>

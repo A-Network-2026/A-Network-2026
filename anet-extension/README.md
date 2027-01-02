@@ -12,6 +12,31 @@ phrase or private key.
 
 ## What it does
 
+- **All Networks** (1.12.0, the home for new and existing wallets) — ANET (Layer 1) and the coins and tokens of every
+  EVM network turned on (`chain.tokens` and imported ones), in one list: each row has its logo with the network's badge,
+  symbol, network, amount and verified US dollar value, or — where there is none. The total adds verified prices of
+  mainnet assets only (`lib/assets.js` `total`): never ANET (L1), which has no verified market price and shows apart
+  with its locked (vesting) ANET and the ANET in its open Layer 1 hash-locks (P2P, `GET /htlc?wallet=&status=open`),
+  never an imported or ANRC-20 token (their symbol could copy a real token's), never a test network. **Show test
+  networks** adds the test networks' assets apart ("Test networks · no value", with Get test tokens). The selector in
+  the header: All Networks, the networks (pinned first), the test networks in their own group, Manage networks; a
+  network picked there shows alone, with the total of its verified prices, as before (`net`), and one tap (the grid
+  button) brings All Networks back. The view is kept in `acw:view` (`'all'` unless a network was picked alone).
+- **Balances kept and read once per network** (1.12.0) — per network and address in memory and in
+  `chrome.storage.local` `acw:balances` (the newest 120), shown at once when the wallet opens and read again after 90
+  seconds (Refresh reads them all), three networks at a time, only networks turned on, and again after a transaction
+  from that network. An EVM network is read in one `eth_call` to Multicall3 (`0xcA11…CA11`: `aggregate3` with
+  `allowFailure`, `getEthBalance` and every `balanceOf`; `lib/evm-core.js` `readBalances`), else one call each; whether
+  Multicall3 is there is asked once per network (`eth_getCode`, `acw:multicall3`). A full refresh of the 11 EVM mainnets
+  takes 11 requests to A Network's relay, where reading them one by one took 28.
+- **Manage assets** (1.12.0; `acw:asset-prefs`, checked when read) — search, show or hide an asset (a hidden asset is
+  not counted), pin assets (first in the list), Hide zero balances (`acw:hide-zero`), sort by value, balance, name or
+  network, and on the Networks screen pin networks (first in the selector) and turn networks off (neither shown nor
+  read; ANET Mainnet stays on); Restore defaults (imported tokens stay).
+- **Actions take their network from what is picked** (1.12.0) — from All Networks, Send asks which asset, Receive,
+  Swap and Import tokens which network, and that is the network (`net`) they run on: never one left open before, and
+  the chain connected sites use does not change. Every send and swap confirm screen names the network, the asset and
+  the fee, says Testnet on a test network ("Testnet · test assets have no value"), and so does the approval window.
 - **Create / import** a wallet, encrypted on this device with your password (PBKDF2 +
   AES‑256‑GCM). A new wallet is a 12-word BIP-39 recovery phrase; import takes a phrase or a
   private key, as before. The keys never leave the browser.
@@ -92,9 +117,9 @@ phrase or private key.
   Layer 1 network is pinned to its own chain id; the same account signs on both (every signature names its chain).
   Layer 1 requests from websites (`window.anet`) stay on mainnet.
 - **Coming soon** — Solana, a disabled choice in the network switcher.
-- **Network switcher** — in the account header, built from `lib/evm-core.js`: ANET L1 (and ANET Testnet), the EVM
-  networks, then the test networks when shown. The EVM network is also the one connected sites use (they get
-  `chainChanged`).
+- **Network switcher** — in the account header, built from `lib/evm-core.js`: All Networks (1.12.0), ANET Mainnet and
+  the EVM networks, then the test networks in their own group when shown, and Manage networks. An EVM network picked
+  there is also the one connected sites use (they get `chainChanged`).
 - **View balance** — live ANET / ANTS balance from the L1 explorer API (no US dollar value: native
   ANET has no price of its own, and the wallet does not borrow wANET's). Once AIP-2 is active (block
   48,000) the balance shown is the spendable part, with a `Locked: X ANET` line and an (i) note when
@@ -118,8 +143,8 @@ phrase or private key.
 - **Connect to dapps** — `window.anet` for the L1, and an EIP-1193 provider for BNB Smart Chain /
   Ethereum announced with EIP-6963. Every connection, signature and transaction needs approval in
   the wallet's own window. **Connected sites** lists both kinds, each revocable.
-- **Settings** — auto-lock time, light / dark theme, Show test networks, Hide tokens without balance
-  (`acw:hide-zero`: the Tokens tab keeps the network's coin and ANET), export of the public addresses (never a key),
+- **Settings** — auto-lock time, light / dark theme, Show test networks, Hide zero balances
+  (`acw:hide-zero`: a network shown alone keeps its coin, All Networks keeps ANET), export of the public addresses (never a key),
   Back up (the phrase, else the key, after the password), Reset activity (clears `acw:evm-history` on this device,
   after a confirm), Lock.
 
@@ -211,6 +236,24 @@ const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000
 
 window.anet.on('accountsChanged', (accts) => { /* … */ });
 ```
+
+## Changes in 1.12.0
+
+- **All Networks** is the home, also for existing wallets (`acw:view` absent: All Networks; no stored setting is
+  changed or cleared): every enabled network's assets in one list under the total of verified prices on mainnets, ANET
+  (L1) apart with its vesting and P2P-locked ANET, test networks apart and never counted. A network picked in the
+  selector shows alone as before; the grid button brings All Networks back.
+- **Manage assets** and a **Networks** screen to pin and turn off networks (`lib/assets.js`, `acw:asset-prefs`).
+- **Balances** kept per network and address (`acw:balances`, 90 seconds) and read three networks at a time; each EVM
+  network in one `eth_call` through Multicall3 (`acw:multicall3`), else one call each. Portfolio reads the same way and
+  skips networks turned off.
+- **Safety**: actions from All Networks take the network of the asset or network picked; confirm screens and the
+  approval window say Testnet on a test network (`AnetEvmCore.networkLabel`); an EVM send's confirm shows the asset
+  (the token's contract); imported and ANRC-20 tokens never take a price by their symbol.
+- Activity on All Networks: ANET Mainnet's history and what this wallet sent on the EVM mainnets (kept on this device),
+  newest first, each naming its network; a network alone shows its full history as before.
+- Smaller fixes: text of 13 px and up everywhere (pills, tags, the (i) glyph), the Testnet label no longer covers the
+  privacy button, and a token without a logo shows its letters under its network's badge.
 
 ## Changes in 1.9.0
 
@@ -418,6 +461,8 @@ Security fixes from the December 2026 audit.
 | `lib/p2p.js` | P2P rules (the DEX page's `dex-p2p.js` checks) and the trade records of Recover |
 | `lib/p2p-i18n.js`, `lib/p2p-i18n-<code>.js` | The P2P words: the engine and English catalog, and one file per language (also loaded by the DEX page's P2P tab) |
 | `lib/evm-history.js` | The EVM transactions this wallet sent (on this device) and the network's history from A Network's RPC, merged for Activity |
+| `lib/assets.js` | All Networks: Manage assets' choices (checked when read), values from verified prices on mainnets only, the list's order, the balances kept |
+| `icons/all-networks.svg` | The All Networks mark of the selector |
 | `icons/chain-<id>.svg`, `icons/chain.svg` | Network logos (BNB Smart Chain, Ethereum), and the generic one for the others |
 | `vendor/ethers-6.17.0.umd.min.js` | Vendored ethers (MIT, `vendor/LICENSE-ethers.md`) |
 | `store/`, `STORE_LISTING.md` | Chrome Web Store images and listing text (not in the package) |
@@ -437,5 +482,7 @@ Security fixes from the December 2026 audit.
   or the approval window, which own the encrypted vault.
 - Only the **public addresses** are mirrored into extension storage so the worker
   can answer read requests. Sites see an address only after you connect them.
+- The balances kept for All Networks (`acw:balances`) are public on-chain data of the wallet's own addresses; they are
+  cleared with the wallet (Remove wallet). Reading them sends only public addresses, to A Network's relay and node.
 - Update `lib/anet-wallet.js` / `vendor/` by re‑copying from the website whenever
   they change, so the derivation stays in lockstep with the L1.

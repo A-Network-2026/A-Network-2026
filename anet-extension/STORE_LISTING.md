@@ -14,6 +14,12 @@ one new host, `https://api.a-network.net/market/*` (prices and history; ANET (L1
 justification names it ("USD prices and charts (asset symbol only)", 997 of 1,000 characters). Package:
 `anet-core-wallet-1.10.0.zip` (sha256 `5c1624e0…`), built like 1.9.0. Store description unchanged from 1.9.0. Since that package the source has only app-only text (biometric unlock tip and errors, 29 December), hidden in the extension.
 
+**Next: 1.12.0** (in the source, not packaged or submitted): All Networks, the new home (every enabled network's
+assets in one list under the total of verified prices; test networks apart, never counted), Manage assets (search,
+hide, pin, sort, hide zero balances; pin or turn off networks), balances kept for 90 seconds and read in one request
+per EVM network, and Testnet named on every confirm and approval screen. **No permission or host change.** Its store
+description, if updated, must follow the rule below (say what the wallet does; no list of networks or brands).
+
 **Published: 1.9.0**, submitted on 26 December 2026 with "publish automatically after review". It carries 1.4.0 to
 1.8.0, which were never published: Swap and Buy ANET, the ANET Core Wallet fee, tokens and ANRC-20, Swap on Layer 1
 and on 9 EVM networks, 11 EVM networks with their history, the ANET testnet faucet, the menu, accounts and token
@@ -108,8 +114,8 @@ Visibility: Public. Regions: all. Price: free.
 ## Test instructions for the reviewer
 
 No account or funds are needed. Open the extension, choose **Create**, enter any password (8+ characters)
-and continue past the recovery phrase. Switch networks in the header (ANET L1 or an EVM
-network); the account button next to it adds, imports, renames and switches accounts. Then open https://a-network.net/dex.html, click **Connect BNB / ETH** → **Connect ANET Core
+and continue past the recovery phrase. The wallet opens on All Networks (1.12.0); pick a network in the
+header's selector to see it alone; the account button adds, imports, renames and switches accounts. Then open https://a-network.net/dex.html, click **Connect BNB / ETH** → **Connect ANET Core
 Wallet** and approve **Connect** in the wallet window (**Connect extension** does the same for Layer 1). Every
 signature or transaction request opens the same window (Reject cancels it). Settings → Lock ends the
 session; the next request asks for the password.

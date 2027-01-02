@@ -129,29 +129,40 @@
       <button class="btn link danger" id="forget-btn">Remove wallet from this browser</button>
     </section>
 
-    <!-- DASHBOARD -->
+    <!-- DASHBOARD: All Networks (every enabled network's assets, the default) or the network picked in the selector -->
     <section id="view-dashboard" class="view" hidden>
       <div class="acct">
         <label class="net">
-          <img id="net-icon" src="icons/icon-32.png" alt="" width="18" height="18">
+          <img id="net-icon" src="icons/all-networks.svg" alt="" width="18" height="18">
           <select id="net-select" aria-label="Network"></select>
         </label>
+        <button type="button" class="icon-btn all-btn" id="all-btn" title="All Networks" aria-label="Back to All Networks" hidden><img src="icons/all-networks.svg" alt="" width="20" height="20"></button>
         <button class="addr-chip" id="copy-addr-btn" title="Copy address"><span class="addr" id="dash-addr"></span><span aria-hidden="true">⧉</span></button>
         <button type="button" class="tip-btn" id="evm-tip-btn" data-tip="evm-tip" aria-label="About this address" aria-expanded="false" hidden></button>
       </div>
       <div class="tip" id="evm-tip" hidden><p id="evm-tip-text"></p></div>
 
       <div class="balance-card">
+        <div class="bal-head" id="bal-head" hidden><span>Total value</span><button type="button" class="tip-btn" data-tip="tip-total" aria-label="About the total value" aria-expanded="false"></button></div>
         <span class="pill test-pill" id="test-pill" hidden>Testnet</span>
         <button type="button" class="privacy-btn" id="privacy-btn" aria-label="Hide amounts" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <div class="tip" id="tip-total" hidden>
+          <p>Only assets with a verified market price are counted; ANET has none yet, so it shows apart and never counts as zero.</p>
+          <p>wANET is a separate token on BNB Smart Chain. Imported tokens, ANRC-20 tokens, hidden assets and test networks are never counted.</p>
+        </div>
         <div class="bal-row"><span class="bal-anet private" id="bal-anet">—</span><span class="bal-lbl" id="bal-lbl">ANET</span></div>
         <div class="bal-ants private" id="bal-ants">— ANTS</div>
         <div class="bal-usd private" id="bal-usd" hidden></div>
+        <div class="test-note" id="test-note" hidden><span>Test assets · no value</span><button type="button" class="tip-btn" data-tip="tip-test" aria-label="About test assets" aria-expanded="false"></button></div>
+        <div class="tip" id="tip-test" hidden>
+          <p>A test network is for practice. Its coins and tokens have no monetary value, cannot be sold, and never count in a total.</p>
+          <p>The same account signs here, and every transaction names its network, so a test one cannot move mainnet funds.</p>
+        </div>
         <div class="bal-locked" id="bal-locked" hidden>
           <span>Locked: <span id="bal-locked-amt"></span> ANET</span>
           <button type="button" class="tip-btn" id="locked-tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="locked-tip"></button>
         </div>
-        <div class="bal-locked" id="bal-swap" hidden><span>In open swaps: <span id="bal-swap-amt"></span> ANET</span></div>
+        <div class="bal-locked" id="bal-swap" hidden><span>In P2P locks: <span id="bal-swap-amt"></span> ANET</span></div>
         <div class="tip" id="locked-tip" hidden>
           <p>Locked ANET is still vesting. It can move only by transfer to a wallet with at least 1,000 sessions, and it keeps its unlock dates there. It can also pay network fees.</p>
           <p>Other payments use unlocked ANET only: bridge, wrap, swaps, liquidity, tokens, .ant names, Creator NFTs and bids. The balance above is your spendable ANET: unlocked and not already committed to your pending transfers.</p>
@@ -176,9 +187,22 @@
         </button>
       </div>
       <div class="asset-list" id="asset-list"></div>
+      <!-- All Networks with Show test networks: the test networks' assets apart, never in the total -->
+      <div class="test-head" id="test-head" hidden>
+        <span class="test-head-text">Test networks · no value <button type="button" class="tip-btn" data-tip="tip-testnets" aria-label="About test networks" aria-expanded="false"></button></span>
+        <button class="btn small faucet-btn" id="test-faucet">Get test tokens</button>
+      </div>
+      <div class="tip" id="tip-testnets" hidden>
+        <p>Test networks are for practice. Their coins and tokens have no monetary value, cannot be sold, and never count in your total.</p>
+        <p>Get test tokens: 1 test ANET per address once a year, and tUSDT, twANET and a little tBNB on BNB Smart Chain Testnet once a day.</p>
+      </div>
+      <div class="asset-list" id="test-list" hidden></div>
       <div class="asset-list" id="activity-list" hidden></div>
       <div class="tip" id="tip-history" hidden><p>The history comes from A Network's RPC (rpc.a-network.net). Nothing is sent but your public address. A transaction this wallet just sent shows as Pending until the network lists it.</p></div>
-      <button class="btn link import-btn" id="import-token-btn" hidden>+ Import tokens</button>
+      <div class="list-actions" id="list-actions">
+        <button class="btn link" id="import-token-btn">+ Import tokens</button>
+        <button class="btn link" id="manage-btn">Manage assets</button>
+      </div>
       <div class="foot-links">
         <button class="btn link" id="sites-btn">Connected sites</button>
         <a class="btn link" id="bridge-link" href="https://a-network.net/dex.html" target="_blank" rel="noopener">A Network DEX</a>
@@ -216,6 +240,7 @@
     <!-- SEND: what will be signed, before signing -->
     <section id="view-send-confirm" class="view" hidden>
       <h3>Confirm send</h3>
+      <p class="note warn" id="sc-test" hidden>Testnet · test assets have no value</p>
       <div class="sc-hero">
         <div class="sc-amount" id="sc-amount"></div>
         <div class="sc-to" id="sc-to"></div>
@@ -295,6 +320,7 @@
     <!-- SWAP: what will be signed, before signing -->
     <section id="view-swap-confirm" class="view" hidden>
       <h3 id="swc-title">Confirm swap</h3>
+      <p class="note warn" id="swc-test" hidden>Testnet · test assets have no value</p>
       <p class="muted" id="swc-step"></p>
       <dl class="rows" id="swc-rows"></dl>
       <div class="info" id="swc-info"></div>
@@ -590,14 +616,56 @@
       </div>
     </section>
 
-    <!-- NETWORKS: the switcher's list, with Show test networks -->
+    <!-- NETWORKS (Manage networks): All Networks or one network; the star pins a network first in the selector; a network
+         turned off is neither shown nor read; Show test networks -->
     <section id="view-networks" class="view" hidden>
       <button class="btn link back" id="networks-back">← Back</button>
-      <h3>Networks</h3>
+      <h3>Networks <button type="button" class="tip-btn" data-tip="tip-networks" aria-label="About networks" aria-expanded="false"></button></h3>
+      <div class="tip" id="tip-networks" hidden>
+        <p>Tap a network to see it alone, or All Networks to see them all. The star pins a network to the top of the list.</p>
+        <p>A network that is off is neither shown nor read. ANET Mainnet stays on.</p>
+      </div>
       <div class="asset-list" id="networks-list"></div>
       <div class="list">
         <label class="row" for="networks-testnets"><span>Show test networks</span><input type="checkbox" id="networks-testnets"></label>
       </div>
+    </section>
+
+    <!-- PICK: an action started from All Networks (Send, Receive, Swap, Import tokens) takes the network of the asset or
+         network chosen here -->
+    <section id="view-pick" class="view" hidden>
+      <button class="btn link back" id="pick-back">← Back</button>
+      <h3 id="pick-title">Send</h3>
+      <p class="muted" id="pick-note"></p>
+      <div class="asset-list" id="pick-list"></div>
+      <p class="section test" id="pick-test-head" hidden>Test networks · no value</p>
+      <div class="asset-list" id="pick-test" hidden></div>
+    </section>
+
+    <!-- MANAGE ASSETS: search, show or hide, pin, hide zero balances, sort, networks, import, restore defaults (lib/assets.js) -->
+    <section id="view-manage" class="view" hidden>
+      <button class="btn link back" id="manage-back">← Back</button>
+      <h3>Manage assets <button type="button" class="tip-btn" data-tip="tip-manage" aria-label="About managing assets" aria-expanded="false"></button></h3>
+      <div class="tip" id="tip-manage" hidden>
+        <p>The star pins an asset to the top. Turn an asset off to hide it: a hidden asset is not shown or counted in the total.</p>
+        <p>These choices stay on this device. Restore defaults brings back the original list and order; imported tokens stay.</p>
+      </div>
+      <input type="search" id="manage-search" placeholder="Search assets" aria-label="Search assets" autocomplete="off" spellcheck="false">
+      <div class="list">
+        <label class="row" for="manage-hidezero"><span>Hide zero balances</span><input type="checkbox" id="manage-hidezero"></label>
+        <label class="row" for="manage-sort"><span>Sort by</span>
+          <select id="manage-sort">
+            <option value="value">Value</option>
+            <option value="balance">Balance</option>
+            <option value="name">Name</option>
+            <option value="network">Network</option>
+          </select>
+        </label>
+        <button class="row" id="manage-networks"><span>Networks</span><span class="muted" id="manage-net-count"></span></button>
+      </div>
+      <div class="asset-list" id="manage-list"></div>
+      <button class="btn ghost" id="manage-import">+ Import tokens</button>
+      <button class="btn link danger" id="manage-restore">Restore defaults</button>
     </section>
 
     <!-- FAUCET: test ANET for an address (api.a-network.net/faucet/testnet) -->
@@ -682,7 +750,7 @@
         </div>
         <label class="row" for="bio-sign-toggle" id="bio-sign-row" hidden><span>Confirm sends with biometrics</span><input type="checkbox" id="bio-sign-toggle"></label>
         <label class="row" for="testnets-toggle"><span>Show test networks</span><input type="checkbox" id="testnets-toggle"></label>
-        <label class="row" for="hidezero-toggle"><span>Hide tokens without balance</span><input type="checkbox" id="hidezero-toggle"></label>
+        <label class="row" for="hidezero-toggle"><span>Hide zero balances</span><input type="checkbox" id="hidezero-toggle"></label>
         <button class="row" id="export-btn"><span>Export addresses</span><span class="muted">public only</span></button>
         <button class="row" id="reveal-btn"><span>Back up</span><span class="muted">password</span></button>
         <button class="row" id="reset-activity-btn"><span>Reset activity</span><span class="muted">this device</span></button>
@@ -728,6 +796,7 @@
   <script src="lib/prices.js"></script>
   <script src="lib/approvals.js"></script>
   <script src="lib/portfolio.js"></script>
+  <script src="lib/assets.js"></script>
   <script src="lib/keyring.js"></script>
   <script src="popup.js"></script>
   <script src="p2p.js"></script>

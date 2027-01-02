@@ -213,7 +213,7 @@ test('KyberSwap is used only with A Network\'s fee to its treasury, through the 
     [true, true, true, true, true, true, true, true, false, false, false], 'not zkSync Era (KyberSwap answers 404), not BNB Smart Chain (fee router), not Sei');
 });
 
-/* ── the popup's Swap screen ─────────────────────────────────────────────── */
+/* ── the popup's Swap screen (the network shown alone: 'acw:view' 'net') ─── */
 async function bootPopup({ net = '56', bsc = fakeBsc(), base = fakeBase(), kyber = fakeKyber(), stored = {} } = {}) {
   const els = {};
   const element = (id) => (els[id] ||= {
@@ -239,7 +239,7 @@ async function bootPopup({ net = '56', bsc = fakeBsc(), base = fakeBase(), kyber
       return u.startsWith('https://aggregator-api.kyberswap.com/') ? kyber.fetch(u, init) : json('0x0');
     },
     chrome: { runtime: { sendMessage: async () => ({}), getManifest: () => ({ version: '1.4.0' }) }, storage: { local: {
-      get: async (k) => { const all = { popupNet: net, evmChainId: Number(net), ...stored }; return k == null ? all : Object.fromEntries([].concat(k).filter((x) => x in all).map((x) => [x, all[x]])); },
+      get: async (k) => { const all = { popupNet: net, evmChainId: Number(net), 'acw:view': 'net', ...stored }; return k == null ? all : Object.fromEntries([].concat(k).filter((x) => x in all).map((x) => [x, all[x]])); },
       set: async (o) => { saved.push(o); Object.assign(stored, o); },
     } } },
     confirm: () => true,
@@ -258,7 +258,7 @@ async function bootPopup({ net = '56', bsc = fakeBsc(), base = fakeBase(), kyber
     },
   };
   ctx.ethers = ethers;
-  for (const f of ['lib/network-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'lib/swap.js', 'lib/kyber.js', 'lib/prices.js', 'lib/approvals.js', 'popup.js']) vm.runInContext(ext(f), ctx, { filename: f });
+  for (const f of ['lib/network-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'lib/swap.js', 'lib/kyber.js', 'lib/prices.js', 'lib/approvals.js', 'lib/assets.js', 'popup.js']) vm.runInContext(ext(f), ctx, { filename: f });
   await ready();
   const rows = () => {
     const kids = element('swc-rows').children, o = {};
@@ -439,9 +439,12 @@ test('approvals: kept per account, read live from the chain, and revoked to zero
   const [amt, , revoke] = row.children[2].children; // amount, USD line, Revoke
   assert.equal(amt.textContent, '5 USDC', 'the live allowance');
   assert.equal(revoke.hidden, false);
+  const confirms = [];
+  p.ctx.confirm = (message) => { confirms.push(message); return true; };
   await revoke.listeners.click();
   for (let i = 0; i < 30; i++) await new Promise((r) => setImmediate(r));
   const tx = p.signed.at(-1);
   assert.deepEqual([tx.chainId, tx.to.toLowerCase(), tx.data], [8453, BASE_USDC.toLowerCase(), '0x095ea7b3' + pad(KYBER_ROUTER) + '0'.repeat(64)]);
   assert.equal(base.allowance, 0n, 'revoked on chain');
+  assert.match(confirms[0], /^Revoke the USDC approval for KyberSwap router\?\n\nNetwork: Base\nNetwork fee: ≈ [\d.]+ ETH at most/, 'the asset, the network and the fee before signing');
 });

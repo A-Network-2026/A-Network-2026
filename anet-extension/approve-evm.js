@@ -53,7 +53,9 @@
   async function render() {
     const chain = E().CHAINS[req.chainId];
     $('ap-origin').textContent = req.origin || '';
-    $('ap-chain').textContent = chain ? chain.name : 'Unknown network';
+    // A test network says so in the header and in the rows: test assets have no value.
+    $('ap-chain').textContent = E().networkLabel(chain);
+    $('ap-chain').className = chain && chain.testnet ? 'pill test' : 'pill';
     $('ap-chain').hidden = false;
     $('ap-details').textContent = '';
     $('ap-details').hidden = true;
@@ -68,7 +70,7 @@
     if (req.method === 'eth_requestAccounts') {
       $('ap-title').textContent = 'Connect to ANET Core Wallet';
       $('ap-desc').textContent = `${req.origin} wants to see your EVM address (the same on every EVM network). It cannot move funds without your approval.`;
-      setRows([['Account', expected || 'Shown after unlock'], ['Network', chain.name]]);
+      setRows([['Account', expected || 'Shown after unlock'], ['Network', E().networkLabel(chain)]]);
       $('ap-approve').textContent = 'Connect';
       return setNote('');
     }
@@ -77,7 +79,7 @@
       const m = E().describePersonalMessage(req.params.message);
       $('ap-title').textContent = 'Sign message';
       $('ap-desc').textContent = `${req.origin} asks you to sign a message. Signing sends nothing and costs nothing.`;
-      setRows([['Network', chain.name], ['Account', expected]]);
+      setRows([['Network', E().networkLabel(chain)], ['Account', expected]]);
       $('ap-details').textContent = m.text;
       $('ap-details').hidden = false;
       $('ap-approve').textContent = 'Sign';
@@ -103,7 +105,7 @@
     $('ap-title').textContent = 'Review transaction';
     $('ap-desc').textContent = `${req.origin} asks you to send a transaction.`;
     $('ap-approve').textContent = 'Confirm';
-    setRows([['Network', chain.name], ['From', tx.from], ['Status', 'Reading the chain…']]);
+    setRows([['Network', E().networkLabel(chain)], ['From', tx.from], ['Status', 'Reading the chain…']]);
     $('ap-warning').hidden = true;
     $('ap-approve').disabled = true;
     const call = E().decodeCall(tx);

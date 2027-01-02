@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "title": "A Network Wallet: network registry",
-  "checked_on": "2026-12-29",
-  "statement": "ANET (Layer 1), BNB Smart Chain, Ethereum, Polygon, Arbitrum One, OP Mainnet, Base, Avalanche C-Chain, Linea, zkSync Era, Monad and Sei are supported by A Network wallet software: ANET Core Wallet (browser extension 1.10.0) holds keys for all twelve; ANET Core and the app hold ANET (Layer 1) only. Solana is available for swaps on the A Network DEX with the visitor’s own wallet. Every other network is planned and not yet supported.",
+  "checked_on": "2027-01-02",
+  "statement": "ANET (Layer 1), BNB Smart Chain, Ethereum, Polygon, Arbitrum One, OP Mainnet, Base, Avalanche C-Chain, Linea, zkSync Era, Monad and Sei are supported by A Network wallet software: ANET Core Wallet (browser extension 1.12.0) holds keys for all twelve and shows their balances in one list, All Networks; ANET Core and the app hold ANET (Layer 1) only. Solana is available for swaps on the A Network DEX with the visitor’s own wallet. Every other network is planned and not yet supported.",
   "capability_definitions": {
     "view": "A Network software shows the user’s own balance of the network’s native coin (and listed tokens) for a wallet the user holds or connects.",
     "send": "A Network software builds, signs and broadcasts a native-coin transfer for the user on this network.",
@@ -91,31 +91,36 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 909,
+            "line": 1190,
             "symbol": "async function loadBalance"
           },
           {
             "file": "anet-extension/background.js",
             "line": 102,
             "symbol": "case 'getBalance'"
+          },
+          {
+            "file": "anet-extension/popup.js",
+            "line": 534,
+            "symbol": "async function readL1"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1618,
+            "line": 1972,
             "symbol": "async function confirmSendAnet"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1375,
+            "line": 1726,
             "symbol": "/transactions"
           }
         ],
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1039,
+            "line": 1322,
             "symbol": "$('nav-receive')"
           }
         ],
@@ -213,19 +218,24 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 395,
+            "line": 444,
             "symbol": "async function loadEvmBalance"
           },
           {
             "file": "anet-extension/lib/evm-core.js",
             "line": 24,
             "symbol": "chain(1, 'Ethereum'"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 401,
+            "symbol": "async function readBalances"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1684,
+            "line": 2040,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -237,12 +247,12 @@
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 344,
+            "line": 365,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1233,
+            "line": 1584,
             "symbol": "function openReceive"
           }
         ],
@@ -339,19 +349,24 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 395,
+            "line": 444,
             "symbol": "async function loadEvmBalance"
           },
           {
             "file": "anet-extension/lib/evm-core.js",
             "line": 20,
             "symbol": "chain(56, 'BNB Smart Chain'"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 401,
+            "symbol": "async function readBalances"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1684,
+            "line": 2040,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -363,12 +378,12 @@
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 344,
+            "line": 365,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1233,
+            "line": 1584,
             "symbol": "function openReceive"
           }
         ],
@@ -385,7 +400,7 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1946,
+            "line": 2304,
             "symbol": "async function confirmSwap"
           }
         ],
@@ -470,19 +485,24 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 395,
+            "line": 444,
             "symbol": "async function loadEvmBalance"
           },
           {
             "file": "anet-extension/lib/evm-core.js",
             "line": 33,
             "symbol": "chain(137, 'Polygon'"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 401,
+            "symbol": "async function readBalances"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1684,
+            "line": 2040,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -494,12 +514,12 @@
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 344,
+            "line": 365,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1233,
+            "line": 1584,
             "symbol": "function openReceive"
           }
         ],
@@ -516,12 +536,12 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1734,
+            "line": 2091,
             "symbol": "const evmSwapKind"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1946,
+            "line": 2304,
             "symbol": "async function confirmSwap"
           }
         ],
@@ -606,19 +626,24 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 395,
+            "line": 444,
             "symbol": "async function loadEvmBalance"
           },
           {
             "file": "anet-extension/lib/evm-core.js",
             "line": 29,
             "symbol": "chain(42161, 'Arbitrum One'"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 401,
+            "symbol": "async function readBalances"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1684,
+            "line": 2040,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -630,12 +655,12 @@
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 344,
+            "line": 365,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1233,
+            "line": 1584,
             "symbol": "function openReceive"
           }
         ],
@@ -652,12 +677,12 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1734,
+            "line": 2091,
             "symbol": "const evmSwapKind"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1946,
+            "line": 2304,
             "symbol": "async function confirmSwap"
           }
         ],
@@ -802,19 +827,24 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 395,
+            "line": 444,
             "symbol": "async function loadEvmBalance"
           },
           {
             "file": "anet-extension/lib/evm-core.js",
             "line": 31,
             "symbol": "chain(10, 'OP Mainnet'"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 401,
+            "symbol": "async function readBalances"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1684,
+            "line": 2040,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -826,12 +856,12 @@
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 344,
+            "line": 365,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1233,
+            "line": 1584,
             "symbol": "function openReceive"
           }
         ],
@@ -848,12 +878,12 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1734,
+            "line": 2091,
             "symbol": "const evmSwapKind"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1946,
+            "line": 2304,
             "symbol": "async function confirmSwap"
           }
         ],
@@ -938,19 +968,24 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 395,
+            "line": 444,
             "symbol": "async function loadEvmBalance"
           },
           {
             "file": "anet-extension/lib/evm-core.js",
             "line": 27,
             "symbol": "chain(8453, 'Base'"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 401,
+            "symbol": "async function readBalances"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1684,
+            "line": 2040,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -962,12 +997,12 @@
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 344,
+            "line": 365,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1233,
+            "line": 1584,
             "symbol": "function openReceive"
           }
         ],
@@ -984,12 +1019,12 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1734,
+            "line": 2091,
             "symbol": "const evmSwapKind"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1946,
+            "line": 2304,
             "symbol": "async function confirmSwap"
           }
         ],
@@ -1074,19 +1109,24 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 395,
+            "line": 444,
             "symbol": "async function loadEvmBalance"
           },
           {
             "file": "anet-extension/lib/evm-core.js",
             "line": 37,
             "symbol": "chain(43114, 'Avalanche C-Chain'"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 401,
+            "symbol": "async function readBalances"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1684,
+            "line": 2040,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -1098,12 +1138,12 @@
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 344,
+            "line": 365,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1233,
+            "line": 1584,
             "symbol": "function openReceive"
           }
         ],
@@ -1120,12 +1160,12 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1734,
+            "line": 2091,
             "symbol": "const evmSwapKind"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1946,
+            "line": 2304,
             "symbol": "async function confirmSwap"
           }
         ],
@@ -1210,19 +1250,24 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 395,
+            "line": 444,
             "symbol": "async function loadEvmBalance"
           },
           {
             "file": "anet-extension/lib/evm-core.js",
             "line": 35,
             "symbol": "chain(59144, 'Linea'"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 401,
+            "symbol": "async function readBalances"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1684,
+            "line": 2040,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -1234,12 +1279,12 @@
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 344,
+            "line": 365,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1233,
+            "line": 1584,
             "symbol": "function openReceive"
           }
         ],
@@ -1256,12 +1301,12 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1734,
+            "line": 2091,
             "symbol": "const evmSwapKind"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1946,
+            "line": 2304,
             "symbol": "async function confirmSwap"
           }
         ],
@@ -1402,19 +1447,24 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 395,
+            "line": 444,
             "symbol": "async function loadEvmBalance"
           },
           {
             "file": "anet-extension/lib/evm-core.js",
             "line": 39,
             "symbol": "chain(324, 'zkSync Era'"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 401,
+            "symbol": "async function readBalances"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1684,
+            "line": 2040,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -1426,12 +1476,12 @@
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 344,
+            "line": 365,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1233,
+            "line": 1584,
             "symbol": "function openReceive"
           }
         ],
@@ -1924,19 +1974,24 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 395,
+            "line": 444,
             "symbol": "async function loadEvmBalance"
           },
           {
             "file": "anet-extension/lib/evm-core.js",
             "line": 41,
             "symbol": "chain(143, 'Monad'"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 401,
+            "symbol": "async function readBalances"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1684,
+            "line": 2040,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -1948,12 +2003,12 @@
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 344,
+            "line": 365,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1233,
+            "line": 1584,
             "symbol": "function openReceive"
           }
         ],
@@ -1970,12 +2025,12 @@
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1734,
+            "line": 2091,
             "symbol": "const evmSwapKind"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1946,
+            "line": 2304,
             "symbol": "async function confirmSwap"
           }
         ],
@@ -2060,19 +2115,24 @@
         "view": [
           {
             "file": "anet-extension/popup.js",
-            "line": 395,
+            "line": 444,
             "symbol": "async function loadEvmBalance"
           },
           {
             "file": "anet-extension/lib/evm-core.js",
             "line": 43,
             "symbol": "chain(1329, 'Sei'"
+          },
+          {
+            "file": "anet-extension/lib/evm-core.js",
+            "line": 401,
+            "symbol": "async function readBalances"
           }
         ],
         "send": [
           {
             "file": "anet-extension/popup.js",
-            "line": 1684,
+            "line": 2040,
             "symbol": "async function confirmSendEvm"
           },
           {
@@ -2084,12 +2144,12 @@
         "receive": [
           {
             "file": "anet-extension/popup.js",
-            "line": 344,
+            "line": 365,
             "symbol": "K().evmAddress()"
           },
           {
             "file": "anet-extension/popup.js",
-            "line": 1233,
+            "line": 1584,
             "symbol": "function openReceive"
           }
         ],

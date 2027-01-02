@@ -63,6 +63,8 @@
   ];
   const CHAINS = Object.fromEntries(CHAIN_LIST.map((c) => [c.id, c]));
   const DEFAULT_CHAIN = 56;
+  // A network's name as every confirm and approval screen shows it: a test network says so.
+  const networkLabel = (chain) => (!chain ? 'Unknown network' : chain.testnet && !/testnet/i.test(chain.name) ? `${chain.name} (Testnet)` : chain.name);
 
   // Read-only methods a site may send through the wallet's RPCs. Everything else is refused (4200).
   const READ_METHODS = ['eth_call', 'eth_getBalance', 'eth_estimateGas', 'eth_blockNumber', 'eth_getTransactionReceipt',
@@ -213,7 +215,7 @@
     const value = BigInt(tx.value || '0x0');
     const sym = (token && token.symbol) || '';
     const amount = (v) => (token && token.decimals != null ? `${formatUnits(v, token.decimals)} ${sym}` : `${v.toString()} base units`);
-    const rows = [['Network', chain.name], ['From', from]];
+    const rows = [['Network', networkLabel(chain)], ['From', from]];
     const warnings = [];
     let title = `Send ${chain.symbol}`;
     if (call.kind === 'deploy') {
@@ -261,7 +263,7 @@
     if (!d || typeof d !== 'object' || !d.types || typeof d.types !== 'object' || !d.primaryType || !d.domain || typeof d.domain !== 'object' || !d.message) {
       return { title: 'Sign typed data', rows: [], warnings: [], blocked: 'The typed data is incomplete. Nothing will be signed.' };
     }
-    const rows = [['Network', chain ? chain.name : String(chainId)], ['Type', String(d.primaryType)]];
+    const rows = [['Network', chain ? networkLabel(chain) : String(chainId)], ['Type', String(d.primaryType)]];
     for (const k of ['name', 'version', 'chainId', 'verifyingContract', 'salt']) {
       if (d.domain[k] != null) rows.push([k === 'verifyingContract' ? 'Contract' : k[0].toUpperCase() + k.slice(1), String(d.domain[k])]);
     }
@@ -334,6 +336,87 @@
     return BigInt(await rpc(chainId, 'eth_call', [{ to: token, data: SEL.balanceOf + word(owner.toLowerCase()) }, 'latest'], fetchImpl) || '0x0');
   }
 
+  /* ── Multicall3: a network's balances in one eth_call ──────────────────── */
+
+  // Multicall3 (github.com/mds1/multicall) has the same address on every network that has it; the popup checks
+  // eth_getCode once per network and keeps the answer.
+  const MULTICALL3 = '0xcA11bde05977b3631167028862bE2a173976CA11';
+  const SEL_AGGREGATE3 = '0x82ad56cb'; // aggregate3((address target, bool allowFailure, bytes callData)[])
+  const SEL_ETH_BALANCE = '0x4d2301cc'; // getEthBalance(address)
+
+  /** aggregate3 calldata for [{ target, data }], each call allowed to fail on its own. */
+  function encodeAggregate3(calls) {
+    const heads = [];
+    const tails = [];
+    let offset = calls.length * 32;
+    for (const c of calls) {
+      const data = String(c.data).replace(/^0x/, '');
+      const tuple = word(String(c.target).toLowerCase()) + word('1') + word((96).toString(16)) + word((data.length / 2).toString(16))
+        + data.padEnd(Math.ceil(data.length / 64) * 64, '0');
+      heads.push(word(offset.toString(16)));
+      tails.push(tuple);
+      offset += tuple.length / 2;
+    }
+    return SEL_AGGREGATE3 + word('20') + word(calls.length.toString(16)) + heads.join('') + tails.join('');
+  }
+
+  /** aggregate3's answer, (bool success, bytes returnData)[], as [{ success, data }]; throws unless it has `count` of them. */
+  function decodeAggregate3(hex, count) {
+    const h = String(hex || '').replace(/^0x/, '');
+    if (!/^[0-9a-fA-F]*$/.test(h)) throw new Error('Not a Multicall3 answer');
+    const at = (byte) => {
+      const w = h.slice(byte * 2, byte * 2 + 64);
+      if (w.length !== 64) throw new Error('Short Multicall3 answer');
+      const v = BigInt('0x' + w);
+      if (v > BigInt(h.length)) throw new Error('Bad Multicall3 offset');
+      return Number(v);
+    };
+    const base = at(0);
+    const n = at(base);
+    if (count != null && n !== count) throw new Error('Multicall3 answered another number of calls');
+    const start = base + 32; // the offsets count from the first element
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const t = start + at(start + i * 32);
+      const d = t + at(t + 32);
+      const len = at(d);
+      const data = h.slice((d + 32) * 2, (d + 32 + len) * 2);
+      if (data.length !== len * 2) throw new Error('Short Multicall3 answer');
+      out.push({ success: at(t) === 1, data: '0x' + data });
+    }
+    return out;
+  }
+
+  /** Whether Multicall3 is deployed on the network. */
+  async function hasMulticall3(chainId, fetchImpl) {
+    const code = await rpc(chainId, 'eth_getCode', [MULTICALL3, 'latest'], fetchImpl);
+    return isData(code) && /[1-9a-f]/i.test(code.slice(2));
+  }
+
+  /**
+   * The native balance and each token's balance of `owner` (bigint, or null when that read failed). With `multicall`:
+   * one eth_call to Multicall3 (getEthBalance and every balanceOf); without it, or if that call fails, eth_getBalance
+   * and one eth_call per token. `requests` counts the calls made.
+   */
+  async function readBalances(chainId, owner, tokens, { multicall = false, fetchImpl } = {}) {
+    const list = tokens || [];
+    const who = word(String(owner).toLowerCase());
+    if (multicall) {
+      const calls = [{ target: MULTICALL3, data: SEL_ETH_BALANCE + who }, ...list.map((t) => ({ target: t.address, data: SEL.balanceOf + who }))];
+      try {
+        const answer = await rpc(chainId, 'eth_call', [{ to: MULTICALL3, data: encodeAggregate3(calls) }, 'latest'], fetchImpl);
+        const res = decodeAggregate3(answer, calls.length);
+        const value = (r) => (r.success && r.data.length >= 66 ? BigInt(r.data.slice(0, 66)) : null);
+        return { native: value(res[0]), tokens: res.slice(1).map(value), requests: 1, multicall: true };
+      } catch (_) { /* one call each, below */ }
+    }
+    const [native, ...rest] = await Promise.all([
+      rpc(chainId, 'eth_getBalance', [owner, 'latest'], fetchImpl).then((v) => BigInt(v)).catch(() => null),
+      ...list.map((t) => tokenBalance(chainId, t.address, owner, fetchImpl).catch(() => null)),
+    ]);
+    return { native, tokens: rest, requests: (multicall ? 1 : 0) + 1 + list.length, multicall: false };
+  }
+
   /**
    * The transaction the wallet will sign: the site's fields plus nonce, gas limit and fees read from the chain.
    * EIP-1559 fees (the median tip of the last 5 blocks, else the node's suggestion: 0 where tips are ignored),
@@ -379,10 +462,10 @@
   const explorerAddress = (chainId, address) => `${CHAINS[chainId].explorer}/address/${address}`;
 
   root.AnetEvmCore = {
-    RELAY, CHAIN_LIST, CHAINS, DEFAULT_CHAIN, READ_METHODS, MAX_LOG_BLOCKS, ERR, UNLIMITED,
-    rpcError, parseChainId, toHex, isAddress, isQuantity, isData, formatUnits, parseUnits,
+    RELAY, CHAIN_LIST, CHAINS, DEFAULT_CHAIN, READ_METHODS, MAX_LOG_BLOCKS, ERR, UNLIMITED, MULTICALL3,
+    rpcError, parseChainId, toHex, isAddress, isQuantity, isData, formatUnits, parseUnits, networkLabel,
     checkTx, checkRead, decodeCall, isUnlimited, encodeApprove, encodeTransfer, decodeString,
     describeTx, describeTypedData, describePersonalMessage,
-    rpc, tokenInfo, tokenBalance, prepareTx, explorerTx, explorerAddress,
+    rpc, tokenInfo, tokenBalance, encodeAggregate3, decodeAggregate3, hasMulticall3, readBalances, prepareTx, explorerTx, explorerAddress,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

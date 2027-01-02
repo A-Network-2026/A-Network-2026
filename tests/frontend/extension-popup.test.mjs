@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { loadEthers } from './harness.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -20,9 +21,11 @@ const FEE_WALLET = 'ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52';
 // popup.js booted against a fake page, wallet and node. `head` overrides the answer to GET /sync/head, `account` is
 // GET /accounts/:address and `refuse(n)` makes the n-th POST /transactions (from 1) fail. `storage` is
 // chrome.storage.local; `tokens`, `pools` and `quote` answer the ANRC-20 and native DEX routes; `faucet(init)` answers
-// api.a-network.net's faucet as [status, body].
+// api.a-network.net's faucet as [status, body]; `rpc(chainId, method, params)` answers A Network's RPC relay (a throw is
+// an RPC error); `locks` is GET /htlc's open hash-locks.
 async function boot({ chainId = PINNED, head, account = { ants_balance: 900000000, spendable_ants: 500000000 }, refuse = () => false, wallet = WALLET,
-  storage = {}, tokens = [], tokensStatus = 200, tokenInfo = null, pools = [], quote = {}, faucet = () => [404, { error: 'not_available' }], app = null, keyring = null } = {}) {
+  storage = {}, tokens = [], tokensStatus = 200, tokenInfo = null, pools = [], quote = {}, faucet = () => [404, { error: 'not_available' }], app = null, keyring = null,
+  rpc = null, locks = [] } = {}) {
   const els = {};
   const element = (id) => (els[id] ||= {
     id, text: '', innerHTML: '', hidden: false, disabled: false, checked: false, value: '', className: '', style: {}, dataset: {}, listeners: {}, children: [],
@@ -32,12 +35,19 @@ async function boot({ chainId = PINNED, head, account = { ants_balance: 90000000
     appendChild(c) { c.parentNode = this; this.children.push(c); }, append(...c) { c.forEach((x) => { if (typeof x === 'object') x.parentNode = this; }); this.children.push(...c); },
     setAttribute() {}, getAttribute() { return null; },
   });
-  const calls = { fetch: [], signed: [], posted: [], actions: [], actionPosts: [], quotes: [], faucet: [] };
+  const calls = { fetch: [], signed: [], posted: [], actions: [], actionPosts: [], quotes: [], faucet: [], rpc: [] };
   let ready = null;
   const json = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
   const node = async (url, init) => {
     const u = String(url);
     calls.fetch.push({ url: u, method: (init && init.method) || 'GET' });
+    const relay = /^https:\/\/rpc\.a-network\.net\/rpc\/(\d+)$/.exec(u);
+    if (relay && rpc) {
+      const { id, method, params } = JSON.parse(init.body);
+      calls.rpc.push({ chain: Number(relay[1]), method, data: params && params[0] && params[0].data });
+      try { return json({ jsonrpc: '2.0', id, result: rpc(Number(relay[1]), method, params) }); } catch (e) { return json({ jsonrpc: '2.0', id, error: { code: -32000, message: e.message } }); }
+    }
+    if (u.includes('/htlc?')) return json({ locks });
     if (u.endsWith('/sync/head')) return head ? head() : json({ chain_id: chainId });
     if (u.endsWith('/network/fee')) return json({ active: true, fixed_fee_ants: 25000, fee_routes: ['anrc20_transfer', 'dex_swap'] });
     if (u.includes('/activity')) return json({ next_nonce: 42 });
@@ -57,7 +67,7 @@ async function boot({ chainId = PINNED, head, account = { ants_balance: 90000000
     if (u.endsWith('/dex/pools')) return json(pools);
     if (u.endsWith('/dex/swap/quote')) { calls.quotes.push(JSON.parse(init.body)); return json(quote); }
     if (u === 'https://api.a-network.net/market/prices') {
-      return json({ assets: { BNB: { usd: 460.16, at: new Date().toISOString(), source: 'coingecko' }, WANET: { usd: 13.88, change_24h_pct: -1.2, at: new Date().toISOString(), source: 'dexscreener', liquidity_usd: 29391 }, ANET: { usd: null, note: 'No verified market price available' } } });
+      return json({ assets: { BNB: { usd: 460.16, at: new Date().toISOString(), source: 'coingecko' }, ETH: { usd: 3000, at: new Date().toISOString(), source: 'coingecko' }, USDT: { usd: 1, at: new Date().toISOString(), source: 'coingecko' }, WANET: { usd: 13.88, change_24h_pct: -1.2, at: new Date().toISOString(), source: 'dexscreener', liquidity_usd: 29391 }, ANET: { usd: null, note: 'No verified market price available' } } });
     }
     if (u.startsWith('https://api.a-network.net/market/history/')) {
       calls.fetch.at(-1).history = true;
@@ -94,7 +104,7 @@ async function boot({ chainId = PINNED, head, account = { ants_balance: 90000000
   ctx.AnetWallet = signer;
   if (app) ctx.AnetApp = app; // the Android/iOS app's bridge (anet-wallet-app/web/bridge.js)
   if (keyring) ctx.AnetKeyring = keyring;
-  for (const file of ['lib/network-fee.js', 'lib/wallet-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'lib/prices.js', 'popup.js']) vm.runInContext(read(`anet-extension/${file}`), ctx, { filename: file });
+  for (const file of ['lib/network-fee.js', 'lib/wallet-fee.js', 'lib/vesting.js', 'lib/evm-core.js', 'lib/user-tokens.js', 'lib/anet-l1.js', 'lib/evm-history.js', 'lib/prices.js', 'lib/assets.js', 'popup.js']) vm.runInContext(read(`anet-extension/${file}`), ctx, { filename: file });
   ready(); // DOMContentLoaded: what the popup does when it opens
   await new Promise((resolve) => setImmediate(resolve));
   // Review (the confirm screen), then Confirm & Send.
@@ -279,7 +289,7 @@ test('before block 60,000 a wallet without 1,000 sessions cannot swap on Layer 1
   assert.deepEqual([p.calls.actions, p.calls.signed], [[], []]);
 });
 
-const TESTNET = { chainId: 'anet-testnet-1', storage: { popupNet: 'anet-test', 'acw:testnets': true } };
+const TESTNET = { chainId: 'anet-testnet-1', storage: { popupNet: 'anet-test', 'acw:testnets': true, 'acw:view': 'net' } }; // ANET Testnet shown alone
 const HASH = 'ab'.repeat(32);
 
 test('on ANET Testnet, Get test ANET claims for any valid address and links the transfer on the testnet AnetScan', async () => {
@@ -320,15 +330,16 @@ test('the faucet says when an address may claim again, and why it cannot give no
   ]);
 });
 
-test('the network list shows test networks only when they are shown; tokens without balance can be hidden', async () => {
-  const p = await boot({ account: withTokens('0'), tokens: [TUSD], storage: { 'acw:tokens': { [PINNED]: [{ symbol: 'TUSD', decimals: 6 }] } } });
-  const options = () => p.el('net-select').children.map((o) => o.value);
+test('the selector: All Networks first, the networks, test networks in their own group only when shown, Manage networks last; tokens without balance can be hidden', async () => {
+  const p = await boot({ account: withTokens('0'), tokens: [TUSD], storage: { 'acw:view': 'net', 'acw:hide-zero': false, 'acw:tokens': { [PINNED]: [{ symbol: 'TUSD', decimals: 6 }] } } });
+  const options = () => p.el('net-select').children.flatMap((o) => (o.children.length ? o.children : [o])).map((o) => o.value);
   p.ctx.renderNetworks();
-  assert.deepEqual(options().slice(0, 4), ['anet', '56', '1', '8453']);
+  assert.deepEqual(options().slice(0, 4), ['all', 'anet', '56', '1']);
   assert.ok(!options().includes('anet-test') && !options().includes('11155111'));
-  assert.equal(options().at(-1), 'sol');
+  assert.deepEqual(options().slice(-2), ['sol', 'manage']);
   await p.ctx.setShowTestnets(true, p.el('testnets-toggle'));
-  assert.deepEqual(options().slice(0, 2), ['anet', 'anet-test']);
+  const group = p.el('net-select').children.find((o) => o.label === 'Test networks');
+  assert.deepEqual(group.children.slice(0, 2).map((o) => o.value), ['anet-test', '11155111'], 'ANET Testnet first in the test group');
   assert.ok(options().indexOf('11155111') > options().indexOf('1329'), 'test networks after the networks');
   assert.equal(p.storage['acw:testnets'], true);
 
@@ -338,7 +349,7 @@ test('the network list shows test networks only when they are shown; tokens with
   p.el('hidezero-toggle').checked = true;
   await p.el('hidezero-toggle').listeners.change({ target: p.el('hidezero-toggle') });
   await p.ctx.renderAssets({}, 0);
-  assert.deepEqual(names(), ['ANET'], 'hidden once Hide tokens without balance is on; ANET stays');
+  assert.deepEqual(names(), ['ANET'], 'hidden once Hide zero balances is on; ANET stays');
   assert.equal(p.storage['acw:hide-zero'], true);
 });
 
@@ -385,6 +396,7 @@ function fakeKeyring(password) {
   };
 }
 const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((resolve) => setImmediate(resolve)); };
+const idle = async () => { for (let i = 0; i < 400; i++) await new Promise((resolve) => setImmediate(resolve)); }; // every network read
 
 test('app: biometric unlock opens the wallet with the password the phone hands back, and turns itself off if it no longer opens it', async () => {
   const on = bioApp({ status: { enabled: true }, unlock: 'correct horse 1' });
@@ -445,11 +457,20 @@ test('app: turning on biometric unlock says what the phone needs when it refuses
   assert.deepEqual(await turnOn(null), { toast: 'Biometric unlock is on', checked: true, enabled: ['correct horse 1'] });
 });
 
-test('prices: ANET (Layer 1) shows "No verified market price available", never a number', async () => {
-  const p = await boot({ keyring: fakeKeyring('correct horse 1'), app: bioApp({ status: { enabled: true }, unlock: 'correct horse 1' }) });
+test('prices: ANET (Layer 1) shows "No verified market price available", never a number; All Networks shows its ANET apart from the total', async () => {
+  const app = () => bioApp({ status: { enabled: true }, unlock: 'correct horse 1' });
+  const alone = await boot({ keyring: fakeKeyring('correct horse 1'), app: app(), storage: { 'acw:view': 'net' } });
   await settle();
-  assert.equal(p.els['bal-usd'].textContent, 'No verified market price available');
-  assert.equal(p.els['bal-usd'].hidden, false);
+  assert.equal(alone.els['bal-usd'].textContent, 'No verified market price available');
+  assert.equal(alone.els['bal-usd'].hidden, false);
+
+  const all = await boot({ keyring: fakeKeyring('correct horse 1'), app: app() });
+  await idle();
+  assert.equal(all.els['bal-anet'].textContent, '$0.00', 'nothing with a verified price');
+  assert.equal(all.els['bal-ants'].textContent, '+ 9 ANET (no verified market price)');
+  const [anet] = all.els['asset-list'].children;
+  assert.deepEqual([anet.children[1].children[0].textContent, anet.children[2].children[0].textContent, anet.children[2].children[1].textContent], ['ANET', '5', '—'],
+    'spendable ANET, and no value: never a number');
 });
 
 test('asset details: a priced token shows its price, value, pool liquidity and a chart of real points; ANET (L1) shows none', async () => {
@@ -469,4 +490,192 @@ test('asset details: a priced token shows its price, value, pool liquidity and a
   assert.match(p.els['asset-price-note'].textContent, /^No verified market price available: no completed native ANET trades yet/);
   assert.equal(p.els['asset-chart'].hidden, true);
   assert.ok(!p.calls.fetch.some((c) => c.url.includes('/market/history/ANET')), 'no history is even asked for ANET');
+});
+
+/* ── All Networks (1.12.0): every enabled network's assets in one list, the default when the wallet opens ── */
+
+const ME = '0x' + '12'.repeat(20);
+const WANET_BSC = '0x791055a7d52aa392eae8de04250497f33807e46a';
+const USDC_BASE = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
+const MULTICALL3 = '0xca11bde05977b3631167028862be2a173976ca11';
+const { Interface } = await loadEthers();
+const MC = new Interface(['function aggregate3((address target, bool allowFailure, bytes callData)[] calls) payable returns ((bool success, bytes returnData)[] returnData)']);
+const word = (v) => '0x' + BigInt(v).toString(16).padStart(64, '0');
+const E18 = 10n ** 18n;
+const HELD = { 56: { native: E18, [WANET_BSC]: 2n * E18 }, 1: { native: E18 / 2n }, 8453: { [USDC_BASE]: 12n * 10n ** 6n }, 97: { native: 3n * E18 }, 11155111: { native: 4n * E18 } };
+
+// Account 1 with its EVM address; the wallet is open (popup.js reads it through AnetKeyring).
+function evmWallet() {
+  const account = { id: 'main', kind: 'main', index: 0, name: 'Account 1', address: WALLET, evm: ME, phrase: true, active: true };
+  return { resume: async () => false, touch: () => {}, autoLockMin: async () => 15, evmAddress: () => ME, evmSource: () => 'phrase',
+    activeAccount: () => account, activeAddress: () => WALLET, accounts: () => [account], canAddAccount: () => true };
+}
+// A Network's relay for the EVM networks: Multicall3 where `multicall(chainId)`, the balances of `held`, and what a send needs.
+function relay({ held = HELD, multicall = () => true } = {}) {
+  const of = (chainId, key) => BigInt((held[chainId] || {})[key] || 0);
+  return (chainId, method, params) => {
+    if (method === 'eth_getCode') return multicall(chainId) ? '0x6080604052' : '0x';
+    if (method === 'eth_getBalance') return word(of(chainId, 'native'));
+    if (method === 'eth_call' && params[0].to.toLowerCase() === MULTICALL3) {
+      const [list] = MC.decodeFunctionData('aggregate3', params[0].data);
+      return MC.encodeFunctionResult('aggregate3', [list.map(([target, , data]) => [true, word(data.startsWith('0x4d2301cc') ? of(chainId, 'native') : of(chainId, target.toLowerCase()))])]);
+    }
+    if (method === 'eth_call') return word(of(chainId, params[0].to.toLowerCase()));
+    const sends = { eth_getTransactionCount: '0x1', eth_estimateGas: '0x5208', eth_gasPrice: '0x3b9aca00' };
+    if (method in sends) return sends[method];
+    throw new Error(`unexpected ${method}`);
+  };
+}
+// The rows of a list as [name, network line, amount, value].
+const rowsOf = (p, id = 'asset-list') => p.el(id).children.filter((r) => r.children.length === 3)
+  .map((r) => [r.children[1].children[0].textContent, r.children[1].children[1].textContent, r.children[2].children[0].textContent, r.children[2].children[1].textContent]);
+async function allNetworks(opts = {}) {
+  // These tests read every row, zero balances too (Hide zero balances is on by default): set on the test's own storage.
+  opts.storage = opts.storage || {};
+  if (!('acw:hide-zero' in opts.storage)) opts.storage['acw:hide-zero'] = false;
+  const p = await boot({ keyring: evmWallet(), rpc: relay(opts), ...opts });
+  p.ctx.openDashboard();
+  await idle();
+  return p;
+}
+
+test('All Networks, the default: every mainnet asset in one list with its network and value, under the total of verified prices', async () => {
+  const p = await allNetworks();
+  assert.equal(p.el('net-select').value, 'all');
+  assert.equal(p.el('copy-addr-btn').hidden, true, 'Receive asks which network');
+  const rows = rowsOf(p);
+  assert.deepEqual(rows.slice(0, 5), [
+    ['ETH', 'Ethereum', '0.5', '$1,500.00'],
+    ['BNB', 'BNB Smart Chain', '1', '$460.16'],
+    ['wANET', 'BNB Smart Chain · BEP-20', '2', '$27.76'],
+    ['ANET', 'ANET Mainnet · spendable', '5', '—'],
+    ['USDC', 'Base', '12', '—'],
+  ], 'priced by value, then ANET (no verified price) and the rest held, each with its network');
+  assert.equal(rows.length, 29, 'ANET, 11 coins and 17 tokens: zero balances stay unless hidden');
+  assert.equal(p.el('bal-anet').textContent, '$1,987.92', 'ETH, BNB and wANET: never ANET');
+  assert.equal(p.el('bal-ants').textContent, '+ 9 ANET (no verified market price)');
+  assert.equal(p.el('bal-head').hidden, false);
+  assert.equal(p.el('test-head').hidden, true, 'no test networks unless shown');
+  const methods = p.calls.rpc.reduce((n, c) => ({ ...n, [c.method]: (n[c.method] || 0) + 1 }), {});
+  assert.deepEqual(methods, { eth_getCode: 11, eth_call: 11 }, 'one eth_call per network through Multicall3, after one eth_getCode each');
+  assert.equal(Object.values(p.storage['acw:multicall3']).filter((on) => on === true).length, 11);
+});
+
+test('balances are kept: the wallet opens with them at once, reads nothing for 90 seconds, and Refresh reads each network in one eth_call', async () => {
+  const storage = {};
+  await allNetworks({ storage });
+  const again = await allNetworks({ storage }); // the popup opened again
+  assert.equal(again.calls.rpc.length, 0, 'nothing read again');
+  assert.equal(rowsOf(again)[0][0], 'ETH');
+  assert.equal(again.el('bal-anet').textContent, '$1,987.92');
+  again.ctx.openDashboard(true); // Refresh
+  await idle();
+  assert.deepEqual(again.calls.rpc.map((c) => c.method), Array(11).fill('eth_call'), 'no eth_getCode again');
+  assert.ok(again.calls.rpc.every((c) => c.data.startsWith('0x82ad56cb')), 'aggregate3');
+  const slow = await allNetworks({ multicall: (id) => id !== 324 });
+  const zk = slow.calls.rpc.filter((c) => c.chain === 324).map((c) => c.method);
+  assert.deepEqual(zk, ['eth_getCode', 'eth_getBalance', 'eth_call'], 'without Multicall3: the coin, then USDC, one by one');
+});
+
+test('Show test networks: test assets are listed apart, marked, and never counted', async () => {
+  const p = await allNetworks({ storage: { 'acw:testnets': true } });
+  assert.equal(p.el('bal-anet').textContent, '$1,987.92', 'Sepolia ETH has the ETH price, but a test network never counts');
+  assert.equal(p.el('test-head').hidden, false);
+  assert.deepEqual(rowsOf(p, 'test-list').slice(0, 3), [
+    ['Test ANET', 'ANET Testnet · spendable', '5', 'No value'],
+    ['ETH', 'Sepolia · Testnet', '4', 'No value'],
+    ['tBNB', 'BNB Smart Chain Testnet', '3', 'No value'],
+  ]);
+  assert.ok(!rowsOf(p).some(([, where]) => /Testnet|Sepolia|Amoy|Fuji/.test(where)), 'no test asset among the mainnets');
+});
+
+test('a new wallet hides zero balances by default: All Networks lists what it holds, and ANET always', async () => {
+  const p = await boot({ keyring: evmWallet(), rpc: relay({}), storage: {} });
+  p.ctx.openDashboard();
+  await idle();
+  const rows = rowsOf(p);
+  assert.ok(rows.some(([name]) => name === 'ANET'), 'ANET stays');
+  assert.ok(rows.length > 1 && rows.every(([name, , amount]) => name === 'ANET' || amount !== '0'), 'no zero balance listed');
+});
+
+test('picking a network shows it alone with its own total; All Networks brings every network back', async () => {
+  const p = await allNetworks();
+  const read = p.calls.rpc.length;
+  await p.ctx.switchNetwork('56');
+  await idle();
+  assert.deepEqual([p.storage['acw:view'], p.storage.popupNet, p.storage.evmChainId], ['net', '56', 56]);
+  assert.deepEqual(rowsOf(p).map(([name]) => name), ['BNB', 'wANET', 'USDC', 'USDT']);
+  assert.equal(p.el('bal-anet').textContent, '1');
+  assert.equal(p.el('bal-usd').textContent, '≈ $487.92 on BNB Smart Chain');
+  assert.equal(p.calls.rpc.length, read, 'read a moment ago: nothing asked again');
+  await p.ctx.switchNetwork('all');
+  await idle();
+  assert.equal(p.storage['acw:view'], 'all');
+  assert.equal(p.el('net-select').value, 'all');
+  assert.equal(rowsOf(p).length, 29);
+  assert.equal(p.el('bal-anet').textContent, '$1,987.92');
+});
+
+test('a network turned off is neither shown nor read, nor counted; ANET Mainnet cannot be turned off', async () => {
+  const p = await allNetworks({ storage: { 'acw:asset-prefs': { disabledNets: ['1', '8453', 'anet'] } } });
+  assert.ok(!p.calls.rpc.some((c) => c.chain === 1 || c.chain === 8453), 'Ethereum and Base are not read');
+  assert.equal(new Set(p.calls.rpc.map((c) => c.chain)).size, 9);
+  const rows = rowsOf(p);
+  assert.ok(!rows.some(([, where]) => where === 'Ethereum' || where.startsWith('Base')));
+  assert.ok(rows.some(([name]) => name === 'ANET'), 'ANET Mainnet stays on');
+  assert.equal(p.el('bal-anet').textContent, '$487.92');
+  assert.ok(!p.el('net-select').children.some((o) => o.value === '1' || o.value === '8453'), 'nor in the selector');
+  await p.ctx.setNetworkOn('1', true);
+  assert.deepEqual([...p.storage['acw:asset-prefs'].disabledNets], ['8453']);
+});
+
+test('Manage assets: hidden, pinned, the sort and Hide zero balances are kept and checked when read; Restore defaults brings the list back', async () => {
+  const storage = { 'acw:asset-prefs': { hidden: ['56:native', 'bogus', 7], pinned: [`8453:${USDC_BASE}`], pinnedNets: ['8453', 'x'], sort: 'weird' } };
+  const p = await allNetworks({ storage });
+  assert.deepEqual(plain(vm.runInContext('prefs', p.ctx)), { hidden: ['56:native'], pinned: [`8453:${USDC_BASE}`], pinnedNets: ['8453'], disabledNets: [], sort: 'value' });
+  const rows = rowsOf(p);
+  assert.deepEqual(rows[0].slice(0, 2), ['USDC', 'Base'], 'pinned first');
+  assert.ok(!rows.some(([name, where]) => name === 'BNB' && where === 'BNB Smart Chain'), 'hidden');
+  assert.equal(p.el('bal-anet').textContent, '$1,527.76', 'a hidden asset is not counted');
+  assert.deepEqual(p.el('net-select').children.slice(0, 3).map((o) => o.value), ['all', '8453', 'anet'], 'a pinned network first in the selector');
+  p.ctx.openManage();
+  assert.ok(p.el('manage-list').children.length >= 29, 'every asset, hidden ones too');
+  await p.ctx.setSort('name');
+  await p.ctx.pinAsset('1:native', true);
+  await p.ctx.showAsset('56:native', true);
+  await p.ctx.setHideZero(true);
+  assert.deepEqual(plain(storage['acw:asset-prefs']), { hidden: [], pinned: [`8453:${USDC_BASE}`, '1:native'], pinnedNets: ['8453'], disabledNets: [], sort: 'name' });
+  assert.equal(storage['acw:hide-zero'], true);
+  const reopened = await allNetworks({ storage });
+  assert.deepEqual(rowsOf(reopened).map(([name]) => name), ['ETH', 'USDC', 'ANET', 'BNB', 'wANET'], 'pinned first, then by name; zero balances hidden but ANET');
+  await reopened.ctx.restoreDefaults();
+  assert.deepEqual(plain(storage['acw:asset-prefs']), { hidden: [], pinned: [], pinnedNets: [], disabledNets: [], sort: 'value' });
+  assert.equal(storage['acw:hide-zero'], true, 'the default: zero balances hidden');
+  assert.ok(storage['acw:balances'] && storage['acw:tokens'] === undefined, 'nothing else touched');
+});
+
+test('from All Networks an action takes the network of what is picked, never the one left open; a test network\'s confirm says so', async () => {
+  const p = await allNetworks({ storage: { popupNet: '1', evmChainId: 1, 'acw:testnets': true } }); // Ethereum, open before
+  p.ctx.startAction('send');
+  assert.equal(vm.runInContext('currentView', p.ctx), 'view-pick');
+  const picks = [...p.el('pick-list').children, ...p.el('pick-test').children];
+  const names = picks.map((r) => `${r.children[1].children[0].textContent} · ${r.children[1].children[1].textContent}`);
+  assert.ok(names.includes('BNB · BNB Smart Chain') && names.includes('tBNB · BNB Smart Chain Testnet'));
+  assert.ok(!names.some((n) => n.startsWith('USDT')), 'only what holds something');
+  assert.equal(p.el('pick-test').hidden, false, 'test networks apart');
+  await picks[names.indexOf('tBNB · BNB Smart Chain Testnet')].listeners.click();
+  assert.equal(vm.runInContext('net', p.ctx), '97', 'the asset\'s network');
+  assert.equal(p.el('send-title').textContent, 'Send on BNB Smart Chain Testnet');
+  p.el('send-to').value = '0x' + '34'.repeat(20);
+  p.el('send-amount').value = '0.5';
+  await p.ctx.doSend();
+  assert.deepEqual([p.rows().Network, p.rows().Asset, p.rows()['Network fee']], ['BNB Smart Chain Testnet', 'tBNB · native coin', '≈ 0.000021 tBNB\nat most']);
+  assert.equal(p.el('sc-test').hidden, false, 'Testnet: test assets have no value');
+  assert.equal(p.storage.evmChainId, 1, 'the chain connected sites use is unchanged');
+
+  p.ctx.openDashboard();
+  p.ctx.startAction('receive');
+  const anet = p.el('pick-list').children.find((r) => r.children[0].children[1].children[0].textContent === 'ANET Mainnet');
+  await anet.children[0].listeners.click();
+  assert.deepEqual([p.el('receive-title').textContent, p.el('receive-addr').textContent], ['Receive ANET', WALLET]);
 });

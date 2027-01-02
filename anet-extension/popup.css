@@ -37,7 +37,8 @@ a { color: var(--blue); }
   color: var(--muted); background: var(--soft); border: 0; border-radius: 10px; cursor: pointer;
 }
 .icon-btn:hover { color: var(--text); }
-.pill { font-size: 12.5px; font-weight: 600; color: var(--blue); background: var(--blue-soft); padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+.pill { font-size: 13px; font-weight: 600; color: var(--blue); background: var(--blue-soft); padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.test { color: var(--amber); background: var(--amber-soft); }
 
 .view { display: flex; flex-direction: column; gap: 10px; }
 .hero { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 6px 0 4px; }
@@ -100,7 +101,7 @@ textarea { resize: vertical; font-family: var(--mono); font-size: 14px; }
 .tip-btn {
   display: inline-grid; place-items: center; flex: 0 0 auto; width: 22px; height: 22px; padding: 0;
   color: var(--muted); background: transparent; border: 1.5px solid currentColor; border-radius: 50%;
-  font: 700 12px/1 var(--font); cursor: pointer;
+  font: 700 13px/1 var(--font); cursor: pointer;
 }
 .tip-btn::before { content: "i"; }
 .tip-btn:hover, .tip-btn[aria-expanded="true"] { color: var(--blue); }
@@ -127,9 +128,9 @@ textarea { resize: vertical; font-family: var(--mono); font-size: 14px; }
 a.asset-row:hover, button.asset-row:hover { background: var(--soft-2); }
 button.asset-row { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 .balance-card { position: relative; }
-.test-pill { position: absolute; top: 10px; right: 10px; color: var(--amber); background: var(--amber-soft); }
+.test-pill { position: absolute; top: 10px; left: 10px; color: var(--amber); background: var(--amber-soft); }
 .tok { position: relative; flex: 0 0 38px; width: 38px; height: 38px; }
-.tok > img:first-child { width: 38px; height: 38px; border-radius: 50%; display: block; }
+.tok > img:first-child:not(.badge) { width: 38px; height: 38px; border-radius: 50%; display: block; }
 .tok .badge { position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--bg); background: var(--bg); }
 .tok.initials { display: grid; place-items: center; border-radius: 50%; background: var(--blue-soft); color: var(--blue); font: 700 14px var(--font); }
 .tok-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -248,7 +249,7 @@ button.asset-row:disabled { cursor: default; opacity: 0.6; background: none; }
 .acct-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .acct-row:hover { background: var(--soft-2); }
 .acct-pick .avatar { width: 36px; height: 36px; }
-.tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: 11.5px; font-weight: 600; vertical-align: 1px; }
+.tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--soft); color: var(--muted); font-size: 13px; font-weight: 600; vertical-align: 1px; }
 .name-edit { display: flex; gap: 8px; align-items: center; }
 .name-edit input { flex: 1; min-width: 0; }
 .row.static { cursor: default; }
@@ -354,3 +355,26 @@ body.privacy .private { filter: blur(7px); user-select: none; }
 .p2p[dir="rtl"] .btn.back { padding-left: 4px; padding-right: 0; }
 .p2p[dir="rtl"] .rows dd { text-align: left; unicode-bidi: plaintext; }
 .p2p[dir="rtl"] #p2p-secret-box, .p2p[dir="rtl"] #p2p-import-text { direction: ltr; text-align: left; }
+
+/* All Networks (1.12.0): the total of verified prices, the test networks apart, Manage assets and the Networks screen.
+   Text of 13 px and up; every row fits 320 px. */
+.bal-head { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 2px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.bal-lbl:empty, .bal-ants:empty { display: none; }
+.test-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--amber); }
+.test-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px 8px 14px; border-radius: 14px; color: var(--amber); background: var(--amber-soft); font-size: 14px; font-weight: 600; }
+.test-head-text { display: inline-flex; align-items: center; gap: 6px; }
+.test-head .btn.small.faucet-btn { margin-top: 0; }
+.list-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.list-head { margin: 0; padding: 8px 14px; font-size: 13px; font-weight: 700; color: var(--amber); background: var(--amber-soft); }
+.section.test { color: var(--amber); }
+.net-row { gap: 2px; padding: 0 10px 0 0; }
+.net-row:hover { background: var(--soft-2); }
+.net-row .acct-pick:disabled { cursor: default; opacity: 0.55; }
+.manage-row { padding: 10px 10px 10px 14px; }
+.manage-row .tok-right { flex-direction: row; align-items: center; gap: 2px; }
+.manage-row .tok-amt { display: none; }
+.icon-btn.star { width: 34px; height: 34px; color: var(--faint); background: transparent; }
+.icon-btn.all-btn { width: 34px; height: 34px; border-radius: 999px; }
+.icon-btn.star:hover, .icon-btn.star[aria-pressed="true"] { color: var(--amber); }
+input.row-check { flex: 0 0 auto; width: 20px; height: 20px; margin: 0 4px; padding: 0; accent-color: var(--blue); cursor: pointer; }
+input.row-check:disabled { cursor: default; opacity: 0.6; }
