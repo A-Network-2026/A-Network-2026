@@ -75,7 +75,7 @@
     <div class="stack">
       <section class="card" id="phishing" aria-labelledby="phishing-title"><div class="card-head"><h2 id="phishing-title">Spot phishing</h2></div><ul class="list">
         <li><span class="row-main"><span class="row-title">Check the address bar</span><span class="row-sub">The name must end in a-network.net</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About checking addresses" aria-expanded="false" aria-controls="tip-ph1"></button></span></li>
-        <li><span class="row-main"><span class="row-title">Download from official links only</span><span class="row-sub">GitHub, App Store, Google Play</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About official downloads" aria-expanded="false" aria-controls="tip-ph2"></button></span></li>
+        <li><span class="row-main"><span class="row-title">Download from official links only</span><span class="row-sub">GitHub, Chrome Web Store, App Store, Google Play</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About official downloads" aria-expanded="false" aria-controls="tip-ph2"></button></span></li>
         <li><span class="row-main"><span class="row-title">Read every approval</span><span class="row-sub">Sign only what you understand</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About approval windows" aria-expanded="false" aria-controls="tip-ph3"></button></span></li>
         <li><span class="row-main"><span class="row-title">Ignore urgency and prizes</span><span class="row-sub">Airdrops, “validation”, fake support</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About common scams" aria-expanded="false" aria-controls="tip-ph4"></button></span></li>
       </ul></section>
@@ -159,7 +159,7 @@ gh attestation verify anet-core-vX.Y.Z-linux-x86_64.tar.gz --repo A-Network-2026
       <a class="app-badge" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer" aria-label="Download A Network on the App Store"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer" aria-label="Get A Network on Google Play"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN. Network names and logos belong to their owners and only identify the network.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN. Network names and logos belong to their owners and only identify the network.</p>
     <p class="footer-page-note">Not financial advice. Availability labels describe what exists today.</p>
   </footer>
 
@@ -172,12 +172,12 @@ gh attestation verify anet-core-vX.Y.Z-linux-x86_64.tar.gz --repo A-Network-2026
   <div id="tip-c1" class="tip" role="dialog" aria-labelledby="tip-c1-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-c1-title">Self-custody</h3>
-    <ul><li>Keys created in ANET Core or the ANET Core Wallet extension are generated on your device, encrypted there and never sent to A Network.</li><li>ANET Core encrypts with AES-256-GCM under an Argon2id key; the extension with PBKDF2 and AES-256-GCM.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#custody" target="_blank" rel="noopener noreferrer">whitepaper v6.3, Section 14</a></p>
+    <ul><li>Keys created in ANET Core or the ANET Core Wallet extension are generated on your device, encrypted there and never sent to A Network.</li><li>ANET Core encrypts with AES-256-GCM under an Argon2id key; the extension with PBKDF2 and AES-256-GCM.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#custody" target="_blank" rel="noopener noreferrer">whitepaper v6.4, Section 14</a></p>
   </div>
   <div id="tip-c2" class="tip" role="dialog" aria-labelledby="tip-c2-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-c2-title">App wallets</h3>
-    <ul><li>Whitepaper v6.3 says that when the A Network app creates a wallet, A Network’s server generates the recovery phrase, shows it to you and keeps encrypted copies: one under a server key and one under a key derived from your wallet PIN. Some accounts keep the phrase only on the device.</li><li>After you enter the PIN, A Network can sign the account-wallet actions you approve, so it can technically sign for app wallets.</li><li>How a given app wallet is held depends on the app version and on whether its server copy was removed, which the Privacy Policy describes. Treat an app wallet as hosted unless you removed the server copy yourself.</li><li>Importing an app phrase into ANET Core or the extension makes a second copy of the same key. While a server copy exists, that wallet is not exclusively yours.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#custody" target="_blank" rel="noopener noreferrer">whitepaper v6.3, Section 14</a> · <a href="https://a-network.net/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p>
+    <ul><li>Whitepaper v6.4: from app 1.0.137 the A Network app creates a new wallet on the phone, and A Network receives only its address and a signature, never the recovery phrase. When an earlier version created a wallet, A Network’s server generated the phrase, showed it to you and kept encrypted copies: one under a server key and one under a key derived from your wallet PIN. The App Store serves 1.0.127 until Apple approves 1.0.145, so an iPhone still creates wallets the earlier way.</li><li>While such copies exist, A Network can technically sign for the wallet after you enter the PIN. In app 1.0.137 or later, More → Remove server copy deletes them.</li><li>How a given app wallet is held depends on the app version and on whether its server copy was removed, which the Privacy Policy describes. Treat an app wallet as hosted unless you removed the server copy yourself.</li><li>Importing an app phrase into ANET Core or the extension makes a second copy of the same key. While a server copy exists, that wallet is not exclusively yours.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#custody" target="_blank" rel="noopener noreferrer">whitepaper v6.4, Section 14</a> · <a href="https://a-network.net/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p>
   </div>
   <div id="tip-c3" class="tip" role="dialog" aria-labelledby="tip-c3-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -187,7 +187,7 @@ gh attestation verify anet-core-vX.Y.Z-linux-x86_64.tar.gz --repo A-Network-2026
         <li>Create a new wallet there and write its recovery phrase down offline.</li>
         <li>In the A Network app, send unlocked ANET to the new address. Coins still vesting can move only to a wallet with 1,000 sessions, so a new wallet receives them after they unlock.</li>
         <li>Keep the app wallet for mining: mining rewards are credited only to the account’s Mainnet Wallet.</li>
-      </ol><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#custody" target="_blank" rel="noopener noreferrer">whitepaper v6.3, Section 14</a></p>
+      </ol><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#custody" target="_blank" rel="noopener noreferrer">whitepaper v6.4, Section 14</a></p>
   </div>
   <div id="tip-c4" class="tip" role="dialog" aria-labelledby="tip-c4-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -197,7 +197,7 @@ gh attestation verify anet-core-vX.Y.Z-linux-x86_64.tar.gz --repo A-Network-2026
   <div id="tip-c5" class="tip" role="dialog" aria-labelledby="tip-c5-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-c5-title">Final transfers</h3>
-    <ul><li>With one block producer there are no competing forks, so a sealed transfer is final and cannot be reversed.</li><li>Check the address and amount before you sign.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#p2p-transfers" target="_blank" rel="noopener noreferrer">whitepaper v6.3, Section 20</a></p>
+    <ul><li>With one block producer there are no competing forks, so a sealed transfer is final and cannot be reversed.</li><li>Check the address and amount before you sign.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#p2p-transfers" target="_blank" rel="noopener noreferrer">whitepaper v6.4, Section 20</a></p>
   </div>
   <div id="tip-p1" class="tip" role="dialog" aria-labelledby="tip-p1-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -227,7 +227,7 @@ gh attestation verify anet-core-vX.Y.Z-linux-x86_64.tar.gz --repo A-Network-2026
   <div id="tip-ph2" class="tip" role="dialog" aria-labelledby="tip-ph2-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-ph2-title">Official downloads</h3>
-    <ul><li>ANET Core: the releases of A-Network-2026/anet-chain on GitHub. The extension: the anet-extension folder of A-Network-2026 on GitHub. The app: the App Store and Google Play listings linked on the Download page.</li><li>Do not install files sent in messages, ads or comments.</li></ul>
+    <ul><li>ANET Core: the releases of A-Network-2026/anet-chain on GitHub. The extension: ANET Core Wallet on the Chrome Web Store, offered by A Network LLC (item iphcabiclimmobjehlknfoommoiokbon); developers can load the anet-extension folder of A-Network-2026 on GitHub. The apps: the App Store and Google Play listings linked on the Download page.</li><li>Do not install files sent in messages, ads or comments.</li></ul>
   </div>
   <div id="tip-ph3" class="tip" role="dialog" aria-labelledby="tip-ph3-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -262,7 +262,7 @@ gh attestation verify anet-core-vX.Y.Z-linux-x86_64.tar.gz --repo A-Network-2026
   <div id="tip-l1" class="tip" role="dialog" aria-labelledby="tip-l1-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-l1-title">Independent audit</h3>
-    <ul><li>The roadmap lists an independent security audit as Planned: “Not yet arranged”. ANET Core, AnetAtomicSwap v2 and AnetFeeRouter are not externally audited.</li><li>No independent audit is published for the extension either.</li><li>External reviewers are welcome under the coordinated-disclosure rules of SECURITY.md.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#roadmap" target="_blank" rel="noopener noreferrer">whitepaper v6.3, Roadmap</a></p>
+    <ul><li>The roadmap lists an independent security audit as Planned: “Not yet arranged”. ANET Core, AnetAtomicSwap v2 and AnetFeeRouter are not externally audited.</li><li>No independent audit is published for the extension either.</li><li>External reviewers are welcome under the coordinated-disclosure rules of SECURITY.md.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#roadmap" target="_blank" rel="noopener noreferrer">whitepaper v6.4, Roadmap</a></p>
   </div>
   <div id="tip-l2" class="tip" role="dialog" aria-labelledby="tip-l2-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -272,7 +272,7 @@ gh attestation verify anet-core-vX.Y.Z-linux-x86_64.tar.gz --repo A-Network-2026
   <div id="tip-l3" class="tip" role="dialog" aria-labelledby="tip-l3-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-l3-title">Single producer</h3>
-    <ul><li>One operator-run node orders and seals every block, and today only it accepts new transactions. Your keys, signatures and verified balances depend on no one, but a transfer settles only when the producer seals it.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#security" target="_blank" rel="noopener noreferrer">whitepaper v6.3, Section 29</a></p>
+    <ul><li>One operator-run node orders and seals every block, and today only it accepts new transactions. Your keys, signatures and verified balances depend on no one, but a transfer settles only when the producer seals it.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#security" target="_blank" rel="noopener noreferrer">whitepaper v6.4, Section 29</a></p>
   </div>
   <div id="tip-v-lead" class="tip" role="dialog" aria-labelledby="tip-v-lead-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>

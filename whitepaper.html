@@ -4,20 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-itunes-app" content="app-id=6770665448">
-  <title>A Network White Paper v6.3 | ANET Core Wallet, Company Fees and Infrastructure</title>
-  <meta name="description" content="The official A Network White Paper, Version 6.3 (26 December 2026): ANET Core Wallet for ANET Layer 1, the public testnet and 19 EVM networks; A Network LLC's service fees, paid from spendable ANET; the RPC relay and the testnet faucet; and, unchanged, AIP-8 at Layer 1 block 66,000, which retires the two bootstrap seats, lets any wallet burn its own unlocked ANET and caps cumulative issuance so that burns never make room for new issuance; also the Layer 1 rules in force, the status of every feature, native ANET and wANET tokenomics, the actual consensus model, wallets and custody, and how anyone can check each claim." />
+  <title>A Network White Paper v6.4 | P2P Readiness, Practice Testnet and All Networks Wallet</title>
+  <meta name="description" content="The official A Network White Paper, Version 6.4 (2 January 2027): the P2P market's readiness approved, so it opens by itself at Layer 1 block 60,000; the P2P Testnet practice market with free test tokens; ANET Core Wallet's All Networks view with verified prices only; the wallet fee in the A Network app; post-quantum block signatures on the public testnet; fee-recipient validators derived by every node since block 53,000; and corrections. Unchanged: the 21,000,000 ANET cap, issuance only by mining, and every consensus rule and block height." />
   <meta name="theme-color" content="#ffffff" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; manifest-src 'self'; object-src 'none'; base-uri 'self'" />
   <meta name="referrer" content="no-referrer" />
-  <meta property="og:title" content="A Network White Paper v6.3" />
-  <meta property="og:description" content="Native ANET (L1): 21,000,000 maximum, 100% mining issuance. From block 66,000 (AIP-8) the bootstrap seats are retired, any wallet can burn its own unlocked ANET, and a burn never makes room for new issuance. wANET (BNB Chain) is a separate asset and never becomes native ANET." />
+  <meta property="og:title" content="A Network White Paper v6.4" />
+  <meta property="og:description" content="Native ANET (L1): 21,000,000 maximum, 100% mining issuance, no premine. Version 6.4: the P2P market opens by itself at Layer 1 block 60,000, a P2P Testnet to practise with free test tokens, and ANET Core Wallet's All Networks view. wANET (BNB Chain) is a separate asset." />
   <meta property="og:url" content="https://a-network.net/whitepaper.html" />
   <meta property="og:image" content="https://a-network.net/logo.png" />
+  <link rel="canonical" href="https://a-network.net/whitepaper.html" />
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="stylesheet" href="assets/css/anet-ui.css?v=20261206" />
   <link rel="stylesheet" href="assets/css/whitepaper.css?v=20261206" />
   <style>
-    .wp-status { display: inline-block; padding: 2px 9px; font-size: 11.5px; font-weight: 600; line-height: 1.6; white-space: nowrap; border-radius: 999px; }
+    .wp-status { display: inline-block; padding: 2px 9px; font-size: 13px; font-weight: 600; line-height: 1.6; white-space: nowrap; border-radius: 999px; }
     .st-live { color: var(--green); background: var(--green-soft); }
     .st-scheduled { color: var(--blue-2); background: var(--blue-soft); }
     .st-rc { color: var(--amber); background: var(--amber-soft); }
@@ -30,7 +31,7 @@
     .wp-figure figcaption { margin-top: 10px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
     .wp-figure-wide { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .wp-table.wp-fit { min-width: 0; }
-    .wp-glance .wp-when { display: block; margin-top: 6px; font-size: 12.5px; font-weight: 400; line-height: 1.5; color: var(--muted); }
+    .wp-glance .wp-when { display: block; margin-top: 6px; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--muted); }
     .wp-glance .wp-when .wp-status { margin: 0 4px 2px 0; white-space: normal; }
     .wp-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
     .wp-table td.wp-num, .wp-table th.wp-num { text-align: right; }
@@ -120,24 +121,25 @@
     <a class="nav-item" href="#risks">31. Risk Disclosures</a>
     <div class="nav-section">Project</div>
     <a class="nav-item" href="#roadmap">32. Roadmap</a>
-    <a class="nav-item" href="#changelog">33. Version 6.3 Changelog</a>
+    <a class="nav-item" href="#changelog">33. Version 6.4 Changelog</a>
     <a class="nav-item" href="#references">34. References and Glossary</a>
     <a class="nav-item" href="#archive">Archive of earlier versions</a>
     <div class="nav-section">Links</div>
     <a class="nav-item" href="tokenomics/">Tokenomics (live)</a>
     <a class="nav-item" href="reserves.html">Proof of Reserves (live)</a>
+    <a class="nav-item" href="investors/">Investor overview</a>
     <a class="nav-item" href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-download="auto">Download the app</a>
   </nav>
 
   <main class="main" id="main-content">
 
     <div class="hero">
-      <div class="hero-badge">White Paper · Version 6.3</div>
+      <div class="hero-badge">White Paper · Version 6.4</div>
       <h1>A Network<br/>White Paper</h1>
       <p class="hero-sub">A mobile mining network with its own Layer&nbsp;1 coin, ANET&nbsp;(L1). Native ANET is issued only by mining, mining rewards stay restricted until they are earned and vested, and unlocked ANET can be held and sent by anyone. From block 66,000 (AIP-8) any wallet can burn its own unlocked ANET, and a burn never makes room for new issuance. The app mines and holds the wallet; trading and purchases are website services. This paper states the rules in force, the status of every feature and how to check each claim.</p>
       <div class="hero-meta">
-        <div class="hero-meta-item"><strong>Version</strong>: 6.3 (supersedes 6.2)</div>
-        <div class="hero-meta-item"><strong>Published</strong>: 26 December 2026</div>
+        <div class="hero-meta-item"><strong>Version</strong>: 6.4 (supersedes 6.3)</div>
+        <div class="hero-meta-item"><strong>Published</strong>: 2 January 2027</div>
         <div class="hero-meta-item"><strong>Figures as of</strong>: Layer&nbsp;1 block 49,912 (19 December 2026, 07:27&nbsp;UTC) and BNB Chain block 140,220,799, unless stated</div>
         <div class="hero-meta-item"><strong>Chain</strong>: <code>anet-private-mainnet-1</code></div>
         <div class="hero-meta-item"><strong>Native coin</strong>: ANET&nbsp;(L1), 21,000,000 maximum; 1&nbsp;ANET = 100,000,000&nbsp;ANTS</div>
@@ -150,7 +152,7 @@
     <section class="wp-section" id="at-a-glance">
       <div class="section-label">Summary</div>
       <h2>At a glance</h2>
-      <p>The rules in force on 26 December 2026 and the status of each feature. In this paper <strong>ANET</strong> means <strong>ANET&nbsp;(L1)</strong>, the native coin of A Network Layer&nbsp;1, unless another label is given. <strong>wANET&nbsp;(L1)</strong> is ANET wrapped one for one on the native DEX, and <strong>wANET (BNB Chain)</strong> is the separate BEP-20 token. The two 21,000,000 figures, for ANET&nbsp;(L1) and for wANET (BNB Chain), are never added together.</p>
+      <p>The rules in force on 2 January 2027 and the status of each feature. In this paper <strong>ANET</strong> means <strong>ANET&nbsp;(L1)</strong>, the native coin of A Network Layer&nbsp;1, unless another label is given. <strong>wANET&nbsp;(L1)</strong> is ANET wrapped one for one on the native DEX, and <strong>wANET (BNB Chain)</strong> is the separate BEP-20 token. The two 21,000,000 figures, for ANET&nbsp;(L1) and for wANET (BNB Chain), are never added together.</p>
       <div class="table-scroll">
       <table class="wp-table wp-glance">
         <thead><tr><th>Topic and status</th><th>Rule today</th></tr></thead>
@@ -164,21 +166,21 @@
           <tr><td>Circulating ANET<span class="wp-when"><span class="wp-status st-live">Live</span> AIP-2, block 48,000</span></td><td>Any wallet, including one with zero sessions, can receive, hold and send <em>unlocked</em> ANET. Receiving ANET grants no sessions, mining rewards, validator seat or vote. <a href="#circulating">Section 19</a></td></tr>
           <tr><td>Network fee<span class="wp-when"><span class="wp-status st-live">Live</span> block 44,650</span></td><td>Exactly 25,000&nbsp;ANTS (0.00025&nbsp;ANET) per signed transfer and per signed DEX, bridge, ANRC-20, <code>.ant</code> and Creator NFT action, and from block 66,000 per signed native burn. <a href="#p2p-transfers">Section 20</a></td></tr>
           <tr><td>Block production<span class="wp-when"><span class="wp-status st-live">Live</span> signatures required from block 44,677</span></td><td>One operator-run producer signs every block; ANET Core followers verify every block. Validators receive fees but do not produce blocks. This is not decentralized consensus. <a href="#consensus">Section 5</a></td></tr>
-          <tr><td>Followers derive the fee recipients<span class="wp-when"><span class="wp-status st-scheduled">Scheduled</span> block 53,000</span></td><td>Every node computes the fee-recipient validator set from sealed blocks (AIP-3). <a href="#governance">Section 28</a></td></tr>
+          <tr><td>Followers derive the fee recipients<span class="wp-when"><span class="wp-status st-live">Live</span> block 53,000</span></td><td>Every node computes the fee-recipient validator set from sealed blocks (AIP-3). On 2 January 2027, 18 wallets were eligible: the 2 bootstrap seats and 16 public ones. <a href="#governance">Section 28</a></td></tr>
           <tr><td>Followers attribute every balance change<span class="wp-when"><span class="wp-status st-scheduled">Scheduled</span> block 58,000</span></td><td>Every balance change must come from a signed, sealed operation; on-chain legacy wallet migrations close (AIP-4). <a href="#migration-wallet">Section 15</a></td></tr>
           <tr><td>Atomic swaps and an open native DEX<span class="wp-when"><span class="wp-status st-scheduled">Scheduled</span> ANET Core 0.10.0, block 60,000</span></td><td>Hash time-locked ANET for cross-chain atomic swaps (AIP-5); any wallet may lock its <em>unlocked</em> ANET in a swap and trade it on the native DEX (AIP-7). Coins still vesting stay out of the DEX. <a href="#dex">Section 23</a></td></tr>
-          <tr><td>P2P market<span class="wp-when"><span class="wp-status st-scheduled">Scheduled</span> opens at block 60,000, website DEX</span></td><td>Any wallet sells its ANET&nbsp;(L1) for USDT, USDC or wANET (BNB Chain), settled as an atomic swap with AnetAtomicSwap v2 on BNB Chain. The buyer pays a 0.25% fee on top, kept only when a trade completes. Coins still vesting sell only to buyers with 1,000 sessions. <a href="#investors">Section 22</a></td></tr>
+          <tr><td>P2P market<span class="wp-when"><span class="wp-status st-scheduled">Scheduled</span> readiness approved 30 December 2026; opens at block 60,000</span></td><td>Any wallet sells its ANET&nbsp;(L1) for USDT or wANET (BNB Chain) on the website DEX or in the ANET Core Wallet app, settled as an atomic swap with AnetAtomicSwap v2 on BNB Chain. USDC, which the contract also accepts, is not offered for new trades because its issuer can upgrade it. The buyer pays a 0.25% fee on top, kept only when a trade completes. Coins still vesting sell only to buyers with 1,000 sessions. The P2P Testnet lets anyone practise the same steps with test tokens. <a href="#investors">Section 22</a></td></tr>
           <tr><td>Retired bootstrap seats<span class="wp-when"><span class="wp-status st-scheduled">Scheduled</span> AIP-8, ANET Core 0.11.0, block 66,000</span></td><td>From block 66,000 the network-fee shares of the two bootstrap seats are paid to the owner's signing wallet <code>ANET467D…9CAA</code>; the seats stay in the validator list but take no new activation credit. Once, in block 66,000, the seat of the owner's own key is burned and the seat of another member's key is moved whole to that member's signing wallet. <a href="#aip8">Section 28</a></td></tr>
           <tr><td>Native burns<span class="wp-when"><span class="wp-status st-scheduled">Scheduled</span> AIP-8, block 66,000</span></td><td>Any wallet can burn its own unlocked ANET with a signed request that pays the network fee. A burn is permanent, and coins still vesting cannot be burned. Cumulative issuance, burns included, never exceeds 21,000,000&nbsp;ANET, so a burn never makes room for new issuance. <a href="#issuance-cap">Sections 9</a> and <a href="#burns">30</a></td></tr>
-          <tr><td>Upgrade to ANET Core 0.11.0<span class="wp-when">Required before block 66,000</span></td><td>AIP-8 is not a soft fork. ANET Core 0.11.0 was released on 20 December 2026 and runs on the producer, the standby and the Mac follower; every other node must run it before block 66,000, expected around early February 2027; the block height, not the date, is what counts. A node on 0.10.x stops at block 65,999 until it is upgraded. The phone node needs A Network app 1.0.143 (build 216), which is built with ANET Core 0.11.0 and awaits store submission. <a href="#anet-core">Section 13</a></td></tr>
+          <tr><td>Upgrade to ANET Core 0.11.0<span class="wp-when">Required before block 66,000</span></td><td>AIP-8 is not a soft fork. ANET Core 0.11.0 was released on 20 December 2026; the producer, the standby and the public testnet run 0.12.3, whose changes after 0.11.0 touch only what the producer seals and shows. Every other node must run 0.11.0 or later before block 66,000, expected around early February 2027; the block height, not the date, is what counts. A node on 0.10.x stops at block 65,999 until it is upgraded. The phone node runs ANET Core 0.11.0 from A Network app 1.0.143: Android has 1.0.146, while the App Store serves 1.0.127 until Apple approves 1.0.145. <a href="#anet-core">Section 13</a></td></tr>
           <tr><td>Bridge<span class="wp-when"><span class="wp-status st-live">Live</span> policy; exports closed</span></td><td>One-way: ANET can leave Layer&nbsp;1 as wANET (BNB Chain); wANET never becomes native ANET. Exports are closed and the vault is paused. <a href="#bridge">Section 25</a></td></tr>
           <tr><td>Reversible bridge for miners<span class="wp-when"><span class="wp-status st-draft">Draft</span> research, no height</span></td><td>A miner could bring back up to what that wallet exported (AIP-6). <a href="#bridge">Section 25</a></td></tr>
           <tr><td>wANET (BNB Chain)<span class="wp-when"><span class="wp-status st-live">Live</span></span></td><td>BEP-20 <code>0x7910…E46A</code>: 21,000,000 fixed, 18 decimals, owner renounced; a separate asset. <a href="#separation">Section 24</a></td></tr>
-          <tr><td>Platforms<span class="wp-when"><span class="wp-status st-built">Built, release pending</span> app 1.0.142 (build 214)</span></td><td>The A Network app mines, holds the Mainnet Wallet, runs the phone node and approves sign-ins and transfers; it has no trading, purchases or minting. The DEX, the P2P market, NFT Identity and PI payments are on the website, signed with ANET Core Wallet or ANET Core. <a href="#platforms">Section 3</a></td></tr>
-          <tr><td>Wallets<span class="wp-when"><span class="wp-status st-live">Live</span> <span class="wp-status st-retired">Migration Wallet retired</span></span></td><td>One Mainnet Wallet per account. App wallets are hosted; ANET Core Wallet and ANET Core are self-custody. The Migration Wallet feature is retired; records are kept read-only and nothing was moved. <a href="#custody">Sections 14</a> and <a href="#migration-wallet">15</a></td></tr>
-          <tr><td>ANET Core Wallet<span class="wp-when"><span class="wp-status st-live">Live</span> extension 1.9.0 in Chrome Web Store review; app 1.4.0 in testing</span></td><td>A Network's self-custody wallet for ANET&nbsp;(L1), the public testnet and 19 EVM networks, as a browser extension and an app for Android and iOS: several accounts, sends, swaps, ANRC-20 tokens and full history. It signs the website's trading, purchases and minting. <a href="#core-wallet">Section 3</a></td></tr>
-          <tr><td>Company service fees<span class="wp-when"><span class="wp-status st-live">Live</span> 26 December 2026</span></td><td>A Network LLC's website and wallets charge service fees from spendable ANET: the ANET Core Wallet fee of 25,000&nbsp;ANTS per send, token transfer, Layer&nbsp;1 swap, P2P lock, <code>.ant</code> registration, Creator NFT publication and ANRC-20 creation or mint, and 0.875% of the input on swaps in ANET Core Wallet. They are rules of the website and the wallets, not consensus rules. <a href="#fees">Section 3</a></td></tr>
-          <tr><td>Public testnet<span class="wp-when"><span class="wp-status st-live">Live</span></span></td><td><code>anet-testnet-1</code> runs the mainnet rules and fees on its own chain id at <code>testnet.a-network.net</code>; its faucet gives 1 test ANET (100,000,000 test ANTS) per address once every 365 days. Test ANET has no value. <a href="#infrastructure">Section 3</a></td></tr>
+          <tr><td>Platforms<span class="wp-when"><span class="wp-status st-live">Live</span> Android app 1.0.146; iPhone app 1.0.145 in Apple's review</span></td><td>The A Network app mines, holds the Mainnet Wallet, runs the phone node and approves sign-ins and transfers; it has no trading, purchases or minting. The DEX, the P2P market, NFT Identity and PI payments are on the website, signed with ANET Core Wallet or ANET Core. <a href="#platforms">Section 3</a></td></tr>
+          <tr><td>Wallets<span class="wp-when"><span class="wp-status st-live">Live</span> <span class="wp-status st-retired">Migration Wallet retired</span></span></td><td>One Mainnet Wallet per account. App wallets are made on the phone from app 1.0.137 and are hosted only while A Network holds a copy of their phrase; ANET Core Wallet and ANET Core are self-custody. The Migration Wallet feature is retired; records are kept read-only and nothing was moved. <a href="#custody">Sections 14</a> and <a href="#migration-wallet">15</a></td></tr>
+          <tr><td>ANET Core Wallet<span class="wp-when"><span class="wp-status st-live">Live</span> extension 1.11.0 on the Chrome Web Store, 1.12.0 in review; app 1.5.0 on Google Play, 1.7.0 in review; iPhone in App Store review</span></td><td>A Network's self-custody wallet for ANET&nbsp;(L1) and 11 EVM networks, with the public testnet and 8 EVM test networks when test networks are shown, as a browser extension and an app for Android and iOS: several accounts, sends, swaps, ANRC-20 tokens, full history and P2P trading. From extension 1.12.0 and app 1.7.0 it opens on All Networks: every network's assets in one list, valued only with verified prices. It signs the website's trading, purchases and minting. <a href="#core-wallet">Section 3</a></td></tr>
+          <tr><td>Company service fees<span class="wp-when"><span class="wp-status st-live">Live</span> 26 December 2026; A Network app from 1.0.145</span></td><td>A Network LLC's website and wallets charge service fees from spendable ANET: the ANET Core Wallet fee of 25,000&nbsp;ANTS per send, token transfer, Layer&nbsp;1 swap, P2P lock, <code>.ant</code> registration, Creator NFT publication and ANRC-20 creation or mint, and 0.875% of the input on swaps in ANET Core Wallet. From version 1.0.145, sends in the A Network app pay the same 25,000&nbsp;ANTS fee. They are rules of the website and the wallets, not consensus rules. <a href="#fees">Section 3</a></td></tr>
+          <tr><td>Public testnet<span class="wp-when"><span class="wp-status st-live">Live</span></span></td><td><code>anet-testnet-1</code> runs the mainnet rules and fees on its own chain id at <code>testnet.a-network.net</code>; its faucet gives 1 test ANET (100,000,000 test ANTS) per address once every 365 days and 1,000 TUSDT, a test ANRC-20 token, per claim. Its blocks also carry post-quantum signatures (AIP-9), and the P2P Testnet practice market pairs it with BNB Smart Chain's testnet. Test assets have no value. <a href="#infrastructure">Section 3</a></td></tr>
           <tr><td>Account identity<span class="wp-when"><span class="wp-status st-live">Live</span></span></td><td>The email address is the permanent identity of an A Network account and cannot be changed. <a href="#mainnet-wallet">Section 16</a></td></tr>
           <tr><td>NFT Identity<span class="wp-when"><span class="wp-status st-live">Live</span></span></td><td>Optional, one per wallet, non-transferable. Paid once on the website: 20&nbsp;PI for accounts registered before 1 January 2027, 00:00&nbsp;UTC, and 40&nbsp;PI for accounts registered from then on; not sold in the mobile apps. Never required to mine or to send, receive or export ANET. <a href="#nft-identity">Section 26</a></td></tr>
           <tr><td>Governance<span class="wp-when"><span class="wp-status st-live">Live</span></span></td><td>One qualified account, one vote (verified email, 100 credited sessions, not banned). Protocol rules change only through an AIP and a new node release. <a href="#governance">Section 28</a></td></tr>
@@ -208,28 +210,35 @@
       <h2>Executive Summary</h2>
       <p>A Network is built from three parts. <strong>Ant Work</strong> is time-based mining in the A Network app: a participant runs six-hour sessions from a phone, with no special hardware and no capital. <strong>A Network Layer&nbsp;1</strong> is a fixed-function blockchain whose native coin is ANET&nbsp;(L1). <strong>ANET Core</strong> is the node and wallet software with which anyone can verify that chain and hold ANET without an A Network account. A separate token on BNB Chain, <strong>wANET (BNB Chain)</strong>, serves external markets and is accounted for separately.</p>
       <p>Native ANET has a hard cap of 21,000,000 and is created only by the mining and activation schedule. There is no founder, developer, private-sale, exchange or administrative allocation and no administrative mint. From block 66,000 (AIP-8) the cap counts every ANET ever issued, burned coins included, so a burn never makes room for new issuance. Mining rewards accrue in the mining ledger as pending entitlements. They reach Layer&nbsp;1 when the account has 1,000 credited sessions and a confirmed Mainnet Wallet, and then unlock over 15 months.</p>
-      <h3>What Version 6.3 establishes</h3>
+      <h3>What Version 6.4 establishes</h3>
       <ul>
-        <li><strong>A company project with company fees.</strong> A Network LLC operates the website and ANET Core Wallet and charges their service fees in spendable ANET: the ANET Core Wallet fee of 25,000&nbsp;ANTS (0.00025&nbsp;ANET) on sends, token transfers, Layer&nbsp;1 swaps, the P2P lock, <code>.ant</code> registration, Creator NFT publication and ANRC-20 creation and minting, paid to <code>ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52</code>, and 0.875% of the input on swaps in the wallet, the rate MetaMask charges. These are rules of the website and the wallets, not consensus rules: Layer&nbsp;1 sees ordinary transfers, and no rule of the chain changes (Section 3).</li>
+        <li><strong>P2P readiness approved.</strong> On 30 December 2026 the owner approved the readiness of the P2P market. Trading opens by itself once the producer and a follower both report block 60,000, and then stays open; refunds are automatic. ANET Core Wallet users trade without an A Network account, on the website and in the wallet app (Section 22).</li>
+        <li><strong>A practice market.</strong> The P2P Testnet lets anyone rehearse a trade on <code>anet-testnet-1</code> and BNB Smart Chain's testnet, with its own keeper, records and sessions and with test tokens from faucets. Nothing on it has value (Sections 3 and 22).</li>
+        <li><strong>All Networks.</strong> ANET Core Wallet 1.12.0 (extension) and 1.7.0 (app) open on one list of every enabled network's assets, valued only with verified prices; test networks stay apart and are never counted (Section 3).</li>
+        <li><strong>The wallet fee in the A Network app.</strong> From app version 1.0.145 a send in the A Network app pays the same 25,000&nbsp;ANTS fee as ANET Core Wallet, from spendable ANET only. Version 6.3 said that sends in the app paid none (Section 3).</li>
+        <li><strong>Post-quantum blocks on the testnet.</strong> Since 27 December 2026 the public testnet requires every block to carry both its ECDSA signature and an SLH-DSA-SHA2-128s (FIPS 205) signature (AIP-9). Mainnet blocks are unchanged (Section 29).</li>
+        <li><strong>Fee recipients derived by every node.</strong> Since block 53,000 (AIP-3) every node computes the fee-recipient validator set from sealed blocks; on 2 January 2027, 18 wallets were eligible (Section 28).</li>
+        <li><strong>Corrections.</strong> The P2P keeper is <code>0x6e4429608626ed21d84bf968e530e235a379a780</code> since its rotation of 19 and 20 December 2026. Since 30 December 2026 the fees set in A Network's own code are paid to the company treasury <code>0x4F7219FB43289DFB58CEe363DED15CeD19670A91</code>; the fees fixed in AnetFeeRouter and AnetAtomicSwap v2 still go to the EVM Reserve Treasury (Sections 3 and 22).</li>
+        <li><strong>A company project with company fees.</strong> A Network LLC operates the website and ANET Core Wallet and charges their service fees in spendable ANET: the ANET Core Wallet fee of 25,000&nbsp;ANTS (0.00025&nbsp;ANET) on sends, token transfers, Layer&nbsp;1 swaps, the P2P lock, <code>.ant</code> registration, Creator NFT publication and ANRC-20 creation and minting, paid to <code>ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52</code> (from app version 1.0.145 also on sends in the A Network app), and 0.875% of the input on swaps in the wallet, the rate MetaMask charges. These are rules of the website and the wallets, not consensus rules: Layer&nbsp;1 sees ordinary transfers, and no rule of the chain changes (Section 3).</li>
         <li><strong>Spendable ANET by default.</strong> The website and ANET Core Wallet operate with spendable (unlocked) ANET. Vesting ANET moves only by transfer to a wallet with 1,000 sessions, in the A Network app or ANET Core (AIP-2, Section 18), so it never pays a company fee (Section 3).</li>
-        <li><strong>ANET Core Wallet.</strong> A Network's self-custody wallet runs as a browser extension and as an app for Android and iOS: ANET&nbsp;(L1), the public testnet and 19 EVM networks, several accounts as in MetaMask, swaps, ANRC-20 tokens and the full history of each network (Sections 3 and 12).</li>
-        <li><strong>Infrastructure.</strong> A read-only RPC relay, <code>rpc.a-network.net</code>, serves the wallet's EVM networks through a paid provider; the public testnet <code>anet-testnet-1</code> runs the mainnet rules and fees, and its faucet gives 1 test ANET per address once a year (Section 3).</li>
+        <li><strong>ANET Core Wallet.</strong> A Network's self-custody wallet runs as a browser extension and as an app for Android and iOS: ANET&nbsp;(L1) and 11 EVM networks, with the public testnet and 8 EVM test networks when test networks are shown, several accounts as in MetaMask, swaps, ANRC-20 tokens, P2P trading and the full history of each network (Sections 3 and 12).</li>
+        <li><strong>Infrastructure.</strong> A read-only RPC relay, <code>rpc.a-network.net</code>, serves the wallet's EVM networks through a paid provider; the public testnet <code>anet-testnet-1</code> runs the mainnet rules and fees, and its faucet gives 1 test ANET per address once a year and 1,000 TUSDT per claim; the P2P Testnet has faucets for BNB Smart Chain test tokens (Section 3).</li>
         <li><strong>Retired bootstrap seats.</strong> The two bootstrap validator seats are legacy addresses that can never sign. From block 66,000 (AIP-8, approved by the owner on 20 December 2026) their network-fee shares are paid to the owner's signing wallet. In that block, once, the seat of the owner's own key is burned and the seat of another member's key is moved whole to that member's signing wallet, in records that every node rebuilds and requires (Section 28).</li>
         <li><strong>Native burns, and a cap that burns never reopen.</strong> From block 66,000 any wallet can burn its own unlocked ANET with a signed request that pays the network fee. Burned ANET never returns, and cumulative issuance, burns included, never exceeds 21,000,000&nbsp;ANET (Sections 9 and 30).</li>
-        <li><strong>A mandatory upgrade.</strong> AIP-8 is not a soft fork: every node, the phone node in the A Network app included, must run ANET Core 0.11.0 before block 66,000. The release came out on 20 December 2026, and the producer has run it since that day (Section 13).</li>
-        <li><strong>What AIP-8 cannot burn.</strong> AIP-8 burns only what the owner's own key controls. The 251.89021715&nbsp;ANET of legacy-era issuance stays in the fixed history, and the coins of it held under keys the owner does not hold cannot be burned by the protocol. After block 66,000 the owner plans to unwrap the wANET&nbsp;(L1) of the owner's signing wallet and burn that wallet's legacy-era ANET with signed native burns (Section 30).</li>
+        <li><strong>A mandatory upgrade.</strong> AIP-8 is not a soft fork: every node, the phone node in the A Network app included, must run ANET Core 0.11.0 before block 66,000. The release came out on 20 December 2026, and the producer has run it since that day. Android phones have it from A Network app 1.0.143; iPhones get it with 1.0.145, which awaits Apple's review (Section 13).</li>
+        <li><strong>What AIP-8 cannot burn.</strong> AIP-8 burns only what the owner's own key controls. The 251.89021715&nbsp;ANET of legacy-era issuance stays in the fixed history, and the coins of it held under keys the owner does not hold cannot be burned by the protocol. After block 66,000 the owner commits to burn the 102.29924836&nbsp;ANET of the owner's signing wallet, whose wANET&nbsp;(L1) was swapped back to ANET on 21 December 2026, with signed native burns (Section 30).</li>
         <li><strong>Each platform has one role.</strong> The A Network app mines, holds the Mainnet Wallet, runs the phone node and approves sign-ins and transfers. Buying, selling, swapping, paying and minting are website services, signed with ANET Core Wallet or ANET Core (Section 3).</li>
         <li><strong>Wallets are confirmed before activation.</strong> Accounts whose Mainnet Wallet is not confirmed are held: Layer&nbsp;1 does not activate their mining rewards or count them as validators until the wallet is confirmed in the app. Sessions are kept and nothing is lost (Section 15).</li>
         <li><strong>Mining restrictions apply to mining rewards, not to ownership.</strong> Since block 48,000 (AIP-2) any wallet, including a wallet with no mining sessions such as a new ANET Core wallet, can receive, hold and send unlocked ANET. Nobody can bypass the restrictions on their own mining rewards: the 1,000-session activation rule and the vesting schedule apply to every miner, and owning more wallets gives no extra mining rights.</li>
         <li><strong>One Mainnet Wallet per account.</strong> The separate Migration Wallet feature is retired. Its records are kept read-only, no funds were moved and no keys were deleted. The email address is the permanent identity of an account.</li>
-        <li><strong>Custody stated exactly.</strong> App wallets are hosted; ANET Core and ANET Core Wallet are self-custody. Importing an app recovery phrase into ANET Core does not create exclusive self-custody; Section 14 gives the path that does.</li>
-        <li><strong>Transfers and trading kept apart.</strong> A native P2P transfer is a signed Layer&nbsp;1 transaction and is live. P2P trading is an exchange between two parties: hash time-locked ANET for atomic swaps (AIP-5) and a native DEX open to the unlocked ANET of any wallet (AIP-7) are scheduled for block 60,000 (ANET Core 0.10.0), the P2P market that uses them opens at that block, and off-chain fiat payments are never trustless.</li>
+        <li><strong>Custody stated exactly.</strong> From app 1.0.137 new app wallets are made on the phone, and any account can remove A Network's copies of its phrase; an app wallet is hosted only while such a copy exists. ANET Core and ANET Core Wallet are self-custody. Importing an app recovery phrase into ANET Core does not create exclusive self-custody; Section 14 gives the path that does.</li>
+        <li><strong>Transfers and trading kept apart.</strong> A native P2P transfer is a signed Layer&nbsp;1 transaction and is live. P2P trading is an exchange between two parties: hash time-locked ANET for atomic swaps (AIP-5) and a native DEX open to the unlocked ANET of any wallet (AIP-7) are scheduled for block 60,000 (ANET Core 0.10.0), the P2P market that uses them opens at that block (its readiness was approved on 30 December 2026), and off-chain fiat payments are never trustless.</li>
         <li><strong>Tokenomics in the open.</strong> Vector charts of the native allocation, the separate wANET allocation and the emission schedule, with supply categories that add up to the cap.</li>
         <li><strong>Consensus as it is.</strong> One operator-run producer signs every block and independent followers verify every block. A Network is not yet decentralized at the consensus layer, and this paper says so.</li>
       </ul>
       <h3>What does not change</h3>
       <p>The 21,000,000&nbsp;ANET cap, no native premine and no native founder allocation, issuance only by mining, 1&nbsp;ANET = 100,000,000&nbsp;ANTS, the issuance and halving schedule, six-hour sessions, the 1,000-session rule, the Genesis Unlock, the vesting schedule, the 25,000&nbsp;ANTS network fee, the one-way bridge, the separation of ANET from wANET, the activation heights 48,000, 53,000, 58,000 and 60,000, and every existing balance except the two bootstrap seats that AIP-8 retires at block 66,000. Bridging and fees create no ANET, and burns make no room for new issuance.</p>
-      <div class="notice warn"><div class="notice-icon">Today</div><div class="notice-body"><strong>Little native ANET exists yet</strong>At block 49,912 no wallet had yet reached 1,000 credited sessions, so no mined ANET had been activated on Layer&nbsp;1. The 251.89021715&nbsp;ANET on Layer&nbsp;1 entered before the issuance checkpoint and is itemized in <a href="#reserves">Section 30</a>. Mined coins unlock no earlier than six months after a wallet's first activation, so unlocked mined ANET cannot exist before mid-June 2027. Outside buyers can only buy from willing holders. Nothing in this paper is an offer to sell ANET or a forecast of its price.</div></div>
+      <div class="notice warn"><div class="notice-icon">Today</div><div class="notice-body"><strong>Little native ANET exists yet</strong>At block 54,868 (2 January 2027) 98.84&nbsp;ANET of mining rewards had been activated on Layer&nbsp;1, all of it still vesting, next to the 251.89021715&nbsp;ANET that entered before the issuance checkpoint and is itemized in <a href="#reserves">Section 30</a>. Mined coins unlock no earlier than six months after a wallet's first activation, so unlocked mined ANET cannot exist before mid-June 2027. Outside buyers can only buy from willing holders. Nothing in this paper is an offer to sell ANET or a forecast of its price.</div></div>
     </section>
 
     <section class="wp-section" id="vision">
@@ -315,10 +324,11 @@
       <p>ANET Core Wallet is A Network's self-custody wallet, offered by A Network LLC as a browser extension on the Chrome Web Store and as an app for Android and iOS (<code>com.anetwork.wallet</code>) that runs the same wallet. Keys are created or imported on the device and stored there encrypted (Section 12); A Network never receives them.</p>
       <ul>
         <li><strong>Networks.</strong> ANET&nbsp;(L1); the public testnet <code>anet-testnet-1</code> when test networks are shown; and 19 EVM networks: BNB Smart Chain, Ethereum, Base, Arbitrum One, OP Mainnet, Polygon, Linea, Avalanche C-Chain, zkSync Era, Monad and Sei, and eight of their test networks. One recovery phrase gives the ANET address and one EVM address for all of them.</li>
+        <li><strong>All Networks.</strong> From extension 1.12.0 and app 1.7.0 the wallet opens on one list of every enabled network's assets, with each network's name, the quantity and a US dollar value only where a verified price exists; ANET has none yet. Test networks are listed apart and never counted in the total. Assets and networks can be searched, hidden, pinned, sorted and turned off, and zero balances are hidden by default. Balances are kept for 90 seconds and read with one request per EVM network.</li>
         <li><strong>Accounts.</strong> The wallet is Account&nbsp;1. More accounts are derived from its recovery phrase (<code>m/44'/60'/0'/0/1</code>, <code>/2</code> and so on, one key for ANET and the EVM networks) or imported by another recovery phrase or private key, encrypted with the wallet's password. A website sees only the accounts the user connected it with.</li>
-        <li><strong>Swaps.</strong> On Layer&nbsp;1 through the native DEX pools; on BNB Smart Chain through AnetFeeRouter; on Ethereum, Base, Arbitrum One, OP Mainnet, Polygon, Linea, Avalanche C-Chain and Monad through KyberSwap, whose quote is used only when it pays exactly the 0.875% fee to the EVM Reserve Treasury inside the swap. A failed swap pays no fee.</li>
+        <li><strong>Swaps.</strong> On Layer&nbsp;1 through the native DEX pools; on BNB Smart Chain through AnetFeeRouter; on Ethereum, Base, Arbitrum One, OP Mainnet, Polygon, Linea, Avalanche C-Chain and Monad through KyberSwap, whose quote is used only when it pays exactly the 0.875% fee to A Network's company treasury inside the swap. A failed swap pays no fee.</li>
         <li><strong>History.</strong> The history of each EVM network is read through A Network's RPC relay with the public address only; Layer&nbsp;1 history comes from the node.</li>
-        <li><strong>Company fees.</strong> The ANET Core Wallet fee is a second Layer&nbsp;1 transfer of 25,000&nbsp;ANTS to <code>ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52</code>, with its own network fee and a memo naming what it paid for, signed only after Layer&nbsp;1 accepts the action it pays for and paid from spendable ANET. A wallet whose spendable ANET does not cover it and both network fees acts without it. Sends in the A Network app and in ANET Core pay no wallet fee.</li>
+        <li><strong>Company fees.</strong> The ANET Core Wallet fee is a second Layer&nbsp;1 transfer of 25,000&nbsp;ANTS to <code>ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52</code>, with its own network fee and a memo naming what it paid for, signed only after Layer&nbsp;1 accepts the action it pays for and paid from spendable ANET. A wallet whose spendable ANET does not cover it and both network fees acts without it. From version 1.0.145, sends in the A Network app pay the same fee, from spendable ANET only; ANET Core, the node's command-line wallet, charges none.</li>
       </ul>
       <h3 id="infrastructure">Infrastructure</h3>
       <div class="table-scroll">
@@ -326,7 +336,8 @@
         <thead><tr><th>Service</th><th>Role</th></tr></thead>
         <tbody>
           <tr><td>RPC relay (<code>rpc.a-network.net</code>)</td><td>Serves BNB Smart Chain, Ethereum, Solana and the wallet's EVM networks through a paid provider, Ankr, whose key stays on the relay, works only from the relay's servers and is rate limited. Read-only methods and the transactions a wallet signed itself; requests are not logged. Wallets fall back to public endpoints</td></tr>
-          <tr><td>Public testnet (<code>testnet.a-network.net</code>)</td><td><code>anet-testnet-1</code>: the mainnet rules, the network fee and the wallet fee on a separate chain id, explored on AnetScan. Its faucet, also in ANET Core Wallet, gives 1 test ANET (100,000,000 test ANTS) per address once every 365 days. Test ANET has no value, and every signature names its chain, so nothing signed on one network is valid on the other</td></tr>
+          <tr><td>Public testnet (<code>testnet.a-network.net</code>)</td><td><code>anet-testnet-1</code>: the mainnet rules, the network fee and the wallet fee on a separate chain id, explored on AnetScan. Its faucet, also in ANET Core Wallet, gives 1 test ANET (100,000,000 test ANTS) per address once every 365 days and 1,000 TUSDT, a test ANRC-20 token, per claim. Since 27 December 2026 its blocks also carry SLH-DSA signatures (AIP-9). Test assets have no value, and every signature names its chain, so nothing signed on one network is valid on the other</td></tr>
+          <tr><td>P2P Testnet (<code>api.a-network.net/p2p-testnet</code>)</td><td>The P2P practice market on <code>anet-testnet-1</code> and BNB Smart Chain's testnet (chain 97), with its own keeper, records and sign-in sessions and a minimum of 0.01 tUSDT. Its faucet sends 1,000 tUSDT and 100 twANET per claim, and 0.002 tBNB for gas only to a wallet holding less than 0.001, once a day per wallet. Test tokens have no value</td></tr>
           <tr><td>Swap routing (KyberSwap API)</td><td>Quotes and builds the swaps of ANET Core Wallet on eight EVM networks; the wallet checks the fee, the router and the amounts before anything is signed</td></tr>
         </tbody>
       </table>
@@ -340,7 +351,8 @@
           <tr><td>AnetBridgeVault (BNB Chain)</td><td><code>0x31438362a7667ce5559500023D025c7c14168B49</code></td><td>Releases wANET only against ANET burned on Layer&nbsp;1; paused (Section 25)</td></tr>
           <tr><td>AnetAtomicSwap v2 (BNB Chain)</td><td><code>0x674b4843193178e9b449aebdddd86b43eab763a5</code></td><td>Holds the buyer's payment in a P2P trade until the swap is claimed or refunded; takes the 0.25% P2P fee (Section 22)</td></tr>
           <tr><td>AnetFeeRouter (BNB Chain)</td><td><code>0x3eb86b47c570773f55476432ac8fdf9ec9cc9774</code></td><td>Takes the DEX interface fee inside the swap transaction (Section 23)</td></tr>
-          <tr><td>EVM Reserve Treasury</td><td><code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code></td><td>Receives the DEX interface fee and the P2P fee</td></tr>
+          <tr><td>EVM Reserve Treasury</td><td><code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code></td><td>Receives the fees fixed in AnetFeeRouter (the DEX fee on BNB Chain) and in AnetAtomicSwap v2 (the P2P fee)</td></tr>
+          <tr><td>Company treasury (EVM networks)</td><td><code>0x4F7219FB43289DFB58CEe363DED15CeD19670A91</code></td><td>A Network LLC's revenue address since 30 December 2026: receives the fees set in A Network's own code, the swap fee of ANET Core Wallet through KyberSwap, the DEX fee on Ethereum and on Rango routes</td></tr>
           <tr><td>Pi Mainnet receiving wallet</td><td><code>GCXTRFKVR6M4YCALE2IZABF6BUT22IXECK2GKTOMVCC2C5IIXTXEH5N5</code></td><td>Receives NFT Identity and badge payments in PI</td></tr>
           <tr><td>AnetAtomicSwap v1 (BNB Chain)</td><td><code>0xe3a4898d6a0e92e9f3c1017ed8874e565340d3e5</code></td><td><span class="wp-status st-retired">Retired</span> Deployed on 19 December 2026 without a fee and never used; superseded by v2</td></tr>
         </tbody>
@@ -352,10 +364,10 @@
         <thead><tr><th>Fee</th><th>Where</th><th>Amount</th><th>Paid to</th></tr></thead>
         <tbody>
           <tr><td>Network fee</td><td>Layer&nbsp;1: every signed transfer and action, from any wallet</td><td>25,000&nbsp;ANTS (0.00025&nbsp;ANET)</td><td>The block's fee-recipient validators (Section 20)</td></tr>
-          <tr><td>DEX interface fee</td><td>Website DEX, Trade tab</td><td>0.875% of the input on BNB Chain and Ethereum; 0.87% of the output on Solana</td><td>EVM Reserve Treasury; on Solana the Solana treasury (Section 23)</td></tr>
-          <tr><td>ANET Core Wallet fee</td><td>ANET Core Wallet: ANET sends, ANRC-20 transfers and Layer&nbsp;1 swaps. Website, signed with it: the P2P lock, <code>.ant</code> registration, Creator NFT publication, ANRC-20 creation and mint</td><td>25,000&nbsp;ANTS (0.00025&nbsp;ANET) per action, from spendable ANET, as its own transfer with its own network fee</td><td>A Network's wallet-fee address <code>ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52</code> (Section 3)</td></tr>
-          <tr><td>Swap fee in ANET Core Wallet</td><td>ANET Core Wallet, Swap on BNB Smart Chain, Ethereum, Base, Arbitrum One, OP Mainnet, Polygon, Linea, Avalanche C-Chain and Monad</td><td>0.875% of the input, inside the swap</td><td>EVM Reserve Treasury (Section 3)</td></tr>
-          <tr><td>P2P fee</td><td>Website DEX, P2P tab</td><td>0.25% of the payment, paid by the buyer on top of the price</td><td>EVM Reserve Treasury, through AnetAtomicSwap v2 (Section 22)</td></tr>
+          <tr><td>DEX interface fee</td><td>Website DEX, Trade tab</td><td>0.875% of the input on BNB Chain and Ethereum; 0.87% of the output on Solana</td><td>BNB Chain: the EVM Reserve Treasury, through AnetFeeRouter; Ethereum: the company treasury; Solana: the Solana treasury (Section 23)</td></tr>
+          <tr><td>ANET Core Wallet fee</td><td>ANET Core Wallet: ANET sends, ANRC-20 transfers and Layer&nbsp;1 swaps. Website, signed with it: the P2P lock, <code>.ant</code> registration, Creator NFT publication, ANRC-20 creation and mint. A Network app, from version 1.0.145: sends</td><td>25,000&nbsp;ANTS (0.00025&nbsp;ANET) per action, from spendable ANET, as its own transfer with its own network fee</td><td>A Network's wallet-fee address <code>ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52</code> (Section 3)</td></tr>
+          <tr><td>Swap fee in ANET Core Wallet</td><td>ANET Core Wallet, Swap on BNB Smart Chain, Ethereum, Base, Arbitrum One, OP Mainnet, Polygon, Linea, Avalanche C-Chain and Monad</td><td>0.875% of the input, inside the swap</td><td>BNB Smart Chain: the EVM Reserve Treasury, through AnetFeeRouter; the other networks: the company treasury (Section 3)</td></tr>
+          <tr><td>P2P fee</td><td>Website DEX, P2P tab, and the ANET Core Wallet app</td><td>0.25% of the payment, paid by the buyer on top of the price</td><td>EVM Reserve Treasury, through AnetAtomicSwap v2 (Section 22)</td></tr>
           <tr><td>NFT Identity</td><td>Website, NFT Identity portal</td><td>20 or 40&nbsp;PI, once (Section 26)</td><td>Pi Mainnet receiving wallet</td></tr>
           <tr><td>Profile badges</td><td>Website, NFT Identity portal</td><td>Blue 5&nbsp;PI and Gold 10&nbsp;PI per 30 days</td><td>Pi Mainnet receiving wallet</td></tr>
         </tbody>
@@ -383,7 +395,7 @@
       
       <text x="320.0" y="34.0" font-size="22" font-weight="700" fill="#0b1220" text-anchor="middle">How the parts fit together (Version 6.0)</text>
       <rect x="16" y="56" width="608" height="128" rx="18" fill="#f8f9fb" stroke="#e3e7ee" stroke-width="1.5"/>
-      <text x="32.0" y="80.0" font-size="12" font-weight="700" fill="#5b6476" text-anchor="start">WALLETS: every transfer and action is signed by its wallet</text>
+      <text x="32.0" y="80.0" font-size="13" font-weight="700" fill="#5b6476" text-anchor="start">WALLETS: every transfer and action is signed by its wallet</text>
       <rect x="28" y="92" width="186" height="80" rx="14" fill="#ffffff" stroke="#e3e7ee" stroke-width="1.5"/>
       <text x="121.0" y="116.0" font-size="15" font-weight="700" fill="#0b1220" text-anchor="middle">A Network app</text>
       <text x="121.0" y="136.0" font-size="13" font-weight="400" fill="#5b6476" text-anchor="middle">hosted wallet</text>
@@ -407,14 +419,15 @@
       <text x="473.0" y="312.0" font-size="13" font-weight="400" fill="#5b6476" text-anchor="middle">signs every block (from 44,677)</text>
       <text x="473.0" y="330.0" font-size="13" font-weight="400" fill="#5b6476" text-anchor="middle">standby; successor key offline</text>
       <line x1="121" y1="184" x2="121.0" y2="248.0" stroke="#5b6476" stroke-width="2"/><path d="M121.0 248.0 L117.1 238.8 L124.9 238.8 Z" fill="#5b6476"/>
-      <text x="130.0" y="222.0" font-size="12" font-weight="500" fill="#5b6476" text-anchor="start">sessions</text>
+      <text x="130.0" y="222.0" font-size="13" font-weight="500" fill="#5b6476" text-anchor="start">sessions</text>
       <line x1="473" y1="184" x2="473.0" y2="248.0" stroke="#5b6476" stroke-width="2"/><path d="M473.0 248.0 L469.1 238.8 L476.9 238.8 Z" fill="#5b6476"/>
-      <text x="482.0" y="214.0" font-size="12" font-weight="500" fill="#5b6476" text-anchor="start">signed transfers</text>
-      <text x="482.0" y="230.0" font-size="12" font-weight="500" fill="#5b6476" text-anchor="start">and actions</text>
+      <text x="482.0" y="214.0" font-size="13" font-weight="500" fill="#5b6476" text-anchor="start">signed transfers</text>
+      <text x="482.0" y="230.0" font-size="13" font-weight="500" fill="#5b6476" text-anchor="start">and actions</text>
       <line x1="274" y1="302" x2="328.0" y2="302.0" stroke="#b54708" stroke-width="2"/><path d="M328.0 302.0 L318.8 305.9 L318.8 298.1 Z" fill="#b54708"/>
-      <text x="301.0" y="290.0" font-size="11" font-weight="600" fill="#b54708" text-anchor="middle">activation</text>
-      <text x="301.0" y="320.0" font-size="11" font-weight="600" fill="#b54708" text-anchor="middle">≥ 1,000</text>
-      <text x="24.0" y="406.0" font-size="12" font-weight="700" fill="#5b6476" text-anchor="start">LAYER 1 NETWORK (anet-private-mainnet-1)</text>
+      <text x="301.0" y="290.0" font-size="13" font-weight="600" fill="#b54708" text-anchor="middle">activation</text>
+      <text x="301.0" y="320.0" font-size="13" font-weight="600" fill="#b54708" text-anchor="middle">≥ 1,000</text>
+      <text x="24.0" y="406.0" font-size="13" font-weight="700" fill="#5b6476" text-anchor="start">LAYER 1 NETWORK</text>
+      <text x="564.0" y="406.0" font-size="13" font-weight="600" fill="#5b6476" text-anchor="end">anet-private-mainnet-1</text>
       <rect x="24" y="416" width="236" height="104" rx="14" fill="#ecfdf3" stroke="#abefc6" stroke-width="1.5"/>
       <text x="142.0" y="440.0" font-size="15" font-weight="700" fill="#067647" text-anchor="middle">ANET Core followers</text>
       <text x="142.0" y="460.0" font-size="13" font-weight="400" fill="#5b6476" text-anchor="middle">verify every block</text>
@@ -430,8 +443,8 @@
       <text x="494.0" y="478.0" font-size="13" font-weight="400" fill="#5b6476" text-anchor="middle">only</text>
       <line x1="400" y1="354" x2="160.0" y2="414.0" stroke="#1d4ed8" stroke-width="2"/><path d="M160.0 414.0 L168.0 408.0 L169.9 415.5 Z" fill="#1d4ed8"/>
       <line x1="400" y1="354" x2="342.0" y2="414.0" stroke="#1d4ed8" stroke-width="2"/><path d="M342.0 414.0 L345.6 404.7 L351.2 410.1 Z" fill="#1d4ed8"/>
-      <text x="250.0" y="378.0" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">signed blocks</text>
-      <text x="24.0" y="588.0" font-size="12" font-weight="700" fill="#5b6476" text-anchor="start">BNB CHAIN: a separate asset with separate accounting</text>
+      <text x="250.0" y="378.0" font-size="13" font-weight="600" fill="#1d4ed8" text-anchor="middle">signed blocks</text>
+      <text x="24.0" y="588.0" font-size="13" font-weight="700" fill="#5b6476" text-anchor="start">BNB CHAIN: a separate asset with separate accounting</text>
       <rect x="24" y="598" width="262" height="120" rx="14" fill="#fffaeb" stroke="#fedf89" stroke-width="1.5"/>
       <text x="155.0" y="622.0" font-size="15" font-weight="700" fill="#b54708" text-anchor="middle">wANET (BNB Chain)</text>
       <text x="155.0" y="642.0" font-size="13" font-weight="400" fill="#5b6476" text-anchor="middle">BEP-20 0x7910…E46A</text>
@@ -443,9 +456,9 @@
       <text x="479.0" y="660.0" font-size="13" font-weight="400" fill="#5b6476" text-anchor="middle">releases wANET only for ANET</text>
       <text x="479.0" y="678.0" font-size="13" font-weight="400" fill="#5b6476" text-anchor="middle">burned on Layer 1</text>
       <line x1="342" y1="658" x2="288.0" y2="658.0" stroke="#b54708" stroke-width="2"/><path d="M288.0 658.0 L297.2 654.1 L297.2 661.9 Z" fill="#b54708"/>
-      <text x="315.0" y="648.0" font-size="11" font-weight="600" fill="#b54708" text-anchor="middle">release</text>
+      <text x="315.0" y="648.0" font-size="13" font-weight="600" fill="#b54708" text-anchor="middle">release</text>
       <line x1="592" y1="354" x2="592.0" y2="596.0" stroke="#b54708" stroke-width="2" stroke-dasharray="6 4"/><path d="M592.0 596.0 L588.1 586.8 L595.9 586.8 Z" fill="#b54708"/>
-      <text x="606" y="476" font-size="12" font-weight="600" fill="#b54708" text-anchor="middle" transform="rotate(-90 606 476)">export: one-way, closed today</text>
+      <text x="606" y="476" font-size="13" font-weight="600" fill="#b54708" text-anchor="middle" transform="rotate(-90 606 476)">export: one-way, closed today</text>
       <text x="320.0" y="746.0" font-size="13" font-weight="500" fill="#5b6476" text-anchor="middle">No path leads from wANET (BNB Chain) back to native ANET (L1).</text>
       </svg>
       <figcaption>Figure 1. How the parts fit together. Wallets sign; one producer seals and signs blocks; ANET Core followers verify every block; the mining backend supplies activation credits; on BNB Chain, wANET is a separate asset and the bridge is one-way. The roles of the app, the website, ANET Core and the BNB Chain contracts are in Section 3. File: <a href="whitepaper-v6.0-architecture.svg">whitepaper-v6.0-architecture.svg</a>.</figcaption>
@@ -754,21 +767,21 @@ else:
       <line x1="93.5" y1="118.9" x2="93.5" y2="155.9" stroke="#5b6476" stroke-width="3"/>
       <circle cx="93.5" cy="118.9" r="4" fill="#5b6476"/>
       <text x="104.0" y="123.9" font-size="13" font-weight="500" fill="#5b6476" text-anchor="start">Launch tranche: first 500,000 sessions at 4,882,812 ANTS (completed)</text>
-      <text x="156.8" y="164.5" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">65,536</text>
-      <text x="208.6" y="182.0" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">16,384</text>
-      <text x="260.4" y="199.6" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">4,096</text>
-      <text x="415.8" y="252.3" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">64</text>
-      <text x="571.2" y="305.0" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="middle">1</text>
+      <text x="156.8" y="164.5" font-size="13" font-weight="600" fill="#1d4ed8" text-anchor="middle">65,536</text>
+      <text x="208.6" y="182.0" font-size="13" font-weight="600" fill="#1d4ed8" text-anchor="middle">16,384</text>
+      <text x="260.4" y="199.6" font-size="13" font-weight="600" fill="#1d4ed8" text-anchor="middle">4,096</text>
+      <text x="415.8" y="252.3" font-size="13" font-weight="600" fill="#1d4ed8" text-anchor="middle">64</text>
+      <text x="571.2" y="305.0" font-size="13" font-weight="600" fill="#1d4ed8" text-anchor="middle">1</text>
       <line x1="92" y1="112" x2="92" y2="330" stroke="#e3e7ee" stroke-width="1.5"/>
       <line x1="92" y1="330" x2="610" y2="330" stroke="#e3e7ee" stroke-width="1.5"/>
-      <text x="610.0" y="350.0" font-size="12" font-weight="600" fill="#1d4ed8" text-anchor="end">Reward 0 from stage 19 (76,000,500,000 sessions)</text>
+      <text x="610.0" y="350.0" font-size="13" font-weight="600" fill="#1d4ed8" text-anchor="end">Reward 0 from stage 19 (76,000,500,000 sessions)</text>
       <path d="M92.68 152.91 l-6 -11 h12 Z" fill="#067647"/>
       <line x1="99.18" y1="147.91" x2="290" y2="147.91" stroke="#067647" stroke-width="1.2"/>
       <rect x="290" y="130" width="316" height="84" rx="10" fill="#ecfdf3" stroke="#067647" stroke-width="1"/>
       <text x="302.0" y="152.0" font-size="14" font-weight="700" fill="#067647" text-anchor="start">You are here: 28,244,407 sessions</text>
       <text x="302.0" y="171.0" font-size="13" font-weight="500" fill="#0b1220" text-anchor="start">Stage 0 · 262,144 ANTS per session</text>
       <text x="302.0" y="189.0" font-size="13" font-weight="500" fill="#0b1220" text-anchor="start">First halving at 4,000,500,000 sessions</text>
-      <text x="302.0" y="206.0" font-size="12" font-weight="400" fill="#5b6476" text-anchor="start">Block 49,912 · 19 Dec 2026 · /stats/investor</text>
+      <text x="302.0" y="206.0" font-size="13" font-weight="400" fill="#5b6476" text-anchor="start">Block 49,912 · 19 Dec 2026 · /stats/investor</text>
       <text x="92.0" y="416.0" font-size="15" font-weight="700" fill="#0b1220" text-anchor="start">Cumulative issuance capacity (ANET)</text>
       <line x1="92" y1="612.0" x2="610" y2="612.0" stroke="#eef1f5" stroke-width="1"/>
       <text x="84.0" y="617.0" font-size="13" font-weight="400" fill="#5b6476" text-anchor="end">0</text>
@@ -786,11 +799,11 @@ else:
       <text x="610.0" y="424.0" font-size="13" font-weight="600" fill="#b42318" text-anchor="end">Hard cap 21,000,000 ANET</text>
       <text x="610.0" y="454.0" font-size="13" font-weight="600" fill="#1d4ed8" text-anchor="end">Schedule total 20,995,894.06 ANET</text>
       <circle cx="117.90" cy="521.91" r="3.5" fill="#2f6bff"/>
-      <text x="125.9" y="539.9" font-size="12" font-weight="500" fill="#5b6476" text-anchor="start">10,510,174.06</text>
+      <text x="125.9" y="539.9" font-size="13" font-weight="500" fill="#5b6476" text-anchor="start">10,510,174.06</text>
       <circle cx="143.80" cy="476.97" r="3.5" fill="#2f6bff"/>
-      <text x="151.8" y="495.0" font-size="12" font-weight="500" fill="#5b6476" text-anchor="start">15,753,054.06</text>
+      <text x="151.8" y="495.0" font-size="13" font-weight="500" fill="#5b6476" text-anchor="start">15,753,054.06</text>
       <circle cx="169.70" cy="454.50" r="3.5" fill="#2f6bff"/>
-      <text x="177.7" y="472.5" font-size="12" font-weight="500" fill="#5b6476" text-anchor="start">18,374,494.06</text>
+      <text x="177.7" y="472.5" font-size="13" font-weight="500" fill="#5b6476" text-anchor="start">18,374,494.06</text>
       <line x1="92" y1="432" x2="92" y2="612" stroke="#e3e7ee" stroke-width="1.5"/>
       <line x1="92" y1="612" x2="610" y2="612" stroke="#e3e7ee" stroke-width="1.5"/>
       <line x1="92.0" y1="330" x2="92.0" y2="334" stroke="#5b6476" stroke-width="1"/>
@@ -959,19 +972,21 @@ else:
     <section class="wp-section" id="custody">
       <div class="section-label">Section 14</div>
       <h2>Self-Custody and Hosted Wallets</h2>
-      <h3>App wallets are hosted</h3>
-      <p>When the A Network app creates a wallet, A Network's server generates the recovery phrase, shows it to the user and keeps encrypted copies: one under a server key, used to restore the wallet and recognize its addresses, and one under a key derived from the wallet PIN. After the user enters the wallet PIN in the app, A Network can sign the account-wallet actions the user approves there. A Network can therefore technically sign for app wallets. Some accounts keep their phrase only on their device. The app wallet is a convenient hosted wallet, not an exclusively self-custodied one.</p>
+      <h3>App wallets: made on the phone, hosted while a server copy exists</h3>
+      <p>Wallets created in A Network app version 1.0.137 or later are created on the phone: A Network receives the wallet address and a signature from it, never the recovery phrase. When an earlier app version created a wallet, A Network's server generated the recovery phrase, showed it to the user and kept encrypted copies: one under a server key, used to restore the wallet and recognize its addresses, and one under a key derived from the wallet PIN. While such copies exist, A Network can technically sign for the wallet after the user enters the wallet PIN in the app, so that wallet is a convenient hosted wallet, not an exclusively self-custodied one. The App Store serves app 1.0.127 until Apple approves 1.0.145, so a wallet created on an iPhone today is still made the earlier way.</p>
+      <p><strong>Remove server copy.</strong> In the app (More, then Remove server copy), after confirming words from its recovery phrase, an account can have A Network delete every copy of the phrase it holds. This cannot be undone: A Network can no longer show or recover the phrase, and only the user's devices and written phrase restore the wallet. No ANET moves. Database backups made before the removal keep the encrypted copies until the hosting provider's backup schedule deletes them.</p>
       <h3>ANET Core and the extension are self-custody</h3>
       <p>Keys created in ANET Core or ANET Core Wallet are generated on the user's device, encrypted there and never sent to A Network.</p>
-      <div class="notice warn"><div class="notice-icon">Important</div><div class="notice-body"><strong>Importing an app phrase is not self-custody</strong>Importing the app's recovery phrase into ANET Core or the extension makes a second copy of the same key. The encrypted server copy still exists, so the wallet is not exclusively under the user's control.</div></div>
+      <div class="notice warn"><div class="notice-icon">Important</div><div class="notice-body"><strong>Importing an app phrase is not self-custody</strong>Importing the app's recovery phrase into ANET Core or the extension makes a second copy of the same key. While A Network still holds an encrypted copy of that phrase, the wallet is not exclusively under the user's control.</div></div>
       <h3>How to reach exclusive self-custody</h3>
       <ol>
+        <li>In the A Network app 1.0.137 or later: write the recovery phrase down offline, then use Remove server copy. Or, for a separate wallet:</li>
         <li>Install ANET Core and check the download (Section 13), or install ANET Core Wallet.</li>
         <li>Create a <strong>new</strong> wallet there and write its recovery phrase down offline.</li>
         <li>In the A Network app, send <strong>unlocked</strong> ANET to the new address. Coins still vesting can move only to a wallet with 1,000 sessions, so a new wallet receives them after they unlock.</li>
         <li>Keep the app wallet for mining: mining rewards are credited only to the account's Mainnet Wallet, and the new wallet carries no sessions or mining rights.</li>
       </ol>
-      <p>Optional self-custody inside the app, with the key created on the phone and the server copies deleted after the user confirms a backup, is <span class="wp-status st-planned">Planned</span> and not implemented.</p>
+      <p>Self-custody inside the app is <span class="wp-status st-live">Live</span>: wallets are created on the phone from app 1.0.137, and Remove server copy deletes A Network's copies after the user confirms a backup.</p>
       <p>A Network never asks for a recovery phrase, private key, password or PIN. Store a recovery phrase offline in at least two places.</p>
     </section>
 
@@ -1176,7 +1191,7 @@ else:
       <p>Transfers work in every direction: miner to miner, miner to non-miner, non-miner to miner and non-miner to non-miner, and between the A Network app, ANET Core Wallet and ANET Core. The only condition is that the coins sent are unlocked, or that the recipient has 1,000 sessions for locked coins. In the A Network app, Send makes such a transfer; the app does no trading (Section 3).</p>
       <h3>Settlement and fees</h3>
       <p>The producer seals an accepted transfer in its next block, usually within seconds. With a single producer there are no competing forks, so a sealed transfer is final and cannot be reversed. The fees of each block are split equally among the block's fee-recipient validators (<code>fee_per_miner</code>); the remainder goes to the fee reserve. Since block 44,650 this is the only payment to validators, and it creates no ANET. The same fixed fee is paid by 25 kinds of signed action: DEX (6), bridge export, portal lock, ANRC-20 (3), <code>.ant</code> (9) and Creator NFTs (5), and from block 66,000 by the native burn (AIP-8). Mining sessions, activation, sign-in, read-only requests, NFT Identity issuance and failed actions pay no fee.</p>
-      <p><strong>Use to date.</strong> Ten native transfers had been sealed in the whole history of mainnet by block 49,842, all before block 44,650. Little ANET has circulated so far, because mined coins have not been activated yet.</p>
+      <p><strong>Use to date.</strong> Ten native transfers had been sealed in the whole history of mainnet by block 49,842, all before block 44,650. Transfers sealed since then, the wallet fee transfers included, are counted day by day at <code>GET /stats/daily</code>. Little ANET has circulated so far, because the mined coins activated so far are still vesting.</p>
     </section>
 
     <section class="wp-section" id="p2p-network">
@@ -1191,7 +1206,7 @@ else:
         <li><strong>Peer states.</strong> Each peer is classified as in sync, behind, ahead, divergent, incompatible, unreachable or rejected. A node follows the furthest-ahead peer whose data verifies. A conflicting block is reported as divergent and never adopted.</li>
         <li><strong>Independent audit.</strong> <code>anet-private-mainnet --verify-peer &lt;node_url&gt; --expect-chain-id anet-private-mainnet-1 --verify-once</code> re-checks a peer's whole history without a database or keys.</li>
       </ul>
-      <p>Two public followers run ANET Core and publish their ledger report at <code>/node/status</code>: <code>https://anet-private-mainnet.onrender.com</code> and <code>https://anet-i5.tailaadc35.ts.net</code>. Both reported the same supply as the producer on 19 December 2026. On 20 December 2026 the first, the standby, moved to ANET Core 0.11.0; the second, the Windows follower, still ran 0.10.0 and must upgrade before block 66,000 (Section 13).</p>
+      <p>Public followers run ANET Core and publish their ledger report at <code>/node/status</code>: <code>https://follower.a-network.net</code> (a cloud follower, ANET Core 0.12.1, since 28 December 2026) and <code>https://anet-private-mainnet.onrender.com</code> (the standby, ANET Core 0.12.3). On 2 January 2027 both reported the producer's tip. The Windows follower <code>https://anet-i5.tailaadc35.ts.net</code> did not answer; it ran 0.10.0 on 20 December 2026 and must run 0.11.0 or later before block 66,000 (Section 13).</p>
       <h3>Limits</h3>
       <p>Only the producer accepts new transactions today (<code>POST /transactions</code>); followers are read-only. Followers that relay transactions to the producer are planned (Section 5, phase 0). Seed nodes help discovery and have no authority over transactions or blocks. Peer-to-peer connectivity does not make consensus decentralized. Anyone can run a node: see the <a href="node/">Run a node</a> page and the <a href="guide/">Guide</a>.</p>
     </section>
@@ -1207,7 +1222,8 @@ else:
           <tr><td>
             Create an ANET Core wallet without an account.<br/>
             Receive unlocked ANET from a willing holder by native transfer, then hold or send it.<br/>
-            Buy and sell wANET (BNB Chain) on PancakeSwap: a different asset (Section 24).
+            Buy and sell wANET (BNB Chain) on PancakeSwap: a different asset (Section 24).<br/>
+            Practise a P2P trade on the P2P Testnet with free test tokens, which have no value.
           </td><td>
             Buying native ANET from A Network: A Network does not sell native ANET.<br/>
             Getting sessions, mining rewards, validator seats or votes by buying anything.<br/>
@@ -1219,14 +1235,15 @@ else:
         </tbody>
       </table>
       </div>
-      <div class="notice warn"><div class="notice-icon">Supply</div><div class="notice-body"><strong>Very little native ANET can be bought</strong>A buyer can only buy from a willing seller. At block 49,912 the only native ANET on Layer&nbsp;1 was 251.89&nbsp;ANET of legacy-era issuance, most of it in one wallet and the native DEX pool. No mined ANET had been activated, and mined coins cannot unlock before 18 June 2027 at the earliest. Until then, unlocked native supply stays very small, and no one can promise that native ANET will be available in any amount or at any price.</div></div>
+      <div class="notice warn"><div class="notice-icon">Supply</div><div class="notice-body"><strong>Very little native ANET can be bought</strong>A buyer can only buy from a willing seller. At block 54,868 (2 January 2027) the unlocked native ANET on Layer&nbsp;1 was the 251.89&nbsp;ANET of legacy-era issuance, most of it in one wallet and the native DEX pool. The 98.84&nbsp;ANET of mining rewards activated by then were all still vesting, and mined coins cannot unlock before 18 June 2027 at the earliest. Until then, unlocked native supply stays very small, and no one can promise that native ANET will be available in any amount or at any price.</div></div>
       <h3>P2P trading</h3>
       <p>A P2P trade exchanges ANET&nbsp;(L1) for another asset. It is trustless only when both sides settle on-chain by rules neither party controls. A payment made outside both blockchains, such as a bank transfer or cash, can never be verified by the blockchain and is never trustless. A Network runs no administrator-controlled escrow or custody for trades.</p>
       <div class="table-scroll">
       <table class="wp-table">
         <thead><tr><th>Market</th><th>How it settles</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td>P2P market for ANET&nbsp;(L1) (website DEX, P2P tab)</td><td>A seller offers ANET&nbsp;(L1) for USDT, USDC or wANET (BNB Chain). The buyer locks the payment in AnetAtomicSwap v2 on BNB Chain under the SHA-256 hash of a secret; the seller locks the ANET for the buyer on Layer&nbsp;1 under the same hash (AIP-5); the buyer claims the ANET by revealing the secret, and the seller is paid, by the keeper or the website. Each side gets its funds back after its timeout. Coins still vesting can be sold only to buyers with 1,000 sessions. Offers and trade references are kept at <code>api.a-network.net/p2p</code>; every transfer is on-chain and A Network never holds the funds</td><td><span class="wp-status st-scheduled">Scheduled</span> opens at block 60,000 (AIP-5)</td></tr>
+          <tr><td>P2P market for ANET&nbsp;(L1) (website DEX, P2P tab; ANET Core Wallet app)</td><td>A seller offers ANET&nbsp;(L1) for USDT or wANET (BNB Chain); USDC, which the contract also accepts, is not offered for new trades since 28 December 2026 because its issuer can upgrade it. The buyer locks the payment in AnetAtomicSwap v2 on BNB Chain under the SHA-256 hash of a secret; the seller locks the ANET for the buyer on Layer&nbsp;1 under the same hash (AIP-5); the buyer claims the ANET by revealing the secret, and the seller is paid, by the keeper or the website. Each side gets its funds back after its timeout. Coins still vesting can be sold only to buyers with 1,000 sessions. Offers and trade references are kept at <code>api.a-network.net/p2p</code>; every transfer is on-chain and A Network never holds the funds</td><td><span class="wp-status st-scheduled">Scheduled</span> opens at block 60,000 (AIP-5); readiness approved 30 December 2026</td></tr>
+          <tr><td>P2P Testnet (practice)</td><td>The same steps on <code>anet-testnet-1</code> and BNB Smart Chain's testnet, with test tokens from faucets, its own keeper and its own records</td><td><span class="wp-status st-live">Live</span> January 2027; test tokens have no value</td></tr>
           <tr><td>PI/ANET market (AIP-1)</td><td>A Layer&nbsp;1 escrow paid against payments attested from Pi's public ledger; requires an NFT Identity and 1,000 verified sessions; offered only on a-network.net</td><td><span class="wp-status st-draft">Draft</span> planned for 2027 and only after A Network holds the licences it needs</td></tr>
           <tr><td>Off-chain deals (fiat, cash, other)</td><td>Rely entirely on trust between the parties</td><td>Not offered by A Network</td></tr>
         </tbody>
@@ -1237,10 +1254,12 @@ else:
       <table class="wp-table wp-fit">
         <thead><tr><th>Item</th><th>Rule</th></tr></thead>
         <tbody>
-          <tr><td>Opening</td><td>Layer&nbsp;1 block 60,000, when AIP-5 activates. Before that block the backend refuses purchases and the website keeps the P2P tab closed</td></tr>
+          <tr><td>Opening</td><td>Layer&nbsp;1 block 60,000, when AIP-5 activates. The owner approved the market's readiness on 30 December 2026, so trading opens by itself once the producer and a follower both report that block, and then stays open. Before it the backend refuses purchases; the P2P Testnet is open for practice</td></tr>
+          <tr><td>Sign-in</td><td>An A Network account, or ANET Core Wallet alone: the wallet signs a one-time challenge and gets a 12-hour session. A wallet seller offers unlocked ANET and is paid to its own BNB Chain address</td></tr>
           <tr><td>Contract</td><td>AnetAtomicSwap v2, <code>0x674b4843193178e9b449aebdddd86b43eab763a5</code> on BNB Chain. The fee and the treasury are fixed in the contract, which has no owner and no administrator; its fee can be at most 1%</td></tr>
           <tr><td>Fee</td><td>0.25% of the payment, paid by the buyer on top of the price; the seller receives the full price. The fee is kept only when a trade completes, and a refund returns everything. It accrues in the contract, and anyone can send it to the EVM Reserve Treasury (<code>sweepFees</code>)</td></tr>
-          <tr><td>Keeper</td><td><code>0xf852f29af6b77effca774f33d31363e4d4dde775</code> pays the BNB gas for claims and refunds. It can only pay a lock's own recipient or sender</td></tr>
+          <tr><td>Keeper</td><td><code>0x6e4429608626ed21d84bf968e530e235a379a780</code>, since its rotation on 19 and 20 December 2026, pays the BNB gas for claims and refunds. It can only pay a lock's own recipient or sender. The earlier keeper <code>0xf852f29af6b77effca774f33d31363e4d4dde775</code> has no role</td></tr>
+          <tr><td>Refunds</td><td>Automatic: the keeper refunds expired locks on both chains, and Recover finishes a trade on-chain without the website's API</td></tr>
           <tr><td>Website</td><td>Pays only into the published contract and checks its fee on-chain</td></tr>
           <tr><td>AnetAtomicSwap v1</td><td><code>0xe3a4898d6a0e92e9f3c1017ed8874e565340d3e5</code>, deployed on 19 December 2026 without a fee, was never used and is superseded by v2</td></tr>
         </tbody>
@@ -1360,7 +1379,7 @@ else:
         </tbody>
       </table>
       </div>
-      <p><strong>Exports are closed.</strong> The Layer&nbsp;1 export switch is off and the vault is paused. No export burn has ever been recorded on Layer&nbsp;1; the vault's <code>totalReleased</code> counter reads 0.00000001&nbsp;wANET, from a canary test of November 2026. Earlier inbound credits made before the one-way policy (241.89019714&nbsp;ANET at block positions 169, 1,809, 1,813 and 1,816, mostly wANET (BNB Chain) converted one for one) remain valid and spendable by their owners. The AnetSwap deposit contract (<code>0x1A1A…7Fb8</code>) is wound down; deposits to it create nothing on Layer&nbsp;1.</p>
+      <p><strong>Exports are closed.</strong> The Layer&nbsp;1 export switch is off and the vault is paused. No export burn has ever been recorded on Layer&nbsp;1; the vault's <code>totalReleased</code> counter reads 0.00000001&nbsp;wANET, from a canary test of November 2026. Earlier inbound credits made before the one-way policy (241.89019714&nbsp;ANET at block positions 169, 1,809, 1,813 and 1,816, mostly wANET (BNB Chain) converted one for one) remain valid and spendable by their owners. The AnetSwap deposit contract (<code>0x1A1A…7Fb8</code>) was retired on 30 December 2026: it was paused at BNB Chain block 142,370,511, the 24 deposits never credited on Layer&nbsp;1 were refunded to their senders, and 29 of its 30 deposits are marked processed, one deposit of 0.99&nbsp;USDT awaiting confirmation. Deposits to it create nothing on Layer&nbsp;1.</p>
       <p><strong>Unwrapping wANET&nbsp;(L1) is not a bridge.</strong> wANET&nbsp;(L1) is native ANET wrapped on the native DEX, and unwrapping it releases the escrowed native ANET one for one: no ANET is issued and nothing crosses to or from BNB Chain. Any wallet may unwrap from block 60,000 (AIP-7). Unwrapping is unrelated to the one-way bridge with BNB Chain, and so are the native burns of AIP-8: a burn is never an export, so the vault releases no wANET (BNB Chain) for it.</p>
       <h3>Reversible bridge for miners (AIP-6)</h3>
       <p><span class="wp-status st-draft">Draft</span> AIP-6 proposes that an export lock ANET in a protocol escrow instead of burning it, so that a miner can later bring back to Layer&nbsp;1 up to the amount that same wallet exported, by returning wANET to the vault. Mining would earn this right; buying wANET would not. Every node would check that the escrow equals exports minus returns, and native supply would never grow. It is not implemented and has no activation height. It needs a specification review, an implementation, a public devnet, an independent security audit and owner approval, and it recommends that exports stay closed until it is active.</p>
@@ -1482,13 +1501,13 @@ else:
       <h3>Releases and dependencies</h3>
       <p>ANET Core releases from 0.7.0 are built by GitHub from tagged source with checksums, a software bill of materials and build provenance. Release 0.7.0 fixed a published flaw in a JSON library (RUSTSEC-2026-0650) through which one crafted request could stop the producer. Rust dependencies are checked with <code>cargo audit</code>.</p>
       <h3>Post-quantum plan</h3>
-      <p>Layer&nbsp;1 signatures use secp256k1 ECDSA. A large fault-tolerant quantum computer, which does not exist today, could forge them; it would not break the SHA-256 hashes that chain blocks together. NIST deprecates ECDSA after 2030 and disallows it after 2035 (NIST IR 8547). The plan of Version 5.3 targets blocks signed with both ECDSA and SLH-DSA (FIPS 205) from Q1 2027, post-quantum accounts (ML-DSA, FIPS 204) in 2027, a migration window in 2028 and 2029, and a cut-off height for new ECDSA signatures before 2030, announced at least 24 months ahead. It is <span class="wp-status st-planned">Planned</span>; the dates are targets, not commitments, and each step needs its own amendment (<code>docs/QUANTUM_PLAN.md</code>).</p>
+      <p>Layer&nbsp;1 signatures use secp256k1 ECDSA. A large fault-tolerant quantum computer, which does not exist today, could forge them; it would not break the SHA-256 hashes that chain blocks together. NIST deprecates ECDSA after 2030 and disallows it after 2035 (NIST IR 8547). The plan of Version 5.3 targets blocks signed with both ECDSA and SLH-DSA (FIPS 205) from Q1 2027, post-quantum accounts (ML-DSA, FIPS 204) in 2027, a migration window in 2028 and 2029, and a cut-off height for new ECDSA signatures before 2030, announced at least 24 months ahead. On mainnet it is <span class="wp-status st-planned">Planned</span>; the dates are targets, not commitments, and each step needs its own amendment (<code>docs/QUANTUM_PLAN.md</code>). The first step runs on the public testnet: since 27 December 2026 every <code>anet-testnet-1</code> block from position 110 carries both its ECDSA signature and an SLH-DSA-SHA2-128s signature (FIPS 205), and testnet nodes refuse a block without both (AIP-9). Mainnet blocks are unchanged. The status of each step is published on the <a href="post-quantum-roadmap/">post-quantum roadmap</a>.</p>
       <h3>Reviews and audits</h3>
       <p>Every amendment is tested with unit tests, multi-node devnets and a replay of the whole mainnet history, and reviewed internally, partly with AI tools. <strong>No independent security audit</strong> of ANET Core, AIP-2, AIP-5, AIP-7 or AIP-8 has been completed. The BNB Chain contracts AnetAtomicSwap v2 and AnetFeeRouter are verified on BscScan and tested, but not externally audited. External reviewers are welcome under the coordinated-disclosure rules of <code>SECURITY.md</code>; findings are credited publicly.</p>
       <h3>Known limitations</h3>
       <ul>
         <li>One operator-run producer; the activation input comes from the operator's mining ledger (Section 5).</li>
-        <li>App wallets are hosted (Section 14).</li>
+        <li>App wallets are hosted while A Network holds a copy of their phrase; iPhones get on-phone wallets with app 1.0.145 (Section 14).</li>
         <li>The phone limit relies on the app's identification of the phone until device attestation exists.</li>
         <li>Five accounts whose recovery phrase exists only on the phone, with a legacy wallet, cannot clear the activation hold in app 1.0.142; a proof-of-key path is planned for the next app version (Section 15).</li>
         <li>The platform separation is enforced by the app and the website, not by Layer&nbsp;1 (Section 3).</li>
@@ -1578,10 +1597,10 @@ else:
         </tbody>
       </table>
       </div>
-      <p>The owner's key controls less than 1&nbsp;ANET of these coins. The 102.30797006&nbsp;ANET credited to the seat <code>ANETE53B…C923</code> before the checkpoint went at the checkpoint to the owner's signing wallet, which at block 44,541 swapped 102.20568208&nbsp;ANET into the ANET–wANET&nbsp;(L1) pool for 0.76011337&nbsp;wANET&nbsp;(L1); those coins are pool reserves today, and the owner holds none of the pool's liquidity units. <code>ANETB7D2…C508</code> controls about 240.86&nbsp;ANET, 93.0% of the outstanding supply. The only coins AIP-8 itself burns are those of the seat of the owner's own key; any other burn needs the signature of the wallet that holds the coins, and coins in pool reserves are held by no wallet. The owner holds no key for <code>ANETB7D2…C508</code>, <code>ANET8933…0AC0</code> or <code>ANETCCDA…640B</code>; of all the holders in the table, the owner holds only the key of <code>ANET467D…9CAA</code>, whose legacy address is the seat <code>ANETE53B…C923</code>. The figures are those a follower reported at block 50,134, which an independent replay of every block reproduced to the ANTS.</p>
-      <p><strong>Owner commitment.</strong> <span class="wp-status st-planned">Planned</span> After block 66,000 the owner will unwrap the 0.76012103&nbsp;wANET&nbsp;(L1) held by <code>ANET467D…9CAA</code>, which releases the escrowed native ANET one for one and issues nothing, and will burn that wallet's legacy-era ANET, 0.01960231&nbsp;ANET at block 50,134 plus the ANET the unwrap releases, with signed native burns. Each burn is sealed as an <code>AnetBurned</code> record, pays the network fee and appears in <code>GET /burns</code> and on AnetScan. It is a commitment of the owner, not a rule of AIP-8, and none of it has happened yet.</p>
+      <p>At block 50,134 the owner's key controlled less than 1&nbsp;ANET of these coins. The 102.30797006&nbsp;ANET credited to the seat <code>ANETE53B…C923</code> before the checkpoint went at the checkpoint to the owner's signing wallet, which at block 44,541 swapped 102.20568208&nbsp;ANET into the ANET–wANET&nbsp;(L1) pool for 0.76011337&nbsp;wANET&nbsp;(L1); those coins were then pool reserves, and the owner held none of the pool's liquidity units. <code>ANETB7D2…C508</code> controls about 240.86&nbsp;ANET, 93.0% of the outstanding supply. The only coins AIP-8 itself burns are those of the seat of the owner's own key; any other burn needs the signature of the wallet that holds the coins, and coins in pool reserves are held by no wallet. The owner holds no key for <code>ANETB7D2…C508</code>, <code>ANET8933…0AC0</code> or <code>ANETCCDA…640B</code>; of all the holders in the table, the owner holds only the key of <code>ANET467D…9CAA</code>, whose legacy address is the seat <code>ANETE53B…C923</code>. The figures are those a follower reported at block 50,134, which an independent replay of every block reproduced to the ANTS. On 2 January 2027 (<code>GET /accounts/top</code>) <code>ANETB7D2…C508</code> held 137.27&nbsp;ANET, about 39% of the 350.73&nbsp;ANET outstanding, and <code>ANET467D…9CAA</code> held 102.30&nbsp;ANET, about 29%, kept for the burn below.</p>
+      <p><strong>Owner commitment.</strong> <span class="wp-status st-planned">Planned</span> On 21 December 2026, at block 50,787, the owner's signing wallet <code>ANET467D…9CAA</code> swapped its 0.76012103&nbsp;wANET&nbsp;(L1) into the ANET–wANET&nbsp;(L1) pool for 102.28014605&nbsp;ANET, to restore the pool's reserves before block 60,000; the swap issued nothing. That wallet now holds 102.29949836&nbsp;ANET, and the owner commits to burn all of it, 102.29924836&nbsp;ANET after the 0.00025&nbsp;ANET network fee of the burn, with signed native burns once AIP-8 activates at block 66,000: 40.61% of all legacy-era native issuance. Each burn is sealed as an <code>AnetBurned</code> record, pays the network fee and appears in <code>GET /burns</code> and on AnetScan. It is a commitment of the owner, not a rule of AIP-8, and the burn has not happened yet.</p>
       <h3 id="seal">The seal of this paper</h3>
-      <p>Each published version of this paper is sealed by recording the SHA-256 digest of the exact bytes served at <code>https://a-network.net/whitepaper.html</code> in a <code>ProtocolUpdate</code> record on Layer&nbsp;1, with its version, title and digest. A document cannot contain its own digest, so the record is published next to it in <a href="whitepaper-seal.json">whitepaper-seal.json</a>. Versions 5.0 to 6.2 were sealed this way at blocks 44,563 to 50,189, and their pages remain online byte for byte (Archive). Version 6.3 is sealed after publication. The panel below recomputes the digest of this page in your browser and compares it with the record. To check by hand:</p>
+      <p>Each published version of this paper is sealed by recording the SHA-256 digest of the exact bytes served at <code>https://a-network.net/whitepaper.html</code> in a <code>ProtocolUpdate</code> record on Layer&nbsp;1, with its version, title and digest. A document cannot contain its own digest, so the record is published next to it in <a href="whitepaper-seal.json">whitepaper-seal.json</a>. Versions 5.0 to 6.3 were sealed this way at blocks 44,563 to 52,288, and their pages remain online byte for byte (Archive). Version 6.4 is sealed after publication. The panel below recomputes the digest of this page in your browser and compares it with the record. To check by hand:</p>
       <pre class="wp-code">curl -s https://a-network.net/whitepaper.html | shasum -a 256
 curl -s https://a-network.net/whitepaper-seal.json
 curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
@@ -1602,12 +1621,12 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
         <thead><tr><th>Risk</th><th>What it means</th></tr></thead>
         <tbody>
           <tr><td>Central operation</td><td>One operator-run producer orders and signs every block, and the operator runs the mining backend that supplies activation credits, the seed nodes and the public RPC. If they stop, settlement stops until they are restored</td></tr>
-          <tr><td>Custody</td><td>App wallets are hosted and A Network can technically sign for them. Self-custody wallets are lost with their recovery phrase. Phishing can steal either</td></tr>
+          <tr><td>Custody</td><td>An app wallet whose phrase A Network still holds is hosted, and A Network can technically sign for it. Self-custody wallets are lost with their recovery phrase. Phishing can steal either</td></tr>
           <tr><td>Wallet confirmation</td><td>An account held for an unconfirmed wallet gets no activation and no validator seat until the wallet is confirmed. Five accounts with a legacy wallet whose phrase exists only on the phone cannot confirm in app 1.0.142. From block 58,000 every node refuses wallet migrations (AIP-4), so legacy-address funds must move before it</td></tr>
           <tr><td>Liquidity and price</td><td>Very little native ANET is unlocked, and none may be available to buy. No one sets or guarantees a price; wANET (BNB Chain) and native ANET can trade at unrelated prices or not at all</td></tr>
-          <tr><td>Holder concentration</td><td>At block 50,134 one wallet, <code>ANETB7D2…C508</code>, controlled about 93% of outstanding native ANET through its balance and the liquidity units of the ANET–wANET&nbsp;(L1) pool. The owner does not hold its key, and AIP-8 cannot burn its coins (Section 30)</td></tr>
+          <tr><td>Holder concentration</td><td>On 2 January 2027 one wallet, <code>ANETB7D2…C508</code>, held about 39% of outstanding native ANET (137.27 of 350.73&nbsp;ANET); the owner does not hold its key, and AIP-8 cannot burn its coins. The owner's signing wallet held about 29%, kept for a burn after block 66,000 (Section 30)</td></tr>
           <tr><td>Software</td><td>The node, contracts and apps may contain bugs. No independent audit of the node has been completed, and part of the review uses AI tools</td></tr>
-          <tr><td>Upgrades</td><td>AIP-5 and AIP-8 are not soft forks: a node not upgraded before their heights stops following the chain. Every node must run ANET Core 0.10.0 before block 60,000 and ANET Core 0.11.0 before block 66,000; a node on 0.10.x stops at block 65,999. The producer and the standby have run 0.11.0 since 20 December 2026, and phones need A Network app 1.0.143, which awaits store submission</td></tr>
+          <tr><td>Upgrades</td><td>AIP-5 and AIP-8 are not soft forks: a node not upgraded before their heights stops following the chain. Every node must run ANET Core 0.10.0 before block 60,000 and ANET Core 0.11.0 before block 66,000; a node on 0.10.x stops at block 65,999. The producer, the standby and the public testnet run 0.12.3. Android phones have the 0.11.0 phone node from A Network app 1.0.143; iPhones stay on app 1.0.127, whose phone node stops following the chain at the first block with a P2P hash lock, until Apple approves 1.0.145</td></tr>
           <tr><td>Burns</td><td>A native burn cannot be undone, and burned ANET is never restored. ANET sent to a retired bootstrap seat after block 66,000 can never be spent</td></tr>
           <tr><td>Bridge and contracts</td><td>The bridge vault, the wANET contract, AnetAtomicSwap v2, AnetFeeRouter and third-party pools such as PancakeSwap carry smart-contract and operational risk on BNB Chain. AnetAtomicSwap v2 and AnetFeeRouter are verified on BscScan and tested, but not externally audited</td></tr>
           <tr><td>Trading counterparties</td><td>A trade paid outside both blockchains relies on trust and can be fraudulent. In an atomic swap, a party who loses its secret or misses a timeout only gets its own funds back after the timeout</td></tr>
@@ -1641,7 +1660,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
         <li>Subject production code, custody controls, key management, reserve reporting and financial statements or attestations to appropriately scoped independent review.</li>
         <li>Retain versioned evidence of legal sign-off and launch approval for each market. Approval for an EVM market does not cover the native Layer&nbsp;1 or Bitcoin reserve markets.</li>
       </ul>
-      <div class="notice warn"><div class="notice-icon">Gate</div><div class="notice-body"><strong>Launch decision</strong>Public liquidity stays disabled until written legal review identifies the permitted jurisdictions and operator obligations, the deployed code passes independent security review, reserve evidence is reproducible, withdrawal and redemption work, and the interface enforces the resulting controls.</div></div>
+      <div class="notice warn"><div class="notice-icon">Gate</div><div class="notice-body"><strong>Launch decisions</strong>The P2P market opens at block 60,000 without a written legal opinion and without an independent security audit: on 29 December 2026 the owner waived written legal documentation as an internal launch condition, which is not legal clearance, and approved the market's readiness on 30 December 2026. It is non-custodial: each trade settles on-chain between the two parties, and A Network never holds the funds. Features within a regulated scope, such as card or bank on-ramps, the PI/ANET market (AIP-1) and reserve-backed markets, stay disabled until written legal review identifies the permitted jurisdictions and operator obligations, the deployed code passes independent security review, reserve evidence is reproducible, withdrawal and redemption work, and the interface enforces the resulting controls.</div></div>
       <p>Legal documents: <a href="terms.html">Terms of Service</a> · <a href="privacy.html">Privacy Policy</a> · <a href="delete-account.html">Account Deletion</a>.</p>
     </section>
 
@@ -1659,28 +1678,31 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
           <tr><td>Vesting follows the coins; unlocked ANET for any wallet (AIP-2)</td><td><span class="wp-status st-live">Live</span></td><td>Block 48,000</td></tr>
           <tr><td>One Mainnet Wallet; Migration Wallet retired; email permanent</td><td><span class="wp-status st-live">Live</span></td><td>19 December 2026</td></tr>
           <tr><td>First Genesis Unlock activations</td><td><span class="wp-status st-live">Live</span></td><td>The first at block 49,996 (19 December 2026); more as accounts reach 1,000 credited sessions</td></tr>
-          <tr><td>Platform separation: the app mines and holds the wallet; trading, purchases and payments on the website</td><td><span class="wp-status st-built">Built, release pending</span></td><td>A Network app 1.0.142 (build 214), released after Google Play and App Store review, and the website (Section 3)</td></tr>
+          <tr><td>Platform separation: the app mines and holds the wallet; trading, purchases and payments on the website</td><td><span class="wp-status st-live">Live</span></td><td>From A Network app 1.0.142: Android runs 1.0.146; iPhones get it with 1.0.145 after Apple's review (Section 3)</td></tr>
           <tr><td>Activation hold until the Mainnet Wallet is confirmed</td><td><span class="wp-status st-live">Live</span></td><td>19 December 2026, ANET Core 0.10.1 on the producer; 69,680 accounts held (Section 15)</td></tr>
           <tr><td>NFT Identity price by registration time</td><td><span class="wp-status st-live">Live</span></td><td>19 December 2026: 20&nbsp;PI before 1 January 2027 (UTC), 40&nbsp;PI from then on (Section 26)</td></tr>
           <tr><td>DEX interface fee taken inside the swap on BNB Chain (AnetFeeRouter)</td><td><span class="wp-status st-live">Live</span></td><td>Section 23</td></tr>
-          <tr><td>Company service fees from spendable ANET: the ANET Core Wallet fee and the 0.875% swap fee in the wallet</td><td><span class="wp-status st-live">Live</span></td><td>26 December 2026; rules of the website and the wallets (Section 3)</td></tr>
-          <tr><td>Public testnet <code>anet-testnet-1</code> and its faucet</td><td><span class="wp-status st-live">Live</span></td><td>1 test ANET per address once every 365 days (Section 3)</td></tr>
-          <tr><td>ANET Core Wallet 1.9.0: 19 EVM networks, accounts, swaps through KyberSwap, the testnet faucet</td><td><span class="wp-status st-built">Built, release pending</span></td><td>In Chrome Web Store review; the app 1.4.0 for Android and iOS in testing on Google Play and TestFlight (Section 3)</td></tr>
-          <tr><td>Followers derive the fee recipients (AIP-3)</td><td><span class="wp-status st-scheduled">Scheduled</span></td><td>Block 53,000, ANET Core 0.9.0</td></tr>
+          <tr><td>Company service fees from spendable ANET: the ANET Core Wallet fee and the 0.875% swap fee in the wallet</td><td><span class="wp-status st-live">Live</span></td><td>26 December 2026; sends in the A Network app from version 1.0.145; rules of the website and the wallets (Section 3)</td></tr>
+          <tr><td>Public testnet <code>anet-testnet-1</code> and its faucet</td><td><span class="wp-status st-live">Live</span></td><td>1 test ANET per address once every 365 days and 1,000 TUSDT per claim (Section 3)</td></tr>
+          <tr><td>P2P Testnet practice market with BNB Smart Chain test-token faucets</td><td><span class="wp-status st-live">Live</span></td><td>January 2027 (Sections 3 and 22)</td></tr>
+          <tr><td>Post-quantum block signatures on the public testnet (AIP-9)</td><td><span class="wp-status st-live">Live</span></td><td>Testnet only, since 27 December 2026 (Section 29)</td></tr>
+          <tr><td>ANET Core Wallet: 11 EVM networks and their test networks, accounts, swaps through KyberSwap, the testnet faucet, P2P trading</td><td><span class="wp-status st-live">Live</span></td><td>Extension 1.11.0 on the Chrome Web Store; app 1.5.0 on Google Play; iPhone in App Store review (Section 3)</td></tr>
+          <tr><td>ANET Core Wallet All Networks view (extension 1.12.0, app 1.7.0)</td><td><span class="wp-status st-built">Built, release pending</span></td><td>In Chrome Web Store, Google Play and App Store review (Section 3)</td></tr>
+          <tr><td>Followers derive the fee recipients (AIP-3)</td><td><span class="wp-status st-live">Live</span></td><td>Block 53,000, ANET Core 0.9.0</td></tr>
           <tr><td>Followers attribute every balance change; legacy wallet migrations close (AIP-4)</td><td><span class="wp-status st-scheduled">Scheduled</span></td><td>Block 58,000, ANET Core 0.9.0; the only legacy addresses holding coins are the two bootstrap seats, which AIP-8 retires</td></tr>
           <tr><td>Atomic swaps of ANET&nbsp;(L1) (AIP-5) and the native DEX for any wallet's unlocked ANET (AIP-7)</td><td><span class="wp-status st-scheduled">Scheduled</span></td><td>ANET Core 0.10.0 (released 19 December 2026); block 60,000 (about mid-January 2027, a projection), approved by the owner; every node must upgrade before it</td></tr>
-          <tr><td>P2P market for ANET&nbsp;(L1)</td><td><span class="wp-status st-scheduled">Scheduled</span></td><td>Opens at block 60,000 (AIP-5), with AnetAtomicSwap v2 on BNB Chain; v1 was never used and is superseded (Section 22)</td></tr>
+          <tr><td>P2P market for ANET&nbsp;(L1)</td><td><span class="wp-status st-scheduled">Scheduled</span></td><td>Opens at block 60,000 (AIP-5), with AnetAtomicSwap v2 on BNB Chain; readiness approved on 30 December 2026; v1 was never used and is superseded (Section 22)</td></tr>
           <tr><td>Retired bootstrap seats, native burns and an issuance cap that counts burns (AIP-8)</td><td><span class="wp-status st-scheduled">Scheduled</span></td><td>ANET Core 0.11.0, released on 20 December 2026 and running on the producer; block 66,000 (expected around early February 2027, a projection; the block height is what counts), approved by the owner on 20 December 2026; every other node, the phone node in the app included, must upgrade before it (Section 28)</td></tr>
-          <tr><td>A Network app 1.0.143 (build 216) with the ANET Core 0.11.0 phone node</td><td><span class="wp-status st-built">Built, not live</span></td><td>Store submission pending; phones need it before block 66,000 (Section 13)</td></tr>
-          <tr><td>Burn of the legacy-era ANET of the owner's signing wallet <code>ANET467D…9CAA</code></td><td><span class="wp-status st-planned">Planned</span></td><td>Owner commitment, after block 66,000: unwrap its 0.76012103&nbsp;wANET&nbsp;(L1), which releases escrowed ANET one for one with no issuance, then signed native burns (<code>AnetBurned</code>), visible in <code>GET /burns</code> and on AnetScan (Section 30)</td></tr>
+          <tr><td>A Network app 1.0.143 (build 216) and later with the ANET Core 0.11.0 phone node</td><td><span class="wp-status st-live">Live</span></td><td>Android 1.0.146; the iPhone app 1.0.145 awaits Apple's review; phones need it before block 66,000 (Section 13)</td></tr>
+          <tr><td>Burn of the ANET of the owner's signing wallet <code>ANET467D…9CAA</code></td><td><span class="wp-status st-planned">Planned</span></td><td>Owner commitment, after block 66,000: 102.29924836&nbsp;ANET by signed native burns (<code>AnetBurned</code>), visible in <code>GET /burns</code> and on AnetScan; its wANET&nbsp;(L1) was swapped back to ANET on 21 December 2026 (Section 30)</td></tr>
           <tr><td>Reversible bridge for miners (AIP-6)</td><td><span class="wp-status st-draft">Draft</span></td><td>Specification review, implementation, devnet and independent audit first</td></tr>
           <tr><td>Bridge exports</td><td>Closed</td><td>No reopening is scheduled; AIP-6 recommends exports stay closed until it is active</td></tr>
           <tr><td>PI/ANET market (AIP-1)</td><td><span class="wp-status st-draft">Draft</span></td><td>Planned for 2027, only after A Network holds the licences it needs</td></tr>
           <tr><td>Multi-validator consensus, phases 0 to 3</td><td><span class="wp-status st-draft">Draft</span></td><td>Section 5; no test network yet</td></tr>
           <tr><td>Device attestation</td><td><span class="wp-status st-planned">Planned</span></td><td>Being designed; needs an app update</td></tr>
-          <tr><td>Optional self-custody in the app</td><td><span class="wp-status st-planned">Planned</span></td><td>Key created on the phone; server copies deleted after a confirmed backup</td></tr>
+          <tr><td>Self-custody in the app</td><td><span class="wp-status st-live">Live</span></td><td>Wallets created on the phone from app 1.0.137; Remove server copy deletes A Network's copies after a confirmed backup (Section 14)</td></tr>
           <tr><td>Proof of key for legacy wallets held only on the phone</td><td><span class="wp-status st-planned">Planned</span></td><td>Next app version; lets the five accounts that cannot clear the activation hold in app 1.0.142 confirm their wallet (Section 15)</td></tr>
-          <tr><td>Post-quantum signatures</td><td><span class="wp-status st-planned">Planned</span></td><td>Targets of Version 5.3: dual-signed blocks from Q1 2027, ECDSA cut-off before 2030</td></tr>
+          <tr><td>Post-quantum signatures on mainnet</td><td><span class="wp-status st-planned">Planned</span></td><td>Targets of Version 5.3: dual-signed blocks from Q1 2027, ECDSA cut-off before 2030; the testnet signs its blocks both ways since 27 December 2026</td></tr>
           <tr><td>Independent security audit</td><td><span class="wp-status st-planned">Planned</span></td><td>Not yet arranged; ANET Core, AnetAtomicSwap v2 and AnetFeeRouter are not externally audited. External reviewers are welcome (<code>SECURITY.md</code>)</td></tr>
         </tbody>
       </table>
@@ -1690,33 +1712,48 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
 
     <section class="wp-section" id="changelog">
       <div class="section-label">Section 33</div>
-      <h2>Version 6.3 Changelog</h2>
-      <p>Version 6.3 (26 December 2026) supersedes Version 6.2 (20 December 2026, sealed at block 50,189). It adds A Network LLC's ANET Core Wallet, the company's service fees and the infrastructure behind the wallet. It changes no consensus rule, no block height and no balance; followers need no update, and AIP-8 keeps block 66,000.</p>
+      <h2>Version 6.4 Changelog</h2>
+      <p>Version 6.4 (2 January 2027) supersedes Version 6.3 (26 December 2026, sealed at block 52,288). It records the approved readiness of the P2P market and its practice testnet, ANET Core Wallet's All Networks view, the wallet fee in the A Network app, post-quantum block signatures on the public testnet and the activation of AIP-3 at block 53,000, and it corrects the P2P keeper and the recipients of the fees. It changes no consensus rule, no block height and no balance; followers need no update, and AIP-4, AIP-5, AIP-7 and AIP-8 keep blocks 58,000, 60,000 and 66,000.</p>
       <h3>A. Structure</h3>
       <ul>
-        <li>No section is added, removed or renumbered, and every anchor is kept. New anchors in Section 3: <code>#core-wallet</code>, <code>#infrastructure</code> and <code>#fees</code>.</li>
-        <li>At a glance: new rows ANET Core Wallet, Company service fees and Public testnet; the Platforms and Wallets rows name ANET Core Wallet.</li>
-        <li>This changelog lists the changes of Version 6.3 only. The changelog of Version 6.2 stays in <a href="docs/CHANGELOG_v6.2.md">docs/CHANGELOG_v6.2.md</a> and in the archived page (Archive).</li>
-        <li>Archive: Version 6.2 is added as <a href="whitepaper-v6.2.html">whitepaper-v6.2.html</a>, the exact bytes sealed at block 50,189.</li>
+        <li>No section is added, removed or renumbered, and every anchor is kept.</li>
+        <li>At a glance: the rows Followers derive the fee recipients (now Live), Upgrade to ANET Core 0.11.0, Platforms, ANET Core Wallet, Company service fees, Public testnet and P2P market are brought up to date.</li>
+        <li>This changelog lists the changes of Version 6.4 only. The changelog of Version 6.3 stays in <a href="docs/CHANGELOG_v6.3.md">docs/CHANGELOG_v6.3.md</a> and in the archived page (Archive).</li>
+        <li>Archive: Version 6.3 is added as <a href="whitepaper-v6.3.html">whitepaper-v6.3.html</a>, the exact bytes sealed at block 52,288.</li>
+        <li>Readability: status labels, dates and diagram labels are at least 13 pixels, and the page footer matches the rest of the website.</li>
       </ul>
-      <h3>B. ANET Core Wallet</h3>
+      <h3>B. P2P market</h3>
       <ul>
-        <li>The ANET Wallet browser extension is named ANET Core Wallet throughout and also runs as an app for Android and iOS. It holds ANET&nbsp;(L1), the public testnet and 19 EVM networks, with several accounts, swaps, ANRC-20 tokens and the full history of each network (Sections 1, 3 and 12).</li>
-        <li>Accounts as in MetaMask: Account&nbsp;1 is the wallet; more accounts are derived from its recovery phrase or imported, and a website sees only the accounts the user connected it with (Section 3).</li>
+        <li>Readiness approved on 30 December 2026: trading opens by itself once the producer and a follower both report block 60,000, and then stays open; refunds are automatic (Section 22).</li>
+        <li>ANET Core Wallet users sign in with the wallet alone, without an A Network account, on the website and in the wallet app (Section 22).</li>
+        <li>The P2P Testnet practice market on <code>anet-testnet-1</code> and BNB Smart Chain's testnet, with its own keeper, records and sessions, and faucets for test tokens (Sections 3 and 22).</li>
+        <li>Correction: the keeper is <code>0x6e4429608626ed21d84bf968e530e235a379a780</code> since its rotation on 19 and 20 December 2026; Version 6.3 gave the earlier keeper <code>0xf852…dde775</code>, which has no role (Section 22).</li>
       </ul>
-      <h3>C. Company service fees</h3>
+      <h3>C. ANET Core Wallet and fees</h3>
       <ul>
-        <li>The Fees table lists the ANET Core Wallet fee, 25,000&nbsp;ANTS from spendable ANET to <code>ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52</code> per send, ANRC-20 transfer and Layer&nbsp;1 swap in the wallet and per P2P lock, <code>.ant</code> registration, Creator NFT publication and ANRC-20 creation or mint signed with it on the website, and the 0.875% swap fee in the wallet on nine EVM networks (Section 3). The ANET Core Wallet fee was introduced on 26 December 2026 and was not in Version 6.2.</li>
-        <li>The website and the wallets operate with spendable ANET by default; vesting ANET never pays a company fee (Sections 1 and 3).</li>
-        <li>The note on the monetary rules now says that the ANET Core Wallet fee is an ordinary Layer&nbsp;1 transfer of spendable ANET; Version 6.2 said that the website's fees were paid in assets other than ANET&nbsp;(L1) (Section 3).</li>
-        <li>These fees are rules of the website and the wallets, not consensus rules: no node checks them, and Layer&nbsp;1 sees ordinary transfers with memos (Section 3).</li>
+        <li>All Networks: extension 1.12.0 and app 1.7.0 open on one list of every enabled network's assets, valued only with verified prices; test networks stay apart and are never counted (Section 3).</li>
+        <li>Release status: extension 1.11.0 is on the Chrome Web Store and app 1.5.0 on Google Play; 1.12.0 and 1.7.0 are in review, and the iPhone app awaits the App Store's review (Section 3).</li>
+        <li>Correction: from app version 1.0.145, sends in the A Network app pay the ANET Core Wallet fee, from spendable ANET only; Version 6.3 said they paid none (Sections 1 and 3).</li>
+        <li>Fee recipients: since 30 December 2026 the fees set in A Network's own code (the swap fee of ANET Core Wallet through KyberSwap, the DEX fee on Ethereum and Rango routes) are paid to the company treasury <code>0x4F7219FB43289DFB58CEe363DED15CeD19670A91</code>; AnetFeeRouter and AnetAtomicSwap v2 still pay the EVM Reserve Treasury, fixed in those contracts (Section 3).</li>
       </ul>
-      <h3>D. Infrastructure</h3>
+      <h3>D. Network and security</h3>
       <ul>
-        <li>The RPC relay <code>rpc.a-network.net</code>, the public testnet <code>anet-testnet-1</code> with its yearly faucet, and the swap routing of the wallet are described (Section 3).</li>
+        <li>AIP-3 is live since block 53,000: every node derives the fee-recipient validators; on 2 January 2027, 18 wallets were eligible (Section 28).</li>
+        <li>Post-quantum: since 27 December 2026 every testnet block from position 110 carries an ECDSA and an SLH-DSA-SHA2-128s signature (AIP-9); mainnet is unchanged (Section 29).</li>
+        <li>The public testnet faucet also gives 1,000 TUSDT per claim (Section 3).</li>
+        <li>Upgrades: the producer, the standby and the testnet run ANET Core 0.12.3; Android has the 0.11.0 phone node from app 1.0.143, and iPhones get it with app 1.0.145 (Sections 13 and 31).</li>
+        <li>Supply notices now give the figures of block 54,868: 98.84&nbsp;ANET of mining rewards activated, all still vesting (Sections 1 and 22).</li>
+        <li>Public followers: <code>follower.a-network.net</code> and the standby; the Windows follower did not answer on 2 January 2027 (Section 21).</li>
       </ul>
-      <h3>E. What did not change</h3>
-      <p>Every consensus rule, block height and balance of Version 6.2: the 21,000,000&nbsp;ANET cap, issuance only through mining activation, the emission and halving schedule, the 1,000-session rule, the Genesis Unlock, vesting, the 25,000&nbsp;ANTS network fee, the one-way bridge, the separation of ANET from wANET, the activation heights 53,000, 58,000, 60,000 and 66,000 and AIP-8. The figures of Version 6.2 are kept as of block 49,912 unless stated.</p>
+      <h3>E. Custody, launch decisions and supply</h3>
+      <ul>
+        <li>Correction: from app 1.0.137 app wallets are created on the phone, and Remove server copy deletes A Network's copies of a phrase; Version 6.3 said app wallets were hosted and self-custody in the app was Planned (Sections 1, 14, 29 and 31).</li>
+        <li>Launch decisions: the P2P market opens without a written legal opinion or an independent security audit, by the owner's decisions of 29 and 30 December 2026; the gate still holds for regulated features (Section 31).</li>
+        <li>The AnetSwap v3.5 deposit contract was retired on 30 December 2026, with refunds of the deposits never credited on Layer&nbsp;1 (Section 25).</li>
+        <li>Owner commitment: the swap of 21 December 2026 and the burn of 102.29924836&nbsp;ANET after block 66,000; holder concentration as of 2 January 2027 (Sections 1, 30 and 31).</li>
+      </ul>
+      <h3>F. What did not change</h3>
+      <p>Every consensus rule, block height and balance of Version 6.3: the 21,000,000&nbsp;ANET cap, issuance only through mining activation, the emission and halving schedule, the 1,000-session rule, the Genesis Unlock, vesting, the 25,000&nbsp;ANTS network fee, the one-way bridge, the separation of ANET from wANET, the activation heights 58,000, 60,000 and 66,000 and AIP-8. The figures of Version 6.3 are kept as of block 49,912 unless stated.</p>
     </section>
 
     <section class="wp-section" id="references">
@@ -1806,6 +1843,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
       <table class="wp-table">
         <thead><tr><th>Version</th><th>Title</th><th>Sealed at block</th></tr></thead>
         <tbody>
+          <tr><td><a href="whitepaper-v6.3.html">6.3</a></td><td>ANET Core Wallet, Company Fees and Infrastructure</td><td><a href="https://explorer.a-network.net/blocks/height/52288" target="_blank" rel="noopener noreferrer">52,288</a></td></tr>
           <tr><td><a href="whitepaper-v6.2.html">6.2</a></td><td>Retired Bootstrap Seats and Native Burns</td><td><a href="https://explorer.a-network.net/blocks/height/50189" target="_blank" rel="noopener noreferrer">50,189</a></td></tr>
           <tr><td><a href="whitepaper-v6.1.html">6.1</a></td><td>Platform Separation and Production Release</td><td><a href="https://explorer.a-network.net/blocks/height/50121" target="_blank" rel="noopener noreferrer">50,121</a></td></tr>
           <tr><td><a href="whitepaper-v6.0.html">6.0</a></td><td>Mining Rewards, Circulating ANET and One Mainnet Wallet</td><td><a href="https://explorer.a-network.net/blocks/height/50073" target="_blank" rel="noopener noreferrer">50,073</a></td></tr>
@@ -1826,7 +1864,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
         </tbody>
       </table>
       </div>
-      <p>Seal records: <a href="whitepaper-seal.json">whitepaper-seal.json</a>. Version 6.2 sources: <a href="docs/WHITEPAPER_v6.2.md">Markdown</a>, <a href="docs/WHITEPAPER_v6.2.pdf">PDF</a> and <a href="docs/CHANGELOG_v6.2.md">changelog</a>. Version 6.1 sources: <a href="docs/WHITEPAPER_v6.1.md">Markdown</a>, <a href="docs/WHITEPAPER_v6.1.pdf">PDF</a> and <a href="docs/CHANGELOG_v6.1.md">changelog</a>. Version 6.0 sources: <a href="docs/WHITEPAPER_v6.0.md">Markdown</a>, <a href="docs/WHITEPAPER_v6.0.pdf">PDF</a>, <a href="docs/CHANGELOG_v6.0.md">changelog</a> and the charts <a href="whitepaper-v6.0-allocation.svg">allocation</a>, <a href="whitepaper-v6.0-wanet.svg">wANET</a>, <a href="whitepaper-v6.0-emission.svg">emission</a> and <a href="whitepaper-v6.0-architecture.svg">architecture</a>, which Versions 6.1 and 6.2 use unchanged.</p>
+      <p>Seal records: <a href="whitepaper-seal.json">whitepaper-seal.json</a>. Version 6.4 sources: <a href="docs/WHITEPAPER_v6.4.md">Markdown</a>, <a href="docs/WHITEPAPER_v6.4.pdf">PDF</a> and <a href="docs/CHANGELOG_v6.4.md">changelog</a>. Version 6.3 sources: <a href="docs/WHITEPAPER_v6.3.md">Markdown</a>, <a href="docs/WHITEPAPER_v6.3.pdf">PDF</a> and <a href="docs/CHANGELOG_v6.3.md">changelog</a>. Version 6.2 sources: <a href="docs/WHITEPAPER_v6.2.md">Markdown</a>, <a href="docs/WHITEPAPER_v6.2.pdf">PDF</a> and <a href="docs/CHANGELOG_v6.2.md">changelog</a>. Version 6.1 sources: <a href="docs/WHITEPAPER_v6.1.md">Markdown</a>, <a href="docs/WHITEPAPER_v6.1.pdf">PDF</a> and <a href="docs/CHANGELOG_v6.1.md">changelog</a>. Version 6.0 sources: <a href="docs/WHITEPAPER_v6.0.md">Markdown</a>, <a href="docs/WHITEPAPER_v6.0.pdf">PDF</a>, <a href="docs/CHANGELOG_v6.0.md">changelog</a> and the charts <a href="whitepaper-v6.0-allocation.svg">allocation</a>, <a href="whitepaper-v6.0-wanet.svg">wANET</a>, <a href="whitepaper-v6.0-emission.svg">emission</a> and <a href="whitepaper-v6.0-architecture.svg">architecture</a>, which Versions 6.1 to 6.4 use; from Version 6.4 the copies drawn in this page set every label to at least 13 pixels.</p>
     </section>
 
   </main>
@@ -1838,7 +1876,9 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
       <nav aria-labelledby="ft-network">
         <p id="ft-network" class="footer-title">Network</p>
         <a href="whitepaper.html">Whitepaper</a>
+        <a href="post-quantum-roadmap/">Post-quantum roadmap</a>
         <a href="tokenomics/">Tokenomics</a>
+        <a href="investors/">Investors</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="reserves.html">Proof of reserves</a>
         <a href="miners.html">Miners</a>
@@ -1849,6 +1889,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
       <nav aria-labelledby="ft-apps">
         <p id="ft-apps" class="footer-title">Apps</p>
         <a href="dex.html">DEX</a>
+        <a href="https://wallet.a-network.net/">Wallet</a>
         <a href="identity/">NFT Identity</a>
         <a href="marketplace/">Marketplace</a>
         <a href="domains.html">Names</a>
@@ -1858,6 +1899,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
       <nav aria-labelledby="ft-learn">
         <p id="ft-learn" class="footer-title">Learn</p>
         <a href="guide/">Guide</a>
+        <a href="developers/">Developers</a>
         <a href="ants-program.html">ANTS Program</a>
         <a href="web4.html">Web4</a>
         <a href="web5.html">Web5</a>
@@ -1880,7 +1922,7 @@ curl -s https://explorer.a-network.net/blocks/height/&lt;block_height&gt;</pre>
       <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
     <p class="footer-page-note">Official White Paper v6.2 · 20 December 2026 · wANET (BNB Chain): <a href="https://bscscan.com/address/0x791055A7d52AA392eaE8De04250497f33807E46A" target="_blank" rel="noopener noreferrer">0x791055A7...E46A</a></p>
   </footer>
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-itunes-app" content="app-id=6770665448">
   <title>A Network DEX | Native Layer 1 Decentralized Exchange</title>
-  <meta name="description" content="Trade on the A Network native Layer 1 DEX. Swap ANET, provide liquidity, and use one-way native-to-external bridge workflows under the v4.4 policy.">
+  <meta name="description" content="Trade on the A Network native Layer 1 DEX: swap ANET (L1) and provide liquidity, swap on BNB Chain, Ethereum and Solana, and trade ANET (L1) P2P from block 60,000.">
   <meta name="theme-color" content="#ffffff">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://explorer.a-network.net https://follower.a-network.net https://anet-private-mainnet.onrender.com https://testnet.a-network.net https://api.a-network.net https://rpc.a-network.net https://bsc-dataseed.binance.org https://bsc-dataseed1.defibit.io https://bsc-dataseed1.ninicoin.io https://bsc-rpc.publicnode.com https://bsc-testnet-rpc.publicnode.com https://1rpc.io https://bsc.meowrpc.com https://ethereum-rpc.publicnode.com https://eth.drpc.org https://eth.meowrpc.com https://eth-mainnet.public.blastapi.io https://solana-rpc.publicnode.com https://api.mainnet-beta.solana.com https://lite-api.jup.ag https://api.dexscreener.com https://api.coingecko.com https://api.binance.com; frame-src https://widget.rango.exchange; manifest-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
@@ -99,7 +99,7 @@
         <button type="button" class="tip-btn" aria-label="About wallets" aria-expanded="false" aria-controls="tip-wallets"></button>
       </div>
       <p class="risk-line">Self-custody · Not investment advice · <span class="nowrap">Trading involves risk <button type="button" class="tip-btn" aria-label="About risk and custody" aria-expanded="false" aria-controls="tip-risk"></button></span></p>
-      <p id="investor-view-banner" class="notice plain" style="display: none">Investor View Active: public Web3 investors can buy and sell ANET via standard BSC DEX swaps, while in-app settlement and cashout remain policy-gated in the A Network wallet flow.</p>
+      <p id="investor-view-banner" class="notice plain" style="display: none">Investor View Active: wANET (BNB Chain) trades on PancakeSwap. It is not native ANET (L1).</p>
     </section>
 
     <!-- Tabs -->
@@ -113,7 +113,7 @@
       <button class="tab-btn" role="tab" data-tab="portfolio" data-click="setTab" data-arg="portfolio" aria-selected="false" aria-controls="tab-portfolio">Portfolio</button>
       <button class="tab-btn" role="tab" data-tab="bridge" data-click="setTab" data-arg="bridge" aria-selected="false" aria-controls="tab-bridge">Bridge <span class="tab-badge" id="bridge-tab-badge">Export</span></button>
       <button class="tab-btn" role="tab" data-tab="liquidity" data-click="setTab" data-arg="liquidity" aria-selected="false" aria-controls="tab-liquidity">Liquidity</button>
-      <button class="tab-btn" role="tab" data-tab="cashout" data-click="setTab" data-arg="cashout" aria-selected="false" aria-controls="tab-cashout">Cash out</button>
+      <button class="tab-btn" role="tab" data-tab="cashout" data-click="setTab" data-arg="cashout" aria-selected="false" aria-controls="tab-cashout">Cash out <span class="tab-badge">Closed</span></button>
     </div>
 
     <!-- ════ TAB: TRADE (self-custody terminal: BNB Chain / Ethereum / Solana) ════
@@ -203,7 +203,7 @@
 
           <div class="card-footer">
             <span>Layer 1 AMM · ~2 s settlement · <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener">Explorer ↗</a></span>
-            <button class="btn btn-outline btn-sm" type="button" data-click="openWalletApp" data-arg="swap">Open wallet app</button>
+            <a class="btn btn-outline btn-sm" href="https://wallet.a-network.net/" target="_blank" rel="noopener">ANET Core Wallet</a>
           </div>
         </section>
 
@@ -419,8 +419,8 @@
         <div class="card-body stack">
           <div id="l1-pair-row" class="pair-row" role="group" aria-label="Pair">
             <button class="net-btn active" data-pair="WANET" data-click="setL1MarketPair" data-arg="WANET"><span class="tm-pair-logo"><span class="tm-logo" style="width:20px;height:20px"><img src="assets/img/tokens/anet.png" width="20" height="20" alt=""></span><span class="tm-logo tm-logo-wrapped tm-logo-quote" style="width:20px;height:20px"><img src="assets/img/tokens/anet.png" width="20" height="20" alt=""><img class="tm-chain-badge" src="assets/img/tokens/anet.png" width="10" height="10" alt="A Network L1"></span></span><span>ANET / wANET <small>1:1 on-ramp</small></span></button>
-            <button class="net-btn" data-pair="USDT" data-click="setL1MarketPair" data-arg="USDT"><span class="tm-pair-logo"><span class="tm-logo" style="width:20px;height:20px"><img src="assets/img/tokens/anet.png" width="20" height="20" alt=""></span><span class="tm-logo tm-logo-quote" style="width:20px;height:20px"><img src="assets/img/tokens/usdt.png" width="20" height="20" alt=""><img class="tm-chain-badge" src="assets/img/tokens/anet.png" width="10" height="10" alt="A Network L1"></span></span><span>ANET / USDT <small>$ priced</small></span></button>
-            <button class="net-btn" data-pair="USDC" data-click="setL1MarketPair" data-arg="USDC"><span class="tm-pair-logo"><span class="tm-logo" style="width:20px;height:20px"><img src="assets/img/tokens/anet.png" width="20" height="20" alt=""></span><span class="tm-logo tm-logo-quote" style="width:20px;height:20px"><img src="assets/img/tokens/usdc.png" width="20" height="20" alt=""><img class="tm-chain-badge" src="assets/img/tokens/anet.png" width="10" height="10" alt="A Network L1"></span></span><span>ANET / USDC <small>$ priced</small></span></button>
+            <button class="net-btn" data-pair="USDT" data-click="setL1MarketPair" data-arg="USDT" hidden><span class="tm-pair-logo"><span class="tm-logo" style="width:20px;height:20px"><img src="assets/img/tokens/anet.png" width="20" height="20" alt=""></span><span class="tm-logo tm-logo-quote" style="width:20px;height:20px"><img src="assets/img/tokens/usdt.png" width="20" height="20" alt=""><img class="tm-chain-badge" src="assets/img/tokens/anet.png" width="10" height="10" alt="A Network L1"></span></span><span>ANET / USDT <small>$ priced</small></span></button>
+            <button class="net-btn" data-pair="USDC" data-click="setL1MarketPair" data-arg="USDC" hidden><span class="tm-pair-logo"><span class="tm-logo" style="width:20px;height:20px"><img src="assets/img/tokens/anet.png" width="20" height="20" alt=""></span><span class="tm-logo tm-logo-quote" style="width:20px;height:20px"><img src="assets/img/tokens/usdc.png" width="20" height="20" alt=""><img class="tm-chain-badge" src="assets/img/tokens/anet.png" width="10" height="10" alt="A Network L1"></span></span><span>ANET / USDC <small>$ priced</small></span></button>
           </div>
 
           <div class="info-box" id="l1-market-status">Connect your ANET wallet (or the extension) to begin.</div>
@@ -497,11 +497,9 @@
             <div class="card-body stack">
               <div class="form-group">
                 <label class="form-label" for="create-token-sym">Token symbol</label>
-                <input class="form-input" id="create-token-sym" type="text" placeholder="e.g. WBNB, WETH, USDT" maxlength="16">
+                <input class="form-input" id="create-token-sym" type="text" placeholder="e.g. WANET or an ANRC-20 symbol" maxlength="16">
               </div>
               <div class="chip-row">
-                <button class="btn btn-ghost btn-sm dex-quick-btn" type="button" data-click="quickCreateStablePool" data-arg="USDT"><span class="tm-logo" style="width:16px;height:16px"><img src="assets/img/tokens/usdt.png" width="16" height="16" alt=""></span>Quick 1:1 ANET/USDT</button>
-                <button class="btn btn-ghost btn-sm dex-quick-btn" type="button" data-click="quickCreateStablePool" data-arg="USDC"><span class="tm-logo" style="width:16px;height:16px"><img src="assets/img/tokens/usdc.png" width="16" height="16" alt=""></span>Quick 1:1 ANET/USDC</button>
                 <button class="btn btn-ghost btn-sm dex-quick-btn" type="button" data-click="useAvailableAnetForCreatePool"><span class="tm-logo" style="width:16px;height:16px"><img src="assets/img/tokens/anet.png" width="16" height="16" alt=""></span>Use available ANET</button>
               </div>
               <label class="toggle-row" for="create-discovery-mode">
@@ -571,14 +569,14 @@
     <div class="tab-panel" id="tab-multichain" role="tabpanel">
       <div class="token-studio-heading">
         <div>
-          <h2>ANET multi-chain availability <span class="pill live green">BNB Chain live</span> <span class="pill amber">Bridge Phase 2</span></h2>
-          <p>Eligible native ANET can export from L1 to external markets as wANET. Inbound bridging is disabled under the one-way policy; external stablecoins do not mint native L1 ANET.</p>
+          <h2>ANET multi-chain availability <span class="pill live green">BNB Chain live</span> <span class="pill amber">Exports closed</span></h2>
+          <p>Exports of native ANET from L1 to BNB Chain are closed, with no reopening scheduled. Inbound bridging is disabled under the one-way policy; external stablecoins do not mint native L1 ANET.</p>
         </div>
       </div>
       <p class="notice"><strong>Live today:</strong> wANET on <strong>BNB Chain</strong> only (BEP-20, ownership renounced). <button type="button" class="tip-btn" aria-label="About multi-chain status" aria-expanded="false" aria-controls="tip-chains"></button></p>
 
       <div class="feature-grid">
-        <div class="card"><div class="card-body"><h3>Burn &amp; Release</h3><p class="muted">Burn ANET on the L1 → the bridge vault releases the same amount of wANET on BNB Chain. More chains follow after a security audit.</p></div></div>
+        <div class="card"><div class="card-body"><h3>Burn &amp; Release</h3><p class="muted">An export burns ANET on the L1 and the bridge vault releases the same amount of wANET on BNB Chain. Exports are closed and the vault is paused; no reopening is scheduled.</p></div></div>
         <div class="card"><div class="card-body"><h3>No inbound stablecoin minting</h3><p class="muted">Stablecoins are not bridged inbound to mint native L1 ANET under the one-way policy.</p></div></div>
         <div class="card"><div class="card-body"><h3>External market liquidity</h3><p class="muted">Provide liquidity on external markets using wANET where supported. This activity never mints native L1 ANET.</p></div></div>
         <div class="card"><div class="card-body"><h3>2-second settlement</h3><p class="muted">Native L1 swaps settle in about 2 seconds — faster than many EVM chains.</p></div></div>
@@ -601,29 +599,10 @@
         </div>
       </section>
 
-      <div class="stable-grid">
-        <section class="card">
-          <div class="card-header"><h2 class="card-title">USDC on ANET L1</h2><span class="pill">Multi-Chain</span></div>
-          <div class="card-body stack">
-            <p class="muted">Native USDC from Circle exists on 7 of the 12 supported chains. Inbound bridging is currently disabled under the one-way bridge policy (whitepaper v4.4) — L1 stablecoin markets use disclosed, reserve-backed L1 tokens instead.</p>
-            <div class="chips start"><span class="chip plain">ETH</span><span class="chip plain">BNB Chain</span><span class="chip plain">Polygon</span><span class="chip plain">Arbitrum</span><span class="chip plain">Avalanche</span><span class="chip plain">Optimism</span><span class="chip plain">Base</span><span class="chip plain">zkSync</span><span class="chip plain">Fantom</span><span class="chip plain">Cronos</span><span class="chip plain">Linea</span></div>
-            <button class="btn btn-outline btn-sm" data-click="setTab" data-arg="bridge">View one-way policy →</button>
-          </div>
-        </section>
-        <section class="card">
-          <div class="card-header"><h2 class="card-title">USDT on ANET L1</h2><span class="pill green">Multi-Chain</span></div>
-          <div class="card-body stack">
-            <p class="muted">Tether USDT is the most bridged stablecoin in the world. Inbound bridging is currently disabled under the one-way bridge policy (whitepaper v4.4) — L1 stablecoin markets use disclosed, reserve-backed L1 tokens instead.</p>
-            <div class="chips start"><span class="chip good">ETH</span><span class="chip good">BNB Chain</span><span class="chip good">Polygon</span><span class="chip good">Arbitrum</span><span class="chip good">Avalanche</span><span class="chip good">Optimism</span><span class="chip good">Base</span><span class="chip good">zkSync</span><span class="chip good">Fantom</span><span class="chip good">Cronos</span><span class="chip good">Linea</span></div>
-            <button class="btn btn-outline btn-sm" data-click="setTab" data-arg="bridge">View one-way policy →</button>
-          </div>
-        </section>
-      </div>
-
       <section class="card cta-card">
         <div>
-          <h3>Ready to trade ANET across every chain?</h3>
-          <p class="muted">Bridge contracts launch in Phase 2. Join the ANTS Program to stay updated.</p>
+          <h3>Ready to trade ANET?</h3>
+          <p class="muted">Swap on Layer 1 now; the P2P market opens at block 60,000.</p>
         </div>
         <div class="btn-row">
           <button class="btn btn-primary btn-sm" data-click="setTab" data-arg="swap">Swap on L1 →</button>
@@ -632,141 +611,25 @@
       </section>
     </div><!-- /tab-multichain -->
 
-    <!-- ════ TAB: CASH OUT ════ -->
+    <!-- ════ TAB: CASH OUT (not available: no stablecoin exists on Layer 1, and exports are closed) ════ -->
     <div class="tab-panel" id="tab-cashout" role="tabpanel">
       <div class="token-studio-heading">
         <div>
-          <h2>Cash out your mined ANET <button type="button" class="tip-btn" aria-label="About cashing out" aria-expanded="false" aria-controls="tip-cashout"></button></h2>
-          <p>After 1,000 validated sessions: swap to a stablecoin, then export.</p>
+          <h2>Cash out <button type="button" class="tip-btn" aria-label="About cashing out" aria-expanded="false" aria-controls="tip-cashout"></button></h2>
         </div>
+        <span class="pill amber">Not available</span>
       </div>
+      <p class="notice"><strong>Not available.</strong> No stablecoin exists on Layer 1, and exports to BNB Chain are closed, with no reopening scheduled.</p>
 
-      <div class="cashout-steps">
-        <div class="cashout-step active" id="cstep-1">
-          <div class="cstep-num">1</div>
-          <div class="cstep-label">Connect wallet</div>
+      <section class="card cta-card">
+        <div>
+          <h3>Sell ANET (L1) on P2P</h3>
+          <p class="muted">For USDT or wANET · opens at block 60,000</p>
         </div>
-        <div class="cstep-line"></div>
-        <div class="cashout-step" id="cstep-2">
-          <div class="cstep-num">2</div>
-          <div class="cstep-label">Swap ANET → stable</div>
+        <div class="btn-row">
+          <button class="btn btn-outline btn-sm" type="button" data-click="setTab" data-arg="p2p">Open P2P</button>
         </div>
-        <div class="cstep-line"></div>
-        <div class="cashout-step" id="cstep-3">
-          <div class="cstep-num">3</div>
-          <div class="cstep-label">Bridge to EVM</div>
-        </div>
-      </div>
-
-      <div class="cashout-grid">
-        <div class="liq-col">
-
-          <section class="card" id="cashout-card-1" aria-labelledby="co-step1-title">
-            <div class="card-header">
-              <h2 class="card-title" id="co-step1-title">1 · Your ANET wallet</h2>
-              <span class="pill" id="co-wallet-status-pill">Not connected</span>
-            </div>
-            <div class="card-body stack">
-              <div class="co-wallet">
-                <div class="co-wallet-addr">
-                  <div class="form-label">Address</div>
-                  <div class="addr" id="co-anet-addr">—</div>
-                </div>
-                <div class="co-wallet-bal">
-                  <div class="form-label">Balance</div>
-                  <div class="co-bal" id="co-anet-balance">—</div>
-                  <div class="hint">ANET available</div>
-                  <div class="hint locked-anet" hidden>Locked: <span class="locked-anet-amount"></span> ANET <button type="button" class="tip-btn" aria-label="About locked ANET" aria-expanded="false" aria-controls="tip-locked"></button></div>
-                </div>
-              </div>
-              <button class="btn btn-primary btn-full" id="co-connect-btn" data-click="openAnetWalletModal">Connect ANET Wallet</button>
-              <p class="hint">No seed phrase is used on the web: wallet actions need app authorization and a short-lived session token.</p>
-            </div>
-          </section>
-
-          <section class="card" id="cashout-card-2" aria-labelledby="co-step2-title">
-            <div class="card-header">
-              <h2 class="card-title" id="co-step2-title">2 · Swap ANET → stablecoin <button type="button" class="tip-btn" aria-label="About the cash-out swap" aria-expanded="false" aria-controls="tip-co-swap"></button></h2>
-              <span class="pill live green">Live on L1</span>
-            </div>
-            <div class="card-body stack">
-              <div class="co-swap-row">
-                <div class="form-group">
-                  <label class="form-label" for="co-anet-in">Amount (ANET)</label>
-                  <input class="form-input" id="co-anet-in" type="number" placeholder="0.00" min="0" step="any" />
-                  <button type="button" class="link-btn" data-click="setCashoutMax">Use max</button>
-                </div>
-                <div class="co-arrow" aria-hidden="true">→</div>
-                <div class="form-group">
-                  <label class="form-label" for="co-stable-token">Receive</label>
-                  <select class="form-input" id="co-stable-token">
-                    <option value="USDT">USDT</option>
-                    <option value="USDC">USDC</option>
-                    <option value="DAI">DAI</option>
-                  </select>
-                </div>
-              </div>
-
-              <div id="co-quote-box" class="price-info quote-box" style="display: none">
-                <div class="price-row highlight"><span>You receive</span><span class="val" id="co-receive-amt">—</span></div>
-                <div class="price-row"><span>Swap fee (0.30%)</span><span class="val" id="co-fee-amt">—</span></div>
-                <div class="price-row" id="co-network-fee-row" style="display: none"><span>Network fee</span><span class="val" id="co-network-fee-amt">—</span></div>
-                <div class="price-row"><span>Price impact</span><span class="val" id="co-impact">—</span></div>
-                <div class="price-row highlight"><span>Settlement</span><span class="val">~2 seconds</span></div>
-              </div>
-
-              <div class="swap-status" id="co-swap-status"></div>
-
-              <button class="btn btn-primary btn-full" id="co-swap-btn" data-click="doCashout" disabled>Get a quote first</button>
-              <button class="btn btn-outline btn-sm" type="button" data-click="openWalletApp" data-arg="cashout">Open wallet app</button>
-            </div>
-          </section>
-
-        </div>
-
-        <div class="liq-col">
-
-          <section class="card" aria-labelledby="co-step3-title">
-            <div class="card-header">
-              <h2 class="card-title" id="co-step3-title">3 · Export ANET to BNB Chain <button type="button" class="tip-btn" aria-label="About exporting to BNB Chain" aria-expanded="false" aria-controls="tip-co-export"></button></h2>
-              <span class="pill" id="co-bridge-pill">Bridge tab</span>
-            </div>
-            <div class="card-body stack">
-              <p class="co-lead"><strong>Native ANET exports one-way to BNB Chain as wANET (BEP-20).</strong></p>
-              <ul class="check-list">
-                <li>Signed in your ANET wallet — no seed phrase on the web, no custody by A Network.</li>
-                <li>Requires 1,000 on-chain sessions and respects the mined-coin vesting schedule.</li>
-                <li>Per-tx cap 10,000 ANET · 0.00001 ANET validator fee · 24h release deadline.</li>
-              </ul>
-              <div class="route-line"><span id="co-route-logos"></span> ANET L1 → wANET · BNB Chain</div>
-              <button class="btn btn-primary btn-full" type="button" data-click="setTab" data-arg="bridge">Open the Bridge tab →</button>
-            </div>
-          </section>
-
-          <section class="card faq" aria-labelledby="faq-title">
-            <div class="card-header"><h2 class="card-title" id="faq-title">Frequently asked</h2></div>
-            <div class="card-body">
-              <details>
-                <summary>Do I need to convert ANTS to ANET first?</summary>
-                <p>No. ANTS are the base unit of ANET — 1 ANET = 100,000,000 ants. Your mined balance IS your ANET. No extra conversion step needed.</p>
-              </details>
-              <details>
-                <summary>Where does my USDT go after the swap?</summary>
-                <p>It stays in your ANET L1 wallet. Verify on the <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener">explorer</a>. Native ANET can be exported to BNB Chain as wANET from the <a href="#" data-click="setTab" data-arg="bridge">Bridge tab</a> once the L1 export switch is enabled by the node operator.</p>
-              </details>
-              <details>
-                <summary>Is there a minimum cashout amount?</summary>
-                <p>No minimum on the DEX swap itself. Exports to BNB Chain have a per-transaction cap of 10,000 ANET and a 0.00001 ANET validator fee; any relayer fee is deducted on the BNB Chain side.</p>
-              </details>
-              <details>
-                <summary>What is the swap fee?</summary>
-                <p>On the native L1 AMM: 0.30% LP fee per swap, paid entirely to liquidity providers, no platform fee. On the <strong>Trade</strong> tab (BNB Chain / Ethereum / Solana) a 0.875% interface fee (0.87% on Solana) is paid to the A Network treasury in the same transaction as your swap; pool fees there go to the venue's liquidity providers. A Network never holds your funds.</p>
-              </details>
-            </div>
-          </section>
-
-        </div>
-      </div>
+      </section>
     </div><!-- /tab-cashout -->
 
     <!-- ════ TAB: L1 MARKETS ════ -->
@@ -924,6 +787,7 @@
         <a href="whitepaper.html">Whitepaper</a>
         <a href="post-quantum-roadmap/">Post-quantum roadmap</a>
         <a href="tokenomics/">Tokenomics</a>
+        <a href="investors/">Investors</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="reserves.html">Proof of reserves</a>
         <a href="miners.html">Miners</a>
@@ -967,7 +831,7 @@
       <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
     <p class="footer-page-note">Native Layer 1 DEX. Self-custody: A Network never holds your funds. Not investment advice; trade at your own risk. Restricted where required by law.</p>
   </footer>
 
@@ -980,7 +844,7 @@
       <li><strong>Trade</strong> is a self-custody terminal: swaps settle on PancakeSwap (BNB Chain), Uniswap (Ethereum) or Jupiter (Solana) from your own wallet, with a 0.875% interface fee (0.87% on Solana) paid to the A Network treasury. ANET here is <strong>wANET</strong>, the BEP-20 token on BNB Chain, not native L1 ANET.</li>
       <li><strong>Total cost on BNB Chain:</strong> the 0.875% A Network fee, plus PancakeSwap V2's 0.25% LP fee per hop (about 1.123% in all for one hop, about 1.370% token to token via WBNB), plus price impact and BNB gas. The ticket shows the fee, the route and the price impact before you confirm.</li>
       <li><strong>wDLTX</strong>, Deltix's BEP-20 token, is listed once its ANET pool on PancakeSwap holds at least 10 ANET, and always trades through that pool. Deltix states that wDLTX is not linked to native DLTX.</li>
-      <li><strong>Bridge</strong> exports native ANET one-way to BNB Chain as wANET. Nothing external can mint native ANET.</li>
+      <li><strong>Bridge:</strong> the one-way export of native ANET to BNB Chain as wANET is closed, with no reopening scheduled. Nothing external can mint native ANET.</li>
       <li>A Network never holds your funds.</li>
     </ul>
     <p class="tip-links"><a href="whitepaper.html" target="_blank" rel="noopener">Whitepaper</a> · <a href="reserves.html" target="_blank" rel="noopener">Proof of reserves</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a></p>
@@ -1002,9 +866,9 @@
     <h3 id="tip-wallets-title">Wallets</h3>
     <ul>
       <li><strong>ANET wallet:</strong> Continue with A Network (approve in the app) or ANET Core Wallet. It signs native Layer 1 actions.</li>
-      <li><strong>BNB / ETH wallet:</strong> ANET Core Wallet, or another browser wallet. Optional: only for bridging and for the Trade tab on BNB Chain and Ethereum.</li>
+      <li><strong>BNB / ETH wallet:</strong> ANET Core Wallet, or another browser wallet. Optional: for the Trade tab on BNB Chain and Ethereum, and to pay or be paid on P2P.</li>
       <li>Your recovery phrase is never entered on this website.</li>
-      <li>L1 swaps and cash-out unlock at 1,000 verified sessions.</li>
+      <li>L1 swaps need 1,000 verified sessions until block 60,000; from that block any wallet can swap its unlocked ANET (AIP-7).</li>
     </ul>
   </div>
 
@@ -1041,13 +905,13 @@
   <div id="tip-swap-wallet" class="tip" role="dialog" aria-labelledby="tip-swap-wallet-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-swap-wallet-title">Swapping with your wallet</h3>
-    <p>Connect with A Network or ANET Core Wallet to sign swaps on native L1. Your recovery phrase is never entered on this website. Swap and cashout unlock at <strong>1,000 verified sessions</strong>.</p>
+    <p>Connect with A Network or ANET Core Wallet to sign swaps on native L1. Your recovery phrase is never entered on this website. Swaps need <strong>1,000 verified sessions</strong> until block 60,000; from that block any wallet can swap its unlocked ANET (AIP-7).</p>
   </div>
 
   <div id="tip-portfolio" class="tip" role="dialog" aria-labelledby="tip-portfolio-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-portfolio-title">Portfolio</h3>
-    <p>View your live ANET balance, every token asset you hold on L1 (wANET, USDT, USDC and more), and your full on-chain transaction history — all signed and verifiable on the explorer.</p>
+    <p>View your live ANET balance, every ANRC-20 token you hold on L1 (such as wANET (L1)), and your full on-chain transaction history — all signed and verifiable on the explorer.</p>
   </div>
 
   <div id="tip-token-fees" class="tip" role="dialog" aria-labelledby="tip-token-fees-title" tabindex="-1" hidden>
@@ -1118,32 +982,27 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-chains-title">Multi-chain status</h3>
     <p>Live today: wANET on BNB Chain only (BEP-20, ownership renounced).</p>
-    <p>Planned: Ethereum → Base / Arbitrum (L2) → Solana → TRON, in that order, each gated on a third-party security audit of the <code>AnetBridgeVault</code> contract.</p>
+    <p>Exports of native ANET to BNB Chain are closed and the vault is paused. No reopening is scheduled and no other chain is planned (AIP-6 is a draft with no activation height).</p>
     <p>Native L1 ANET and external wANET are separate accounting domains: native ANET is mining-originated only and cannot be minted from external deposits; wANET circulates freely on external markets and is never redeemable into native L1 ANET.</p>
   </div>
 
   <div id="tip-cashout" class="tip" role="dialog" aria-labelledby="tip-cashout-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-cashout-title">Cashing out</h3>
-    <p>After reaching 1,000 validated sessions in the ANTS Program, your mined ANET is ready to trade. Follow the three steps to convert to USDT or USDC, then export native ANET to BNB Chain if you want.</p>
-  </div>
-
-  <div id="tip-co-swap" class="tip" role="dialog" aria-labelledby="tip-co-swap-title" tabindex="-1" hidden>
-    <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-co-swap-title">Swap to a stablecoin</h3>
-    <p>Swap your ANET for USDT or USDC directly on the ANET L1 DEX. Settlement is ~2 seconds. Your stablecoin stays in your ANET wallet until you bridge it out in Step 3.</p>
+    <ul>
+      <li><strong>No stablecoin on Layer 1:</strong> no USDT, USDC or other stablecoin exists on Layer 1, so there is nothing to swap ANET (L1) into. The Tokens tab lists every Layer 1 token.</li>
+      <li><strong>Exports closed:</strong> the Layer 1 export switch is off and the BNB Chain vault is paused. No reopening is scheduled (AIP-6 is a draft with no activation height).</li>
+      <li><strong>To sell ANET (L1):</strong> the P2P market on the P2P tab, for USDT or wANET (BNB Chain), at your own price. Its readiness was approved on 30 December 2026; it opens by itself at Layer 1 block 60,000 (estimate: about mid-January 2027).</li>
+      <li><strong>Practise now:</strong> the P2P Testnet (P2P tab, Testnet), with free test tokens of no value from its faucet.</li>
+      <li>wANET (BNB Chain) trades on the Trade tab (PancakeSwap). It is a separate asset and never becomes native ANET (L1).</li>
+    </ul>
+    <p class="tip-links"><a href="whitepaper.html#bridge" target="_blank" rel="noopener">White Paper v6.4, Section 25</a> · <a href="p2p/" target="_blank" rel="noopener">P2P facts and risks</a></p>
   </div>
 
   <div id="tip-evm-other" class="tip" role="dialog" aria-labelledby="tip-evm-other-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-evm-other-title">Other browser wallets</h3>
     <p>Any wallet that announces itself in this browser (EIP-6963) works for BNB Smart Chain and Ethereum, so funds you hold elsewhere stay usable. ANET Core Wallet also holds native ANET on Layer 1.</p>
-  </div>
-
-  <div id="tip-co-export" class="tip" role="dialog" aria-labelledby="tip-co-export-title" tabindex="-1" hidden>
-    <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-co-export-title">Export to BNB Chain</h3>
-    <p>Eligible miner wallets burn ANET on L1 and the BNB Chain vault's signer set releases the same amount of wANET to your BNB Smart Chain address. USDT/USDC received in Step 2 stay in your ANET L1 wallet; the vault releases wANET only.</p>
   </div>
 
   <div id="tip-locked" class="tip" role="dialog" aria-labelledby="tip-locked-title" tabindex="-1" hidden>
@@ -1155,7 +1014,7 @@
       <li>Your ANET balance, MAX and the balance checks use your spendable ANET: unlocked and not already committed to your pending transfers.</li>
     </ul>
     <p id="tip-locked-next" hidden></p>
-    <p class="tip-links"><a href="whitepaper.html#v510-changelog" target="_blank" rel="noopener">AIP-2 in whitepaper 5.10</a></p>
+    <p class="tip-links"><a href="whitepaper-v5.10.html#v510-changelog" target="_blank" rel="noopener">AIP-2 in whitepaper 5.10</a></p>
   </div>
 
   <div id="tip-p2p" class="tip p2p-tip" role="dialog" aria-labelledby="tip-p2p-title" tabindex="-1" hidden>
@@ -1166,7 +1025,7 @@
       <li data-p2p-k="tipP2p2">Every trade is an atomic swap, designed so that either both sides are paid or both get their funds back if each acts in time. Nobody holds the funds in between, A Network included; Layer 1's block producer is run by A Network.</li>
       <li data-p2p-k="tipP2p3">The seller signs each sale in ANET Core Wallet; the A Network app does not sign trades (White Paper v6.1). Every step is recorded on Layer 1 and BNB Chain.</li>
       <li data-p2p-k="tipP2p4">Mined ANET (L1) that is still vesting (AIP-2) can only go to buyers whose wallet has 1,000 sessions, and it keeps its unlock dates. Unlocked ANET (L1) can go to any buyer.</li>
-      <li data-p2p-k="tipP2p5">Trading opens by itself at Layer 1 block 60,000 (AIP-5) once its readiness review has passed: trades on the public testnet (passed 28 December 2026) and final operational checks. No written legal opinion was obtained; the owner decided on 29 December 2026 not to require one. It has no independent security review. Layer 1 swaps (AIP-5) activate at block 60,000; that block alone does not open the market (owner decision, 28 December 2026).</li>
+      <li data-p2p-k="tipP2p5">The readiness review passed on 30 December 2026, after trades on the public testnet (28 December 2026) and final operational checks: trading opens by itself at Layer 1 block 60,000 (AIP-5). No written legal opinion was obtained; the owner decided on 29 December 2026 not to require one. It has no independent security review. Until then, practise on the P2P Testnet with free test tokens.</li>
       <li data-p2p-k="tipP2p6">If new trades are ever paused, trades already started still settle and refund as usual, here or <a href="p2p/recover/">without A Network</a>.</li>
     </ul>
     <p class="tip-links"><a href="p2p/" data-p2p-k="linkFacts">Facts and risks</a> · <a href="guide/#p2p" data-p2p-k="linkGuide">P2P guide</a> · <a href="whitepaper.html#p2p-market" data-p2p-k="linkWhitePaper">White Paper, Section 22</a></p>
@@ -1177,7 +1036,7 @@
     <h3 id="tip-p2p-net-title" data-p2p-k="testnet">Testnet</h3>
     <ul>
       <li data-p2p-k="tipNet1">Try P2P with test tokens of no value: test ANET (L1) on the A Network testnet, tUSDT and tBNB on BNB Chain testnet. Every step is the same as on mainnet.</li>
-      <li data-p2p-k="tipNet2">Get test tokens: test ANET (L1) once a year per wallet, tUSDT and a little tBNB for fees once a day.</li>
+      <li lang="en" dir="ltr">Get test tokens: 1 test ANET (L1) and 1,000 TUSDT (a test ANRC-20 token) once a year per wallet; 1,000 tUSDT and 100 twANET on BNB Chain testnet once a day per wallet, plus 0.002 tBNB for gas when the wallet holds less than 0.001 tBNB.</li>
       <li data-p2p-k="tipNet3">Testnet offers, trades and records stay apart from mainnet. Your choice is remembered.</li>
     </ul>
     <p class="tip-links"><a href="guide/#p2p-testnet" data-p2p-k="linkGuide">P2P guide</a></p>
@@ -1188,7 +1047,7 @@
     <h3 id="tip-p2p-eta-title" data-p2p-k="tipEtaTitle">Estimated opening date</h3>
     <p id="p2p-eta-detail"></p>
     <ul>
-      <li data-p2p-k="tipEta1">P2P opens at Layer 1 block 60,000, when AIP-5 activates in every node, once its readiness review has passed. The block opens it, not a date.</li>
+      <li data-p2p-k="tipEta1">P2P opens by itself at Layer 1 block 60,000, when AIP-5 activates in every node; its readiness review passed on 30 December 2026. The block opens it, not a date.</li>
       <li data-p2p-k="tipEta2">The date is an estimate from the chain: the blocks to go times the recent average block time, read again each time this page loads.</li>
       <li data-p2p-k="tipEta3">Layer 1 seals a block only when there is work, so the pace changes and the date moves. Pauses of 7.8 and 10.7 days have happened.</li>
     </ul>
@@ -1319,7 +1178,7 @@
   <script src="assets/js/vendor/lightweight-charts.standalone.production.js?v=5.2.1"></script>
   <script src="assets/js/dex-terminal.js?v=20270101-phone"></script>
   <script src="assets/js/dex-onchain.js?v=20270101-phone"></script>
-  <script src="assets/js/dex-bridge.js?v=20270101-phone"></script>
+  <script src="assets/js/dex-bridge.js?v=20270102-closed"></script>
   <script src="assets/js/dex-rango.js?v=20261204"></script>
   <script src="assets/js/wanet.js?v=20261221-acw"></script>
   <script src="anet-extension/lib/p2p-i18n.js?v=20270102-testnet"></script>

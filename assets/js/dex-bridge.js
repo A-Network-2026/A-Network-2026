@@ -149,7 +149,7 @@
     const addr = S()?.anetWallet?.address;
     const el = $('br-history'); if (!el) return;
     if (!addr) { el.innerHTML = '<div class="tm-empty">Connect your ANET wallet to see export history.</div>'; return; }
-    if (br.gate !== 'live') { el.innerHTML = `<div class="tm-empty">History is available once the L1 export endpoint is enabled.</div>`; return; }
+    if (br.gate !== 'live') { el.innerHTML = `<div class="tm-empty">${br.gate === 'gated' ? 'No export history: exports are closed.' : 'Export history is unavailable right now.'}</div>`; return; }
     try {
       const rows = await apiFetch(`/bridge/burns/by-sender/${encodeURIComponent(addr)}`);
       br.burns = Array.isArray(rows) ? rows : [];
@@ -172,7 +172,7 @@
   async function submitExport() {
     const btn = $('br-submit'), statusEl = $('br-status');
     const setStatus = (m, cls = 'loading') => { if (statusEl) { statusEl.className = 'swap-status show ' + cls; statusEl.innerHTML = m; } };
-    if (br.gate !== 'live') { notify('The L1 export endpoint is not enabled yet.', 'error'); return; }
+    if (br.gate !== 'live') { notify(br.gate === 'gated' ? 'Exports are closed.' : 'The L1 export endpoint is not reachable.', 'error'); return; }
     if (typeof ensureAnetSigner === 'function' && !ensureAnetSigner()) return;
     const sender = S()?.anetWallet?.address;
     if (!sender) { notify('Connect your ANET wallet first.', 'error'); return; }
@@ -339,7 +339,7 @@
   const step = (n, title, body) => `<div style="display:flex;gap:12px;align-items:flex-start"><div class="br-step">${n}</div><div><div style="font-size:13px;font-weight:700;margin-bottom:2px">${title}</div><div style="font-size:13px;color:var(--muted)">${body}</div></div></div>`;
 
   function renderBadge() {
-    const label = br.gate === 'live' ? 'Live' : br.gate === 'gated' ? 'Gated' : br.gate === 'checking' ? 'Export' : 'Offline';
+    const label = br.gate === 'live' ? 'Live' : br.gate === 'gated' ? 'Closed' : br.gate === 'checking' ? 'Export' : 'Offline';
     const b = $('bridge-tab-badge');
     if (b) { b.textContent = label; b.classList.toggle('is-live', br.gate === 'live'); }
     const co = $('co-bridge-pill');
@@ -354,11 +354,11 @@
       note.style.display = 'none';
       if (routePill) { routePill.className = 'pill green'; routePill.textContent = 'Live'; }
     } else if (br.gate === 'gated') {
-      pill.className = 'pill amber'; pill.textContent = 'Gated';
+      pill.className = 'pill amber'; pill.textContent = 'Closed';
       note.style.display = '';
-      note.innerHTML = `<strong>Export is switched off on the L1 node.</strong> The node operator enables <code>ANET_BRIDGE_BURN_ENABLED</code> after the vault canary release succeeds (see contracts/AUDIT_BRIDGE_2026-05-24.md §3.3). Everything else (the BNB Chain vault, the signer flow and this page) is ready; the form unlocks automatically once the switch is on. <button class="btn btn-ghost btn-sm" id="br-recheck" type="button" style="font-size:13px;margin-left:6px">Check again</button>`;
+      note.innerHTML = `<strong>Exports are closed.</strong> The Layer 1 export switch is off and the BNB Chain vault is paused. No reopening is scheduled (AIP-6 is a draft with no activation height). To sell ANET (L1), use the P2P tab: it opens at block 60,000. <button class="btn btn-ghost btn-sm" id="br-recheck" type="button" style="font-size:13px;margin-left:6px">Check again</button>`;
       $('br-recheck')?.addEventListener('click', probeGate);
-      if (routePill) { routePill.className = 'pill amber'; routePill.textContent = 'Gated'; }
+      if (routePill) { routePill.className = 'pill amber'; routePill.textContent = 'Closed'; }
     } else if (br.gate === 'unreachable') {
       pill.className = 'pill'; pill.textContent = 'Offline';
       note.style.display = '';
@@ -412,7 +412,7 @@
     } else box.style.display = 'none';
     const live = br.gate === 'live';
     btn.disabled = !(live && addr && amountAnts > 0 && !err && limits && limits.eligible);
-    btn.textContent = !live ? (br.gate === 'gated' ? 'Export gated: L1 switch off' : br.gate === 'unreachable' ? 'L1 API unreachable' : 'Checking…')
+    btn.textContent = !live ? (br.gate === 'gated' ? 'Exports closed' : br.gate === 'unreachable' ? 'L1 API unreachable' : 'Checking…')
       : !addr ? 'Connect ANET wallet' : amountAnts <= 0 ? 'Enter an amount' : err ? 'Fix the highlighted issue' : (limits && !limits.eligible) ? 'Wallet not eligible yet' : `Export ${fmtAnet(amountAnts, 4)} ANET to BNB Chain`;
   }
 

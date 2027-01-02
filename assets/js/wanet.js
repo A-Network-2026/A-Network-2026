@@ -135,7 +135,7 @@
       .then((state) => {
         const el = $('w-export');
         if (!el) return;
-        el.textContent = { open: 'open', closed: 'not open yet', unknown: 'status unavailable' }[state];
+        el.textContent = { open: 'open', closed: 'closed', unknown: 'status unavailable' }[state];
         el.className = state === 'open' ? 'fund-good' : state === 'closed' ? 'fund-warn' : '';
       });
   }

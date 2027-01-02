@@ -1,7 +1,7 @@
 /**
  * domains.js — ANET Names (.ant) on the A Network Layer 1 (anet-chain docs/ANT_DOMAINS_SPEC.md).
  * Reads use the public node RPC. Changes are signed `action-v1` envelopes exactly like the DEX: the
- * ANET Wallet extension when connected, otherwise a wallet saved in this browser by an earlier
+ * ANET Core Wallet when connected, otherwise a wallet saved in this browser by an earlier
  * version (anet-wallet.js, shared with dex.html). This page never asks for a recovery phrase or
  * private key. Once the fixed network fee is active the signed payload carries `network_fee_ants`
  * (assets/js/anet-auth.js). Registering also pays the ANET Core Wallet fee when spendable ANET covers it.
@@ -177,7 +177,7 @@
       if (!needKeystore().isUnlocked()) throw new Error('Unlock your ANET wallet to sign.');
       return keystore().signAction(action, signed, state.chainId);
     }
-    if (!extension()) throw new Error('ANET Wallet extension not found. Reload the page.');
+    if (!extension()) throw new Error('ANET Core Wallet not found. Reload the page.');
     return extension().signAction(action, signed);
   }
 
@@ -209,7 +209,7 @@
     $('dn-vault-addr').textContent = vault ? keystore().vaultAddress() : '';
     if (!address) return;
     $('dn-addr').textContent = address;
-    $('dn-via').textContent = state.viaExtension ? 'ANET Wallet extension' : 'Browser wallet (encrypted on this device)';
+    $('dn-via').textContent = state.viaExtension ? 'ANET Core Wallet' : 'Browser wallet (encrypted on this device)';
     $('dn-lock-btn').textContent = state.viaExtension ? 'Disconnect' : 'Lock';
     $('dn-sessions').textContent = $('dn-balance').textContent = '…';
     $('dn-locked-row').hidden = true;
@@ -244,7 +244,7 @@
   }
 
   async function connectExtension() {
-    if (!extension()) throw new Error('ANET Wallet extension not detected. Install it, then reload.');
+    if (!extension()) throw new Error('ANET Core Wallet not detected. Install it, then reload.');
     const res = await extension().connect();
     const address = (res && res.address) || (await extension().getAddress());
     if (!address) throw new Error('No account returned by the extension.');
@@ -523,7 +523,7 @@
 
   onSubmit('dn-search-form', onSearch);
   onSubmit('dn-unlock-form', (btn) => connectWith(btn, false, 'Wallet unlocked.', unlockKeystore));
-  onClick('dn-ext-btn', (btn) => connectWith(btn, true, 'ANET Wallet extension connected.', connectExtension));
+  onClick('dn-ext-btn', (btn) => connectWith(btn, true, 'ANET Core Wallet connected.', connectExtension));
   onClick('dn-lock-btn', lockWallet);
   onSubmit('dn-resolver-form', (btn) => runAction(btn, 'ant_set_resolver', selected(), () => ({ address: $('dn-resolver-input').value })));
   onSubmit('dn-transfer-form', (btn) => runAction(btn, 'ant_transfer', selected(), () => ({ to: $('dn-transfer-input').value })));

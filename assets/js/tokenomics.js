@@ -10,7 +10,7 @@
   'use strict';
 
   const L1 = 'https://explorer.a-network.net';
-  const FOLLOWERS = ['https://anet-private-mainnet.onrender.com', 'https://anet-i5.tailaadc35.ts.net'];
+  const FOLLOWERS = ['https://anet-private-mainnet.onrender.com', 'https://follower.a-network.net'];
   const CHAIN_ID = 'anet-private-mainnet-1';
   const ANTS_PER_ANET = 100000000n;
   const MAX_SUPPLY_ANTS = 21000000n * ANTS_PER_ANET;

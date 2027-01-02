@@ -52,9 +52,9 @@
   <main id="main" class="page doc">
 
     <section class="hero">
-      <p class="muted">Last updated: December 26, 2026 (clarification of section 4B; no change to the data we collect) · Version privacy-2026-12-11</p>
+      <p class="muted">Last updated: January 2, 2027 (new section 4F: the P2P market and the test faucets) · Version privacy-2026-12-11</p>
       <h1>Privacy Policy</h1>
-      <p>A Network ("we", "our", or "us") operates the A Network application and related services. This Privacy Policy explains how we collect, use, store, and disclose information when users access current Web2 mining, wallet continuity, account recovery, Web3 visibility, Phase 5 decentralized mining proofs (designed but not in use, see section 4B), and future Web4-related features.</p>
+      <p>A Network ("we", "our", or "us") operates the A Network application and related services. This Privacy Policy explains how we collect, use, store, and disclose information when users access current Web2 mining, wallet continuity, account recovery, Web3 visibility, the P2P market and test faucets (section 4F), Phase 5 decentralized mining proofs (designed but not in use, see section 4B), and future Web4-related features.</p>
       <div class="notice">A Network is a long-term ecosystem project. It is not a guaranteed-profit program, not financial advice, and not a get-rich-quick scheme.</div>
     </section>
 
@@ -158,7 +158,7 @@
         <li><strong>Artwork you upload:</strong> if you upload your own artwork for your NFT Identity or for a Creator NFT, we store a re-encoded copy (a square WebP image). Re-encoding removes embedded data such as camera details and GPS location; the original file is not kept. Once your NFT Identity is issued or your Creator NFT is published, the artwork, its name and description are public, and its hash is recorded on A Network Layer 1. Do not upload images that show other people's personal information.</li>
         <li><strong>Mining session data:</strong> your number of verified mining sessions, used to decide whether an active badge becomes permanent.</li>
         <li><strong>Public badge status:</strong> the badge (none, Blue or Gold) shown for your wallet address.</li>
-        <li><strong>Authentication and session information:</strong> sign-in and consent records, the app or website you signed in to, short-lived access tokens (valid for 30 minutes; our servers store only a hash of each token, and your browser keeps it in session storage), signing requests sent to your A Network app and whether you approved them, the NFT claim you sign (in the A Network app or the ANET Wallet browser extension), and device and IP information used for security.</li>
+        <li><strong>Authentication and session information:</strong> sign-in and consent records, the app or website you signed in to, short-lived access tokens (valid for 30 minutes; our servers store only a hash of each token, and your browser keeps it in session storage), signing requests sent to your A Network app and whether you approved them, the NFT claim you sign (in the A Network app or in ANET Core Wallet), and device and IP information used for security.</li>
         <li><strong>Policy acceptance records:</strong> which policy versions you accepted, when, and your language setting.</li>
         <li><strong>Payment support requests:</strong> if you report a payment without the correct memo, your message, the transaction hash you send and support's decision.</li>
       </ul>
@@ -195,6 +195,25 @@
       </ul>
       <p><strong>Service providers.</strong> Our servers read public Bitcoin data from mempool.space, Blockstream and mempool.emzy.de, and the Bitcoin price from mempool.space and Coinbase. On the transparency page, your browser contacts these three block explorers directly, so they receive your IP address under their own privacy policies. The wallet or exchange you pay from handles your payment under its own terms. We do not sell personal information.</p>
       <p><strong>Retention and your choices.</strong> Supporter records are kept as long as needed to keep credentials valid, handle claims and disputes, and meet accounting and legal obligations. You can ask <a href="support.html">Support</a> to remove your name from the public list at any time. Bitcoin transactions are public and permanent and cannot be changed or deleted.</p>
+    </section>
+
+    <section class="card" id="p2p">
+      <h2>4F. P2P market and test faucets (added January 2, 2027)</h2>
+      <p>This section covers the <a href="p2p/">P2P market</a> and its practice market, the P2P Testnet, on a-network.net and in the ANET Core Wallet app, and the two test faucets. The <a href="wallet-extension-privacy.html">ANET Core Wallet Privacy Policy</a> describes what the wallet itself sends.</p>
+      <p><strong>Information we use</strong></p>
+      <ul>
+        <li><strong>Wallet sign-in:</strong> to trade with ANET Core Wallet and no A Network account, our P2P service (api.a-network.net) gives you a one-time challenge, valid for 5 minutes and deleted once used, and your wallet signs it with its Layer 1 key. We then keep your wallet address and a hash of your 12-hour session token; a session is deleted when you sign out or after it expires. Signing in with your A Network account uses ANET Auth (section 4D).</li>
+        <li><strong>Offers:</strong> the seller's Layer 1 wallet address, the BNB Chain address that receives the payment, the amount, the minimum, the price, the payment tokens, the wallet's number of mining sessions, the status and timestamps.</li>
+        <li><strong>Trades:</strong> the buyer's Layer 1 wallet address and BNB Chain address, the payment token and amounts, the hash lock, the BNB Chain and Layer 1 lock references and their time limits, the swap secret once it is public on Layer 1, the keeper's transaction, the status and timestamps. If you sign in with your A Network account, your account id is stored with your offers and trades.</li>
+        <li><strong>Test faucets:</strong> the Layer 1 testnet faucet keeps the ANET address you claim for, the amount, the transaction and the time of the claim, to allow one claim per address every 365 days. The BNB Chain testnet faucet of the P2P Testnet keeps the EVM address you claim for, a keyed hash of your network (never the IP address itself), the transactions and the time of the claim, to allow one claim per address a day and a limited number per network.</li>
+      </ul>
+      <p><strong>Why we use it</strong></p>
+      <ul>
+        <li>To sign you in, show offers, quote and record trades, and let our keeper settle and refund them on both chains.</li>
+        <li>To send test tokens, apply the faucet limits and prevent abuse.</li>
+      </ul>
+      <p><strong>Public blockchains are permanent.</strong> Locks, claims, refunds and faucet transfers are public on A Network Layer 1 or its testnet and on BNB Chain or its testnet, with their addresses and amounts, and cannot be changed or deleted. We do not sell personal information.</p>
+      <p><strong>Retention.</strong> Offers, trades and faucet claims are kept as long as needed to settle and refund trades, apply the limits, handle disputes, prevent fraud and meet legal obligations. Sign-in challenges and expired sessions are deleted.</p>
     </section>
 
     <section class="card">
@@ -255,6 +274,7 @@
         <a href="whitepaper.html">Whitepaper</a>
         <a href="post-quantum-roadmap/">Post-quantum roadmap</a>
         <a href="tokenomics/">Tokenomics</a>
+        <a href="investors/">Investors</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="reserves.html">Proof of reserves</a>
         <a href="miners.html">Miners</a>
@@ -298,7 +318,7 @@
       <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
   </footer>
   <script src="assets/js/app-download.js?v=20261104-app" defer></script>
   <script src="assets/js/anet-ui.js?v=20261203-frame"></script>

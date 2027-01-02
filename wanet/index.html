@@ -8,6 +8,14 @@
   <meta name="theme-color" content="#ffffff">
   <title>wANET | A Network on BNB Chain</title>
   <meta name="description" content="wANET is A Network on BNB Chain: live price, the contract, add to wallet, and a live check that the supply can never pass 21 million.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network">
+  <meta property="og:title" content="wANET | A Network on BNB Chain">
+  <meta property="og:description" content="wANET is A Network on BNB Chain: live price, the contract, add to wallet, and a live check that the supply can never pass 21 million.">
+  <meta property="og:url" content="https://a-network.net/wanet/">
+  <meta property="og:image" content="https://a-network.net/logo.png">
+  <meta property="og:image:alt" content="A Network logo">
+  <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://a-network.net/wanet/">
   <link rel="icon" type="image/png" href="../logo.png">
   <link rel="manifest" href="../site.webmanifest">
@@ -60,6 +68,7 @@
         <li><b id="w-liq" class="num">—</b><span>Liquidity</span></li>
         <li><b id="w-vol" class="num">—</b><span>24 h volume</span></li>
       </ul>
+      <p class="notice">Liquidity not locked · lock ended 1 Dec 2026 <button type="button" class="tip-btn" aria-label="About the liquidity lock" aria-expanded="false" aria-controls="tip-lp"></button></p>
       <div class="fund-actions">
         <a class="btn" href="../dex.html">Trade on A Network DEX</a>
         <a class="btn btn-alt" href="https://dexscreener.com/bsc/0xb90071e377a31a6ea2cfdebe19a4d5226c420b6b" target="_blank" rel="noopener noreferrer">Chart</a>
@@ -136,6 +145,7 @@
         <a href="../whitepaper.html">Whitepaper</a>
         <a href="../post-quantum-roadmap/">Post-quantum roadmap</a>
         <a href="../tokenomics/">Tokenomics</a>
+        <a href="../investors/">Investors</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="../reserves.html">Proof of reserves</a>
         <a href="../miners.html">Miners</a>
@@ -179,7 +189,7 @@
       <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
     <p class="footer-page-note">Prices are market data, not advice. Native ANET on Layer 1 comes only from mining.</p>
   </footer>
 
@@ -208,6 +218,16 @@
     </ul>
   </div>
 
+  <div id="tip-lp" class="tip" role="dialog" aria-labelledby="tip-lp-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-lp-title">Liquidity lock</h3>
+    <ul>
+      <li>None of the liquidity of the PancakeSwap ANET/WBNB pool is locked: whoever holds its LP tokens can withdraw that share of the pool’s wANET and WBNB at any time, leaving less liquidity for trading.</li>
+      <li>Read on-chain at BNB Chain block 142,912,947 (2 January 2027): 43.44% of the LP tokens are in PinkLock lock #1646555, whose unlock date, 1 December 2026, has passed, so its owner, co-founder wallet <code>0x5a7a8911c054eeedf366ae1ae4813ac99f070582</code>, can withdraw them at any time; 56.35% are in that co-founder wallet, never locked; about 0.2% are in other wallets.</li>
+    </ul>
+    <p class="tip-links"><a href="https://www.pinksale.finance/pinklock/bsc/record/1646555" target="_blank" rel="noopener noreferrer">PinkLock #1646555 ↗</a> · <a href="https://bscscan.com/token/0xB90071e377A31A6EA2cFDeBE19a4d5226c420b6B#balances" target="_blank" rel="noopener noreferrer">LP holders on BscScan ↗</a></p>
+  </div>
+
   <div id="tip-contract" class="tip" role="dialog" aria-labelledby="tip-contract-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-contract-title">The contract</h3>
@@ -225,7 +245,7 @@
     <ul>
       <li>Layer 1: consensus caps native ANET at 21,000,000, and every node checks it.</li>
       <li>BNB Chain: the token was minted once, 21,000,000 in total, and ownership is renounced, so no more can ever be minted.</li>
-      <li>The bridge vault (AnetBridgeVault, <code>0x31438362a7667ce5559500023D025c7c14168B49</code>) releases wANET only for ANET burned on Layer 1, one for one. Each release needs 2 of its 3 signers, at most 10,000 per release and 250,000 a day. Each signer runs on a different machine and provider and signs only an export it has checked itself: the block holding it, signed by the Layer 1 producer and served the same by several nodes, and the wallet’s own signature over the burn. Exporting moves supply between chains; it never adds any.</li>
+      <li>The bridge vault (AnetBridgeVault, <code>0x31438362a7667ce5559500023D025c7c14168B49</code>) releases wANET only for ANET burned on Layer 1, one for one. Each release needs 2 of its 3 signers, at most 10,000 per release and 250,000 a day. Each signer runs on a different machine and provider and signs only an export it has checked itself: the block holding it, signed by the Layer 1 producer and served the same by several nodes, and the wallet’s own signature over the burn. Exporting moves supply between chains; it never adds any. Today the vault is paused and exports are closed, with no reopening scheduled.</li>
       <li>Outside the vault: the second co-founder’s 50% stewardship from the token’s launch (it was not deposited in the vault), the PancakeSwap pool and every other holder. The <a href="../tokenomics/#wanet">tokenomics page</a> separates the original allocation from today’s holdings.</li>
       <li>These figures are read live from BNB Chain in your browser; check them on BscScan.</li>
     </ul>
@@ -245,8 +265,9 @@
   <div id="tip-v6" class="tip" role="dialog" aria-labelledby="tip-v6-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-v6-title">Proposed — AIP-6 draft: a reversible bridge for miners</h3>
+    <p><strong>Status:</strong> a draft with no activation height, so it is not scheduled. Bridge exports are closed and the vault is paused meanwhile.</p>
     <p>In White Paper v6.0, published on 19 December 2026, we are proposing an amendment to the Version 4.4 bridge policy: a reversible bridge exclusively for eligible miners.</p>
-    <p>Instead of permanently burning native ANET (L1) when bridging to wANET (BNB Chain), the protocol will lock it, allowing eligible miners to bridge back to Layer 1, limited to the amount they previously bridged out.</p>
+    <p>Instead of permanently burning native ANET (L1) when bridging to wANET (BNB Chain), the protocol would lock it, allowing eligible miners to bridge back to Layer 1, limited to the amount they previously bridged out.</p>
     <p>Investors who purchase external wANET will not automatically qualify for bridge-back rights. The 1,000 mining session requirement and the existing vesting schedule remain unchanged.</p>
     <p>Our fundamental monetary principles remain the same:</p>
     <ul>
@@ -269,7 +290,7 @@
       <li>One way today: wANET does not turn back into native ANET (whitepaper v4.4). On BNB Chain it trades freely.</li>
       <li>Proposed in White Paper v6.0 (AIP-6 draft): exports lock ANET (L1) instead of burning it, so eligible miners can bridge back up to what they exported. Not active until it is validated, audited and approved.</li>
       <li>Mined coins follow the same schedule: locked for 6 months from your first activation, then 25% every 3 months.</li>
-      <li>The status shows whether Layer 1 accepts exports right now. They open once the vault’s signers are ready.</li>
+      <li>Exports are closed and the vault is paused. No reopening is scheduled (AIP-6 is a draft). The status shows what Layer 1 answers right now.</li>
     </ul>
   </div>
 

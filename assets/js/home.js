@@ -182,11 +182,8 @@ async function initAntsBubbleMap() {
     const y = Math.round(18 + seededRandom(seed * 2.9) * 500);
     const zoneName = zones[i % zones.length];
     const zoneInfo = zoneMeta[i % zoneMeta.length];
-    const zoneShare = zoneInfo.fromLive
-      ? zoneInfo.share
-      : (1 / zones.length);
-    const weightJitter = 0.7 + (seededRandom(seed * 4.7) * 0.6);
-    const value = hasLive ? Math.max(1, Math.round(totalActiveMiners * zoneShare * weightJitter)) : 0;
+    // A bubble shows its country's real verified-user count from /stats/countries; no live row, no number.
+    const value = zoneInfo.fromLive ? zoneInfo.users : 0;
     const id = `${zoneName.toLowerCase().replace(/\s+/g, '-')}-${i + 1}`;
     bubblesData.push({
       id,
@@ -196,7 +193,9 @@ async function initAntsBubbleMap() {
       value,
       zoneName,
       role: `${zoneName} colony`,
-      inside: `Inside this bubble: miner pods, session reliability score, ANTS pressure index, and conversion readiness signals for ${zoneName}.${zoneInfo.fromLive ? ` Country focus: ${zoneInfo.country}.` : ''}`,
+      inside: zoneInfo.fromLive
+        ? `${zoneInfo.country}: ${zoneInfo.users.toLocaleString()} verified users, live from /stats/countries.`
+        : 'No live country data for this bubble.',
       country: zoneInfo.country,
       source: zoneInfo.fromLive ? 'live' : 'fallback',
       colorIndex: seededRandom((i + 1) * 3.7)
@@ -259,15 +258,6 @@ async function initAntsBubbleMap() {
   }).join('');
   const linkEls = Array.from(linksSvg.querySelectorAll('.ants-cloud-link'));
 
-  const zoneInsights = {
-    'Hive Core': 'Primary coordination hub',
-    'Atlas Node': 'Validation corridor',
-    'Kite Route': 'Transit channel',
-    'Forge South': 'Growth basin',
-    'Delta Mesh': 'Settlement mesh',
-    'Ridge Link': 'Edge relay'
-  };
-
   let total = 0;
   // Aggregate bubble values by zone so the legend lists each zone once
   // with the combined active-miner count (the previous code listed the
@@ -277,7 +267,7 @@ async function initAntsBubbleMap() {
   bubblesData.forEach((item) => {
     const value = Number(item.value || 0);
     total += value;
-    zoneTotals.set(item.zoneName, (zoneTotals.get(item.zoneName) || 0) + value);
+    zoneTotals.set(item.zoneName, value);
     if (!zoneFirstId.has(item.zoneName)) {
       zoneFirstId.set(item.zoneName, item.id);
     }
@@ -289,6 +279,7 @@ async function initAntsBubbleMap() {
       value,
       id: zoneFirstId.get(zoneName),
     }))
+    .filter((z) => z.value > 0)
     .sort((a, b) => b.value - a.value)
     .slice(0, 12);
 
@@ -346,11 +337,11 @@ async function initAntsBubbleMap() {
         <span class="avatar">${generateAntSvg(selected.colorIndex)}</span>
         <div>
           <div class="title">${escapeHtml(selected.zoneName)}</div>
-          <div class="sub">${escapeHtml(selected.source === 'live' ? `${selected.country} | Live backend` : hasLive ? 'Even share of the live total' : 'Live stats unavailable')}</div>
+          <div class="sub">${escapeHtml(selected.source === 'live' ? `${selected.country} | Live backend` : 'No live country data')}</div>
         </div>
       </div>
       <div class="ants-hover-grid">
-        <div class="ants-hover-stat"><small>Active miners</small><strong>${hasLive ? Number(selected.value || 0).toLocaleString() : '—'}</strong></div>
+        <div class="ants-hover-stat"><small>Verified users</small><strong>${selected.value ? Number(selected.value).toLocaleString() : '—'}</strong></div>
         <div class="ants-hover-stat"><small>Live links</small><strong>${connections.toLocaleString()}</strong></div>
       </div>
       <p>${escapeHtml(selected.inside)}</p>
@@ -393,13 +384,11 @@ async function initAntsBubbleMap() {
     if (!selected) {
       return;
     }
-    const role = zoneInsights[selected.zoneName] || `${selected.zoneName} colony`;
-    const connections = linkEls.filter((line) => line.dataset.a === zoneId || line.dataset.b === zoneId).length;
-    const sourceLabel = selected.source === 'live' ? 'Live backend' : hasLive ? 'Even share of the live total' : 'Live stats unavailable';
+    const sourceLabel = selected.source === 'live' ? 'Live backend (/stats/countries)' : 'No live country data';
     const countryLabel = selected.country ? ` | Country: ${selected.country}` : '';
 
-    detailTitle.textContent = `${selected.zoneName} | Inside View`;
-    detailMeta.textContent = `${role} | Active miners: ${hasLive ? selected.value.toLocaleString() : '—'} | Live links: ${connections}${countryLabel} | Source: ${sourceLabel}`;
+    detailTitle.textContent = selected.zoneName;
+    detailMeta.textContent = `Verified users: ${selected.value ? selected.value.toLocaleString() : '—'}${countryLabel} | Source: ${sourceLabel}`;
     detailBody.textContent = selected.inside;
     showHoverCard(selected);
   }

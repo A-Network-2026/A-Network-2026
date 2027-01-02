@@ -413,7 +413,7 @@
     if (!hasData) return;
 
     const W = 800, H = 360;
-    const PAD_L = 44, PAD_R = 14, PAD_T = 14, PAD_B = 28;
+    const PAD_L = 52, PAD_R = 14, PAD_T = 14, PAD_B = 32;
     const innerW = W - PAD_L - PAD_R;
     const innerH = H - PAD_T - PAD_B;
 
@@ -434,9 +434,9 @@
       line.setAttribute('stroke-width', '1');
       grid.appendChild(line);
       const label = document.createElementNS(NS, 'text');
-      label.setAttribute('x', 6); label.setAttribute('y', y + 4);
+      label.setAttribute('x', 4); label.setAttribute('y', y + 5);
       label.setAttribute('fill', '#6b7686');
-      label.setAttribute('font-size', '10');
+      label.setAttribute('font-size', '13');
       label.setAttribute('font-family', 'Roboto, Arial, sans-serif');
       label.textContent = formatNumber(yMax - (yMax * i) / 4);
       grid.appendChild(label);
@@ -449,7 +449,7 @@
       const t = document.createElementNS(NS, 'text');
       t.setAttribute('x', x); t.setAttribute('y', H - 8);
       t.setAttribute('fill', '#6b7686');
-      t.setAttribute('font-size', '10');
+      t.setAttribute('font-size', '13');
       t.setAttribute('text-anchor', 'middle');
       t.setAttribute('font-family', 'Roboto, Arial, sans-serif');
       t.textContent = String(d);

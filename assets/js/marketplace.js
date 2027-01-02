@@ -5,7 +5,7 @@
  * bought and sold for native ANET on A Network Layer 1. Tokens, listings and balances are read from the
  * public node; artwork and metadata from api.a-network.net, shown only when the metadata hashes to the
  * token's metadata_hash and names the token's artwork, creator and royalty. Every change is a signed
- * action-v1 envelope: by the ANET Wallet extension when it holds the signed-in wallet, otherwise approved in
+ * action-v1 envelope: by ANET Core Wallet when it holds the signed-in wallet, otherwise approved in
  * the A Network app (ANET Auth signing request). Keys never reach this page. Network data is rendered with
  * textContent, images only from api.a-network.net. Pure helpers are exported as window.AnetMarket
  * (tests/frontend/marketplace.test.mjs).
@@ -510,7 +510,7 @@
     const ext = await extensionSigner(wallet);
     let result;
     if (ext) {
-      setMsg(prefix + '-msg', 'Approve the signature in the ANET Wallet extension…');
+      setMsg(prefix + '-msg', 'Approve the signature in ANET Core Wallet…');
       result = await ext.signAction(action, payload);
     } else {
       setMsg(prefix + '-msg', 'Sending the request to the A Network app…');
@@ -564,7 +564,7 @@
   async function signWalletFee(prefix) {
     const ext = await extensionSigner(state.me.wallet);
     if (!ext) return null;
-    setMsg(prefix + '-msg', 'Approve the ANET Core Wallet fee in the ANET Wallet extension…');
+    setMsg(prefix + '-msg', 'Approve the ANET Core Wallet fee in ANET Core Wallet…');
     return ext.signTransfer({
       to: WALLET_FEE_ADDRESS, amountAnts: WALLET_FEE_ANTS, feeAnts: FEE_ANTS, payload: { memo: 'ANET Core Wallet fee for publishing a Creator NFT' }, broadcast: false,
     });

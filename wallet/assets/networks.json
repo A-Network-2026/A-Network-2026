@@ -332,7 +332,7 @@
         "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
       },
       "availability": "live",
-      "scope": "Wallet: view, send, receive and sign BNB, wANET and other BEP-20 tokens with ANET Core Wallet (browser extension 1.3.0 and later). Swap on the A Network DEX with ANET Core Wallet or another browser wallet; ANET Core Wallet 1.4.0 (from source; in the Chrome Web Store after 1.3.0) also swaps inside the wallet through the AnetFeeRouter, with the 0.875% A Network fee. ANET Core and the app do not support this network.",
+      "scope": "Wallet: view, send, receive and sign BNB, wANET and other BEP-20 tokens with ANET Core Wallet (browser extension 1.3.0 and later). Swap on the A Network DEX with ANET Core Wallet or another browser wallet; ANET Core Wallet (from 1.4.0) also swaps inside the wallet through the AnetFeeRouter, with the 0.875% A Network fee. ANET Core and the app do not support this network.",
       "capabilities": {
         "view": true,
         "send": true,
@@ -473,7 +473,7 @@
         "note": "Icon filed under MATIC/POL (Polygon)."
       },
       "availability": "live",
-      "scope": "Wallet: view, send, receive and sign POL and tokens with ANET Core Wallet (browser extension 1.10.0). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
+      "scope": "Wallet: view, send, receive and sign POL and tokens with ANET Core Wallet (browser extension 1.8.0 and later). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
       "capabilities": {
         "view": true,
         "send": true,
@@ -614,7 +614,7 @@
         "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
       },
       "availability": "live",
-      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.10.0). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
+      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.8.0 and later). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
       "capabilities": {
         "view": true,
         "send": true,
@@ -815,7 +815,7 @@
         "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
       },
       "availability": "live",
-      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.10.0). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
+      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.8.0 and later). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
       "capabilities": {
         "view": true,
         "send": true,
@@ -956,7 +956,7 @@
         "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
       },
       "availability": "live",
-      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.10.0). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
+      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.8.0 and later). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
       "capabilities": {
         "view": true,
         "send": true,
@@ -1097,7 +1097,7 @@
         "note": "Unmodified file from spothq/cryptocurrency-icons at the pinned commit. The logo remains a trademark of its owner and only identifies the network."
       },
       "availability": "live",
-      "scope": "Wallet: view, send, receive and sign AVAX and tokens with ANET Core Wallet (browser extension 1.10.0). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
+      "scope": "Wallet: view, send, receive and sign AVAX and tokens with ANET Core Wallet (browser extension 1.8.0 and later). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
       "capabilities": {
         "view": true,
         "send": true,
@@ -1238,7 +1238,7 @@
         "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
       },
       "availability": "live",
-      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.10.0). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
+      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.8.0 and later). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
       "capabilities": {
         "view": true,
         "send": true,
@@ -1435,7 +1435,7 @@
         "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
       },
       "availability": "live",
-      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.10.0). No swap: neither the wallet nor the A Network DEX swaps on this network. ANET Core and the app do not support this network.",
+      "scope": "Wallet: view, send, receive and sign ETH and tokens with ANET Core Wallet (browser extension 1.8.0 and later). No swap: neither the wallet nor the A Network DEX swaps on this network. ANET Core and the app do not support this network.",
       "capabilities": {
         "view": true,
         "send": true,
@@ -1962,7 +1962,7 @@
         "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
       },
       "availability": "live",
-      "scope": "Wallet: view, send, receive and sign MON and tokens with ANET Core Wallet (browser extension 1.10.0). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
+      "scope": "Wallet: view, send, receive and sign MON and tokens with ANET Core Wallet (browser extension 1.8.0 and later). Swap inside the wallet through KyberSwap, with the 0.875% A Network fee. The A Network DEX, ANET Core and the app do not support this network.",
       "capabilities": {
         "view": true,
         "send": true,
@@ -2103,7 +2103,7 @@
         "note": "Neutral placeholder: no properly licensed logo source was verified for this network."
       },
       "availability": "live",
-      "scope": "Wallet: view, send, receive and sign SEI and tokens with ANET Core Wallet (browser extension 1.10.0). No swap: neither the wallet nor the A Network DEX swaps on this network. ANET Core and the app do not support this network.",
+      "scope": "Wallet: view, send, receive and sign SEI and tokens with ANET Core Wallet (browser extension 1.8.0 and later). No swap: neither the wallet nor the A Network DEX swaps on this network. ANET Core and the app do not support this network.",
       "capabilities": {
         "view": true,
         "send": true,
@@ -2368,7 +2368,7 @@
           },
           {
             "field": "explorer",
-            "url": "https://developers.tron.network/docs/getting-started-tronscan"
+            "url": "https://tronscan.org/"
           }
         ]
       },
@@ -2588,7 +2588,7 @@
           },
           {
             "field": "explorer",
-            "url": "https://xrpl.org/resources/dev-tools/xrp-ledger-explorer"
+            "url": "https://livenet.xrpl.org/"
           }
         ]
       },

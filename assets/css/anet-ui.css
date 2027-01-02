@@ -519,3 +519,14 @@ html.viewer-open { overflow: hidden; }
 /* Account button in the app bar (every page): the Member Portal, sign-in and signed-in devices */
 .appbar-account { color: var(--text); }
 .appbar-account[aria-current] { color: var(--blue-2); background: var(--blue-soft); border-color: transparent; }
+
+/* ── Live figures (assets/js/live-facts.js): a label, a value read live, and where to check it ── */
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.stat { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+.stat-label { font-size: 13px; line-height: 1.3; color: var(--muted); }
+.stat-value { font-size: 22px; line-height: 1.2; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat-value.is-unavailable { font-size: 16px; font-weight: 600; color: var(--faint); }
+.stat-sub { font-size: 13px; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.stat-sub a { font-weight: 600; }
+.stats-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+@media (min-width: 720px) { .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

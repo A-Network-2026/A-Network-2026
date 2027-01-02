@@ -149,7 +149,7 @@
           <thead><tr><th scope="col">Operation</th><th scope="col">Protection today</th><th scope="col">Where</th></tr></thead>
           <tbody>
             <tr><th scope="row">Account and transaction signatures</th><td>secp256k1 ECDSA (RFC 6979, recoverable, low-s) over SHA-256 of the <span class="mono">v1|…</span> and <span class="mono">action-v1|…</span> texts; the chain id and a nonce are signed</td><td>Layer 1</td></tr>
-            <tr><th scope="row">Producer block signatures</th><td>ECDSA over <span class="mono">anet-block-v1|chain_id|height|hash</span>, required on every block from position 44,684 (Amendment 5.3)</td><td>Layer 1</td></tr>
+            <tr><th scope="row">Producer block signatures</th><td>ECDSA over <span class="mono">anet-block-v1|chain_id|height|hash</span>, required on every block from height 44,677 (position 44,684; Amendment 5.3)</td><td>Layer 1</td></tr>
             <tr><th scope="row">Follower verification</th><td>Recompute every block hash; check the producer signature, every sealed signature and the ledger rules</td><td>Layer 1 nodes</td></tr>
             <tr><th scope="row">Addresses</th><td><span class="mono">ANET</span> + the first 18 bytes of RIPEMD-160 of the compressed public key (144 bits)</td><td>Layer 1</td></tr>
             <tr><th scope="row">Block hashing</th><td>SHA-256 of the canonical block (hash version 4)</td><td>Layer 1</td></tr>
@@ -237,7 +237,7 @@
           <rect class="box cl" x="272" y="20" width="280" height="110" rx="12"/>
           <text class="b" x="290" y="57">ECDSA secp256k1</text>
           <text x="290" y="85">65 bytes · classical</text>
-          <text class="m" x="290" y="112">mainnet since block 44,684</text>
+          <text class="m" x="290" y="112">mainnet since block 44,677</text>
           <rect class="box pq" x="272" y="170" width="280" height="110" rx="12"/>
           <text class="b" x="290" y="207">SLH-DSA-SHA2-128s</text>
           <text x="290" y="235">7,856 bytes · FIPS 205</text>
@@ -259,7 +259,7 @@
           <rect class="box cl" x="10" y="134" width="300" height="96" rx="12"/>
           <text class="b" x="26" y="166">ECDSA secp256k1</text>
           <text x="26" y="192">65 bytes · classical</text>
-          <text class="m" x="26" y="217">mainnet since block 44,684</text>
+          <text class="m" x="26" y="217">mainnet since block 44,677</text>
           <text class="m c" x="160" y="252">and</text>
           <rect class="box pq" x="10" y="262" width="300" height="96" rx="12"/>
           <text class="b" x="26" y="294">SLH-DSA-SHA2-128s</text>
@@ -523,6 +523,7 @@
         <a href="../whitepaper.html">Whitepaper</a>
         <a href="../post-quantum-roadmap/">Post-quantum roadmap</a>
         <a href="../tokenomics/">Tokenomics</a>
+        <a href="../investors/">Investors</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="../reserves.html">Proof of reserves</a>
         <a href="../miners.html">Miners</a>
@@ -566,7 +567,7 @@
       <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
     <p class="footer-page-note">Every status on this page comes from security/pqc-status.json and the public nodes. Dates are engineering targets, not commitments.</p>
   </footer>
 

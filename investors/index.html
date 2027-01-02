@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.a-network.net; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <title>Investor overview | A Network</title>
+  <meta name="description" content="A Network for investors and researchers: live Layer 1 and wANET figures, the two assets, how the company earns, the status of every product, the risks, and where to verify each claim.">
+  <link rel="canonical" href="https://a-network.net/investors/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network">
+  <meta property="og:title" content="Investor overview | A Network">
+  <meta property="og:description" content="A Network for investors and researchers: live Layer 1 and wANET figures, the two assets, how the company earns, the status of every product, the risks, and where to verify each claim.">
+  <meta property="og:url" content="https://a-network.net/investors/">
+  <meta property="og:image" content="https://a-network.net/logo.png">
+  <meta property="og:image:alt" content="A Network logo">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <link rel="manifest" href="../site.webmanifest">
+  <link rel="stylesheet" href="../assets/css/anet-ui.css?v=20270101-phone">
+  <script src="../assets/js/theme-init.js?v=20261221"></script>
+  <link rel="stylesheet" href="../assets/css/investors.css?v=20270102">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="appbar">
+    <div class="appbar-in">
+      <a class="appbar-brand" href="../index.html"><img src="../logo.png" alt="" width="28" height="28"><span>A Network</span></a>
+      <nav class="appbar-nav" id="appbar-nav" aria-label="A Network apps">
+        <a href="../dex.html">DEX</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../scan.html">Explorer</a>
+      </nav>
+      <a class="round appbar-account" href="../portal.html" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.9-3.7 3.7-5.8 7.2-5.8s6.3 2.1 7.2 5.8"/></svg></a>
+      <button type="button" class="round appbar-menu" aria-label="Open menu" aria-expanded="false" aria-controls="appbar-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="page inv">
+    <section class="page-hero" aria-labelledby="inv-title">
+      <div class="blob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5h16"/><path d="M6.5 16v-4M11 16V8M15.5 16v-6M20 16V5"/></svg>
+      </div>
+      <h1 id="inv-title">Investor overview</h1>
+      <p class="lead">A Network on one page, with every claim linked to where you can check it. <button type="button" class="tip-btn" aria-label="About this page" aria-expanded="false" aria-controls="tip-inv-intro"></button></p>
+      <ul class="chips" aria-label="Summary">
+        <li class="good live">Layer 1 live since April 2026</li>
+        <li>21,000,000 ANET (L1) max</li>
+        <li class="plain">100% mined, no premine</li>
+      </ul>
+      <nav class="inv-jump" aria-label="On this page">
+        <a href="#snapshot">Snapshot</a>
+        <a href="#assets">Assets</a>
+        <a href="#revenue">Revenue</a>
+        <a href="#status">Status</a>
+        <a href="#verify">Verify</a>
+        <a href="#company">Company</a>
+        <a href="#risks">Risks</a>
+      </nav>
+    </section>
+
+    <section class="sec" id="snapshot" aria-labelledby="snapshot-title">
+      <div class="sec-head">
+        <h2 id="snapshot-title">Live snapshot</h2>
+        <button type="button" class="tip-btn" aria-label="About the live snapshot" aria-expanded="false" aria-controls="tip-inv-snapshot"></button>
+      </div>
+      <ul class="stats">
+        <li class="stat"><span class="stat-label">Layer 1 block</span><span class="stat-value" data-live="height">…</span><span class="stat-sub"><a href="../scan.html">Open the explorer</a></span></li>
+        <li class="stat"><span class="stat-label">ANET issued</span><span class="stat-value" data-live="issued">…</span><span class="stat-sub">of 21,000,000 max</span></li>
+        <li class="stat"><span class="stat-label">ANET circulating</span><span class="stat-value" data-live="circulating">…</span><span class="stat-sub">unlocked, spendable</span></li>
+        <li class="stat"><span class="stat-label">ANET vesting</span><span class="stat-value" data-live="locked">…</span><span class="stat-sub">locked mining rewards</span></li>
+        <li class="stat"><span class="stat-label">wANET circulating</span><span class="stat-value" data-live="wanetCirculating">…</span><span class="stat-sub">on BNB Chain · <a href="../tokenomics/#supply-api">Method</a></span></li>
+        <li class="stat"><span class="stat-label">wANET total</span><span class="stat-value" data-live="wanetTotal">…</span><span class="stat-sub">21,000,000 minted, less burns</span></li>
+        <li class="stat"><span class="stat-label">P2P market</span><span class="stat-value" data-live="p2p">…</span><span class="stat-sub" data-live="p2p-sub">…</span></li>
+        <li class="stat"><span class="stat-label">Network fee</span><span class="stat-value">0.00025</span><span class="stat-sub">ANET per transfer · <a href="https://explorer.a-network.net/network/fee" target="_blank" rel="noopener noreferrer">Check</a></span></li>
+      </ul>
+      <p class="stats-note" data-live="read-at">Reading live figures…</p>
+    </section>
+
+    <section class="sec" id="assets" aria-labelledby="assets-title">
+      <div class="sec-head">
+        <h2 id="assets-title">Two assets, two supplies</h2>
+        <button type="button" class="tip-btn" aria-label="About the two assets" aria-expanded="false" aria-controls="tip-inv-assets"></button>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <div class="card-head"><h3>ANET (L1)</h3><button type="button" class="tip-btn" aria-label="About ANET (L1)" aria-expanded="false" aria-controls="tip-inv-anet"></button></div>
+          <ul class="list">
+            <li><span class="row-label">What</span><span class="row-value">Native coin of A Network Layer 1</span></li>
+            <li><span class="row-label">Maximum</span><span class="row-value">21,000,000 ANET</span></li>
+            <li><span class="row-label">Issued by</span><span class="row-value">Mining only</span></li>
+            <li><span class="row-label">Founder allocation</span><span class="row-value">None</span></li>
+            <li><span class="row-label">Chain</span><span class="row-value"><code>anet-private-mainnet-1</code></span></li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="card-head"><h3>wANET (BNB Chain)</h3><button type="button" class="tip-btn" aria-label="About wANET (BNB Chain)" aria-expanded="false" aria-controls="tip-inv-wanet"></button></div>
+          <ul class="list">
+            <li><span class="row-label">What</span><span class="row-value">BEP-20 token on BNB Smart Chain</span></li>
+            <li><span class="row-label">Supply</span><span class="row-value">21,000,000, minted once</span></li>
+            <li><span class="row-label">Contract owner</span><span class="row-value">Renounced</span></li>
+            <li><span class="row-label">Original allocation</span><span class="row-value">50 / 50, two co-founders</span></li>
+            <li><span class="row-label">Contract</span><span class="row-value"><a href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A" target="_blank" rel="noopener noreferrer">0x7910…E46A ↗</a></span></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="sec" id="revenue" aria-labelledby="revenue-title">
+      <div class="sec-head">
+        <h2 id="revenue-title">How A Network earns</h2>
+        <button type="button" class="tip-btn" aria-label="About how A Network earns" aria-expanded="false" aria-controls="tip-inv-revenue"></button>
+      </div>
+      <div class="card">
+        <ul class="list">
+          <li>
+            <div class="row-main"><span class="row-title">ANET Core Wallet fee</span><span class="row-sub">25,000 ANTS per Layer 1 send, swap and website action</span></div>
+            <button type="button" class="tip-btn" aria-label="About the ANET Core Wallet fee" aria-expanded="false" aria-controls="tip-inv-walletfee"></button>
+          </li>
+          <li>
+            <div class="row-main"><span class="row-title">Swap fee</span><span class="row-sub">0.875% of EVM swaps in the wallet and on the DEX</span></div>
+            <button type="button" class="tip-btn" aria-label="About the swap fee" aria-expanded="false" aria-controls="tip-inv-swapfee"></button>
+          </li>
+          <li>
+            <div class="row-main"><span class="row-title">P2P fee</span><span class="row-sub">0.25% paid by the buyer, completed trades only</span></div>
+            <button type="button" class="tip-btn" aria-label="About the P2P fee" aria-expanded="false" aria-controls="tip-inv-p2pfee"></button>
+          </li>
+          <li>
+            <div class="row-main"><span class="row-title">Supporters</span><span class="row-sub">Optional: $1 lifetime supporter or a Bitcoin donation</span></div>
+            <button type="button" class="tip-btn" aria-label="About supporters" aria-expanded="false" aria-controls="tip-inv-support"></button>
+          </li>
+        </ul>
+      </div>
+      <p class="notice plain">Network fees go to the block's validators, not to the company. Holding ANET or wANET gives no right to company equity, dividends or profit share.</p>
+    </section>
+
+    <section class="sec" id="status" aria-labelledby="status-title">
+      <div class="sec-head">
+        <h2 id="status-title">Status of every product</h2>
+        <button type="button" class="tip-btn" aria-label="About the status table" aria-expanded="false" aria-controls="tip-inv-status"></button>
+      </div>
+      <div class="card inv-table-card">
+        <div class="table-scroll">
+          <table class="data-table inv-status">
+            <thead><tr><th scope="col">Product</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+              <tr><td><a href="../scan.html">Layer 1 Mainnet</a></td><td><span class="chip good">Live</span></td></tr>
+              <tr><td><a href="../guide/">A Network app (mining)</a></td><td><span class="chip good">Live</span><span class="inv-note">iOS and Android</span></td></tr>
+              <tr><td><a href="https://wallet.a-network.net/">ANET Core Wallet</a></td><td><span class="chip good">Live</span><span class="inv-note">Chrome and Android; iPhone in App Store review</span></td></tr>
+              <tr><td><a href="../dex.html">DEX</a></td><td><span class="chip good">Live</span><span class="inv-note">BNB Chain and Layer 1 pools</span></td></tr>
+              <tr><td><a href="../p2p/">P2P market</a></td><td><span class="chip warn">Ready</span><span class="inv-note">opens at block 60,000</span></td></tr>
+              <tr><td><a href="../developers/testnet.html">Public testnet and P2P practice</a></td><td><span class="chip good">Live</span><span class="inv-note">free test tokens</span></td></tr>
+              <tr><td><a href="../domains.html">.ant names</a>, <a href="../identity/">NFT Identity</a>, <a href="../developers/tokens.html">ANRC-20 tokens</a></td><td><span class="chip good">Live</span></td></tr>
+              <tr><td><a href="../post-quantum-roadmap/">Post-quantum block signatures</a></td><td><span class="chip warn">Testnet</span><span class="inv-note">mainnet planned</span></td></tr>
+              <tr><td><a href="../whitepaper.html#governance">Public validators</a></td><td><span class="chip warn">Forming</span><span class="inv-note">seats fill from mined sessions</span></td></tr>
+              <tr><td><a href="../whitepaper.html#security">Independent security audit</a></td><td><span class="chip plain">Not yet</span></td></tr>
+              <tr><td><a href="../tokenomics/#supply-api">Listings on CoinMarketCap or CoinGecko</a></td><td><span class="chip plain">Not yet</span><span class="inv-note">CoinMarketCap application in review</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="verify" aria-labelledby="verify-title">
+      <div class="sec-head">
+        <h2 id="verify-title">Verify it yourself</h2>
+        <button type="button" class="tip-btn" aria-label="About verifying A Network" aria-expanded="false" aria-controls="tip-inv-verify"></button>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <h3 class="card-title">Documents and data</h3>
+          <ul class="list links">
+            <li><a href="../whitepaper.html#seal"><span class="row-main"><span>White paper</span><span class="row-sub">Each version's SHA-256 sealed on Layer 1</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+            <li><a href="https://api.a-network.net/supply" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Supply API</span><span class="row-sub">Both assets, with formulas</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+            <li><a href="../tokenomics/"><span class="row-main"><span>Tokenomics</span><span class="row-sub">Emission, holders, allocation</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+            <li><a href="../reserves.html"><span class="row-main"><span>Proof of reserves</span><span class="row-sub">Vault and supply reconciled live</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+            <li><a href="../transparency/"><span class="row-main"><span>Funding transparency</span><span class="row-sub">Every bitcoin received and spent</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3 class="card-title">Chain and code</h3>
+          <ul class="list links">
+            <li><a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Node explorer</span><span class="row-sub">Every block, transfer and fee</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+            <li><a href="../node/"><span class="row-main"><span>Run a node</span><span class="row-sub">Check every block yourself</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+            <li><a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Chain archive</span><span class="row-sub">The full chain, published daily</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/A-Network-2026" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Source code</span><span class="row-sub">ANET Core, website and wallet</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+            <li><a href="../wanet/"><span class="row-main"><span>Contracts on BNB Chain</span><span class="row-sub">wANET, swap, fee router, vault</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="sec" id="company" aria-labelledby="company-title">
+      <div class="sec-head">
+        <h2 id="company-title">Company</h2>
+        <button type="button" class="tip-btn" aria-label="About the company" aria-expanded="false" aria-controls="tip-inv-company"></button>
+      </div>
+      <div class="grid grid-2">
+        <article class="card">
+          <ul class="list">
+            <li><span class="row-label">Operator</span><span class="row-value">A Network LLC</span></li>
+            <li><span class="row-label">Registered in</span><span class="row-value">California, USA</span></li>
+            <li><span class="row-label">Entity No.</span><span class="row-value">20260170159</span></li>
+            <li><span class="row-label">Contact</span><span class="row-value"><a href="mailto:info@a-network.net">info@a-network.net</a></span></li>
+          </ul>
+        </article>
+        <article class="card">
+          <ul class="list links">
+            <li><a href="https://x.com/Joel_Dupalco" target="_blank" rel="noopener noreferrer"><span class="tile" aria-hidden="true">JD</span><span class="row-main"><span>Joel Dupalco</span><span class="row-sub">Co-founder · Layer 1 protocol</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+            <li><a href="https://x.com/Digitalgold1979" target="_blank" rel="noopener noreferrer"><span class="tile" aria-hidden="true">KZ</span><span class="row-main"><span>Khurram Zahid</span><span class="row-sub">Co-founder · mobile release</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+            <li><a href="https://x.com/ANetworkLLC" target="_blank" rel="noopener noreferrer"><span class="tile" aria-hidden="true">X</span><span class="row-main"><span>@ANetworkLLC</span><span class="row-sub">Official announcements</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="sec" id="risks" aria-labelledby="risks-title">
+      <div class="sec-head">
+        <h2 id="risks-title">Risks</h2>
+        <button type="button" class="tip-btn" aria-label="About the risks" aria-expanded="false" aria-controls="tip-inv-risks"></button>
+      </div>
+      <div class="card">
+        <ul class="list">
+          <li><div class="row-main"><span class="row-title">No guaranteed return</span><span class="row-sub">Prices can fall, or there may be no buyer</span></div></li>
+          <li><div class="row-main"><span class="row-title">Central operation today</span><span class="row-sub">One operator-run producer seals every block</span></div></li>
+          <li><div class="row-main"><span class="row-title">No independent audit yet</span><span class="row-sub">Node and contracts reviewed and tested in-house</span></div></li>
+          <li><div class="row-main"><span class="row-title">Concentrated holdings</span><span class="row-sub">A few wallets hold most native ANET</span></div></li>
+          <li><div class="row-main"><span class="row-title">Thin, unlocked liquidity</span><span class="row-sub">wANET pool is small, and its LP tokens can be withdrawn</span></div></li>
+          <li><div class="row-main"><span class="row-title">Regulation</span><span class="row-sub">Rules differ by country and can change</span></div></li>
+        </ul>
+      </div>
+      <p class="notice">Information, not an offer to sell or a solicitation to buy any asset. Read the <a href="../whitepaper.html#risks">risk disclosures</a> before you act.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-groups">
+      <nav aria-labelledby="ft-network">
+        <p id="ft-network" class="footer-title">Network</p>
+        <a href="../whitepaper.html">Whitepaper</a>
+        <a href="../post-quantum-roadmap/">Post-quantum roadmap</a>
+        <a href="../tokenomics/">Tokenomics</a>
+        <a href="../investors/">Investors</a>
+        <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
+        <a href="../reserves.html">Proof of reserves</a>
+        <a href="../miners.html">Miners</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026/releases/tag/chain-archive" target="_blank" rel="noopener noreferrer">Chain archive</a>
+        <a href="../node/">Run a node</a>
+        <a href="../wanet/">wANET (BNB Chain)</a>
+      </nav>
+      <nav aria-labelledby="ft-apps">
+        <p id="ft-apps" class="footer-title">Apps</p>
+        <a href="../dex.html">DEX</a>
+        <a href="https://wallet.a-network.net/">Wallet</a>
+        <a href="../identity/">NFT Identity</a>
+        <a href="../marketplace/">Marketplace</a>
+        <a href="../domains.html">Names</a>
+        <a href="../nft.html">NFT gallery</a>
+        <a href="../portal.html">Member Portal</a>
+      </nav>
+      <nav aria-labelledby="ft-learn">
+        <p id="ft-learn" class="footer-title">Learn</p>
+        <a href="../guide/">Guide</a>
+        <a href="../developers/">Developers</a>
+        <a href="../ants-program.html">ANTS Program</a>
+        <a href="../web4.html">Web4</a>
+        <a href="../web5.html">Web5</a>
+        <a href="../support.html">Support</a>
+        <a href="https://github.com/A-Network-2026/A-Network-2026" target="_blank" rel="noopener noreferrer">Source code</a>
+      </nav>
+      <nav aria-labelledby="ft-legal">
+        <p id="ft-legal" class="footer-title">Legal</p>
+        <a href="../terms.html">Terms of Service</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../nft-identity-terms.html">NFT Identity Terms</a>
+        <a href="../nft-payment-policy.html">Payment Policy</a>
+        <a href="../badge-policy.html">Badge Policy</a>
+        <a href="../marketplace-terms.html">Marketplace Terms</a>
+        <a href="../wallet-extension-privacy.html">Wallet Extension Privacy</a>
+        <a href="../delete-account.html">Delete Account</a>
+      </nav>
+    </div>
+    <div class="app-badges" data-app-badges>
+      <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
+      <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
+    </div>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">Information, not an offer to sell or a solicitation to buy any asset. Live figures are read in your browser from A Network's public APIs; no price predictions.</p>
+  </footer>
+
+  <!-- (i) popovers (assets/js/anet-ui.js) -->
+  <div id="tip-inv-intro" class="tip" role="dialog" aria-labelledby="tip-inv-intro-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-inv-intro-title">About this page</h3>
+    <ul>
+      <li>For investors, researchers and listing reviewers: the figures, rules and risks that matter, each linked to where you can check it.</li>
+      <li>Live figures are read in your browser when the page opens; nothing is estimated, and a figure that cannot be read shows "Unavailable".</li>
+      <li>The white paper is the authoritative document, and the chain is the final record: where this page differs from them, they are right.</li>
+      <li>This page is information, not an offer to sell or a solicitation to buy any asset, and not financial advice. A Network does not guarantee price, liquidity, yield, appreciation, redemption value or financial return.</li>
+    </ul>
+    <p class="tip-links"><a href="../whitepaper.html">White paper</a> · <a href="../whitepaper.html#investors">Outside investor accessibility</a></p>
+  </div>
+
+  <div id="tip-inv-snapshot" class="tip" role="dialog" aria-labelledby="tip-inv-snapshot-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-inv-snapshot-title">Where the figures come from</h3>
+    <ul>
+      <li><strong>Supply API</strong> (<code>api.a-network.net/supply</code>): ANET (L1) figures come from the producer's <code>/supply</code>, every sealed block replayed and checked by the node's follower; wANET figures are read from BNB Chain at the block shown in the answer.</li>
+      <li><strong>ANET issued</strong> = issued − burned. <strong>Circulating</strong> = issued − burned − locked: the unlocked ANET that can be spent. <strong>Vesting</strong> = mining rewards still locked by their unlock dates (AIP-2).</li>
+      <li><strong>wANET total</strong> = totalSupply() − the balances of burn addresses. <strong>Circulating</strong> = total − the addresses the answer lists as not circulating (co-founder wallets and locks, the bridge vault, the deployer and contracts).</li>
+      <li><strong>P2P market</strong>: <code>api.a-network.net/p2p/offers</code> (its activation height and whether it is open). <strong>Network fee</strong>: <code>/network/fee</code> on any node.</li>
+    </ul>
+    <p class="tip-links"><a href="https://api.a-network.net/supply" target="_blank" rel="noopener noreferrer">Supply API ↗</a> · <a href="../tokenomics/#supply-api">Method</a></p>
+  </div>
+
+  <div id="tip-inv-assets" class="tip" role="dialog" aria-labelledby="tip-inv-assets-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-inv-assets-title">Two separate assets</h3>
+    <ul>
+      <li>ANET (L1) is the coin of A Network's own Layer 1. wANET is a BEP-20 token on BNB Smart Chain. Each has its own 21,000,000 limit, and the two supplies are never added together.</li>
+      <li>They can trade at unrelated prices, or not at all. No one sets or guarantees a price.</li>
+      <li>The bridge runs one way only, from Layer 1 to BNB Chain: an export burns unlocked ANET (L1) and the AnetBridgeVault releases the same amount of wANET from its fixed supply. Exports are not open yet: the operator switch is off.</li>
+    </ul>
+    <p class="tip-links"><a href="../tokenomics/">Tokenomics</a> · <a href="../whitepaper.html#separation">ANET and wANET</a> · <a href="../whitepaper.html#bridge">One-way bridge</a></p>
+  </div>
+
+  <div id="tip-inv-anet" class="tip" role="dialog" aria-labelledby="tip-inv-anet-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-inv-anet-title">ANET (L1)</h3>
+    <ul>
+      <li>Issued only by mining: the app's 6-hour sessions earn ANTS, and at the Genesis Unlock (1,000 credited sessions) a miner's rewards become ANET (L1).</li>
+      <li>Mining rewards vest: 25% after 6 months, 50% after 9, 75% after 12 and 100% after 15 (AIP-2). Unlocked ANET can be held and sent by any wallet.</li>
+      <li>No founder, developer, private-sale, exchange or administrative allocation. Every node enforces the 21,000,000 cap; burns (AIP-8, from block 66,000) never make room for new issuance.</li>
+      <li>1 ANET = 100,000,000 ANTS. Genesis block: 21 April 2026.</li>
+    </ul>
+    <p class="tip-links"><a href="../whitepaper.html#tokenomics">Native tokenomics</a> · <a href="../whitepaper.html#vesting">Vesting</a></p>
+  </div>
+
+  <div id="tip-inv-wanet" class="tip" role="dialog" aria-labelledby="tip-inv-wanet-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-inv-wanet-title">wANET (BNB Chain)</h3>
+    <ul>
+      <li>BEP-20 contract <code>0x791055A7d52AA392eaE8De04250497f33807E46A</code> (on-chain name A Network, symbol ANET, 18 decimals). 21,000,000 minted once; contract ownership renounced on 24 May 2026, so no one can mint more.</li>
+      <li>Original allocation: 50 / 50 between the two co-founders, as ordinary holders with no administrative privileges. Joel Dupalco's 50% has been held since 25 May 2026 by the AnetBridgeVault, a 2-of-3 multisig: no single signer can release it.</li>
+      <li>It trades on PancakeSwap (pair <code>0xb90071e377a31a6ea2cfdebe19a4d5226c420b6b</code>).</li>
+    </ul>
+    <p class="tip-links"><a href="../wanet/">wANET page</a> · <a href="https://bscscan.com/token/0x791055A7d52AA392eaE8De04250497f33807E46A" target="_blank" rel="noopener noreferrer">BscScan ↗</a> · <a href="https://dexscreener.com/bsc/0xb90071e377a31a6ea2cfdebe19a4d5226c420b6b" target="_blank" rel="noopener noreferrer">Chart ↗</a></p>
+  </div>
+
+  <div id="tip-inv-revenue" class="tip" role="dialog" aria-labelledby="tip-inv-revenue-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-inv-revenue-title">How A Network earns</h3>
+    <ul>
+      <li>A Network LLC earns service fees in its own apps and website. There was no premine and no token sale.</li>
+      <li>Every fee is shown before you confirm. Company fees are rules of the wallet and the website, not consensus rules: Layer 1 sees ordinary transfers with memos.</li>
+      <li>The Layer 1 network fee (0.00025 ANET) is paid to the block's validators, not to the company.</li>
+      <li>Fees are service charges, not yield. ANET carries no contractual right to company equity, dividends, profit share or management.</li>
+    </ul>
+    <p class="tip-links"><a href="https://wallet.a-network.net/fees.html">All fees</a> · <a href="../whitepaper.html#fees">Fees in the white paper</a></p>
+  </div>
+
+  <div id="tip-inv-walletfee" class="tip" role="dialog" aria-labelledby="tip-inv-walletfee-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-inv-walletfee-title">ANET Core Wallet fee</h3>
+    <ul>
+      <li>0.00025 ANET (25,000 ANTS) to A Network's fee address <code>ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52</code>.</li>
+      <li>Paid per ANET send, token send and Layer 1 swap in ANET Core Wallet, and per P2P lock, .ant registration, Creator NFT publishing and ANRC-20 creation and minting on a-network.net. From app version 1.0.145, sends in the A Network app pay it too.</li>
+      <li>It is a second transfer with its own network fee, sent only after Layer 1 accepts your action, from spendable ANET only: vesting ANET never pays it.</li>
+    </ul>
+    <p class="tip-links"><a href="https://wallet.a-network.net/fees.html">Wallet fees</a> · <a href="../scan.html#/address/ANET9FE2DD1124F3A660F5E4F78F17D3BDB42A52">Fee address</a></p>
+  </div>
+
+  <div id="tip-inv-swapfee" class="tip" role="dialog" aria-labelledby="tip-inv-swapfee-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-inv-swapfee-title">Swap fee</h3>
+    <ul>
+      <li>0.875% of what you swap, taken inside the swap and shown before you confirm, with the minimum you will receive. If the swap fails, no fee is taken.</li>
+      <li>BNB Smart Chain: through the AnetFeeRouter on PancakeSwap V2, which pays the EVM Reserve Treasury <code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code> (fixed in the contract).</li>
+      <li>Other EVM networks: through KyberSwap, paying A Network's treasury <code>0x4F7219FB43289DFB58CEe363DED15CeD19670A91</code>. Solana swaps on the DEX: 0.87%.</li>
+    </ul>
+    <p class="tip-links"><a href="https://bscscan.com/address/0x9C7C1058fdc9b710f688ECb7562924D9AE771417" target="_blank" rel="noopener noreferrer">Reserve Treasury ↗</a> · <a href="https://bscscan.com/address/0x4F7219FB43289DFB58CEe363DED15CeD19670A91" target="_blank" rel="noopener noreferrer">Treasury ↗</a></p>
+  </div>
+
+  <div id="tip-inv-p2pfee" class="tip" role="dialog" aria-labelledby="tip-inv-p2pfee-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-inv-p2pfee-title">P2P fee</h3>
+    <ul>
+      <li>The buyer pays 0.25% on top of the price, only when a trade completes. AnetAtomicSwap v2 (<code>0x674b4843193178e9b449aebdddd86b43eab763a5</code>, verified on BscScan) sends it to the EVM Reserve Treasury.</li>
+      <li>The market opens by itself at Layer&nbsp;1 block 60,000. A seller who locks ANET with ANET Core Wallet also pays the wallet fee on the lock.</li>
+    </ul>
+    <p class="tip-links"><a href="../p2p/">P2P facts and risks</a> · <a href="https://bscscan.com/address/0x674b4843193178e9b449aebdddd86b43eab763a5" target="_blank" rel="noopener noreferrer">Contract ↗</a></p>
+  </div>
+
+  <div id="tip-inv-support" class="tip" role="dialog" aria-labelledby="tip-inv-support-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-inv-support-title">Supporters</h3>
+    <p>Anyone can support development with a $1 lifetime supporter badge or a Bitcoin donation. Both are optional gifts that buy no asset and no return. Every bitcoin received and spent is listed publicly.</p>
+    <p class="tip-links"><a href="../fund/">Support A Network</a> · <a href="../transparency/">Funding transparency</a></p>
+  </div>
+
+  <div id="tip-inv-status" class="tip" role="dialog" aria-labelledby="tip-inv-status-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-inv-status-title">Status on 2 January 2027</h3>
+    <ul>
+      <li><strong>ANET Core Wallet:</strong> extension 1.11.0 on the Chrome Web Store and 1.12.0 in review; on Google Play, 1.7.0 is in review; on iPhone, TestFlight now and the App Store after Apple's review.</li>
+      <li><strong>A Network app:</strong> Android 1.0.146; the App Store serves 1.0.127 while 1.0.145 is in Apple's review.</li>
+      <li><strong>P2P market:</strong> readiness approved on 30 December 2026; trading opens by itself at block 60,000 (AIP-5 and AIP-7) and refunds are automatic. Until then, practise on the P2P Testnet.</li>
+      <li><strong>Post-quantum:</strong> hybrid block signatures (ECDSA and SLH-DSA) run on the public testnet (AIP-9); mainnet dates are targets, not commitments.</li>
+      <li><strong>Validators:</strong> seats are chosen by the chain's rules from mined sessions (AIP-3). On 2 January 2027, 18 wallets were eligible (2 bootstrap, 16 public); the two bootstrap seats retire once 21 public validators exist. One operator-run producer still seals every block.</li>
+      <li><strong>Audit and legal:</strong> the P2P market opens without an independent security audit and without a written legal opinion (the owner waived written legal documentation as an internal launch condition on 29 December 2026; that is not legal clearance). No independent security audit of ANET Core or its amendments has been completed. AnetAtomicSwap v2 and AnetFeeRouter are verified on BscScan and tested, not externally audited. Reviewers are welcome under SECURITY.md.</li>
+    </ul>
+    <p class="tip-links"><a href="../whitepaper.html#roadmap">Roadmap</a> · <a href="https://explorer.a-network.net/validators" target="_blank" rel="noopener noreferrer">Validators ↗</a></p>
+  </div>
+
+  <div id="tip-inv-verify" class="tip" role="dialog" aria-labelledby="tip-inv-verify-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-inv-verify-title">Verify, don't trust</h3>
+    <ul>
+      <li>White paper: the SHA-256 of each published version is recorded on Layer 1; hash the page yourself and compare it with the block.</li>
+      <li>Layer 1: run ANET Core to check every block, signature, balance and the 21,000,000 cap on your own computer, or replay the daily chain archive.</li>
+      <li>BNB Chain: the wANET, AnetAtomicSwap v2, AnetFeeRouter and AnetBridgeVault contracts are verified on BscScan.</li>
+      <li>Code: ANET Core, the website and ANET Core Wallet are open source on GitHub.</li>
+    </ul>
+    <p class="tip-links"><a href="../whitepaper.html#seal">The seal</a> · <a href="../node/">Run a node</a></p>
+  </div>
+
+  <div id="tip-inv-company" class="tip" role="dialog" aria-labelledby="tip-inv-company-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-inv-company-title">A Network LLC</h3>
+    <ul>
+      <li>A California limited liability company, Entity No. 20260170159, with an initial business filing dated 15 April 2026. It operates the app, the website, ANET Core Wallet and the Layer 1 producer.</li>
+      <li>Co-founders: Joel Dupalco (Layer 1 protocol, bridge signer) and Khurram Zahid (bridge signer, mobile release).</li>
+      <li>Corporate status, ownership and registrations should be confirmed independently in your own due diligence.</li>
+    </ul>
+    <p class="tip-links"><a href="mailto:info@a-network.net">info@a-network.net</a> · <a href="../support.html">Support</a></p>
+  </div>
+
+  <div id="tip-inv-risks" class="tip" role="dialog" aria-labelledby="tip-inv-risks-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-inv-risks-title">Principal risks</h3>
+    <ul>
+      <li><strong>Return:</strong> no one sets or guarantees a price; very little native ANET is unlocked, and none may be available to buy.</li>
+      <li><strong>Central operation:</strong> one operator-run producer orders and signs every block, and the operator runs the mining backend, the seed nodes and the public RPC. If they stop, settlement stops until they are restored.</li>
+      <li><strong>Software:</strong> the node, contracts and apps may contain bugs; part of the review uses AI tools.</li>
+      <li><strong>Concentration:</strong> at block 50,134 one wallet controlled about 93% of outstanding native ANET through its balance and its liquidity units; wANET holdings are concentrated too (see Tokenomics).</li>
+      <li><strong>Liquidity:</strong> on 21 December 2026 the PancakeSwap wANET/WBNB pool held about $27,600, so about $140 moved the price by 2%. None of its liquidity was effectively locked: 56% of the LP tokens were in co-founder wallet <code>0x5a7a…0582</code> and 44% in a PinkLock lock whose unlock date, 1 December 2026, had passed, so they can be withdrawn at any time.</li>
+      <li><strong>Custody:</strong> an app wallet is hosted while A Network holds a copy of its phrase (app wallets are made on the phone from app 1.0.137, and Remove server copy deletes the copies); self-custody wallets are lost with their recovery phrase; phishing can steal either.</li>
+      <li><strong>Regulation:</strong> classification depends on the asset, the transaction and the jurisdiction. Users are responsible for their own legal and tax obligations.</li>
+    </ul>
+    <p class="tip-links"><a href="../whitepaper.html#risks">All risk disclosures</a></p>
+  </div>
+
+  <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
+  <script src="../assets/js/live-facts.js?v=20270102"></script>
+</body>
+</html>

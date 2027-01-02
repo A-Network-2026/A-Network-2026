@@ -3,11 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://explorer.a-network.net https://anet-private-mainnet.onrender.com https://anet-i5.tailaadc35.ts.net https://bsc-dataseed.bnbchain.org https://bsc-dataseed1.binance.org https://bsc-rpc.publicnode.com; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://explorer.a-network.net https://anet-private-mainnet.onrender.com https://follower.a-network.net https://bsc-dataseed.bnbchain.org https://bsc-dataseed1.binance.org https://bsc-rpc.publicnode.com; manifest-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#ffffff">
   <title>Tokenomics | A Network</title>
   <meta name="description" content="ANET (L1) tokenomics: a 21,000,000 maximum issued 100% by mining, the live native supply, the emission schedule, and wANET (BNB Chain) as a separate asset. Read live from Layer 1 and BNB Chain.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network">
+  <meta property="og:title" content="Tokenomics | A Network">
+  <meta property="og:description" content="ANET (L1) tokenomics: a 21,000,000 maximum issued 100% by mining, the live native supply, the emission schedule, and wANET (BNB Chain) as a separate asset. Read live from Layer 1 and BNB Chain.">
+  <meta property="og:url" content="https://a-network.net/tokenomics/">
+  <meta property="og:image" content="https://a-network.net/logo.png">
+  <meta property="og:image:alt" content="A Network logo">
+  <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://a-network.net/tokenomics/">
   <link rel="icon" type="image/png" href="../logo.png">
   <link rel="manifest" href="../site.webmanifest">
@@ -210,6 +218,7 @@
             <tr><th scope="row">Contract owner <button type="button" class="tip-btn" aria-label="About the contract owner" aria-expanded="false" aria-controls="tip-owner"></button></th><td id="tk-w-owner">…</td></tr>
             <tr><th scope="row">Bridge vault <button type="button" class="tip-btn" aria-label="About the bridge vault" aria-expanded="false" aria-controls="tip-vault"></button></th><td id="tk-w-vault">…</td></tr>
             <tr><th scope="row">Liquidity pool <button type="button" class="tip-btn" aria-label="About the liquidity pool" aria-expanded="false" aria-controls="tip-pool"></button></th><td id="tk-w-pool">…</td></tr>
+            <tr><th scope="row">Liquidity lock <button type="button" class="tip-btn" aria-label="About the liquidity lock" aria-expanded="false" aria-controls="tip-lp-lock"></button></th><td>Not locked<small>PinkLock lock #1646555 ended 1 Dec 2026</small></td></tr>
             <tr><th scope="row">Outside vault and pool <button type="button" class="tip-btn" aria-label="How Outside vault and pool is defined" aria-expanded="false" aria-controls="tip-external"></button></th><td id="tk-w-external">…</td></tr>
             <tr><th scope="row">@Joel_Dupalco half</th><td>Deposited in the bridge vault<small>25 May 2026</small></td></tr>
             <tr><th scope="row">@Digitalgold1979 half <button type="button" class="tip-btn" aria-label="About the @Digitalgold1979 half" aria-expanded="false" aria-controls="tip-steward"></button></th><td>Sent to 0x5a7a89…070582 at deployment<small>5,140,587.39 wANET there on 19 Dec 2026</small></td></tr>
@@ -260,7 +269,8 @@
         <h2 id="api-title">Supply API and methodology</h2>
         <button type="button" class="tip-btn" aria-label="About the supply API" aria-expanded="false" aria-controls="tip-api"></button>
       </div>
-      <p class="notice info">For CoinGecko and CoinMarketCap · read live · 60 s cache <button type="button" class="tip-btn" aria-label="Format of the answers" aria-expanded="false" aria-controls="tip-api-format"></button></p>
+      <p class="notice info">CoinGecko and CoinMarketCap format · read live · 60 s cache <button type="button" class="tip-btn" aria-label="Format of the answers" aria-expanded="false" aria-controls="tip-api-format"></button></p>
+      <p class="hint">Listings: none yet · CoinMarketCap in review since 26 Dec 2026 <button type="button" class="tip-btn" aria-label="About listings" aria-expanded="false" aria-controls="tip-listings"></button></p>
       <h3 class="tok-h3 tok-api-head">Endpoints</h3>
       <div class="table-scroll">
         <table class="tok-kv tok-api">
@@ -306,6 +316,7 @@
         <li><a href="https://explorer.a-network.net/network/consensus" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Consensus rules</span><span class="row-sub">Cap, schedule, issuance sources</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
         <li><a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Node explorer</span><span class="row-sub">Every block on Layer 1</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
         <li><a href="https://github.com/A-Network-2026/anet-chain/blob/main/src/activation.rs" target="_blank" rel="noopener noreferrer"><span class="row-main"><span>Emission constants</span><span class="row-sub">src/activation.rs in ANET Core</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
+        <li><a href="../scan.html#/accounts"><span class="row-main"><span>Top holders of ANET (L1)</span><span class="row-sub">AnetScan, live: each account’s share of issued ANET</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="../node/"><span class="row-main"><span>Run a node</span><span class="row-sub">It recomputes the supply from every block</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="../wanet/"><span class="row-main"><span>wANET (BNB Chain)</span><span class="row-sub">Price, contract, add to wallet</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="../whitepaper.html"><span class="row-main"><span>Whitepaper</span><span class="row-sub">Rules, issuance checkpoint, bridge policy</span></span><span class="chev" aria-hidden="true">›</span></a></li>
@@ -320,6 +331,7 @@
         <a href="../whitepaper.html">Whitepaper</a>
         <a href="../post-quantum-roadmap/">Post-quantum roadmap</a>
         <a href="../tokenomics/">Tokenomics</a>
+        <a href="../investors/">Investors</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="../reserves.html">Proof of reserves</a>
         <a href="../miners.html">Miners</a>
@@ -363,7 +375,7 @@
       <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
     <p class="footer-page-note">Live figures are read in your browser from Layer 1 and BNB Chain. Not financial advice; no price predictions.</p>
   </footer>
 
@@ -504,7 +516,7 @@
   <div id="tip-remaining" class="tip" role="dialog" aria-labelledby="tip-remaining-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-remaining-title">Remaining under the cap</h3>
-    <p>Maximum supply − mining activation − legacy-era issuance: the headroom under the 21,000,000 cap. Burns do not add room. The emission schedule itself converges to 20,995,894.06 ANET, just under the cap, so it can add at most 20,995,887.09 ANET more (as of block 50,134, after 6.96748963 ANET of mining activation).</p>
+    <p>Maximum supply − mining activation − legacy-era issuance: the headroom under the 21,000,000 cap. Burns do not add room. The emission schedule itself converges to 20,995,894.06 ANET, just under the cap, so it can add at most that amount minus the mining activation so far: 98.84 ANET at block 54,872 (2 January 2027); the live figure is under Mining activation.</p>
   </div>
 
   <div id="tip-stage" class="tip" role="dialog" aria-labelledby="tip-stage-title" tabindex="-1" hidden>
@@ -623,6 +635,17 @@
     <p>wANET and WBNB in the PancakeSwap v2 ANET/WBNB pool (<code>0xB90071e377A31A6EA2cFDeBE19a4d5226c420b6B</code>), the pool the A Network DEX and the wANET page use. Pools elsewhere on BNB Chain count as Outside vault and pool.</p>
   </div>
 
+  <div id="tip-lp-lock" class="tip" role="dialog" aria-labelledby="tip-lp-lock-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-lp-lock-title">Liquidity lock</h3>
+    <ul>
+      <li>None of the liquidity of the PancakeSwap v2 ANET/WBNB pool is locked: whoever holds its LP tokens can withdraw that share of the pool’s wANET and WBNB at any time, leaving less liquidity for trading.</li>
+      <li>Read on-chain at BNB Chain block 142,912,947 (2 January 2027): 43.44% of the LP tokens (19 of 43.74) are in PinkLock lock #1646555, whose unlock date, 1 December 2026, has passed, so its owner, co-founder wallet 1 (<code>0x5a7a8911c054eeedf366ae1ae4813ac99f070582</code>), can withdraw them at any time; 56.35% are in that co-founder wallet, never locked; about 0.2% are in other wallets.</li>
+      <li>The co-founder locks until 22 May 2028 hold 5,000 wANET, not liquidity.</li>
+    </ul>
+    <p class="tip-links"><a href="https://www.pinksale.finance/pinklock/bsc/record/1646555" target="_blank" rel="noopener noreferrer">PinkLock #1646555 ↗</a> · <a href="https://bscscan.com/token/0xB90071e377A31A6EA2cFDeBE19a4d5226c420b6B#balances" target="_blank" rel="noopener noreferrer">LP holders on BscScan ↗</a></p>
+  </div>
+
   <div id="tip-external" class="tip" role="dialog" aria-labelledby="tip-external-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-external-title">Outside vault and pool</h3>
@@ -667,10 +690,20 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-api-title">Supply API</h3>
     <ul>
-      <li>The figures CoinGecko and CoinMarketCap read for the supply of wANET (BNB Chain), the listed token, and of ANET (L1).</li>
+      <li>The supply of wANET (BNB Chain) and of ANET (L1), in the format CoinGecko and CoinMarketCap read. Neither site lists them yet (see Listings).</li>
       <li>Served by the A Network API (<code>api.a-network.net</code>) from public chain data: BNB Chain nodes for wANET, a Layer 1 node’s <code>GET /supply</code> for ANET (L1). Nothing is typed in by hand.</li>
       <li>Definitions of CoinGecko and CoinMarketCap: total is what exists minus burns; circulating also leaves out escrow, treasury, team and locked holdings, unlocked or not.</li>
       <li>Read-only and cached for 60 seconds. If a source cannot be reached, the last figures are served for up to 15 minutes, then the answer is <code>unavailable</code>.</li>
+    </ul>
+  </div>
+
+  <div id="tip-listings" class="tip" role="dialog" aria-labelledby="tip-listings-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-listings-title">Listings</h3>
+    <ul>
+      <li>On 2 January 2027 neither wANET (BNB Chain) nor ANET (L1) is listed on CoinMarketCap or CoinGecko.</li>
+      <li>CoinMarketCap: listing request submitted on 26 December 2026 (free review), in review. CoinGecko: request not sent yet.</li>
+      <li>A review can be refused and has no set date. The supply API already answers in the format both sites read.</li>
     </ul>
   </div>
 
@@ -742,7 +775,8 @@
   <div id="tip-ex-treasury" class="tip" role="dialog" aria-labelledby="tip-ex-treasury-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-ex-treasury-title">EVM Reserve Treasury</h3>
-    <p><code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code> receives the DEX interface fee and the P2P fee (whitepaper Sections 3 and 30). Treasury holdings are not circulating.</p>
+    <p><code>0x9C7C1058fdc9b710f688ECb7562924D9AE771417</code> receives the fees fixed in A Network’s BNB Chain contracts: the DEX fee of AnetFeeRouter (<code>0x3eb86b47c570773f55476432ac8fdf9ec9cc9774</code>) and the P2P fee of AnetAtomicSwap v2 (<code>0x674b4843193178e9b449aebdddd86b43eab763a5</code>). Its holdings are not circulating.</p>
+    <p>Since 30 December 2026 the fees set in A Network’s own code (ANET Core Wallet swaps through KyberSwap, the DEX fee on Ethereum and Rango routes) go to the company treasury <code>0x4F7219FB43289DFB58CEe363DED15CeD19670A91</code> instead (White Paper v6.4, Section 3).</p>
   </div>
 
   <div id="tip-ex-cofounder1" class="tip" role="dialog" aria-labelledby="tip-ex-cofounder1-title" tabindex="-1" hidden>
@@ -797,6 +831,6 @@
   </div>
 
   <script src="../assets/js/anet-ui.js?v=20261203-frame"></script>
-  <script src="../assets/js/tokenomics.js?v=20270101-phone"></script>
+  <script src="../assets/js/tokenomics.js?v=20270102-follower"></script>
 </body>
 </html>

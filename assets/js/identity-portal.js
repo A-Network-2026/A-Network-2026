@@ -7,7 +7,7 @@
  * the order's 10-digit memo or, without a memo, with the order's exact amount (for example 20.004821 PI), and
  * the server matches the payment. Create (once the payment is credited): an
  * official certificate design or the owner's own artwork (re-encoded by the server). The owner claim
- * (action-v1 "nft_identity_claim") returned by /design is signed by the ANET Wallet extension when it holds
+ * (action-v1 "nft_identity_claim") returned by /design is signed by ANET Core Wallet when it holds
  * the account wallet, otherwise approved in the A Network app, and attached with /create; the identity is
  * then sealed on A Network Layer 1. Badges (Premium (Blue) 5 PI, Business (Gold) 10 PI per 30 days) are paid
  * the same way. Artwork is only ever shown from the URL the API returns (status image_url, metadata.image)
@@ -1464,19 +1464,19 @@
     try {
       address = await ext.getAddress();
       if (!address) {
-        setMsg('nid-claim-msg', 'Approve the connection in the ANET Wallet extension…');
+        setMsg('nid-claim-msg', 'Approve the connection in ANET Core Wallet…');
         const res = await ext.connect();
         address = (res && res.address) || (await ext.getAddress());
       }
     } catch (_) {
-      toast('The ANET Wallet extension did not connect, so the request was sent to the A Network app.');
+      toast('ANET Core Wallet did not connect, so the request was sent to the A Network app.');
       return null;
     }
     if (str(address).toUpperCase() !== payload.owner) {
-      toast('The ANET Wallet extension holds a different wallet, so the request was sent to the A Network app.');
+      toast('ANET Core Wallet holds a different wallet, so the request was sent to the A Network app.');
       return null;
     }
-    setMsg('nid-claim-msg', 'Approve the signature in the ANET Wallet extension window…');
+    setMsg('nid-claim-msg', 'Approve the signature in the ANET Core Wallet window…');
     return ext.signAction(CLAIM_ACTION, payload);
   }
 

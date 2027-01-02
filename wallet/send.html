@@ -8,12 +8,12 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#ffffff">
   <title>Send | A Network Wallet</title>
-  <meta name="description" content="Send ANET (L1) from the ANET Core Wallet extension or ANET Core: recipient, amount, the fixed 25,000 ANTS network fee, local signing and settlement. Other networks are planned.">
+  <meta name="description" content="Send ANET (L1) from the ANET Core Wallet extension or ANET Core: recipient, amount, the fixed 25,000 ANTS network fee, local signing and settlement. ANET Core Wallet also sends on 11 EVM networks.">
   <link rel="canonical" href="https://wallet.a-network.net/send.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="A Network Wallet">
   <meta property="og:title" content="Send | A Network Wallet">
-  <meta property="og:description" content="Send ANET (L1) from the ANET Core Wallet extension or ANET Core: recipient, amount, the fixed 25,000 ANTS network fee, local signing and settlement. Other networks are planned.">
+  <meta property="og:description" content="Send ANET (L1) from the ANET Core Wallet extension or ANET Core: recipient, amount, the fixed 25,000 ANTS network fee, local signing and settlement. ANET Core Wallet also sends on 11 EVM networks.">
   <meta property="og:url" content="https://wallet.a-network.net/send.html">
   <meta property="og:image" content="https://wallet.a-network.net/assets/img/a-network-logo.png">
   <meta property="og:image:alt" content="A Network logo">
@@ -60,7 +60,7 @@
       <section class="card" id="steps" aria-labelledby="steps-title"><div class="card-head"><h2 id="steps-title">How a send works</h2></div><ul class="list">
         <li><span class="row-main"><span class="row-title">1. Choose the recipient</span><span class="row-sub">An ANET address or a .ant name</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the recipient" aria-expanded="false" aria-controls="tip-s1"></button></span></li>
         <li><span class="row-main"><span class="row-title">2. Enter the amount</span><span class="row-sub">Only spendable ANET can be sent</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the amount" aria-expanded="false" aria-controls="tip-s2"></button></span></li>
-        <li><span class="row-main"><span class="row-title">3. Check the fees</span><span class="row-sub">Network fee 0.00025 ANET · ANET Core Wallet adds its wallet fee</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the network fee" aria-expanded="false" aria-controls="tip-s3"></button></span></li>
+        <li><span class="row-main"><span class="row-title">3. Check the fees</span><span class="row-sub">Network fee 0.00025 ANET · wallet fee 0.00025 ANET (ANET Core Wallet, app 1.0.145+)</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About the network fee" aria-expanded="false" aria-controls="tip-s3"></button></span></li>
         <li><span class="row-main"><span class="row-title">4. Confirm and sign on your device</span><span class="row-sub">The key never leaves it</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About signing" aria-expanded="false" aria-controls="tip-s4"></button></span></li>
         <li><span class="row-main"><span class="row-title">5. Broadcast and wait</span><span class="row-sub">Pending until a block seals it</span></span><span class="row-end"><button type="button" class="tip-btn" aria-label="About settlement" aria-expanded="false" aria-controls="tip-s5"></button></span></li>
       </ul></section>
@@ -133,7 +133,7 @@
       <a class="app-badge" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer" aria-label="Download A Network on the App Store"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer" aria-label="Get A Network on Google Play"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN. Network names and logos belong to their owners and only identify the network.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN. Network names and logos belong to their owners and only identify the network.</p>
     <p class="footer-page-note">Not financial advice. Availability labels describe what exists today.</p>
   </footer>
 
@@ -141,12 +141,12 @@
   <div id="tip-send-lead" class="tip" role="dialog" aria-labelledby="tip-send-lead-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-send-lead-title">About sending</h3>
-    <ul><li>Sending happens in ANET Core Wallet (browser extension), ANET Core (desktop) or the A Network app, never on this website.</li><li>A transfer is signed on your device and sent to Layer 1. It is final once a block seals it.</li><li>This page covers ANET (L1). ANET Core Wallet also sends BNB, ETH and wANET on BNB Smart Chain and Ethereum.</li></ul>
+    <ul><li>Sending happens in ANET Core Wallet (browser extension), ANET Core (desktop) or the A Network app, never on this website.</li><li>A transfer is signed on your device and sent to Layer 1. It is final once a block seals it.</li><li>This page covers ANET (L1). ANET Core Wallet also sends on 11 EVM networks, such as BNB Smart Chain and Ethereum.</li></ul>
   </div>
   <div id="tip-send-live" class="tip" role="dialog" aria-labelledby="tip-send-live-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-send-live-title">Why Send is Live</h3>
-    <ul><li>The extension and ANET Core send native ANET transfers today. The extension’s Send screen signs locally and posts to POST /transactions on Layer 1.</li><li>Scope: ANET (L1) here. The extension’s network switcher covers BNB Smart Chain, Ethereum and nine more EVM networks.</li><li>Use to date, whitepaper v6.3, Section 20: <q>Ten native transfers had been sealed in the whole history of mainnet by block 49,842, all before block 44,650.</q> Send a small amount first.</li></ul>
+    <ul><li>The extension and ANET Core send native ANET transfers today. The extension’s Send screen signs locally and posts to POST /transactions on Layer 1.</li><li>Scope: ANET (L1) here. The extension’s network switcher covers BNB Smart Chain, Ethereum and nine more EVM networks.</li><li>An early, dated count (block 49,842), whitepaper v6.4, Section 20: <q>Ten native transfers had been sealed in the whole history of mainnet by block 49,842, all before block 44,650.</q> Later transfers are on <a href="https://a-network.net/scan.html" target="_blank" rel="noopener noreferrer">AnetScan</a>. Send a small amount first.</li></ul>
   </div>
   <div id="tip-s1" class="tip" role="dialog" aria-labelledby="tip-s1-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -161,7 +161,7 @@
   <div id="tip-s3" class="tip" role="dialog" aria-labelledby="tip-s3-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-s3-title">Network fee</h3>
-    <ul><li>The fee is shown before you sign. Before the fixed fee was active the minimum was 1,000 ANTS; today the transfer fee is exactly 25,000 ANTS.</li><li>It is shared by the validators of the block and creates no ANET.</li><li>ANET Core Wallet 1.5.0 also charges the ANET Core Wallet fee: 0.00025 ANET to A Network, sent as a second transfer with its own network fee, so a send there costs 0.00075 ANET in fees. The A Network app and ANET Core charge no wallet fee.</li></ul><p class="tip-links"><a href="fees.html#wallet-fee">Fees</a></p>
+    <ul><li>The fee is shown before you sign. Before the fixed fee was active the minimum was 1,000 ANTS; today the transfer fee is exactly 25,000 ANTS.</li><li>It is shared by the validators of the block and creates no ANET.</li><li>ANET Core Wallet (from 1.5.0) and the A Network app (from 1.0.145) also charge the wallet fee: 0.00025 ANET to A Network from spendable ANET, sent as a second transfer with its own network fee, so a send costs 0.00075 ANET in fees. ANET Core charges no wallet fee.</li></ul><p class="tip-links"><a href="fees.html#wallet-fee">Fees</a></p>
   </div>
   <div id="tip-s4" class="tip" role="dialog" aria-labelledby="tip-s4-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -171,7 +171,7 @@
   <div id="tip-s5" class="tip" role="dialog" aria-labelledby="tip-s5-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-s5-title">Settlement</h3>
-    <ul><li>The signed transfer is posted to Layer 1 and stays pending until the producer seals it in a block. The whitepaper says this is usually within seconds; on 20 December 2026 blocks were being sealed a few minutes apart, so allow a few minutes.</li><li>With one block producer there are no competing forks, so a sealed transfer is final and cannot be reversed.</li><li>Today only the producer accepts new transactions; followers are read-only.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#p2p-transfers" target="_blank" rel="noopener noreferrer">whitepaper v6.3, Sections 20 and 21</a></p>
+    <ul><li>The signed transfer is posted to Layer 1 and stays pending until the producer seals it in a block. The whitepaper says this is usually within seconds; on 20 December 2026 blocks were being sealed a few minutes apart, so allow a few minutes.</li><li>With one block producer there are no competing forks, so a sealed transfer is final and cannot be reversed.</li><li>Today only the producer accepts new transactions; followers are read-only.</li></ul><p class="tip-links">Source: <a href="https://a-network.net/whitepaper.html#p2p-transfers" target="_blank" rel="noopener noreferrer">whitepaper v6.4, Sections 20 and 21</a></p>
   </div>
   <div id="tip-sw-ext" class="tip" role="dialog" aria-labelledby="tip-sw-ext-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -186,7 +186,7 @@
   <div id="tip-sw-app" class="tip" role="dialog" aria-labelledby="tip-sw-app-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-sw-app-title">A Network app</h3>
-    <ul><li>The app sends transfers for the account’s Mainnet Wallet. Treat that wallet as hosted, not as exclusive self-custody. The Security Center explains why.</li></ul>
+    <ul><li>The app sends transfers for the account’s Mainnet Wallet. From app 1.0.145 each send also pays the 0.00025 ANET wallet fee, from spendable ANET only.</li><li>Treat that wallet as hosted, not as exclusive self-custody, while A Network keeps a copy of its recovery phrase. The Security Center explains why.</li></ul>
   </div>
   <div id="tip-sw-other" class="tip" role="dialog" aria-labelledby="tip-sw-other-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>

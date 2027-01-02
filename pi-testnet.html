@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-itunes-app" content="app-id=6770665448">
   <title>A Network Pi DEX Sandbox | Integration Surface</title>
+  <meta name="robots" content="noindex">
   <meta name="description" content="Sandbox-only Pi integration surface for payment callbacks and DEX flow testing. Production execution remains wallet-gated and policy-checked.">
+  <link rel="canonical" href="https://a-network.net/pi-testnet.html">
+  <meta name="twitter:card" content="summary">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
   <meta property="og:title" content="A Network Pi DEX Sandbox | Integration Surface">
@@ -48,6 +51,7 @@
         <li class="plain">Pi Browser ready</li>
         <li id="sdkStatus" class="status-pill">SDK: Initializing...</li>
       </ul>
+      <p class="notice">Developer test page for the Pi SDK (sandbox mode by default). The A Network DEX has no access fee: a payment on this page unlocks nothing on the DEX.</p>
     </section>
 
     <section class="card pt-panel">
@@ -165,6 +169,7 @@
         <a href="whitepaper.html">Whitepaper</a>
         <a href="post-quantum-roadmap/">Post-quantum roadmap</a>
         <a href="tokenomics/">Tokenomics</a>
+        <a href="investors/">Investors</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="reserves.html">Proof of reserves</a>
         <a href="miners.html">Miners</a>
@@ -208,7 +213,7 @@
       <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
   </footer>
 
   <div id="tip-backend" class="tip" role="dialog" aria-labelledby="tip-backend-title" tabindex="-1" hidden>
@@ -222,7 +227,7 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-sandbox-title">About this sandbox</h3>
     <ul>
-      <li>Initializes the Pi SDK in sandbox mode, authenticates the current Pi user, charges a one-time 1 Pi lifetime DEX access fee, then lets that user test quote and execute integration routes through the backend.</li>
+      <li>Initializes the Pi SDK in sandbox mode, authenticates the current Pi user, takes a one-time 1 Pi test payment that sets a lifetime DEX access flag on the test backend only, then lets that user test quote and execute integration routes through the backend. The A Network DEX itself has no access fee.</li>
       <li>For sandbox integration testing only. Production settlement is signed and wallet-authorized in the signed-in app; seed phrases and private keys are never sent through public web requests in production.</li>
     </ul>
   </div>

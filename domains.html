@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ANET Names (.ant) | A Network</title>
   <meta name="description" content="Register, manage and trade .ant names on the A Network Layer 1. Permanent ownership, no commission.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network">
+  <meta property="og:title" content="ANET Names (.ant) | A Network">
+  <meta property="og:description" content="Register, manage and trade .ant names on the A Network Layer 1. Permanent ownership, no commission.">
+  <meta property="og:url" content="https://a-network.net/domains.html">
+  <meta property="og:image" content="https://a-network.net/logo.png">
+  <meta property="og:image:alt" content="A Network logo">
+  <meta name="twitter:card" content="summary">
   <meta name="theme-color" content="#ffffff">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://explorer.a-network.net; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
@@ -155,9 +163,9 @@
             <button type="button" id="dn-lock-btn" class="btn btn-alt btn-sm">Lock</button>
           </div>
           <div id="dn-wallet-off">
-            <p class="muted">Sign with the ANET Wallet extension, or manage your names in the A Network app.</p>
+            <p class="muted">Sign with ANET Core Wallet, or manage your names in the A Network app.</p>
             <p class="safety">Never paste a recovery phrase or private key into a website.</p>
-            <button type="button" id="dn-ext-btn" class="btn btn-block" hidden>Connect ANET Wallet extension</button>
+            <button type="button" id="dn-ext-btn" class="btn btn-block" hidden>Connect ANET Core Wallet</button>
             <form id="dn-unlock-form" hidden>
               <p class="kv"><b>Saved wallet: </b><code id="dn-vault-addr"></code></p>
               <label for="dn-unlock-pw" class="field-label">Password</label>
@@ -184,6 +192,7 @@
         <a href="whitepaper.html">Whitepaper</a>
         <a href="post-quantum-roadmap/">Post-quantum roadmap</a>
         <a href="tokenomics/">Tokenomics</a>
+        <a href="investors/">Investors</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="reserves.html">Proof of reserves</a>
         <a href="miners.html">Miners</a>
@@ -227,7 +236,7 @@
       <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
     <p class="footer-page-note">.ant names are A Network Layer 1 records, not internet domains.</p>
   </footer>
 
@@ -249,7 +258,7 @@
   <div id="tip-wallet" class="tip" role="dialog" aria-labelledby="tip-wallet-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-wallet-title">Signing name actions</h3>
-    <p>Sign with the ANET Wallet extension, or manage your names in the A Network app. This page never asks for a recovery phrase or private key: never paste one into a website.</p>
+    <p>Sign with ANET Core Wallet, or manage your names in the A Network app. This page never asks for a recovery phrase or private key: never paste one into a website.</p>
     <p>A wallet saved in this browser by an earlier version (shared with the <a href="dex.html">DEX</a>) can still be unlocked here.</p>
   </div>
 
@@ -274,7 +283,7 @@
       <li>Balance shows your spendable ANET: unlocked and not already committed to your pending transfers.</li>
     </ul>
     <p id="tip-locked-next" hidden></p>
-    <p class="tip-links"><a href="whitepaper.html#v510-changelog">AIP-2 in whitepaper 5.10</a></p>
+    <p class="tip-links"><a href="whitepaper-v5.10.html#v510-changelog">AIP-2 in whitepaper 5.10</a></p>
   </div>
 
   <script src="assets/js/anet-ui.js?v=20261211-aip2"></script>

@@ -8,6 +8,14 @@
   <meta name="theme-color" content="#ffffff">
   <title>Run a node | A Network</title>
   <meta name="description" content="Run an A Network node on Windows, Mac, Linux or in the A Network app. It checks every block itself. Free, no account, never mines.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network">
+  <meta property="og:title" content="Run a node | A Network">
+  <meta property="og:description" content="Run an A Network node on Windows, Mac, Linux or in the A Network app. It checks every block itself. Free, no account, never mines.">
+  <meta property="og:url" content="https://a-network.net/node/">
+  <meta property="og:image" content="https://a-network.net/logo.png">
+  <meta property="og:image:alt" content="A Network logo">
+  <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://a-network.net/node/">
   <link rel="icon" type="image/png" href="../logo.png">
   <link rel="manifest" href="../site.webmanifest">
@@ -47,7 +55,8 @@
         <li>Checks every block</li>
         <li>No account</li>
         <li class="plain">Never mines</li>
-        <li class="warn">v0.11.0 or later by block 66,000</li>
+        <li class="warn">v0.10.0+ by block 60,000</li>
+        <li class="warn">v0.11.0+ by block 66,000</li>
       </ul>
     </section>
 
@@ -78,7 +87,7 @@
         <button type="button" class="tip-btn" aria-label="About the node in the app" aria-expanded="false" aria-controls="tip-phone"></button>
       </div>
       <p>A Network app → ANET DAPP → <b>Node</b></p>
-      <p id="phone-note" class="hint">Coming in the next app update.</p>
+      <p id="phone-note" class="hint">Android: in the app now · iPhone: with app 1.0.145, in App Store review</p>
       <div class="fund-actions">
         <a class="btn btn-alt btn-sm" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer">App Store</a>
         <a class="btn btn-alt btn-sm" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer">Google Play</a>
@@ -106,7 +115,7 @@
     <section class="card" aria-labelledby="faq-title">
       <h2 id="faq-title">Questions</h2>
       <details class="fund-faq"><summary>Does a node mine ANET or earn rewards?</summary><p>No. A node checks the chain and keeps a copy; it never creates ANET, and running one earns nothing. Mining stays the 6-hour session in the A Network app, and it is the same whether or not you run a node. Rewards per node would let anyone run thousands of copies on rented servers, so the protocol does not pay for nodes.</p></details>
-      <details class="fund-faq"><summary>Do I have to pay?</summary><p>No. The node, the app, mining and every update are free, with no subscription or trial. Optional support is on the <a href="../fund/">support page</a> and changes nothing.</p></details>
+      <details class="fund-faq"><summary>Do I have to pay?</summary><p>No. The node, the app, mining and every update are free, with no subscription or trial. Sends in the app (from version 1.0.145) pay A Network’s 0.00025 ANET wallet fee, shown before you confirm; the node never does. Optional support is on the <a href="../fund/">support page</a> and changes nothing.</p></details>
       <details class="fund-faq"><summary>Why run one?</summary><p>Your node checks every block, signature and balance itself, so you don’t have to trust a server, ours included. More nodes also keep more independent copies of the chain.</p></details>
       <details class="fund-faq"><summary>How much data and space does it use?</summary><p>The first sync downloads about 12 MB, the public chain archive from GitHub, and checks it block by block; then a few MB a day. It needs about 200 MB of disk space and about 150 MB of memory.</p></details>
       <details class="fund-faq"><summary>Why does Windows warn me?</summary><p>The installer is not code-signed yet, so Windows SmartScreen shows “Windows protected your PC”. Choose More info, then Run anyway. To check the file first, compare its SHA-256 with the release’s SHA256SUMS and its signed build provenance.</p></details>
@@ -121,6 +130,7 @@
         <a href="../whitepaper.html">Whitepaper</a>
         <a href="../post-quantum-roadmap/">Post-quantum roadmap</a>
         <a href="../tokenomics/">Tokenomics</a>
+        <a href="../investors/">Investors</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="../reserves.html">Proof of reserves</a>
         <a href="../miners.html">Miners</a>
@@ -164,7 +174,7 @@
       <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
     <p class="footer-page-note">A node never mines and earns nothing. Mining stays the 6-hour session in the A Network app.</p>
   </footer>
 
@@ -178,7 +188,7 @@
       <li>Needs no account, wallet, key or database, and sends nothing about you anywhere.</li>
       <li>Free and open source: ANET Core, the same software that runs A Network’s own nodes.</li>
       <li>It syncs from public nodes and checks everything they send: <code>explorer.a-network.net</code> (the block producer, Render), <code>follower.a-network.net</code> (A Network’s external follower, Fly.io) and <code>anet-private-mainnet.onrender.com</code> (standby, Render). If one host is down, the others still serve the verified chain. Followers never produce blocks: mainnet has one block producer, run by A Network.</li>
-      <li>Run v0.11.0 or later before block 66,000 (expected around early February 2027, a projection); the latest is v0.12.1. To update, download it again. From that block (AIP-8) the two bootstrap seats retire, any wallet may burn its own unlocked ANET&nbsp;(L1), and burned ANET never makes room for new issuance under the 21,000,000 cap. A node older than 0.11.0 stops following the chain at block 65,999 and resumes once updated; it does not fork. 0.11.0 also checks the rules of blocks 53,000 (AIP-3), 58,000 (AIP-4) and 60,000 (AIP-5 and AIP-7), and serves <code>GET /supply</code> and <code>GET /burns</code>, the native supply and burn records as your node verified them. v0.11.1 (21 December 2026) changes no rule; it adds <code>GET /transactions/{hash}</code>, <code>GET /accounts/top</code> and <code>GET /stats/daily</code>.</li>
+      <li>Run v0.10.0 or later before block 60,000 (expected mid-January 2027, an estimate) and v0.11.0 or later before block 66,000 (expected around early February 2027, a projection); the latest is v0.12.1 (28 December 2026). To update, download it again. A node older than 0.10.0 stops at the first block with a P2P lock (AIP-5) and resumes once updated; it does not fork. From block 66,000 (AIP-8) the two bootstrap seats retire, any wallet may burn its own unlocked ANET&nbsp;(L1), and burned ANET never makes room for new issuance under the 21,000,000 cap. A node older than 0.11.0 stops following the chain at block 65,999 and resumes once updated; it does not fork. 0.11.0 also checks the rules of blocks 53,000 (AIP-3), 58,000 (AIP-4) and 60,000 (AIP-5 and AIP-7), and serves <code>GET /supply</code> and <code>GET /burns</code>, the native supply and burn records as your node verified them. v0.11.1 (21 December 2026) changes no rule; it adds <code>GET /transactions/{hash}</code>, <code>GET /accounts/top</code> and <code>GET /stats/daily</code>. v0.12.0 and v0.12.1 change no mainnet rule either.</li>
     </ul>
   </div>
 
@@ -210,7 +220,8 @@
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-phone-title">Node in the app</h3>
     <ul>
-      <li>Turn on Node in the A Network app on Android or iPhone. It is off until you turn it on.</li>
+      <li>Turn on Node in the A Network app: ANET DAPP → Node. It is off until you turn it on.</li>
+      <li>On 2 January 2027 Google Play serves app 1.0.146, whose node runs ANET Core 0.11.0 and follows blocks 60,000 and 66,000. The App Store still serves 1.0.127, which has no node; 1.0.145, with the node, is in Apple’s review. A phone node in an app older than 1.0.141 stops at the first block with a P2P lock: update the app.</li>
       <li>Your phone checks every block itself while the app is open, and catches up when you open it again.</li>
       <li>It does not mine and earns nothing; mining stays the 6-hour session.</li>
       <li>About 12 MB the first time, then a few MB a day, and about 200 MB of storage. You can remove the node’s data at any time.</li>

@@ -8,6 +8,14 @@
   <meta name="theme-color" content="#ffffff">
   <title>Testnet | A Network Developers</title>
   <meta name="description" content="Build and test on the A Network testnet with free test ANET: chain ID, node, faucet, and how to point curl, the SDK and ANET Core at it.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network">
+  <meta property="og:title" content="Testnet | A Network Developers">
+  <meta property="og:description" content="Build and test on the A Network testnet with free test ANET: chain ID, node, faucet, and how to point curl, the SDK and ANET Core at it.">
+  <meta property="og:url" content="https://a-network.net/developers/testnet.html">
+  <meta property="og:image" content="https://a-network.net/logo.png">
+  <meta property="og:image:alt" content="A Network logo">
+  <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://a-network.net/developers/testnet.html">
   <link rel="icon" type="image/png" href="../logo.png">
   <link rel="manifest" href="../site.webmanifest">
@@ -65,6 +73,8 @@
         <li><span class="row-main"><span class="row-label">Status</span><span id="tn-status">Checking…</span></span></li>
         <li><span class="row-main"><span class="row-label">Network fee</span><span>25,000 ANTS (0.00025 test ANET)</span></span></li>
         <li><span class="row-main"><span class="row-label">Rules</span><span>Mainnet's, from block 1</span></span><button type="button" class="tip-btn" aria-label="About the testnet rules" aria-expanded="false" aria-controls="tip-tn-rules"></button></li>
+        <li><span class="row-main"><span class="row-label">Post-quantum blocks</span><span>AIP-9 · testnet only</span></span><button type="button" class="tip-btn" aria-label="About post-quantum block signatures on the testnet" aria-expanded="false" aria-controls="tip-tn-pq"></button></li>
+        <li><span class="row-main"><span class="row-label">P2P practice</span><a class="tap-link" href="../guide/#p2p-testnet">P2P Testnet</a></span><button type="button" class="tip-btn" aria-label="About the P2P Testnet" aria-expanded="false" aria-controls="tip-tn-p2p"></button></li>
         <li><span class="row-main"><span class="row-label">Explorer</span><a class="tap-link" href="../scan.html?net=testnet">AnetScan · Testnet</a></span></li>
         <li><span class="row-main"><span class="row-label">Wallet</span><span>ANET Core Wallet: Settings → Show test networks</span></span><button type="button" class="tip-btn" aria-label="About the testnet in ANET Core Wallet" aria-expanded="false" aria-controls="tip-tn-wallet"></button></li>
       </ul>
@@ -75,13 +85,14 @@
         <h2 id="tn-faucet-title">Faucet</h2>
         <button type="button" class="tip-btn" aria-label="About the faucet" aria-expanded="false" aria-controls="tip-tn-faucet"></button>
       </div>
-      <p>1 test ANET to your address, once a year.</p>
+      <p>1 test ANET + 1,000 TUSDT to your address, once a year.</p>
       <form class="tn-faucet" id="faucet-form" novalidate>
         <label for="faucet-address">Your address</label>
         <input id="faucet-address" name="address" type="text" placeholder="ANET…" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="faucet-msg">
-        <button class="btn btn-block" id="faucet-send" type="submit">Get 1 test ANET</button>
+        <button class="btn btn-block" id="faucet-send" type="submit">Get test ANET and TUSDT</button>
         <p class="msg" id="faucet-msg" role="status" aria-live="polite"></p>
       </form>
+      <p class="hint">BNB Chain testnet: 1,000 tUSDT + 100 twANET a day, for the P2P Testnet. <button type="button" class="tip-btn" aria-label="About the BNB Chain testnet faucet" aria-expanded="false" aria-controls="tip-tn-bsc-faucet"></button></p>
     </section>
 
     <h2 class="section-label" id="levels">Connect at your level</h2>
@@ -173,6 +184,7 @@ TESTNET_FAUCET_ADDRESS=ANET… PG_BIN=/path/to/postgresql/bin scripts/testnet/ru
         <a href="../whitepaper.html">Whitepaper</a>
         <a href="../post-quantum-roadmap/">Post-quantum roadmap</a>
         <a href="../tokenomics/">Tokenomics</a>
+        <a href="../investors/">Investors</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="../reserves.html">Proof of reserves</a>
         <a href="../miners.html">Miners</a>
@@ -216,7 +228,7 @@ TESTNET_FAUCET_ADDRESS=ANET… PG_BIN=/path/to/postgresql/bin scripts/testnet/ru
       <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
     <p class="footer-page-note">Test ANET has no value and is never exchanged for ANET.</p>
   </footer>
 
@@ -257,15 +269,45 @@ TESTNET_FAUCET_ADDRESS=ANET… PG_BIN=/path/to/postgresql/bin scripts/testnet/ru
     </ul>
     <p class="tip-links"><a href="nodes.html#protocol">Protocol</a></p>
   </div>
+  <div id="tip-tn-pq" class="tip" role="dialog" aria-labelledby="tip-tn-pq-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-tn-pq-title">Post-quantum block signatures</h3>
+    <ul>
+      <li>From chain position 110, every testnet block needs two producer signatures: ECDSA (secp256k1) and SLH-DSA-SHA2-128s (FIPS 205). A block missing either, or with either one invalid, is refused (AIP-9, ANET Core 0.12.0, since 27 December 2026).</li>
+      <li>The testnet's post-quantum public key is published at <code>GET /network/consensus</code> → <code>post_quantum</code>.</li>
+      <li>Mainnet is unchanged: AIP-9 has no mainnet activation height and needs an independent review first.</li>
+    </ul>
+    <p class="tip-links"><a href="../post-quantum-roadmap/">Post-quantum roadmap</a></p>
+  </div>
+  <div id="tip-tn-p2p" class="tip" role="dialog" aria-labelledby="tip-tn-p2p-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-tn-p2p-title">P2P Testnet</h3>
+    <ul>
+      <li>A practice P2P market, open now: test ANET (L1) on <code>anet-testnet-1</code> for tUSDT or twANET on BNB Chain testnet (chain 97). Test tokens have no value.</li>
+      <li>The same steps as on mainnet, with its own offers, trades, keeper and records. A practice trade can pay as little as 0.01 tUSDT.</li>
+      <li>On the DEX, open P2P and choose Testnet at the top; the P2P screen of the ANET Core Wallet app has the same switch. Its API is <code>https://api.a-network.net/p2p-testnet</code>.</li>
+    </ul>
+    <p class="tip-links"><a href="../guide/#p2p-testnet">P2P Testnet guide</a> · <a href="../p2p/">P2P facts and risks</a></p>
+  </div>
   <div id="tip-tn-faucet" class="tip" role="dialog" aria-labelledby="tip-tn-faucet-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-tn-faucet-title">Faucet</h3>
     <ul>
-      <li>One claim per address every 365 days: 1 test ANET = 100,000,000 test ANTS. A few claims per network each day, and a daily total for everyone.</li>
-      <li>ANET Core Wallet has the same faucet (extension 1.8.0, app 1.3.0): on ANET Testnet, tap Get test ANET on the home screen.</li>
+      <li>One claim per address every 365 days: 1 test ANET = 100,000,000 test ANTS, plus 1,000 TUSDT (Test USDT (ANET Testnet), an ANRC-20 token with 6 decimals that the faucet mints). A few claims per network each day, and a daily total for everyone.</li>
+      <li>ANET Core Wallet has the same faucet (extension 1.8.0, app 1.3.0): on ANET Testnet, tap Get test ANET on the home screen (Get test tokens from extension 1.12.0 and app 1.6.6, which also claims the BNB Chain testnet faucet).</li>
       <li>The transfer is in a block within seconds; follow it with its <code>tx_hash</code>.</li>
       <li>Any ANET address works, even one with no history. Never use a mainnet key for testing.</li>
     </ul>
+  </div>
+  <div id="tip-tn-bsc-faucet" class="tip" role="dialog" aria-labelledby="tip-tn-bsc-faucet-title" tabindex="-1" hidden>
+    <button type="button" class="tip-close" aria-label="Close">×</button>
+    <h3 id="tip-tn-bsc-faucet-title">BNB Chain testnet faucet</h3>
+    <ul>
+      <li>For the P2P Testnet: 1,000 tUSDT and 100 twANET per claim, plus 0.002 tBNB for gas only when the wallet holds less than 0.001 tBNB.</li>
+      <li>Once a day per wallet, and at most 20 claims per network in 24 hours. Test tokens have no value.</li>
+      <li>Claim with Get test tokens in the DEX P2P tab (Testnet) or in ANET Core Wallet, which sends your EVM address to <code>https://api.a-network.net/p2p-testnet/faucet</code>. A test purchase that is short of test tokens claims them by itself.</li>
+    </ul>
+    <p class="tip-links"><a href="../guide/#p2p-testnet">P2P Testnet guide</a></p>
   </div>
   <div id="tip-tn-core" class="tip" role="dialog" aria-labelledby="tip-tn-core-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>

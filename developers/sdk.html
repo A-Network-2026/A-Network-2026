@@ -8,6 +8,14 @@
   <meta name="theme-color" content="#ffffff">
   <title>SDK and wallets | A Network Developers</title>
   <meta name="description" content="The A Network TypeScript SDK (@a-network/anet-sdk), the signing format of transfers and actions with a test vector, and ANET Core Wallet integration: window.anet and EIP-1193 with EIP-6963.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="A Network">
+  <meta property="og:title" content="SDK and wallets | A Network Developers">
+  <meta property="og:description" content="The A Network TypeScript SDK (@a-network/anet-sdk), the signing format of transfers and actions with a test vector, and ANET Core Wallet integration: window.anet and EIP-1193 with EIP-6963.">
+  <meta property="og:url" content="https://a-network.net/developers/sdk.html">
+  <meta property="og:image" content="https://a-network.net/logo.png">
+  <meta property="og:image:alt" content="A Network logo">
+  <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://a-network.net/developers/sdk.html">
   <link rel="icon" type="image/png" href="../logo.png">
   <link rel="manifest" href="../site.webmanifest">
@@ -57,17 +65,17 @@
       </div>
       <ul class="list">
         <li><span class="row-main"><span class="row-label">Package</span><code>@a-network/anet-sdk</code></span></li>
-        <li><span class="row-main"><span class="row-label">Version</span><span>0.3.0 · MIT · Node.js 22.18 or newer</span></span></li>
+        <li><span class="row-main"><span class="row-label">Version</span><span>0.4.0 · MIT · Node.js 22.18 or newer</span></span></li>
       </ul>
 
       <h3 id="install">Install</h3>
       <!-- npm: the only install instructions of the hub (tests/frontend/developers.test.mjs). After the first npm release
-           (tag sdk-v0.3.0 in anet-chain), replace the block below with "npm i @a-network/anet-sdk" and the hint with
+           (tag sdk-v0.4.0 in anet-chain), replace the block below with "npm i @a-network/anet-sdk" and the hint with
            "From npm, published with provenance." -->
       <div class="code" id="sdk-install"><div class="code-head">Shell</div><pre tabindex="0"><code>git clone https://github.com/A-Network-2026/anet-chain.git
 cd anet-chain/sdk/typescript
 npm ci &amp;&amp; npm test &amp;&amp; npm run build &amp;&amp; npm pack
-cd /path/to/your-app &amp;&amp; npm install /path/to/anet-chain/sdk/typescript/a-network-anet-sdk-0.3.0.tgz</code></pre></div>
+cd /path/to/your-app &amp;&amp; npm install /path/to/anet-chain/sdk/typescript/a-network-anet-sdk-0.4.0.tgz</code></pre></div>
       <p class="hint" id="sdk-install-note">Not on npm yet: build it from the repository.</p>
 
       <h3 id="read">Read</h3>
@@ -93,6 +101,7 @@ console.log(sent); // { transaction_id: "&lt;tx_hash&gt;", status: "queued" }</c
           <tbody>
             <tr><th scope="row">Client</th><td><code>new AnetClient(baseUrl?, chainId?)</code>: <code>health</code>, <code>syncHead</code>, <code>blocks(from, to)</code>, <code>account</code>, <code>nextNonce</code>, <code>tokens</code>, <code>token</code>, <code>networkFee</code>, <code>nodeStatus</code> (followers)</td></tr>
             <tr><th scope="row">Writes</th><td><code>transfer</code>, <code>createToken</code>, <code>mintToken</code>, <code>transferToken</code>, <code>domainAction</code></td></tr>
+            <tr><th scope="row">P2P locks (AIP-5)</th><td><code>htlc</code>, <code>htlcsOf</code>, <code>htlcLock</code>, <code>htlcClaim</code>, <code>htlcRefund</code>, <code>htlcLockRequest</code>, <code>normalizeHex32</code></td></tr>
             <tr><th scope="row">Names</th><td><code>domain</code>, <code>domainHistory</code>, <code>reverseDomain</code>, <code>domainsOwnedBy</code>, <code>domainMarket</code>, <code>resolveDomain</code></td></tr>
             <tr><th scope="row">Signing</th><td><code>signTransfer</code>, <code>signAction</code>, <code>verifyAction</code>, <code>canonicalJson</code>, <code>createTokenRequest</code>, <code>tokenMoveRequest</code>, <code>domainRequest</code>, <code>withNetworkFee</code></td></tr>
             <tr><th scope="row">Keys and units</th><td><code>addressFromPrivateKey</code>, <code>addressFromPublicKey</code>, <code>isValidAddress</code>, <code>normalizeSymbol</code>, <code>normalizeDomain</code>, <code>isDomainName</code>, <code>formatAnet</code>, <code>parseAnet</code></td></tr>
@@ -196,7 +205,7 @@ const auth = await window.anet.signAction("anrc20_transfer", {
         </table>
       </div>
 
-      <h3 id="evm">BNB Smart Chain and Ethereum: EIP-1193 with EIP-6963</h3>
+      <h3 id="evm">EVM networks: EIP-1193 with EIP-6963</h3>
       <div class="code"><div class="code-head">JavaScript</div><pre tabindex="0"><code>let core = null;
 window.addEventListener("eip6963:announceProvider", (event) => {
   if (event.detail.info.rdns === "net.a-network.wallet") core = event.detail.provider;
@@ -209,7 +218,7 @@ if (core) {
 }</code></pre></div>
       <ul class="dev-points">
         <li>Announced as “ANET Core Wallet”, rdns <code>net.a-network.wallet</code>, with <code>isAnetCoreWallet: true</code>. It sets <code>window.ethereum</code> only when no other wallet did.</li>
-        <li>Chains <code>0x38</code> (56) and <code>0x1</code> (1); another chain gets <code>4902</code>. Errors use EIP-1193 codes: <code>4001</code> rejected, <code>4100</code> not connected, <code>4200</code> unsupported, <code>4901</code> wrong chain.</li>
+        <li>Chains: the 11 EVM networks of ANET Core Wallet, such as <code>0x38</code> (56) and <code>0x1</code> (1), and its 8 EVM test networks; another chain gets <code>4902</code>. Errors use EIP-1193 codes: <code>4001</code> rejected, <code>4100</code> not connected, <code>4200</code> unsupported, <code>4901</code> wrong chain.</li>
       </ul>
       <ul class="list links">
         <li><a href="https://wallet.a-network.net/developers.html"><span class="row-main"><span>Wallet Developer Portal</span><span class="row-sub">wallet.a-network.net</span></span><span class="chev" aria-hidden="true">↗</span></a></li>
@@ -226,6 +235,7 @@ if (core) {
         <a href="../whitepaper.html">Whitepaper</a>
         <a href="../post-quantum-roadmap/">Post-quantum roadmap</a>
         <a href="../tokenomics/">Tokenomics</a>
+        <a href="../investors/">Investors</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="../reserves.html">Proof of reserves</a>
         <a href="../miners.html">Miners</a>
@@ -269,8 +279,8 @@ if (core) {
       <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
-    <p class="footer-page-note">From the SDK (sdk/typescript, 0.3.0) and the ANET Core Wallet extension source, 21 December 2026.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-page-note">From the SDK (sdk/typescript, 0.4.0) and the ANET Core Wallet extension source, 21 December 2026; version and chains checked 2 January 2027.</p>
   </footer>
 
   <!-- (i) popovers (assets/js/anet-ui.js) -->

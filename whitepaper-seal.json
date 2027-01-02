@@ -3,6 +3,17 @@
   "how_to_verify": "SHA-256 of the exact bytes of the document must equal document_sha256, and the ProtocolUpdate event with that digest must be in block_height on A Network Layer 1 (https://explorer.a-network.net/blocks/height/<block_height>).",
   "versions": [
     {
+      "version": "6.4",
+      "title": "A Network White Paper v6.4: P2P Readiness, Practice Testnet and All Networks Wallet",
+      "document_sha256": "2c9783715f8874302baa2f0806c43ad87ea3e5e1d026435818ebe360ab92885f",
+      "block_height": 54875,
+      "block_hash": "6402d6a7aa7023b4dacd61e03ff5283e4e225d332b6f8728ab764cb36c84206a",
+      "sealed_at": "2027-01-02T08:51:35Z",
+      "event": "ProtocolUpdate",
+      "block_url": "https://explorer.a-network.net/blocks/height/54875",
+      "explorer_url": "https://explorer.a-network.net/explorer/blocks/54875"
+    },
+    {
       "version": "6.3",
       "title": "A Network White Paper v6.3: ANET Core Wallet, Company Fees and Infrastructure",
       "document_sha256": "5f567a2d227e4e0a7c99702349499e7b60318f076a3906ef148f7411063c0100",

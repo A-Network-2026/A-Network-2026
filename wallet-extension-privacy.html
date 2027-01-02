@@ -43,9 +43,9 @@
 
   <main id="main" class="page doc">
     <section class="hero">
-      <p class="muted">Last updated: January 1, 2027</p>
+      <p class="muted">Last updated: January 2, 2027</p>
       <h1>ANET Core Wallet Privacy Policy</h1>
-      <p>ANET Core Wallet (until version 1.2.4: ANET Wallet) is a self-custody browser wallet for A Network Layer 1, BNB Smart Chain and Ethereum. Your private key and recovery phrase never leave your browser, and A Network does not collect personal information through the extension. Sections 1 to 4 describe the browser extension; section 5 describes the Android and iOS app. The main <a href="privacy.html">A Network Privacy Policy</a> covers the A Network mining app, website and services.</p>
+      <p>ANET Core Wallet (until version 1.2.4: ANET Wallet) is a self-custody browser wallet for A Network Layer 1 and 11 EVM networks, including BNB Smart Chain and Ethereum. Your private key and recovery phrase never leave your browser, and A Network does not collect personal information through the extension. Sections 1 to 4 describe the browser extension; section 5 describes the Android and iOS app. The main <a href="privacy.html">A Network Privacy Policy</a> covers the A Network mining app, website and services.</p>
     </section>
 
     <section class="card">
@@ -69,7 +69,7 @@
         <li><strong>Public RPC providers of each network</strong>, used when A Network's relay does not answer (BNB Smart Chain: bsc-dataseed.binance.org, bsc-rpc.publicnode.com, bsc-dataseed1.defibit.io, bsc-dataseed1.ninicoin.io, 1rpc.io; Ethereum: ethereum-rpc.publicnode.com, eth.drpc.org, 1rpc.io, eth-mainnet.public.blastapi.io, eth.meowrpc.com; from version 1.8.0, one public endpoint for each other network, such as mainnet.base.org, listed in the wallet's source code): your public EVM address, to show your balances and to prepare a transaction (nonce, fee); the token contracts a transaction uses and the tokens you import, to show their symbol, decimals and balance; the read requests that websites you use make through the wallet; and the transactions you approve, to send them to the network. Transactions are public on these networks. These providers are independent companies with their own privacy policies, and they see your IP address.</li>
         <li><strong>Swap (BNB Smart Chain, from version 1.4.0):</strong> swap quotes and swaps use the same BNB Smart Chain RPC endpoints, with the same kind of data (your public address, the tokens and the amount); no new data leaves your device.</li>
         <li><strong>KyberSwap (aggregator-api.kyberswap.com), from version 1.8.0:</strong> only when you swap on Ethereum, Base, Arbitrum One, OP Mainnet, Polygon, Linea, Avalanche C-Chain or Monad: the two tokens and the amount, for a quote, and your public EVM address, to build the swap transaction. KyberSwap is an independent company with its own privacy policy, and it sees your IP address.</li>
-        <li><strong>Testnet faucet (api.a-network.net), from version 1.8.0:</strong> only when you use Get test ANET: the ANET address you enter. A Network keeps it with the date and transaction of the claim, to allow one claim per address a year.</li>
+        <li><strong>Testnet faucets (api.a-network.net), from version 1.8.0:</strong> only when you use Get test ANET or Get test tokens: the ANET address you enter. A Network keeps it with the date and transaction of the claim, to allow one claim per address a year. From extension 1.12.0 and app 1.6.2, Get test tokens also sends your EVM address to the BNB Chain testnet faucet (api.a-network.net/p2p-testnet/faucet) for test tUSDT, twANET and tBNB, which keeps it with the date and transactions of the claim, to allow one claim a day; from app 1.6.6 the app's P2P Testnet does the same when a test purchase is short of test tokens. Test tokens have no value.</li>
         <li><strong>Prices (api.a-network.net/market), from extension 1.10.0 and app 1.5.0:</strong> to show US dollar values and charts, the wallet asks for all prices at once, and for a chart the asset and the period you open; never your address. A Network's server reads the prices from public market data providers itself, so these providers do not receive your requests.</li>
       </ul>
       <p>Like any web server, ours see your IP address and the time of each request. We use this only to run and secure the service.</p>
@@ -96,7 +96,7 @@
         <li>The key derived from your password is kept only in the app's memory while the wallet is unlocked. Auto-lock, Lock and closing the app clear it. Android blocks screenshots of the app, and both systems hide it in the app switcher.</li>
         <li>From app version 1.5.0, optional <strong>biometric unlock</strong>: your wallet password is kept in separate secure storage that the phone opens only after your fingerprint or face, or your screen lock (PIN, pattern or password; on iPhone, Face ID, Touch ID or the passcode). The phone does the check; the app never receives biometric data. Turning it off deletes that copy of the password.</li>
         <li>The app sends the same data as the extension to the same networks (section 2). It does not connect to websites, so section 3 does not apply. Links such as AnetScan open in your browser.</li>
-        <li>From app version 1.6.0, the <strong>P2P market</strong> (Trade → P2P market), only when you use it: to sign in, the app sends your ANET address with a proof signed by your wallet to A Network's P2P service (api.a-network.net/p2p), which gives a 12-hour session kept only in the app's memory. The offers you publish (amount, price and your BNB Chain address, which buyers pay), the quotes you ask for and the trades you start are kept by that service and are public on Layer 1 and BNB Chain like every lock. Each trade's details, and as a buyer its swap secret encrypted with your password, stay on your phone so that Recover can finish the trade from the chains alone.</li>
+        <li>From app version 1.6.0, the <strong>P2P market</strong> (Trade → P2P market), only when you use it: to sign in, the app sends your ANET address with a proof signed by your wallet to A Network's P2P service (api.a-network.net/p2p, or /p2p-testnet on the P2P Testnet), which gives a 12-hour session kept only in the app's memory. The offers you publish (amount, price and your BNB Chain address, which buyers pay), the quotes you ask for and the trades you start are kept by that service and are public on Layer 1 and BNB Chain like every lock. Each trade's details, and as a buyer its swap secret encrypted with your password, stay on your phone so that Recover can finish the trade from the chains alone.</li>
         <li><strong>Remove wallet</strong> in the app erases its data from the phone. Deleting the app does the same on Android; on iOS the system keeps Keychain data after an app is deleted, so use Remove wallet first if you want the encrypted wallet gone from the iPhone.</li>
         <li>No analytics, no advertising and no tracking, as in section 4.</li>
       </ul>
@@ -115,6 +115,7 @@
         <a href="whitepaper.html">Whitepaper</a>
         <a href="post-quantum-roadmap/">Post-quantum roadmap</a>
         <a href="tokenomics/">Tokenomics</a>
+        <a href="investors/">Investors</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="reserves.html">Proof of reserves</a>
         <a href="miners.html">Miners</a>
@@ -158,7 +159,7 @@
       <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
   </footer>
   <script src="assets/js/anet-ui.js?v=20261203-frame"></script>
 </body>

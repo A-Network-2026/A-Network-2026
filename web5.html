@@ -6,6 +6,10 @@
   <meta name="apple-itunes-app" content="app-id=6770665448">
   <title>A Network Web5 | Live Coordination Surface</title>
   <meta name="description" content="A Network Web5 view of the live Layer 1 mainnet: event-driven settlement blocks, active validator participation, total sessions, and synchronized supply data.">
+  <link rel="canonical" href="https://a-network.net/web5.html">
+  <meta property="og:image" content="https://a-network.net/logo.png">
+  <meta property="og:image:alt" content="A Network logo">
+  <meta name="twitter:card" content="summary">
   <meta name="theme-color" content="#ffffff">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://explorer.a-network.net; manifest-src 'self'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
@@ -68,10 +72,10 @@
     <section class="card" aria-labelledby="w5-actions-title">
       <div class="card-head">
         <h2 id="w5-actions-title">Quick actions</h2>
-        <button type="button" class="tip-btn" aria-label="Why wallet actions are app-only" aria-expanded="false" aria-controls="tip-app-only"></button>
+        <button type="button" class="tip-btn" aria-label="Where wallet actions run" aria-expanded="false" aria-controls="tip-app-only"></button>
       </div>
       <ul class="list links">
-        <li><a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-open="anetwork://invite?action=transfer"><span class="tile" aria-hidden="true">A</span><span class="row-main"><span>Wallet</span><span class="row-sub">Send, transfer and swap in the A Network app</span></span><span class="chev" aria-hidden="true">›</span></a></li>
+        <li><a href="https://apps.apple.com/us/app/a-network/id6770665448" data-app-open="anetwork://invite?action=transfer"><span class="tile" aria-hidden="true">A</span><span class="row-main"><span>Wallet</span><span class="row-sub">Send and receive in the A Network app</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="scan.html"><span class="tile" aria-hidden="true">E</span><span class="row-main"><span>Explorer</span><span class="row-sub">Blocks, wallets, validators and settlements</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="web4.html"><span class="tile" aria-hidden="true">4</span><span class="row-main"><span>Web4</span><span class="row-sub">The wider ecosystem</span></span><span class="chev" aria-hidden="true">›</span></a></li>
         <li><a href="whitepaper.html"><span class="tile" aria-hidden="true">W</span><span class="row-main"><span>Whitepaper</span><span class="row-sub">Protocol, economy and roadmap</span></span><span class="chev" aria-hidden="true">›</span></a></li>
@@ -104,6 +108,7 @@
         <a href="whitepaper.html">Whitepaper</a>
         <a href="post-quantum-roadmap/">Post-quantum roadmap</a>
         <a href="tokenomics/">Tokenomics</a>
+        <a href="investors/">Investors</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="reserves.html">Proof of reserves</a>
         <a href="miners.html">Miners</a>
@@ -147,7 +152,7 @@
       <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
   </footer>
 
   <div id="tip-web5" class="tip" role="dialog" aria-labelledby="tip-web5-title" tabindex="-1" hidden>
@@ -155,7 +160,7 @@
     <h3 id="tip-web5-title">About this page</h3>
     <ul>
       <li>A lightweight Web5-facing view over the live A Network Layer 1 mainnet, read directly from the public explorer APIs: the latest event-driven settlement blocks, validator participation, total sessions and the current transfer-window cadence.</li>
-      <li>It is read-only. Settlement execution stays wallet-gated in the signed-in app, and market access continues through standard BSC DEX swaps with compatible EVM wallets.</li>
+      <li>It is read-only. Trade ANET (L1) on the A Network DEX with ANET Core Wallet; wANET (BNB Chain) trades on PancakeSwap.</li>
     </ul>
   </div>
 
@@ -172,11 +177,13 @@
 
   <div id="tip-app-only" class="tip" role="dialog" aria-labelledby="tip-app-only-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
-    <h3 id="tip-app-only-title">Wallet actions are app-only</h3>
+    <h3 id="tip-app-only-title">Where wallet actions run</h3>
     <ul>
-      <li>Send, transfer, swap, buy and sell run in the A Network mobile wallet with secure session authorization.</li>
+      <li>The A Network app mines and holds your Mainnet Wallet: send and receive ANET (L1) there, with secure session authorization. The app has no trading.</li>
+      <li>Swaps and the P2P market (buy and sell ANET (L1)) run on the website DEX with ANET Core Wallet. The P2P market opens by itself at Layer 1 block 60,000 (readiness approved 30 December 2026); until then, practise on the P2P Testnet with free test tokens of no value.</li>
       <li>Wallet backup, recovery and PIN changes are handled only in the signed-in app, because they depend on the wallet owner's session. This page stays read-only.</li>
     </ul>
+    <p class="tip-links"><a href="dex.html">DEX</a> · <a href="p2p/">P2P facts and risks</a></p>
   </div>
 
   <script src="assets/js/web5.js?v=20261203" defer></script>

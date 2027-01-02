@@ -52,7 +52,7 @@
   <main id="main" class="page doc">
 
     <section class="hero">
-      <p class="muted">Effective date: May 14, 2026 · Last updated: December 11, 2026</p>
+      <p class="muted">Effective date: May 14, 2026 · Last updated: January 2, 2027</p>
       <h1>Terms of Service</h1>
       <p>These Terms of Service govern access to and use of the A Network application, website, and related services, including Phase 5 decentralized mining proofs. By using A Network, you agree to these Terms.</p>
       <div class="notice">A Network is a long-term ecosystem initiative. It does not guarantee earnings, returns, token appreciation, or financial outcomes.</div>
@@ -93,7 +93,7 @@
         <li>The optional NFT Identity, its one-time creation fee (20 PI, or 40 PI for accounts registered from 1 January 2027 UTC) and the optional, paid profile badges are governed by the <a href="nft-identity-terms.html">NFT Identity Terms and Conditions</a>, the <a href="nft-payment-policy.html">NFT Payment and Non-Refundable Policy</a> and the <a href="badge-policy.html">Digital Identity and Profile Badge Policy</a>, in addition to these Terms.</li>
         <li>Profile badges cost 5 PI per 30 days for Blue (Premium) and 10 PI per 30 days for Gold (Business), which requires an active or permanent Blue badge. Badges do not renew automatically.</li>
         <li>NFT Identity and badges are bought on the website at <a href="identity/">a-network.net/identity/</a>, not in the mobile apps, by sending PI on Pi Mainnet to A Network's wallet with the order's memo. Payments are final and non-refundable once confirmed, except if A Network cannot deliver what was paid for or where the law requires otherwise.</li>
-        <li>From its activation block height, A Network Layer 1 charges a fixed native network fee of 0.00025 ANET (25,000 ANTS) on transfers and on signed actions on fee routes (DEX, bridge, portal lock, ANRC-20 token and .ant name actions). Until activation, the existing fee rules apply.</li>
+        <li>Since block 44,650, A Network Layer 1 charges a fixed native network fee of 0.00025 ANET (25,000 ANTS) on transfers and on signed actions on fee routes (DEX, bridge, portal lock, P2P lock, native burn, ANRC-20 token, .ant name and Creator NFT actions).</li>
         <li>The fee is paid by the signing wallet, shown by wallet apps before you sign, and shared among the miners of the block (any remainder goes to the network fee reserve). Rejected or failed actions pay nothing.</li>
         <li>Mining and session activation, app activity, sign-in, wallet migration, validator heartbeats, TPoW proofs, NFT Identity issuance and system transactions do not pay the fee.</li>
       </ul>
@@ -102,7 +102,8 @@
     <section class="card" id="supporter">
       <h2>2C. Optional Supporter License and Bitcoin Donations</h2>
       <ul>
-        <li>ANET Core, the A Network app, mining, wallets, nodes, the Genesis Unlock, validators and governance are free. Paying is optional and is never required to use them.</li>
+        <li>ANET Core, the A Network app and ANET Core Wallet are free to download, and mining, nodes, the Genesis Unlock, validators and governance are free to use. A supporter payment is optional and is never required to use them.</li>
+        <li>Some actions carry fees, shown before you confirm: the Layer 1 network fee (section 2B); A Network's wallet fee of 25,000 ANTS (0.00025 ANET) on Layer 1 sends, swaps and other listed actions made with ANET Core Wallet and, from app version 1.0.145, on sends in the A Network app, charged only when your spendable ANET covers it (ANET Core charges none); the 0.875% swap fee of the A Network DEX and ANET Core Wallet (0.87% on Solana); and the 0.25% P2P buyer fee (section 2D). The <a href="https://wallet.a-network.net/fees.html">Fees page</a> lists every fee and where it goes.</li>
         <li>The Lifetime Supporter License is a one-time payment of US$1 in Bitcoin, quoted in satoshis when you make the request. It gives recognition only: a signed supporter credential, a certificate and, if you choose, your display name and the month on the public supporters list. It does not expire and has no recurring fee.</li>
         <li>Supporter payments and donations give no ANET, wANET, tokens, NFTs, mining or validator advantage, votes, ownership, equity, revenue share, interest or other return. They do not change consensus, mining rewards, vesting or the 21,000,000 ANET supply, and they are not investments.</li>
         <li>The Lifetime Supporter License is separate from NFT Identity and the Blue and Gold profile badges, which are paid in PI under their own terms.</li>
@@ -112,6 +113,17 @@
         <li>Donations are voluntary gifts to A Network LLC, a for-profit company. They are not charitable contributions and are not tax-deductible. You are responsible for any taxes that apply to you.</li>
         <li>Supporter payments and donations fund development, infrastructure and security audits, and are reported on the transparency page. A Network may change or end the supporter program; credentials already issued stay valid.</li>
         <li>Do not send funds that come from illegal activity. A Network may refuse to issue a credential, and may return a payment, where the law requires it.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="p2p">
+      <h2>2D. P2P Market</h2>
+      <ul>
+        <li>The P2P market on a-network.net lets a wallet sell its ANET (L1) for USDT or wANET on BNB Chain. It opens by itself at Layer 1 block 60,000 (AIP-5 and AIP-7); any date given for that block is an estimate. The P2P Testnet is open for practice with test tokens that have no value.</li>
+        <li>Buyer and seller trade from their own wallets, as an atomic swap: the buyer's payment is locked in the AnetAtomicSwap contract on BNB Chain and the seller's ANET (L1) in a hash time-locked transfer on Layer 1. A Network never holds trading funds and sets no prices.</li>
+        <li>Fees: the buyer pays 0.25% of the payment, kept only when the trade completes. The seller's Layer 1 lock pays the network fee and, when spendable ANET covers it, the ANET Core Wallet fee, which is not returned if the buyer does not claim. Each side pays its own BNB Chain gas.</li>
+        <li>Time limits: each side must act before the time limits shown for the trade. If the seller does not lock in time, the buyer can get the payment and its fee back; if the buyer does not claim in time, the ANET (L1) goes back to the seller; a payment not collected for the seller before its time limit can be refunded to the buyer. Settled trades and refunds cannot be reversed.</li>
+        <li>The market has had no independent security review, no written legal opinion was obtained, A Network holds no financial license, and trading depends on A Network's block producer and P2P service. Trade only where the law allows you to, and read <a href="p2p/">P2P market: facts and risks</a> before you trade.</li>
       </ul>
     </section>
 
@@ -132,15 +144,15 @@
 
     <section class="card">
       <h2>5. Mining and Reward Mechanics</h2>
-      <p>Mining rewards are governed by backend network rules and may change as the ecosystem evolves. The current model uses fixed-duration 6-hour sessions, ANTS-first accounting, delayed ANET eligibility, and network-session halving milestones to determine reward progression.</p>
-      <p>Phase 5 introduces decentralized proof submission. Miners may choose between server-approved mining (traditional path) or decentralized proofs (self-signed, validator-verified). Both paths are fully supported and backward compatible.</p>
+      <p>Mining rewards follow the emission schedule and the 21,000,000 ANET cap fixed in Layer 1 consensus, which no ANET Improvement Proposal may change. The app's session rules may change as the ecosystem evolves. The current model uses fixed-duration 6-hour sessions, ANTS-first accounting, delayed ANET eligibility, and network-session halving milestones to determine reward progression.</p>
+      <p>Phase 5 decentralized proof submission is specified but not in use: mining is the 6-hour session timed by the A Network service, and no decentralized proof has ever been included in a block (see section 5A).</p>
       <p>Referral behavior is limited and may include a one-time activation credit when a referred user completes a first valid session, but it does not create recurring commissions, multi-level earnings, or guaranteed rewards.</p>
       <p>Rewards are not guaranteed earnings, may be reduced near max-supply limits, and may be suspended, paused, or modified for security, abuse prevention, legal compliance, or system integrity.</p>
     </section>
 
     <section class="card">
       <h2>5A. Decentralized Proof Submission Policy</h2>
-      <p>Phase 5 mining proofs are self-signed by the miner and submitted to the Layer 1 blockchain for independent validator verification.</p>
+      <p>This feature is not in use: the app does not generate or submit mining proofs. If it is enabled, Phase 5 mining proofs are self-signed by the miner and submitted to the Layer 1 blockchain for independent validator verification, and the following applies.</p>
       <ul>
         <li>Proof generation is performed entirely on the user's device using secp256k1 private key signing. The proof and signature prove wallet ownership without requiring central server approval.</li>
         <li>Accepted proofs are included in Layer 1 blockchain blocks. This means proof data (miner address, proof hash, difficulty level, and submission timestamp) becomes permanently recorded on the public blockchain.</li>
@@ -235,6 +247,7 @@
         <a href="whitepaper.html">Whitepaper</a>
         <a href="post-quantum-roadmap/">Post-quantum roadmap</a>
         <a href="tokenomics/">Tokenomics</a>
+        <a href="investors/">Investors</a>
         <a href="https://explorer.a-network.net/explorer" target="_blank" rel="noopener noreferrer">Node explorer</a>
         <a href="reserves.html">Proof of reserves</a>
         <a href="miners.html">Miners</a>
@@ -278,7 +291,7 @@
       <a class="app-badge" data-app-download="ios" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" data-app-download="android" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN.</p>
   </footer>
   <script src="assets/js/app-download.js?v=20261104-app" defer></script>
   <script src="assets/js/anet-ui.js?v=20261203-frame"></script>

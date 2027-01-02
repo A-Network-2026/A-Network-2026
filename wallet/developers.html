@@ -150,7 +150,7 @@ const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000
       <a class="app-badge" href="https://apps.apple.com/us/app/a-network/id6770665448" target="_blank" rel="noopener noreferrer" aria-label="Download A Network on the App Store"><small>Download on the</small><b>App Store</b></a>
       <a class="app-badge" href="https://play.google.com/store/apps/details?id=com.anetwork.app" target="_blank" rel="noopener noreferrer" aria-label="Get A Network on Google Play"><small>Get it on</small><b>Google Play</b></a>
     </div>
-    <p class="footer-note">© 2026 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN. Network names and logos belong to their owners and only identify the network.</p>
+    <p class="footer-note">© 2027 A Network LLC · California · Entity No. 20260170159. A Network never asks for your seed phrase, private key, password or PIN. Network names and logos belong to their owners and only identify the network.</p>
     <p class="footer-page-note">Not financial advice. Availability labels describe what exists today.</p>
   </footer>
 
@@ -158,7 +158,7 @@ const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000
   <div id="tip-dev-lead" class="tip" role="dialog" aria-labelledby="tip-dev-lead-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-dev-lead-title">About these resources</h3>
-    <ul><li>The node, the extension and the SDK are open source and work today. The documents are on GitHub.</li><li>A Network Layer 1 is a fixed-function chain: it has no smart contracts and no EVM or TRON JSON-RPC.</li><li>There is no public testnet. The Developer Guide describes a local devnet script.</li></ul>
+    <ul><li>The node, the extension and the SDK are open source and work today. The documents are on GitHub.</li><li>A Network Layer 1 is a fixed-function chain: it has no smart contracts and no EVM or TRON JSON-RPC.</li><li>Public testnet: anet-testnet-1 at testnet.a-network.net, with a faucet (test ANET and TUSDT, no value) and the P2P Testnet practice market. The Developer Guide also describes a local devnet script.</li></ul><p class="tip-links"><a href="https://a-network.net/developers/testnet.html" target="_blank" rel="noopener noreferrer">Developer Testnet page</a></p>
   </div>
   <div id="tip-dev-live" class="tip" role="dialog" aria-labelledby="tip-dev-live-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -188,12 +188,12 @@ const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000
   <div id="tip-d-prov" class="tip" role="dialog" aria-labelledby="tip-d-prov-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-d-prov-title">About window.anet</h3>
-    <ul><li>The extension injects window.anet. A new connection, every signature and every transfer open an approval window; the key never reaches the page.</li><li>The payload of signAction is signed exactly as given, so pages add network_fee_ants themselves on fee routes.</li><li>window.anet covers ANET (L1). For BNB Smart Chain and Ethereum, ANET Core Wallet provides a standard EIP-1193 provider announced with EIP-6963 (rdns net.a-network.wallet).</li></ul><p class="tip-links"><a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/anet-extension/README.md" target="_blank" rel="noopener noreferrer">Extension README</a></p>
+    <ul><li>The extension injects window.anet. A new connection, every signature and every transfer open an approval window; the key never reaches the page.</li><li>The payload of signAction is signed exactly as given, so pages add network_fee_ants themselves on fee routes.</li><li>window.anet covers ANET (L1). For its 11 EVM networks, such as BNB Smart Chain and Ethereum, ANET Core Wallet provides a standard EIP-1193 provider announced with EIP-6963 (rdns net.a-network.wallet).</li></ul><p class="tip-links"><a href="https://github.com/A-Network-2026/A-Network-2026/blob/main/anet-extension/README.md" target="_blank" rel="noopener noreferrer">Extension README</a></p>
   </div>
   <div id="tip-d-sdk" class="tip" role="dialog" aria-labelledby="tip-d-sdk-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-d-sdk-title">About the SDK</h3>
-    <ul><li><code>@a-network/anet-sdk</code> 0.3.0 (MIT): native transfers, ANRC-20 tokens, .ant names and read access to producer and follower nodes. Signing happens locally and matches the node byte for byte.</li><li>It is not published on npm (the registry returned not found on 20 December 2026). Build it from the repository: <code>npm install</code>, <code>npm test</code>, <code>npm run build</code> in <code>sdk/typescript</code>, with Node.js 22.18 or newer.</li></ul><p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/tree/main/sdk/typescript" target="_blank" rel="noopener noreferrer">sdk/typescript</a></p>
+    <ul><li><code>@a-network/anet-sdk</code> 0.4.0 (MIT): native transfers, ANRC-20 tokens, .ant names, AIP-5 locks (from block 60,000) and read access to producer and follower nodes. Signing happens locally and matches the node byte for byte.</li><li>It is not published on npm (the registry returned not found on 2 January 2027). Build it from the repository: <code>npm install</code>, <code>npm test</code>, <code>npm run build</code> in <code>sdk/typescript</code>, with Node.js 22.18 or newer.</li></ul><p class="tip-links"><a href="https://github.com/A-Network-2026/anet-chain/tree/main/sdk/typescript" target="_blank" rel="noopener noreferrer">sdk/typescript</a></p>
   </div>
   <div id="tip-d-pay" class="tip" role="dialog" aria-labelledby="tip-d-pay-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
@@ -203,7 +203,7 @@ const tx = await window.anet.signTransfer({ to: 'ANET…', amountAnts: 100000000
   <div id="tip-d-multi" class="tip" role="dialog" aria-labelledby="tip-d-multi-title" tabindex="-1" hidden>
     <button type="button" class="tip-close" aria-label="Close">×</button>
     <h3 id="tip-d-multi-title">Other networks</h3>
-    <ul><li>The SDK and window.anet cover ANET (L1) only. BNB Smart Chain and Ethereum use the standard EIP-1193 provider. See the Supported Networks page.</li></ul>
+    <ul><li>The SDK and window.anet cover ANET (L1) only. The 11 EVM networks of ANET Core Wallet use the standard EIP-1193 provider. See the Supported Networks page.</li></ul>
   </div>
 
   <script src="assets/js/wallet-ui.js?v=20270101-phone"></script>
